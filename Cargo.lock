@@ -5,6 +5,13 @@ version = 4
 [[package]]
 name = "h3d-geometry"
 version = "0.1.0"
+dependencies = [
+ "h3d-openings",
+ "h3d-room-authoring",
+ "h3d-room-model",
+ "h3d-room-solver",
+ "h3d-units",
+]
 
 [[package]]
 name = "h3d-openings"
