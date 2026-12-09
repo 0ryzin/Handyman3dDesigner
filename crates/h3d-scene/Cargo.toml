@@ -1,11 +1,22 @@
 [package]
 name = "h3d-scene"
+description = "Shared scene description for Handyman 3D Designer: meshes, PBR materials, lights, camera presets and a versioned binary encoding used by every renderer"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 publish.workspace = true
+
+[dependencies]
+h3d-room-model.workspace = true
+h3d-geometry.workspace = true
+
+[dev-dependencies]
+h3d-units.workspace = true
+h3d-room-authoring.workspace = true
+h3d-room-solver.workspace = true
+h3d-openings.workspace = true
 
 [lints]
 workspace = true

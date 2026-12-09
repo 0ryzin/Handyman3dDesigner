@@ -48,6 +48,14 @@ dependencies = [
 [[package]]
 name = "h3d-scene"
 version = "0.1.0"
+dependencies = [
+ "h3d-geometry",
+ "h3d-openings",
+ "h3d-room-authoring",
+ "h3d-room-model",
+ "h3d-room-solver",
+ "h3d-units",
+]
 
 [[package]]
 name = "h3d-units"
