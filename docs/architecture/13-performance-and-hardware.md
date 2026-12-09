@@ -2,40 +2,41 @@
 
 ## 1. Design goal
 
-The designer must be able to work on an **ordinary office laptop**. The minimum specification is deliberately modest: integrated graphics, 8 GB RAM, a mainstream 4-core CPU. On such a machine:
+> **Revision 2 (2026-12-09):** development hardware confirmed (Ryzen 5 5500, RTX 4060, 16 GB). The minimum was raised slightly, per the owner, so that quality is not compromised just to claim support for very old hardware.
+
+The designer must be able to work on a **reasonably current office laptop**: integrated graphics from the last few years, 8 GB RAM (16 GB recommended), a mainstream 4-core CPU. On such a machine:
 
 - **Design Mode still looks realistic**: real colours, textures, finishes, lighting and shadows, with lighter shadow and occlusion settings.
-- **Render Mode still works**, on the CPU with denoising. It is slower, so renders can run in the background or be queued overnight.
-- 2D drawing, quotations, PDFs and printing are fully fast; they do not depend on the GPU.
+- **Render Mode still works**, on the CPU with denoising. It is slower, so renders can run in the background or be queued.
+- 2D drawing, quotations, PDFs, printing, catalogue browsing and matching are fully fast; they do not depend on the GPU.
 
-More powerful PCs get higher Design Mode quality and much faster GPU final renders.
+We do **not** reduce product appearance, material quality or drawing accuracy to run on very old machines. Lower tiers reduce lighting effects only.
 
 ## 2. Hardware specifications
 
-> These are **proposed** figures. They will be confirmed or adjusted by measurements in Milestone 1 (spike 1) and re-checked at every milestone using the reference scenes below.
+> Proposed figures, to be confirmed by measurements in Milestone 1 on the RTX 4060 desktop and on an office laptop.
 
-| | **Minimum (office laptop)** | **Recommended** | **High-end (e.g. your desktop)** |
+| | **Minimum (office laptop)** | **Recommended (= development PC)** | **High-end** |
 |---|---|---|---|
-| OS | Windows 11 64-bit, or Windows 10 22H2 64-bit (best effort; Windows 10 reached end of support in October 2025, with paid Extended Security Updates available) | Windows 11 64-bit | Windows 11 64-bit |
-| CPU | 4 cores / 8 threads, e.g. Intel Core i5 8th gen or newer, AMD Ryzen 3/5 3000-series or newer | 6+ cores, e.g. Core i5 12th gen, Ryzen 5 5600 | 6–8+ cores, e.g. Ryzen 5 5500 / Ryzen 7 |
-| RAM | 8 GB | 16 GB | 32 GB |
-| GPU | Integrated, DirectX 12 capable: Intel UHD 620 or newer, Intel Iris Xe, AMD Radeon Vega / 600M+ integrated | Dedicated 6–8 GB (e.g. NVIDIA RTX 3060 / 4060, AMD RX 6600 / 7600) or recent high-end integrated (e.g. Radeon 780M) | NVIDIA RTX 4070/4080-class, 12–16 GB |
-| Storage | SSD, 10 GB free (app, libraries, cache) | SSD, 30 GB free | NVMe SSD, 50 GB+ free (large render archives) |
-| Display | 1920 × 1080 recommended; 1366 × 768 supported with compact layout | 1920 × 1080 or higher | 2560 × 1440 or 4K |
-| Network | Not required for design; needed for catalogue, price and stock updates and app updates | Same | Same |
+| OS | Windows 11 64-bit (Windows 10 22H2 may work but is not supported; it reached end of support in October 2025) | Windows 11 64-bit | Windows 11 64-bit |
+| CPU | 4 cores / 8 threads: Intel Core i5 11th gen or newer, AMD Ryzen 5 5000-series (mobile) or newer | 6 cores / 12 threads, e.g. **AMD Ryzen 5 5500** | 8+ cores |
+| RAM | 8 GB (dual-channel strongly advised: integrated GPUs share it) | **16 GB** | 32 GB |
+| GPU | Integrated, DirectX 12: Intel Iris Xe or newer (Arc-based iGPU), AMD Radeon integrated (Vega 7 or RDNA 2/3) | Dedicated 8 GB, e.g. **NVIDIA RTX 4060** (OptiX ray tracing for final renders) | RTX 4070 or better, 12–16 GB |
+| Storage | SSD, 10 GB free | SSD, 30 GB free | NVMe SSD, 50 GB+ |
+| Display | 1920 × 1080 | 1920 × 1080 or 2560 × 1440 | 2560 × 1440 / 4K |
+| Network | Only for the Retailer Browser, capturing products, price checks and updates | Same | Same |
 
 ### What each tier experiences
 
-| Activity | Minimum | Recommended | High-end |
+| Activity | Minimum | Recommended (RTX 4060) | High-end |
 |---|---|---|---|
-| 2D plan editing, drawings, quotes, printing | Smooth | Smooth | Smooth |
-| Design Mode quality | **Low tier**: textures, colours, 1–2 shadowed lights, half-res AO, ~30 fps while moving, full quality when still | **Standard**: soft shadows, full AO, 60 fps | **High**: more shadowed lights, reflections, 4K textures, 60 fps+ |
-| Quick Render (in-app path tracer) | Usable but slow to converge; best at reduced resolution | Good | Fast |
-| Final Render 1080p | CPU; minutes, longer for complex lighting; background/queue recommended | GPU; fast | OptiX on RTX; fastest |
-| Final Render 4K presentation set (several cameras) | Overnight queue | Tens of minutes | Minutes |
-| SmartCut on a full kitchen | Seconds; longer for deep optimisation | Seconds | Seconds |
+| 2D plan, drawings, quotes, catalogue, matching, printing | Smooth | Smooth | Smooth |
+| Design Mode | **Standard-Lite** tier: full materials and textures (2K), 1–2 soft-shadowed key lights, half-res AO, ~30–60 fps | **High**: soft shadows on several lights, full AO, reflections, 4K textures, 60 fps+ at 1080p/1440p | **High+** |
+| Quick Render | Slow to converge; use reduced resolution | Good | Fast |
+| Final Render (Cycles) 1080p | CPU + denoise; minutes; background/queue | OptiX on RTX; fast | Fastest |
+| Final Render 4K presentation set | Queue (overnight for large sets) | Minutes to tens of minutes | Minutes |
 
-The render times above are qualitative until Milestone 1 measures them on real hardware.
+Render times are qualitative until Milestone 1 measures them. The RTX 4060's 8 GB of video memory is ample for single-room kitchen and bathroom scenes. Very large multi-room 4K scenes may need Cycles' out-of-core handling or CPU fallback; this will be measured.
 
 ## 3. Performance budgets (measured continuously)
 
@@ -50,7 +51,7 @@ Reference scenes, stored as fixtures:
 |---|---|---|
 | App cold start to dashboard | < 4 s | < 2 s |
 | Open project S3 | < 3 s | < 1.5 s |
-| Design Mode frame time S2 while orbiting | ≤ 33 ms (30 fps) at Low | ≤ 16.7 ms (60 fps) at Standard |
+| Design Mode frame time S2 while orbiting | ≤ 33 ms (30 fps) at Standard-Lite | ≤ 16.7 ms (60 fps) at High |
 | Wall drag preview latency | ≤ 33 ms | ≤ 16.7 ms |
 | Single-wall geometry rebuild | < 16 ms | < 8 ms |
 | Fit/Clearance re-check after a move | < 50 ms | < 25 ms |
@@ -70,6 +71,8 @@ Reference scenes, stored as fixtures:
 | Efficient rendering | Frustum and room-based culling; shadow casters limited per tier; dynamic resolution; render on demand (no continuous redraw when nothing changes, which also saves laptop battery) |
 | Scalable quality | Automatic tier detection with manual override; Final Render device auto-selection (OptiX/HIP/oneAPI/CPU) |
 
-## 5. Your development machine
+## 5. Development and test machines
 
-You described your PC as a Ryzen 5 5500 with an "RTX 4080 Lite". There is no NVIDIA product with that exact name, so the PowerShell output will confirm the actual GPU model and RAM. Any RTX 4080-class card sits in the **high-end** tier and supports OptiX rendering. A second, low-spec office laptop for regular testing would be valuable, since that is the machine the minimum spec promises to support.
+- **Development / recommended reference:** AMD Ryzen 5 5500, NVIDIA RTX 4060 (8 GB), 16 GB DDR4. It is used for the Recommended-tier budgets and for OptiX final-render measurements.
+- **Minimum reference:** an office laptop with Intel Iris Xe or AMD Radeon integrated graphics and 8–16 GB RAM, ideally borrowed for each milestone's performance check.
+- There is no High-end test machine at present. High-end behaviour is extrapolated, with no claims made until it is tested.

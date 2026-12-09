@@ -17,6 +17,7 @@ flowchart LR
     UI["UI process: WebView2<br/>React UI · 2D plan canvas · three.js viewport"]
     Core["Core host process: Rust (Tauri)<br/>Document · Commands/Undo · Geometry · Smart systems<br/>Storage · Documents/PDF · Printing · Job scheduler"]
     RW["Render worker process: C++/Rust<br/>Cycles + Open Image Denoise"]
+    RBW["Retailer Browser webview<br/>live retailer websites · isolated · no IPC"]
   end
   DB[("SQLite<br/>app.db · catalogue.db")]
   PF[("Project files<br/>*.h3dproj (SQLite)")]
@@ -28,11 +29,13 @@ flowchart LR
   Core --- DB
   Core --- PF
   Core --- AS
-  Core -. "retailer adapters" .-> NET
+  Core -. "page capture via WebView2 script API<br/>(user-initiated)" .-> RBW
+  RBW -. "user browsing" .-> NET
 ```
 
 - **UI process (WebView2).** This is presentation only. It holds a *read model*: a mirror of the parts of the document it displays, updated from change-sets the core sends. The 3D viewport and 2D canvas render from that mirror.
 - **Core host (Rust, Tauri back end).** Everything with business meaning runs here. Work uses a thread pool, and nothing heavy runs on the IPC thread.
+- **Retailer Browser (separate webview).** It shows live retailer websites to the user. Remote pages have no access to the application's IPC. The core reads structured product data from the page the user is viewing, through WebView2's script API, only when the user presses **Add** (see [08](08-product-catalogue.md#41-retailer-browser--page-capture-primary-bq-workflow)).
 - **Render worker (separate process).** Cycles is large C++ and drives GPU drivers. Isolating it means a driver crash or out-of-memory during a 4K render cannot take the design session down. The core restarts the worker if it dies.
 
 ## 3. Layered module structure
@@ -62,7 +65,7 @@ flowchart TB
     Cat[catalogue]
     Mat[materials]
     Price[pricing · quoting]
-    Smart[smart-*: Measure, Cut, Fit, Layout, Match, Quote, Stock, Lighting, Materials, Clearance, Export]
+    Smart[smart-*: Measure, Cut, Fit, Layout, Match, Save, Quote, Stock, Lighting, Materials, Clearance, Export]
     Cust[customers]
   end
 
@@ -72,7 +75,7 @@ flowchart TB
     DocGen[docgen: Typst, PDF, DXF, SVG]
     Print[print-win: Win32 printing, PDFium]
     RenderBr[render bridge: Cycles worker client]
-    Retail[retailer adapters: manual/CSV, B&Q, …]
+    Retail[retailer connectors: Retailer Browser capture,<br/>retailer profiles B&Q/Wickes/IKEA/Howdens, CSV/XLSX import]
     Secrets[secrets: Windows Credential Manager]
   end
 
@@ -118,7 +121,7 @@ sequenceDiagram
 
 - Every user action is a **command** with an inverse, which gives undo and redo.
 - Commands are appended to a **journal** inside the project file. That gives crash recovery and an edit history, and makes autosave essentially free.
-- **Interactive drags** (moving a wall, sliding a cabinet) use *provisional* commands. The UI previews the move cheaply, the core computes a lightweight preview every animation frame, and one real command is committed on release. Milestone 1 includes a latency spike to prove this meets 60 fps on the minimum laptop. If it does not, the same Rust crates can be compiled to WebAssembly and run inside the UI for previews (see [risks](12-risks.md)).
+- **Interactive drags** (moving a wall, sliding a cabinet) use *provisional* commands. The UI previews the move cheaply, the core computes a lightweight preview every animation frame, and one real command is committed on release. Milestone 1 measures this latency to prove this meets 60 fps on the minimum laptop. If it does not, the same Rust crates can be compiled to WebAssembly and run inside the UI for previews (see [risks](12-risks.md)).
 
 ## 5. Background jobs
 
@@ -161,8 +164,9 @@ We are not building accounts, servers or a commercial platform. The following lo
 |---|---|
 | Create and edit projects, 2D and 3D design, product placement from the local catalogue | Yes |
 | Renders (both engines), drawings, PDFs, printing | Yes |
-| Quotations using cached prices | Yes. Each price carries its "last refreshed" date; quotes warn when a price is older than a configurable threshold |
-| Catalogue update, price refresh, stock check | Need a network connection; queued until online |
+| Browsing the local catalogue, matching and price optimisation over known products | Yes |
+| Quotations using stored prices | Yes. Each price shows its status (verified, ageing, manual, account, unknown) and "last checked" date |
+| Retailer Browser (live retailer sites), capturing new products, re-checking prices and stock | Need a network connection |
 | App updates | Need a network connection |
 
 ## 9. Security and privacy

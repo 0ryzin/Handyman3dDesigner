@@ -35,8 +35,8 @@ The Scene Description is our own renderer-neutral format, produced by the Rust c
 |---|---|---|
 | Physically based materials (three.js `MeshPhysicalMaterial`) | Correct look of matt, satin and gloss doors, metals, laminate, stone, glass, clearcoat | Same parameters as the Final Render material |
 | Image-based lighting (HDRI environment, prefiltered) | Soft, natural ambient light and believable reflections | Interior HDRIs (CC0 from Poly Haven) plus a procedural daylight option |
-| Shadow-mapped key lights (sun through windows, main ceiling lights) | Contact and cast shadows that ground products in the room | Soft shadows (PCF/PCSS) on Standard and High; resolution scales by tier |
-| Screen-space ambient occlusion (GTAO-class) | Darkening in corners, under wall units and between units, which is a big realism win | Half resolution on Low |
+| Shadow-mapped key lights (sun through windows, main ceiling lights) | Contact and cast shadows that ground products in the room | Soft shadows (PCF/PCSS) on every tier; resolution and number of shadowed lights scale by tier |
+| Screen-space ambient occlusion (GTAO-class) | Darkening in corners, under wall units and between units, which is a big realism win | Half resolution on Standard-Lite |
 | Baked ambient occlusion for products | Detail AO inside products at zero runtime cost | Done once per product asset at import |
 | Tone mapping (AgX or Khronos PBR Neutral) + sRGB output | Natural highlight roll-off, consistent with Final Render | The **same** view transform is used in Cycles so the two modes look like the same room |
 | Anti-aliasing (MSAA/SMAA/TAA by tier) | Clean edges on worktops and handles | |
@@ -48,11 +48,11 @@ The Scene Description is our own renderer-neutral format, produced by the Rust c
 
 | Tier | Target hardware | Settings |
 |---|---|---|
-| **Low (office laptop)** | Intel UHD/Iris Xe, AMD Radeon integrated | Shadows from 1–2 key lights at 1024 px; half-resolution AO; FXAA/SMAA; LOD1 products; 1K textures; render resolution scales dynamically to hold ~30 fps while moving, then full resolution when still |
-| **Standard** | Recent integrated (Radeon 780M class) or entry dedicated GPU | 2–4 shadowed lights at 2048 px with soft shadows; full AO; SMAA; 2K textures; 60 fps target |
-| **High** | Dedicated GPU, 8 GB+ (for example RTX 4080-class) | 4–8 shadowed lights; SSR; TAA; 4K textures; higher shadow and AO quality; 60 fps+ |
+| **Standard-Lite (office laptop)** | Intel Iris Xe / Arc iGPU, AMD Radeon integrated | Full materials with 2K textures; 1–2 soft-shadowed key lights at 1024–2048 px; half-resolution AO; SMAA; LOD1 for distant products; dynamic resolution while moving, full resolution when still |
+| **High (development PC, RTX 4060 class)** | Dedicated 8 GB GPU | Several soft-shadowed lights at 2048–4096 px; full-resolution AO; screen-space reflections; TAA; 4K textures; 60 fps+ at 1080p/1440p |
+| **High+** | RTX 4070 or better | Higher shadow, AO and reflection quality; more shadowed lights; optional baked-lighting refinement |
 
-The tier is chosen at first run from a short benchmark plus GPU identification, and adapts if frame time stays poor. Every tier shows real materials and colours. Lower tiers reduce *lighting fidelity*, not *product appearance*.
+The tier is chosen at first run from a short benchmark plus GPU identification, and adapts if frame time stays poor. **Every tier shows real materials, textures and colours.** Lower tiers reduce lighting effects, not product appearance.
 
 ### 3.3 Graphics API
 
@@ -107,7 +107,7 @@ sequenceDiagram
 
 ### 5.3 Device selection
 
-| Hardware | Device | Expected behaviour (to be measured in the Milestone 1 spike) |
+| Hardware | Device | Expected behaviour (to be measured in Milestone 1) |
 |---|---|---|
 | NVIDIA RTX | OptiX | Fastest: high-resolution presentation images in minutes |
 | AMD Radeon RX 6000+ | HIP (HIP RT where supported) | Fast |

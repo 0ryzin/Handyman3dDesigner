@@ -23,6 +23,7 @@
 | PDFium | BSD-style |
 | rusqlite | MIT |
 | `dxf` crate | MIT |
+| HiGHS (optimisation solver) and `good_lp` | MIT |
 | Poly Haven assets | CC0 |
 
 ## Reason

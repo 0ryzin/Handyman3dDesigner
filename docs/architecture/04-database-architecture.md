@@ -5,7 +5,7 @@
 ```text
 %APPDATA%\<AppName>\
 ├─ app.db                 # application database (business, customers, settings, job queue, project index)
-├─ catalogue.db           # product catalogue + supplier offers + price history (rebuildable from sources)
+├─ catalogue.db           # product catalogue, retailer offers, price & stock observations, matches
 ├─ assets\                # content-addressed asset store (textures, models, HDRIs, logos)
 │   └─ ab\cd\abcdef…      # file named by SHA-256 of content
 ├─ cache\                 # disposable: thumbnails, compressed textures, render previews
@@ -21,7 +21,7 @@ Documents\<AppName> Projects\          # default, user-changeable
 | Database | Lifecycle | Reason for separation |
 |---|---|---|
 | `app.db` | Long-lived, backed up | Holds business-critical records (customers, quotes index, business profile) |
-| `catalogue.db` | Can be fully rebuilt or re-synced | Large; updated by retailer sync without locking the app database; can be replaced wholesale |
+| `catalogue.db` | Long-lived, backed up; grows as products are captured and imported | The business's own product knowledge (captures, imports, matches, price history) is valuable and must be backed up; kept separate so large updates don't lock the app database |
 | `*.h3dproj` | One per customer project | Portable: copy, email or archive one file. Opens on another PC. Corruption is contained to one project |
 
 All three are **SQLite** (rusqlite, bundled SQLite build, so there is no system dependency), in **WAL** mode with `synchronous=NORMAL` and `foreign_keys=ON`. Migrations are embedded in the binary, versioned and forward-only. See [ADR-0007](../adr/0007-storage-sqlite.md).
@@ -30,7 +30,7 @@ All three are **SQLite** (rusqlite, bundled SQLite build, so there is no system 
 
 | Table | Key columns | Notes |
 |---|---|---|
-| `business_profile` | id, trading_name, legal_name, logo_asset, address, phone, email, website, vat_registered, vat_number, company_number, bank_details_enc, brand_tokens_json, default_terms_md, quote_validity_days, labour_rates_json | One row today; multiple allowed by schema |
+| `business_profile` | id, trading_name, legal_name, logo_asset, address, phone, email, website, vat_enabled, vat_default_rate, vat_number, company_number, bank_details_enc, brand_tokens_json, default_terms_md, quote_validity_days, labour_rates_json | One row today; multiple allowed by schema |
 | `customer` | id, display_name, contact_name, emails, phones, site_address, billing_address, notes, created_at, updated_at, archived | Personal data; included in GDPR export/delete tools |
 | `project_index` | project_id, file_path, customer_id, title, status (enquiry/designing/quoted/won/lost/complete), thumbnail_asset, last_opened, updated_at | Index only. Lets the dashboard list projects without opening each file |
 | `quote_index` | quote_id, project_id, number, revision, status, total_inc_vat, issued_at, valid_until | The quote content itself lives in the project file |
@@ -38,44 +38,61 @@ All three are **SQLite** (rusqlite, bundled SQLite build, so there is no system 
 | `labour_item` | id, name, unit (each/hour/m/m²), rate, category | Business's own labour price book |
 | `job` | id, kind, payload_json, status, progress, created_at, finished_at, error | Persistent job queue (renders, syncs) |
 | `setting` | key, value_json | UI, quality tier, paths, units |
-| `supplier_account` | supplier_id, account_ref, credential_ref (key name in Credential Manager), enabled | **No secrets stored here** |
+| `retailer_account` | retailer_id, account_ref, notes, enabled | Retailer website logins (for example a Howdens trade account) are held by the Retailer Browser's own WebView2 profile, like a normal browser. **Handyman 3D Designer never stores retailer passwords** |
 | `audit_log` | at, actor, action, entity, details | Who changed prices, quotes and so on |
 
-## 3. `catalogue.db` – products and offers
+## 3. `catalogue.db` – products, offers, observations, matching
 
-The catalogue separates **what a product is** from **who sells it, at what price**.
+The catalogue separates **what a product is** (retailer-neutral) from **who sells it** (offers) and **what was observed, when, and from where** (price and stock observations). Full rationale: [08 · Product catalogue](08-product-catalogue.md).
 
 ```mermaid
 erDiagram
-  PRODUCT ||--o{ PRODUCT_VARIANT : has
-  PRODUCT_VARIANT ||--o{ SUPPLIER_OFFER : "sold as"
-  SUPPLIER ||--o{ SUPPLIER_OFFER : lists
-  SUPPLIER_OFFER ||--o{ PRICE_POINT : "price history"
-  SUPPLIER_OFFER ||--o{ STOCK_SNAPSHOT : "availability history"
-  PRODUCT_VARIANT ||--o| GEOMETRY_DEF : "3D/2D representation"
-  PRODUCT_VARIANT }o--o{ FINISH : "available finishes"
-  PRODUCT_VARIANT ||--o{ FIT_RULE : "installation rules"
-  PRODUCT ||--o{ PRODUCT_ATTRIBUTE : specs
   CATEGORY ||--o{ PRODUCT : classifies
-  PRODUCT_VARIANT ||--o{ EQUIVALENCE : "SmartMatch links"
+  ROOM_TYPE }o--o{ CATEGORY : "relevant to"
+  PRODUCT ||--o{ VARIANT : has
+  PRODUCT }o--o| PRODUCT_FAMILY : "belongs to"
+  VARIANT ||--o{ ATTRIBUTE_VALUE : specs
+  CATEGORY ||--|| INTERFACE_SPEC : "defines interchangeability"
+  VARIANT ||--o| GEOMETRY_DEF : "3D/2D representation"
+  VARIANT }o--o{ FINISH : finishes
+  VARIANT ||--o{ OFFER : "sold as"
+  RETAILER ||--o{ OFFER : lists
+  OFFER ||--o{ PRICE_OBSERVATION : "price history"
+  OFFER ||--o{ STOCK_OBSERVATION : "availability history"
+  OFFER ||--o| CAPTURE_RECORD : "provenance"
+  RETAILER ||--o{ FULFILMENT_RULE : "delivery/collection"
+  RETAILER ||--o{ ACCOUNT_DISCOUNT : "business's discounts"
+  VARIANT ||--o{ EQUIVALENCE : "SmartMatch links"
+  EQUIVALENCE ||--o{ MATCH_FEEDBACK : "accept/reject labels"
+  ASSET ||--|| ASSET_RIGHTS : "right to use"
+  GEOMETRY_DEF }o--o{ ASSET : uses
 ```
 
 | Table | Purpose |
 |---|---|
-| `category` | Our own taxonomy (Kitchen › Base units › Drawer line), independent of any retailer's |
-| `product` | Our canonical product: kind (cabinet, door, worktop, appliance, sink, tap, sanitaryware, tile, panel, flooring, light, handle, accessory…), brand, range, description |
-| `product_variant` | One buyable configuration: exact width × height × depth (µm), finish, handing, and so on |
-| `product_attribute` | Typed specifications (cut-out size, required void, water/power positions, weight, IP rating, wattage…) |
-| `geometry_def` | How to draw it: a parametric generator id + parameters, *or* a GLB asset hash + an LOD set + a 2D plan symbol + elevation symbol |
-| `finish` | Link to the materials library (colour, texture set, PBR parameters) |
-| `fit_rule` | Data consumed by SmartFit and SmartClearance (minimum clearances, required fillers, compatible worktops) |
-| `supplier` | B&Q, Howdens, Wickes, IKEA, "Manual"… plus adapter id and capabilities |
-| `supplier_offer` | supplier SKU/code, EAN/GTIN, URL, pack size, unit, link to product_variant, mapping confidence, source (feed/manual/import), last_seen |
-| `price_point` | offer_id, price_ex_vat, price_inc_vat, vat_rate, currency, valid_from, source, retrieved_at |
-| `stock_snapshot` | offer_id, location (store/online), status (in stock / low / out / unknown), quantity if known, retrieved_at |
-| `equivalence` | SmartMatch results: variant A ≈ variant B, score, matched attributes, confirmed_by_user |
+| `room_type`, `category` | Our own taxonomy (Kitchen › Worktops › Laminate), independent of any retailer's; room types map to relevant categories for browsing |
+| `product`, `variant` | Retailer-neutral product facts; exact dimensions in µm, handing, finish |
+| `attribute_value` | Typed specifications (cut-out size, required void, thickness, core material, tap holes, wattage…) with units and **source** (captured / manual / imported / derived) |
+| `interface_spec` | Per category: which attributes are *critical*, *important* or *cosmetic*, with tolerances. Drives SmartMatch and the Compatibility Checker |
+| `finish` | Finish taxonomy entry (family, colour value in CIELAB, sheen, texture class) linked to a material in the materials library |
+| `product_family` | Products that must stay together (a range's doors, carcass system, matching panels) |
+| `geometry_def` | Parametric generator + parameters, *or* GLB asset + LODs + 2D symbols |
+| `asset`, `asset_rights` | Content hash, type, source, **rights class** (own, licensed, user-supplied, retailer-permitted, reference-only), licence text or evidence |
+| `retailer` | B&Q, Wickes, IKEA, Howdens, Manual…; profile id and version; price basis default |
+| `offer` | Retailer product code, GTIN/EAN, URL (private reference), pack size, unit, linked variant, mapping confidence |
+| `capture_record` | How the offer was obtained: capture profile version, captured_at, fields captured, user corrections, import batch id |
+| `price_observation` | Append-only: amount, currency, **basis** (inc/ex VAT), VAT rate assumed, **status** (verified / manual / account / imported), observed_at, source |
+| `stock_observation` | Append-only: status, location if shown, observed_at, source |
+| `fulfilment_rule` | Per retailer: delivery charge bands, free-delivery thresholds, minimum order, collection options, typical lead time (user-editable) |
+| `account_discount` | The business's own discount schemes per retailer (for example a TradePoint loyalty percentage); never assumed |
+| `equivalence` | SmartMatch result: variant A ↔ B, level (Exact / Compatible / Similar), matched, differences, unknowns, rule version |
+| `match_feedback` | User accept/reject decisions; this is the ground-truth set for accuracy measurement |
 
-**Key rule:** prices and stock are **observations with timestamps and sources**, never silent overwrites. Quotes record which `price_point` they used.
+**Key rules:**
+
+- Prices and stock are **observations with timestamps, sources and status**, never silent overwrites.
+- Designs and issued quotes reference the exact observation used, so **price updates never break existing designs or change issued quotes**.
+- "Verified current" versus "ageing" is computed from `observed_at` and a per-category freshness window.
 
 ## 4. Project file (`*.h3dproj`)
 
@@ -103,11 +120,11 @@ A single SQLite database with application id and `user_version` set so Windows t
 
 - `catalogue.db` is the offline cache. A project only needs the products it uses. When a project is opened on a PC that lacks some products, they are restored from `embedded_asset` and the project's own product snapshot, which records the dimensions and descriptions used.
 - Assets are content-addressed, so the same texture used by 50 products is stored once and deduplicated automatically.
-- Retailer sync is incremental and resumable, and runs in the background.
+- New products and price observations arrive through user-initiated capture in the Retailer Browser, imports, or manual entry. None of these needs the network once captured.
 
 ## 6. Backups
 
-- Automatic rolling backup of `app.db` (daily, keep 14) and of each project on close (keep last 5 versions).
+- Automatic rolling backup of `app.db` and `catalogue.db` (daily, keep 14) and of each project on close (keep last 5 versions).
 - One-click "Backup everything" to a chosen folder or USB drive, optionally password-protected (AES-256 zip).
 - Restore tooling is tested in CI using fixture databases.
 
@@ -117,6 +134,6 @@ The business stores customers' personal data, so the business is the data contro
 
 - customer data export (JSON/PDF);
 - customer deletion or anonymisation that also cleans project files;
-- no third-party transmission of customer data. Retailer adapters receive product queries only, never customer details.
+- no third-party transmission of customer data. The Retailer Browser never receives customer details.
 
 This is not legal advice. The business should confirm its own obligations, for example registration with the ICO.

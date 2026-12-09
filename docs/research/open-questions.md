@@ -1,37 +1,56 @@
-# Open Questions and Items Needing Further Investigation
+# Decisions, Open Questions and Items Needing Verification
 
-## Decisions needed from the owner
+**Revision 2 (2026-12-09).** Optional business information, VAT values, branding assets and retailer applications are **not** blockers. They are settings or assets that can be supplied whenever ready.
 
-| # | Question | Why it matters | Default if unanswered |
+## A. Decisions that genuinely need the owner's approval
+
+| # | Decision | Needed before | Recommendation |
 |---|---|---|---|
-| Q1 | Approve the proposed stack and architecture, or request changes? | Gate for implementation | No implementation starts |
-| Q2 | Is the business VAT-registered? (UK registration threshold: £90,000 taxable turnover, unchanged for 2026/27) | Quote defaults and layout | Support both; default to "not registered" with a clear setting |
-| Q3 | Working product name, logo files, brand colours and fonts | Branding (ADR-0012) | Neutral placeholders |
-| Q4 | Apply to the B&Q (impact.com) and Wickes (Awin) affiliate programmes, and ask Howdens about trade price exports? | Retailer adapters depend on it | Manual and CSV pricing only |
-| Q5 | Which rooms matter most after kitchens: bathrooms/en-suites, or fitted bedrooms? | M9 ordering | Bathrooms first |
-| Q6 | Measurement units preference: mm only, or also feet and inches? | UI defaults | mm, with an imperial option |
-| Q7 | Is a low-spec office laptop available for regular testing? | Validates the minimum spec | Borrow one per milestone |
-| Q8 | Should the GitHub `main` branch protection be set up now (owner action)? | Enforces "no direct pushes" | Recommended |
-| Q9 | Code signing: wait until wider distribution, or sign from the first family build? | Cost and setup time | Unsigned internal builds until v0.5 |
+| D1 | **Approve the revised architecture and roadmap, including the Milestone 1 scope** ([11 §M1](../architecture/11-roadmap.md#m1--foundations-and-architecture-proof-the-first-implementation-milestone)) | Starting any implementation | Approve |
+| D2 | **Retailer capture policy:** accept user-initiated capture of *facts* (name, code, dimensions, specs, price, availability, URL) from retailer product pages for private business use, given B&Q's "personal use / no copying" terms wording ([research](retailer-data-access.md)) | M4 (not needed for M1) | Accept, with facts only, no photos or descriptions, user-initiated |
+| D3 | **Unattended background price refresh:** build it or not | M4 (not needed for M1) | **Do not build.** Use passive and guided refresh |
+| D4 | **Clickable retailer links in customer documents** | M5 | Off by default (B&Q requires consent for linking); product codes and "available from B&Q" text instead |
+| D5 | **Merge PR #1** (documentation) into `main` | Before M1 work branches off | Merge after reviewing this revision |
 
-## Technical items to verify in Milestone 1 (spikes)
+## B. Owner actions (recommended, quick)
 
-| # | Item | Current status |
+| # | Action | Why |
 |---|---|---|
-| T1 | Design Mode frame times on Intel UHD/Iris Xe and AMD integrated GPUs | Unmeasured |
-| T2 | WebGPU availability in the installed stable WebView2 runtime | Documented for Edge; unverified in Tauri's WebView2 |
+| A1 | Make the repository **private** (GitHub → Settings → General → Danger Zone) | It was still public at 2026-12-09 18:15 |
+| A2 | Enable **branch protection** on `main` (require PR + approval + CI) | Enforces "no direct pushes to main" |
+| A3 | Borrow or identify an **office laptop** (Iris Xe / Radeon integrated) for Milestone 1 performance checks | Validates the minimum spec |
+
+## C. Not blockers: supply when ready
+
+| Item | Where it goes | Default until then |
+|---|---|---|
+| VAT on/off and rate | Settings → Business → VAT | Off; UK standard rate pre-filled when switched on |
+| Business name, address, contact details, terms, validity days | Settings → Business profile | Blank fields are omitted from documents |
+| Final logo (designed by your dad) | Settings → Branding (and `branding.toml` for the app icon) | Placeholder wordmark "Handyman 3D Designer" |
+| Labour rates, markups, delivery rules, retailer discounts (for example TradePoint, TradePro) | Settings → Pricing / Retailers | None assumed |
+| Howdens trade account use | Retailer Browser login or price import | Howdens prices shown as "unknown" |
+| Room priority after kitchens | Roadmap M10 ordering | Bathrooms first |
+| Units | Settings | Millimetres |
+| Code signing | Release pipeline | Unsigned internal builds until wider distribution |
+
+## D. Technical items to verify in Milestone 1
+
+| # | Item | Status |
+|---|---|---|
+| T1 | Design Mode frame times on the RTX 4060 PC and an Iris Xe / Radeon integrated laptop | Unmeasured |
+| T2 | WebGPU availability in the stable WebView2 runtime | Documented for Edge; unverified in Tauri |
 | T3 | UI ↔ core drag latency with binary IPC | Unmeasured; WASM contingency defined |
-| T4 | Cycles C++ API build on Windows with Blender precompiled libraries; CPU and OptiX timings | Unbuilt |
-| T5 | PDFium rendering to printer DC: vector fidelity, speed, true scale on real drivers including an IPP class driver | Untested |
-| T6 | Typst generation time for multi-page branded quotes and A3 drawing sheets | Unmeasured |
+| T4 | Cycles C++ API worker built on Windows; CPU and OptiX (RTX 4060) render times | Unbuilt |
+| T5 | PDFium rendering to printer DC: fidelity, speed, true scale on a real printer and Microsoft Print to PDF | Untested |
+| T6 | Typst generation time for an A3 drawing sheet (and later quotes) | Unmeasured |
 | T7 | three.js ↔ Cycles material and tone-mapping parity | Untested |
-| T8 | GitHub Actions minutes and LFS allowance for the private repo plan | Owner to check |
+| T8 | GitHub Actions minutes and LFS allowance for the repository's plan | Owner to check |
 
-## Retailer items (external)
+## E. Items to verify later
 
-| # | Item |
-|---|---|
-| R1 | Does B&Q publish a product catalogue to Impact partners? What fields (dimensions? specs? stock?)? |
-| R2 | Do the affiliate terms (B&Q, Wickes) permit use of feed data inside a private quoting tool shown to customers? |
-| R3 | Can Howdens trade prices be exported for the account holder's own use? |
-| R4 | Is the "Placera" IKEA data API official, and under what terms? |
+| # | Item | Milestone |
+|---|---|---|
+| R1 | diy.com product pages expose schema.org Product JSON-LD with GTIN and specs (third-party report) | M4 |
+| R2 | Tauri Retailer Browser: separate window versus in-window child webview (unstable API) | M4 |
+| R3 | Structured data on Wickes and IKEA product pages; full text of their website terms | M6 |
+| R4 | Howdens: what the logged-in account pages expose (prices for which categories) | M6 |

@@ -1,8 +1,8 @@
-# Handyman3dDesigner: Architecture and Planning Documentation
+# Handyman 3D Designer: Architecture and Planning Documentation
 
-**Status:** Proposal for review. **No application code has been written.** Nothing in these documents is implemented until a milestone report says it has been built and tested.
+**Status:** Revision 2 (2026-12-09). Architecture approved in principle by the owner; Milestone 1 will test the remaining risks. **No application code has been written yet.** Nothing in these documents is implemented until a milestone report in `docs/milestones/` says it has been built and tested.
 
-**Working name:** "Handyman3dDesigner". The family business brand (name, logo, colours, business details) is configuration data, not code (see [ADR-0012](adr/0012-configurable-business-branding.md)).
+**Product name:** Handyman 3D Designer. Logo, colours and business details are configuration data, not code (see [ADR-0012](adr/0012-configurable-business-branding.md)).
 
 **Prepared:** December 2026, on branch `dev/initial-setup`.
 
@@ -24,7 +24,7 @@
 | 5 | Room geometry architecture | [05-room-geometry.md](architecture/05-room-geometry.md) |
 | 6 | 2D and 3D scene architecture | [06-2d-3d-scene-architecture.md](architecture/06-2d-3d-scene-architecture.md) |
 | 7 | Rendering strategy | [07-rendering-strategy.md](architecture/07-rendering-strategy.md) |
-| 8 | Product catalogue architecture | [08-product-catalogue.md](architecture/08-product-catalogue.md) |
+| 8 | Product catalogue, retailer connectors, matching and price optimisation | [08-product-catalogue.md](architecture/08-product-catalogue.md) |
 | 9 | Smart systems architecture | [09-smart-systems.md](architecture/09-smart-systems.md) |
 | 10 | Quotation, export and printing architecture | [10-quotation-export-printing.md](architecture/10-quotation-export-printing.md) |
 | 11 | Development roadmap | [11-roadmap.md](architecture/11-roadmap.md) |
@@ -45,14 +45,16 @@
 | [0007](adr/0007-storage-sqlite.md) | Storage: SQLite; one file per project |
 | [0008](adr/0008-documents-typst-and-drawing-ir.md) | Documents: Drawing IR + Typst-based document generation |
 | [0009](adr/0009-native-windows-printing.md) | Printing: native Windows print path via PDFium |
-| [0010](adr/0010-retailer-adapter-model.md) | Retailer data: independent adapters, no scraping as a foundation |
+| [0010](adr/0010-retailer-adapter-model.md) | *(Superseded by 0013/0014)* Retailer adapters via permitted feeds |
 | [0011](adr/0011-dependency-licensing-policy.md) | Licensing policy: permissive licences only in shipped binaries |
-| [0012](adr/0012-configurable-business-branding.md) | Branding and business details are configuration |
+| [0012](adr/0012-configurable-business-branding.md) | Branding and business details are configuration; product name and placeholder palette |
+| [0013](adr/0013-retailer-data-without-approval.md) | Retailer data without retailer approval: Retailer Browser, Page Capture, imports |
+| [0014](adr/0014-matching-substitution-optimisation.md) | Matching, compatibility, substitution and price optimisation as separate deterministic systems |
 
 ## Research notes
 
 - [Development environment assessment](research/environment-assessment.md)
 - [Rendering approaches compared](research/rendering-options.md)
-- [Retailer data access](research/retailer-data-access.md)
+- [Retailer data without retailer approval](research/retailer-data-access.md)
 - [Windows printing](research/windows-printing.md)
-- [Open questions and items needing further investigation](research/open-questions.md)
+- [Decisions, open questions and verification items](research/open-questions.md)

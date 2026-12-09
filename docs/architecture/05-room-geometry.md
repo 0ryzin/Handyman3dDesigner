@@ -104,7 +104,7 @@ It solves for the most consistent geometry (least-squares adjustment), reports t
 
 | Stage | Milestone | Scope |
 |---|---|---|
-| G1 | M2 | Straight walls of any angle, thickness and alignment; joins; room detection; flat ceilings; areas |
-| G2 | M3 | Openings with frames and reveals; chimney breasts, alcoves, boxing; semantic surfaces |
-| G3 | M5–M6 | Sloped ceiling planes; varying wall heights; floor level changes |
-| G4 | M9+ | Curved walls; bay windows; multiple storeys |
+| G1 | M1 (core) – M2 (complete) | Straight walls of any angle, thickness and alignment; joins; room detection; flat ceilings; areas |
+| G2 | M2 | Openings with frames and reveals; chimney breasts, alcoves, boxing; semantic surfaces |
+| G3 | M10 | Sloped ceiling planes; varying wall heights; floor level changes |
+| G4 | M10+ | Curved walls; bay windows; multiple storeys |

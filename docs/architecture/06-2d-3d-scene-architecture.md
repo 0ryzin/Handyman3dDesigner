@@ -91,10 +91,10 @@ Design Mode shows real product colours, textures and finishes, with lighting and
 
 | Technique | Purpose |
 |---|---|
-| Product LODs (LOD0 detailed, LOD1 medium, LOD2 box-with-texture) | Distant or small items cost less; the minimum laptop uses LOD1 by default |
+| Product LODs (LOD0 detailed, LOD1 medium, LOD2 box-with-texture) | Distant or small items cost less; Standard-Lite uses LOD1 for distant products |
 | Instancing | Repeated items (handles, downlights, tiles) drawn in one call |
 | KTX2 / Basis Universal textures | Textures stay compressed in GPU memory (often 4–8× less video memory than PNG/JPG) |
-| Texture resolution caps per quality tier | 1K on Low, 2K on Standard, 4K on High (Final Render always uses full resolution) |
+| Texture resolution caps per quality tier | 2K on Standard-Lite, 4K on High and High+ (Final Render always uses full resolution) |
 | Tile surfaces as tiled textures + normal maps | Not one mesh per tile in Design Mode. The Cycles render can use real tile geometry where it matters |
 | Resource reference counting | Meshes and textures disposed when no instance uses them (three.js does not do this automatically) |
 | Frustum culling + room-based visibility | Only render the room you are in plus what is visible through openings |

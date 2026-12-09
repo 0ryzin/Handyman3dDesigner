@@ -40,7 +40,7 @@ flowchart LR
 - A modern typesetting engine, usable as an embedded Rust library (no external process or install), Apache 2.0 licensed.
 - Produces high-quality typography, tables that break across pages, headers and footers, and page numbering: everything quotations and presentations need.
 - Templates are text files: easy to version, diff, test and rebrand. A business-brand "theme" (fonts, colours, logo position) is a set of variables.
-- Fast enough for live preview of most documents (to be measured in the Milestone 1 spike).
+- Fast enough for live preview of most documents (to be measured in Milestone 1).
 
 **Alternatives considered:**
 
@@ -64,11 +64,12 @@ Re-printing an issued quote produces the identical document, even after prices o
 | Element | Detail |
 |---|---|
 | Numbering | Gap-free series with prefix (for example `Q-2026-0042`), revisions (`Rev B`) |
-| Header | Business branding (logo, colours, details, VAT number if registered); customer and site address; project title; date; validity (default from business profile, for example 30 days) |
-| Sections | Products; Materials & accessories; Labour & installation; Delivery; Optional extras (not in total); Exclusions |
-| Lines | Description, supplier and code, image (optional per line or section), quantity, unit, unit price, line total, VAT rate |
+| Header | Business branding (logo, colours, details, VAT number if VAT is on); customer and site address; project title; date; validity (default from business profile, for example 30 days). All business fields are optional; empty fields are simply omitted, so quotes work before the profile is complete |
+| Sections | Products; Materials & accessories; Labour; Installation; Delivery; Other charges; Optional extras (not in total); Exclusions |
+| Lines | Description, retailer and code, image (optional per line or section; only assets with export rights, such as our rendered thumbnails or the business's own photos, never retailer photos), quantity, unit, unit price, line total, VAT rate |
 | Totals | Subtotal per section, discount, net total, VAT breakdown by rate, grand total |
-| VAT | Supports VAT-registered and non-registered businesses; per-line VAT rates; ex-VAT or inc-VAT price display. Defaults are configurable and VAT treatment is the business's responsibility to confirm |
+| VAT | **Configurable in Settings, never hard-coded and never blocking.** VAT on/off; default rate (configurable, UK standard rate pre-filled when switched on); per-line rate override (for example zero-rated or reduced-rate items); prices entered ex- or inc-VAT; quote shows a VAT breakdown by rate when on and no VAT lines when off. The business confirms its own VAT treatment |
+| Cost separation | Kept separate in the data model and on the quote: **product and supplier costs** (what the business pays, with retailer and price status, internal only), **customer prices** (after markup rules), **materials and accessories**, **labour**, **installation**, **delivery**, and **other charges** (waste removal, parking, and so on). Internal costs and margins are never printed on customer documents |
 | Terms | Business's terms (Markdown in profile), deposit and payment schedule, acceptance signature block |
 | Status | Draft → Issued → Accepted / Declined / Expired; issued quotes are locked (new revision to change) |
 | Output | PDF (primary); CSV/XLSX of lines (for accounts) |
@@ -139,9 +140,8 @@ Every section and the full package can be saved as PDF (standard and PDF/A for a
 
 | Milestone | Printing and export capability |
 |---|---|
-| M1 (spike) | Prove PDFium → real printer at true scale, Typst PDF, print preview |
-| M2 | Print and PDF the floor plan at scale with a title block |
-| M3 | Elevations |
+| M1 | Print centre v0: printer selection, preview, copies, page ranges, A4/A3, orientation, colour/mono; scaled floor plan printed and exported to PDF; true scale verified on a real printer |
+| M2 | Full plan and elevation drawing sheets with title blocks |
 | M5 | Full Export Centre v1: drawings + quotation, print centre with all listed options |
-| M6 | Presentations with renders |
-| M7 | Cutting and materials documents |
+| M8 | Presentations with renders |
+| M9 | Cutting and materials documents |

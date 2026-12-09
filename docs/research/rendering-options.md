@@ -15,7 +15,7 @@
 | Ecosystem size | Largest web 3D library | Large, Microsoft-backed | Small for this use |
 | Integration cost in Tauri | Low | Low | High (window compositing, input, DPI) |
 
-**Finding:** three.js and Babylon.js are both credible. three.js wins on the path-tracer companion and BVH tooling. Babylon.js's IBL shadows and GI features are attractive and worth revisiting if Design Mode realism on three.js disappoints in the Milestone 1 spike.
+**Finding:** three.js and Babylon.js are both credible. three.js wins on the path-tracer companion and BVH tooling. Babylon.js's IBL shadows and GI features are attractive and worth revisiting if Design Mode realism on three.js disappoints in Milestone 1.
 
 **WebGPU status:**
 
@@ -26,7 +26,7 @@
 
 Hence WebGL 2 first.
 
-**Older note:** a 2023 Tauri issue says WebGPU in WebView2 then required non-stable channels or flags. WebView2 is the Edge engine, so WebGPU should now be available in the stable runtime. **This must be verified in the M1 spike**; we do not rely on WebGPU until then.
+**Older note:** a 2023 Tauri issue says WebGPU in WebView2 then required non-stable channels or flags. WebView2 is the Edge engine, so WebGPU should now be available in the stable runtime. **This must be verified in Milestone 1**; we do not rely on WebGPU until then.
 
 ## 2. Photorealistic candidates (Render Mode)
 

@@ -1,6 +1,6 @@
 # ADR-0010: Retailers are independent adapter modules behind our own catalogue; no scraping as a foundation
 
-- **Status:** Proposed
+- **Status:** Superseded by [ADR-0013](0013-retailer-data-without-approval.md) and [ADR-0014](0014-matching-substitution-optimisation.md) on 2026-12-09. The owner does not want development to depend on affiliate programmes or retailer contact, and requires in-app multi-retailer browsing, matching and optimisation as core features. Kept for history.
 - **Date:** 2026-12-09
 
 ## Decision

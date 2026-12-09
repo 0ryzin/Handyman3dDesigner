@@ -40,7 +40,7 @@ Handyman3dDesigner/
 │  ├─ smart-cut/
 │  ├─ smart-fit/
 │  ├─ smart-layout/
-│  ├─ smart-match/
+│  ├─ smart-match/            # cross-retailer matching + accuracy harness
 │  ├─ smart-quote/
 │  ├─ smart-stock/
 │  ├─ smart-lighting/
@@ -52,9 +52,9 @@ Handyman3dDesigner/
 │  ├─ docgen/                 # Typst integration, PDF/DXF/SVG writers, templates
 │  ├─ print-win/              # Windows printing, PDFium bridge
 │  ├─ render-bridge/          # client for the render worker
-│  ├─ retailer-api/           # adapter trait + shared types
-│  ├─ retailer-manual/        # manual entry + CSV/XLSX import
-│  ├─ retailer-bq/            # B&Q adapter (only once legitimate access exists)
+│  ├─ retailer-connectors/    # connector trait, Page Capture, CSV/XLSX import, profile engine
+│  │  └─ profiles/            # bq.toml, wickes.toml, ikea.toml, howdens.toml (+ capture fixtures)
+│  ├─ smart-save/             # whole-project price optimisation (HiGHS)
 │  └─ secrets/                # Windows Credential Manager wrapper
 ├─ render-worker/             # Cycles-based worker (C++ shim + Rust host), own CMake build
 ├─ assets/                    # LFS: starter material library, HDRIs, generic models
@@ -70,7 +70,7 @@ Handyman3dDesigner/
    └─ milestones/             # milestone reports: what was built AND tested
 ```
 
-Each Smart system, retailer and infrastructure concern is its own crate, so it can be developed, tested and versioned without touching the others. That meets the requirement for independent systems.
+Each Smart system and infrastructure concern is its own crate, and each retailer is a profile (plus optional small adapter crate), so it can be developed, tested and versioned without touching the others. That meets the requirement for independent systems.
 
 ## 2. Branching strategy
 
@@ -125,7 +125,7 @@ Asset licensing: we only use assets we are allowed to redistribute. Poly Haven a
 
 - Never commit credentials or API keys. Add a `gitleaks` scan to CI and a pre-commit hook.
 - Use GitHub Actions encrypted secrets for code-signing and updater-signing keys.
-- Store end-user retailer credentials in Windows Credential Manager (crate `keyring`), never in project files or `app.db`.
+- Never store retailer website passwords. Logins happen inside the Retailer Browser's own WebView2 profile, as in any browser. Any other end-user secrets go in Windows Credential Manager (crate `keyring`).
 - Keep `.env*`, `*.pfx`, `*.key` and `tauri-updater*.key` in `.gitignore` from the first commit.
 
 ## 6. Testing strategy
@@ -137,7 +137,8 @@ Asset licensing: we only use assets we are allowed to redistribute. Poly Haven a
 | Snapshot | `insta` | Drawing IR output, quote totals, Typst document sources |
 | Golden image | Custom harness (PDFium raster + perceptual diff) | PDFs, technical drawings, Design Mode screenshots, render crops (render crops with tolerance) |
 | Scale accuracy | Automated: measure known-length lines in generated PDFs; manual: print a calibration sheet and measure with a rule | Drawings print at true scale |
-| Integration | Rust integration tests | Storage migrations, project open/save/recover, adapters against recorded fixtures (no live retailer calls in CI) |
+| Integration | Rust integration tests | Storage migrations, project open/save/recover, retailer capture profiles against saved page fixtures (no live retailer requests in CI) |
+| Matching accuracy | Ground-truth pairs harness | Precision and recall per category and confidence level; a drop fails CI |
 | UI end-to-end | Playwright (Chromium/Edge engine) | Core user journeys: create room → place units → quote → export PDF |
 | Performance | Criterion benchmarks; scripted viewport FPS capture on reference scenes | Regressions on geometry rebuild, SmartCut, frame time on the "minimum laptop" scene |
 | Hardware matrix (manual, per milestone) | Your desktop (RTX-class), an Intel integrated-graphics laptop, an AMD integrated-graphics laptop if available, and at least one real printer plus Microsoft Print to PDF | Things CI cannot cover |

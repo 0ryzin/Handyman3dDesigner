@@ -1,75 +1,88 @@
 # 00 · Executive Summary
 
+> **Revision 2 (2026-12-09).** Includes the owner's clarifications:
+>
+> - name: Handyman 3D Designer; development hardware; placeholder palette;
+> - retailer data without retailer approval;
+> - in-app multi-retailer browsing, matching, substitution and price optimisation as **core** features;
+> - configurable VAT and business details;
+> - the Milestone 1 definition.
+
 ## What we are building
 
-A Windows desktop application for designing kitchens, bathrooms and other interior rooms. It must:
+**Handyman 3D Designer** is a Windows desktop application for designing kitchens, bathrooms and other interior rooms. Its first user is the family handyman business. It must:
 
 - produce accurate technical drawings and realistic 3D visuals;
 - produce customer quotations, presentations and cutting lists;
 - print directly from the application;
 - work offline;
-- carry the family business's branding.
+- let the user browse real products from B&Q, Howdens, IKEA and Wickes inside the application, place them in the room, and find equivalent products that are cheaper elsewhere.
 
-One design engine serves every room type. A room is walls, openings, surfaces and placed products. A "kitchen" is simply a room that contains kitchen products and uses kitchen rules.
+One design engine serves every room type. A room is walls, openings, surfaces and placed products; room types are content and rules, not separate programs.
 
-The first user is the family's handyman business. The design must not block other businesses later.
+## The architecture in brief
 
-## The recommendation in one paragraph
+| Layer | Choice |
+|---|---|
+| Desktop shell | **Tauri 2** on Microsoft WebView2 |
+| Core | **Rust** crates: design document, geometry, Smart systems, catalogue, matching, pricing, documents, printing |
+| UI | **React + TypeScript** |
+| Design Mode | **three.js**: physically based materials, HDRI lighting, soft shadows, ambient occlusion; quality tiers from office laptops to RTX GPUs |
+| Render Mode | The **same scene description** feeds an in-app Quick Render path tracer and a **Cycles** (Apache 2.0) Final Render worker (OptiX on RTX, CPU fallback). Cycles is subject to Milestone 1 testing |
+| Drawings and documents | One vector **Drawing IR** for screen, PDF, DXF and print; **Typst** for paginated documents |
+| Printing | **Native Windows printing** via PDFium and Win32: printer choice, preview, copies, page ranges, paper size, orientation, colour or mono, true scale |
+| Storage | **SQLite**: app database, catalogue database, one file per project |
+| Catalogue and retailers | **Our own catalogue.** Retailers feed it through the **Retailer Browser** (live retailer websites inside the app) with one-click **Page Capture** of product facts, plus spreadsheet import and manual entry. No affiliate, trade or API dependency |
+| Matching and savings | **SmartMatch** (Exact / Compatible / Similar, with explanations) → in-situ **compatibility check** → undoable **substitution** → **SmartSave** whole-basket optimisation (HiGHS) including delivery, collection, minimum orders and availability |
 
-Build a **Tauri 2** desktop application:
+## Retailer data, honestly
 
-- a **Rust** core holds the design document, the geometry and every "Smart" engineering system;
-- a **React + TypeScript** user interface runs in Microsoft's WebView2.
+- **What is possible without retailer cooperation:**
+  - browse retailers' live websites inside the app;
+  - capture the facts of a product the user is viewing (name, code/EAN, dimensions, specs, price, availability, URL) with one click and a confirmation form;
+  - re-check prices whenever the page is viewed again, or by a guided, visible step-through of a quote's products;
+  - import spreadsheets;
+  - enter products manually.
+- **What we deliberately do not do:**
+  - bulk crawling;
+  - copying retailer photos, descriptions or 3D models;
+  - CAPTCHA or access-control circumvention;
+  - unattended background fetching (unless you decide otherwise).
 
-Real-time 3D (**Design Mode**) uses **three.js** with physically based materials, image-based lighting, shadows and ambient occlusion. It looks realistic on an ordinary office laptop.
+  B&Q's website terms limit use of its material to personal use and prohibit copying, so we store facts only and keep URLs private.
+- **Howdens is trade-only:** its prices exist in the app only if the business enters, imports or captures its own account prices. Otherwise Howdens alternatives show "price unknown".
+- **Savings are estimates:** labelled with price dates and status, and computed for the whole basket rather than per item.
 
-Photorealistic output (**Render Mode**) has two engines, both fed from the same scene description as Design Mode:
+## What Milestone 1 will actually produce
 
-- an in-app progressive path tracer for quick, interactive renders;
-- Blender's **Cycles** engine (Apache 2.0 licence) running as a background render worker for final-quality, high-resolution images. Cycles is GPU-accelerated on NVIDIA/AMD/Intel and falls back to the CPU on laptops.
+An installable Handyman 3D Designer build (placeholder branding) in which you can:
 
-Every technical drawing comes from one vector **Drawing IR**. The screen, PDF, DXF and the printer all draw from it, so what you see is what prints. Paginated customer documents are generated with the embedded **Typst** typesetting engine.
+1. draw a room in 2D with exact measurements;
+2. see it immediately in 3D with real materials, lighting and shadows;
+3. place a few parametric base units and a worktop;
+4. render the **same scene** with Quick Render and Cycles (OptiX on your RTX 4060);
+5. **print the floor plan to scale** from an in-app print centre, or save it as PDF.
 
-Printing is **native Windows printing**. An in-app print centre handles printer selection, preview, copies, page ranges, paper size, orientation and colour. Jobs are sent through PDFium to the Windows printer device context, at true scale for drawings.
+Performance, latency, render times, material parity and print scale are measured on your PC and an office laptop, and reported. Estimate: **10–14 weeks**.
 
-Data lives in **SQLite**: one application database plus one self-contained file per project.
+## Timescale
 
-Retailers plug in as **independent adapter modules** behind the application's own catalogue. Manual entry and CSV import are first-class, and no adapter depends on scraping.
+At about 30 focused hours a week:
 
-## Why this combination
+- **Milestone 1 (architecture proven):** about 2.5–3.5 months.
+- **First real-job kitchen version (end of M5):** about 10.5–14.5 months. This covers design, B&Q products captured in-app, drawings, a branded quote with configurable VAT, and printing.
+- **v1.0:** all listed room types, cross-retailer matching and price optimisation, SmartCut and production rendering; about 21–29 months.
 
-- **One language for the hard parts.** Geometry, cutting optimisation, quotations, document generation and printing all live in Rust. That code is fast, memory-safe, testable without a UI, and reused by background workers. The UI stays thin.
-- **Realism without a game engine.** three.js gives physically based, textured, lit and shadowed Design Mode on integrated graphics. Cycles gives production-grade renders and is proven inside commercial software: Rhino's own "Rhino Render" is built on Cycles. Both engines read the same scene description, so switching to Render Mode never means rebuilding the design.
-- **Printing done properly.** Browser printing is not enough, as you said. We generate our own PDFs and drive the Windows print system ourselves, so drawings print at a guaranteed scale.
-- **Low minimum hardware.** Quality tiers scale Design Mode down to integrated GPUs while it still looks realistic. Final renders run on the CPU when there is no capable GPU (slower, can be queued).
-- **Long-term maintainability.** Every core dependency is permissively licensed (MIT, Apache 2.0, BSD, Boost) and actively maintained. The architecture also isolates each external dependency behind our own interfaces: WebView2, three.js, Cycles, Typst and PDFium can each be replaced without rewriting the application.
+## What is hard
 
-## What is hard, said plainly
+Unrestricted room geometry, render quality and parity, Windows printing accuracy, SmartCut, retailer page changes, and match accuracy. Each has a mitigation and a milestone in [12-risks.md](12-risks.md).
 
-| Area | Why it is hard | Mitigation |
-|---|---|---|
-| Unrestricted room geometry | Non-square rooms, angled walls, chimney breasts, bay windows, sloped ceilings and exact wall joins are a real CAD problem | Dedicated geometry crate built on a wall graph; robust 2D booleans (Clipper2) and 3D booleans (Manifold); property-based tests; delivered in stages |
-| Photorealistic rendering | Building and shipping Cycles on Windows, keeping materials consistent across two renderers, GPU driver variety | Technical spike in Milestone 1 before committing; one material model mapped to both renderers; golden-image tests |
-| SmartCut | Real panel cutting is an NP-hard optimisation with saw-kerf, grain, trims, guillotine constraints and offcut stock | Its own crate and benchmark suite; proven heuristics first, improved over time; never blocks the UI |
-| Retailer data | No retailer offers an open product API. Data access depends on agreements | Manual and CSV catalogue first; adapters added as legitimate access is obtained (see research note) |
-| Windows printing | Printer drivers vary; scale accuracy matters; Windows is moving to IPP class drivers | Own PDF pipeline; PDFium to printer device context; scale-verification page; testing on real and virtual printers |
+## Decisions still needed
 
-## Realistic timescale
+See [open questions](../research/open-questions.md):
 
-The full scope is a multi-year programme. The [roadmap](11-roadmap.md) estimates:
+- approve this revision, including the Milestone 1 scope;
+- by Milestone 4: accept the fact-capture policy for retailer pages; decide on background price refresh (recommended: no);
+- by Milestone 5: decide whether customer documents may include clickable retailer links (recommended: off).
 
-- **about 9–13 months** to the first version usable for a real kitchen job (design → drawings → branded quote → print), at the end of Milestone 5;
-- **about 17–25 months** to v1.0 covering kitchens, bathrooms and the other listed rooms.
-
-Both assume one developer directing Claude Code for about 30 focused hours a week. At half that pace, roughly double them.
-
-Every milestone ends in something you can install, use and test. Printing and PDF export arrive early (Milestone 2 prints a scaled floor plan), not at the end.
-
-## Decisions needed from you
-
-See [open questions](../research/open-questions.md). The most important are:
-
-1. Approve the stack (Tauri 2 + Rust + React + three.js + Cycles) or ask for changes.
-2. Confirm whether the business is VAT-registered. This decides the quotation defaults; the app will support both cases.
-3. Confirm the working name and supply logo and brand assets when ready. Placeholders are used until then.
-4. Choose whether to apply to the B&Q affiliate programme (via impact.com) to test what catalogue data it actually provides. Nobody can confirm the data's contents or usage terms until an account is approved.
+VAT values, business details, the logo and any retailer accounts are **settings to fill in later**, not blockers.

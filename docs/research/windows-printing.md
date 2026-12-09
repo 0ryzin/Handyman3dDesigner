@@ -22,7 +22,7 @@
 - **Common dialogs:** `PrintDlgEx` shows the standard Print property sheet and returns a DEVMODE and DC. To get correct copies and collate values, set `PD_RETURNDC` and `PD_USEDEVMODECOPIESANDCOLLATE`. We use our own dialog and keep `PrintDlgEx` as a fallback.
 - **Settings:** `DocumentProperties` must be used to size and fill a DEVMODE correctly, because of the driver-private section, before changing orientation, duplex and so on.
 - **Spooler calls:** `StartDocPrinter` and related calls can be slow, so they must not run on the UI thread. Windows notes that a spooled page above roughly 350 MB can fail silently. We downsample large raster content to device resolution.
-- **Rendering:** PDFium is Chromium's PDF engine, BSD-style licensed. The Rust bindings (`pdfium-render`) bind to a bundled PDFium library at runtime. Pre-built binaries are available (bblanchon/pdfium-binaries). Rendering to a Windows device context uses PDFium's Win32 rendering path, which must be confirmed in the M1 spike, along with the vector-versus-raster output quality on real drivers.
+- **Rendering:** PDFium is Chromium's PDF engine, BSD-style licensed. The Rust bindings (`pdfium-render`) bind to a bundled PDFium library at runtime. Pre-built binaries are available (bblanchon/pdfium-binaries). Rendering to a Windows device context uses PDFium's Win32 rendering path, which must be confirmed in Milestone 1, along with the vector-versus-raster output quality on real drivers.
 
 ## Windows print platform changes (important for longevity)
 

@@ -1,5 +1,7 @@
 # 01 · Recommended Technology Stack
 
+> **Status:** approved in principle by the owner (2026-12-09), with Cycles subject to Milestone 1 testing. Each choice remains open to revision if Milestone 1 measurements show a problem.
+
 Each choice below says **why** it was chosen, what it was compared with, its costs, and what it means for long-term maintenance. The full reasoning for the major choices is in the linked ADRs.
 
 ## Summary table
@@ -20,7 +22,10 @@ Each choice below says **why** it was chosen, what it was compared with, its cos
 | DXF export | **dxf** crate (MIT) | acadrust (MPL 2.0); own writer | [10](10-quotation-export-printing.md) |
 | Windows printing | Win32 printing (EnumPrinters, DeviceCapabilities, DEVMODE, printer DC) via the **windows** crate; **PDFium** (BSD-style) renders our PDF pages to the printer and to preview bitmaps | WebView2 PrintAsync; browser `window.print()`; shelling out to a PDF reader | [0009](../adr/0009-native-windows-printing.md) |
 | Installer and updates | Tauri bundler, **NSIS** per-user installer; Tauri updater with signed update manifests; Authenticode code signing | MSI (WiX); MSIX/Store | [03](03-repository-and-development.md) |
-| Secrets (retailer API keys) | Windows Credential Manager via the `keyring` crate; never in the repo or project files | Encrypted config file | [03](03-repository-and-development.md) |
+| Retailer data acquisition | **Retailer Browser** (isolated WebView2 showing live retailer sites) + **Page Capture** of schema.org JSON-LD/spec tables via the native WebView2 script API; retailer **profiles** (TOML); CSV/XLSX import (`calamine` for XLSX) | Crawlers/scrapers; undocumented retailer APIs; affiliate feeds (optional future source only) | [0013](../adr/0013-retailer-data-without-approval.md) |
+| Product matching | Deterministic rule engine over interface specifications and a finish taxonomy (CIELAB colour distance) | Learned similarity model; image similarity on retailer photos | [0014](../adr/0014-matching-substitution-optimisation.md) |
+| Price optimisation | Mixed-integer optimisation with **HiGHS** (MIT) via `good_lp` | Greedy per-line cheapest; commercial solvers | [0014](../adr/0014-matching-substitution-optimisation.md) |
+| Secrets | Windows Credential Manager via the `keyring` crate for any app secrets. Retailer website logins stay inside the Retailer Browser's WebView2 profile; the app never stores retailer passwords | Encrypted config file | [03](03-repository-and-development.md) |
 | Testing | cargo test + proptest (property tests) + insta (snapshots); Vitest; Playwright for UI flows; golden-image tests for drawings, PDFs and renders | – | [03](03-repository-and-development.md) |
 
 ## Why Tauri rather than Electron
