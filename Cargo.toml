@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/h3d-units",
+    "crates/h3d-room-model",
+    "crates/h3d-room-solver",
+    "crates/h3d-room-authoring",
+    "crates/h3d-openings",
+    "crates/h3d-geometry",
+    "crates/h3d-scene",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+license = "LicenseRef-Proprietary"
+authors = ["Handyman 3D Designer contributors"]
+publish = false
+
+[workspace.dependencies]
+h3d-units = { path = "crates/h3d-units" }
+h3d-room-model = { path = "crates/h3d-room-model" }
+h3d-room-solver = { path = "crates/h3d-room-solver" }
+h3d-room-authoring = { path = "crates/h3d-room-authoring" }
+h3d-openings = { path = "crates/h3d-openings" }
+h3d-geometry = { path = "crates/h3d-geometry" }
+h3d-scene = { path = "crates/h3d-scene" }
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+
+[profile.test]
+opt-level = 1

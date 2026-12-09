@@ -1,0 +1,39 @@
+# Rust
+/target/
+**/*.rs.bk
+
+# Node / UI
+node_modules/
+dist/
+.vite/
+coverage/
+playwright-report/
+test-results/
+
+# Tauri
+apps/desktop/src-tauri/target/
+apps/desktop/src-tauri/gen/
+
+# Downloaded assets (fetched by tools/fetch-assets; licences recorded in ASSETS.md)
+/assets/downloaded/
+
+# Secrets - never commit
+.env
+.env.*
+*.pfx
+*.p12
+*.key
+*.pem
+tauri-updater*.key
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# User data - never commit customer projects
+*.h3dproj
+*.h3dproj-wal
+*.h3dproj-shm
