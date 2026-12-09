@@ -19,9 +19,9 @@ If each creation method produced its own kind of room, every later system would 
 | Aspect | Rule |
 |---|---|
 | Canonical unit | **Millimetres.** Every length in the model, file format and API is a millimetre value |
-| Storage | Fixed-point millimetres with three decimal places (internally an integer count of 0.001 mm). Typed values such as "2.45 m" are stored *exactly* (2450.000 mm). Long chains of angled walls don't accumulate floating-point drift |
+| Storage | Fixed-point millimetres with three decimal places (internally an integer count of 0.001 mm). Typed values such as "2.45 m" are stored *exactly* (2450.000 mm). Long chains of angled walls don't accumulate floating-point drift. **This is storage exactness, not a claim of measuring accuracy** (see §3.4) |
 | Computation | Double-precision floating point, with tolerances defined in one place (0.01 mm for coincidence, 0.001° for parallelism) |
-| Input and display | Millimetres, centimetres or metres, chosen per user, with any input accepting explicit units ("245cm", "2.45 m", "2450"). Display rounding is cosmetic and never feeds back into stored values. Feet and inches can be added later without model changes |
+| Input and display | **Millimetres, centimetres or metres** (the three supported units), chosen per user. Any input accepts explicit units ("245cm", "2.45 m", "2450"); a bare number uses the user's chosen unit. Display defaults to practical precision (whole mm / 0.1 cm / 0.001 m) and never feeds back into stored values |
 | Angles | Stored as exact directions where possible; degrees with 0.001° precision where entered |
 | Truth source | All geometry is computed from entered measurements. **Nothing is derived from screen positions** except while dragging, and even then the committed value is snapped and shown as an editable number |
 
@@ -80,15 +80,40 @@ classDiagram
 - **Openings** (doors, windows, archways, pass-throughs, sliding, bi-fold and double doors, roof windows) are *hosted* by a wall or ceiling plane. Their position is a **measured reference** ("750 mm from the left corner"), not a free coordinate. Full design: [15](15-openings-and-architectural-features.md).
 - **Features** (chimney breasts, fireplaces, alcoves, recesses, columns, bulkheads, boxing-in, steps) are parametric solids that add or remove space and create new wall surfaces.
 
-### 3.4 Dimension constraints: remembering what the user measured
+### 3.4 Measurements: driving, derived and reference dimensions
 
-Every number the user enters becomes a **constraint**, for example "wall 3 length = 2450 mm", "angle at corner B = 135°" or "window W1 left edge = 600 mm from corner A". This is how the model stays faithful to real measurements when it is edited later.
+Every dimension in the model has exactly one **role**:
 
-- A built-in **room solver** (a small 2D geometric constraint solver, shared with SmartMeasure) computes node positions that satisfy all constraints:
-  - least-squares adjustment, so redundant measurements such as diagonals are reconciled and their disagreement reported;
-  - detection of **over-constrained** cases (measurements that contradict each other), with a plain-English explanation of which values conflict;
-  - detection of **under-constrained** cases (shape not fully determined), with a prompt for the missing measurement.
-- Constraints have a **source** (typed by user, from template, from survey, derived) and a **priority**. When the user changes a length, the solver keeps the other measured values and moves the least-constrained points.
+| Role | Meaning | Examples | Edited by the user? |
+|---|---|---|---|
+| **Driving** | A measurement that **defines** the geometry. The solver must satisfy it exactly | Wall lengths typed in Basic Shapes; corner angles in the Guided Builder; ceiling height; a window's distance from a corner | Yes. Changing it changes the room |
+| **Derived** | A value **calculated** from the geometry, never stored as truth | The fourth wall of a rectangle; the length of a chamfer's hypotenuse; floor area; perimeter; net wall area; the derived edge of an L-shape | No (shown greyed). The user can *promote* it to driving, which then demotes another driving value or creates a conflict to resolve |
+| **Reference** | A measurement taken on site to **check** the room, not to define it | A diagonal; a second measurement of the same wall; a running measurement to a window | Yes. It never moves geometry; it is compared with the derived value |
+
+**How the solver uses them:**
+
+1. **Solve from driving dimensions only.** For each room it checks whether the driving set is:
+   - **well-defined:** exactly one shape;
+   - **under-defined:** "the shape isn't fixed yet; enter the angle at corner C or a diagonal";
+   - **over-defined:** more values than needed. Extra driving values are checked for consistency; consistent ones are accepted and inconsistent ones are reported as conflicts.
+2. **Compare every reference measurement** with the solved geometry. The difference is judged against a **practical measurement tolerance**:
+   - default ±3 mm for lengths up to 5 m, ±5 mm above that, and ±0.5° for angles;
+   - adjustable per measurement method (tape, laser).
+3. **Report in plain English:**
+   - *within tolerance:* "Diagonal checks out (measured 4,327 mm, room gives 4,325 mm)";
+   - *outside tolerance:* a **conflict**, explained with the likely causes, ranked by how well each single correction would resolve every disagreement. For example: "The diagonal is 38 mm longer than walls A and B allow if the corner is square. Either corner A–B is about 1° out of square, or wall A or B was measured about 38 mm short. Re-measure wall A, or tick 'corner not square' to let the diagonal set the angle."
+4. **No silent fixes.** The user chooses one:
+   - correct a value;
+   - change a measurement's role (for example, let the diagonal drive the corner angle);
+   - accept the discrepancy (it is recorded in the project and shown on drawings if wanted).
+
+**Practical precision, honestly presented:**
+
+- **Units are millimetres, centimetres and metres only.** Input accepts any of the three; display uses the user's choice.
+- **Display precision** defaults to **whole millimetres** (or 0.1 cm, or 0.001 m), the practical resolution of a tape or laser measure. Finer display is not offered for room dimensions.
+- **Internal storage** uses three decimal places of a millimetre purely so that typed values are stored exactly and calculations don't drift. **It is not a claim of accuracy.**
+- Derived values are **rounded for display** with "≈" when they are not whole millimetres (for example a chamfer hypotenuse "≈ 566 mm").
+- Each measurement carries an **expected accuracy** (default from its method). Drawings can show tolerances, and checks use tolerances, never raw floating-point equality.
 
 ### 3.5 Template provenance (optional)
 

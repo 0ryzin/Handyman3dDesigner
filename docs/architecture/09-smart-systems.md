@@ -45,7 +45,7 @@ flowchart LR
 | | |
 |---|---|
 | **Purpose** | Turn site measurements into accurate room geometry, and report the room's real-world deviations |
-| **Inputs** | Wall lengths, diagonals, angles, heights at points, running measurements to openings and features, optional laser-measure CSV. SmartMeasure is the measurement side of the **room solver** shared by all five room-creation methods ([05 §3.4](05-room-geometry.md#34-dimension-constraints-remembering-what-the-user-measured)) |
+| **Inputs** | Wall lengths, diagonals, angles, heights at points, running measurements to openings and features, optional laser-measure CSV. SmartMeasure is the measurement side of the **room solver** shared by all five room-creation methods ([05 §3.4](05-room-geometry.md#34-measurements-driving-derived-and-reference-dimensions)) |
 | **Data structures** | `Survey { stations, measurements: Vec<Measurement{kind, from, to, value, tolerance}> }`; result `RoomSolution { node_positions, residuals, out_of_square_mm, plumb/level deviations }` |
 | **Algorithm** | Non-linear least squares (Gauss–Newton / Levenberg–Marquardt) over node positions; outlier detection on residuals; redundancy check ("add a diagonal to fix this room") |
 | **Outputs** | Wall graph for the geometry crate; deviation report ("wall B is 9 mm out of plumb over 2.4 m"), which feeds SmartFit (scribing allowances) and documents |

@@ -1,6 +1,6 @@
 # 08 · Product Catalogue, Retailer Connectors, Matching and Price Optimisation
 
-> **Revision 3 (2026-12-09).** Revision 2 introduced the multi-retailer system. Revision 3 applies the **retailer-by-retailer terms findings**: assisted *manual* entry is the default, own records come first, and automatic capture is a per-retailer policy that is off by default. The retailer and matching requirements are unchanged. The catalogue is now a **core, multi-retailer, in-application system** with product matching, seamless substitution and whole-project price optimisation. It must not depend on retailer approval, affiliate programmes, trade integrations or private APIs. Evidence: [research/retailer-data-access.md](../research/retailer-data-access.md). Decisions: [ADR-0013](../adr/0013-retailer-data-without-approval.md), [ADR-0014](../adr/0014-matching-substitution-optimisation.md). ADR-0010 is superseded.
+> **Revision 3.1 (2026-12-09).** Owner decision: **automatic retailer capture is disabled for now** (the per-retailer policy stays in the architecture, switched off). The catalogue starts from manual entry, permitted spreadsheet imports and own records; retailer integrations and legal review are not blockers. **Revision 3 (2026-12-09).** Revision 2 introduced the multi-retailer system. Revision 3 applies the **retailer-by-retailer terms findings**: assisted *manual* entry is the default, own records come first, and automatic capture is a per-retailer policy that is off by default. The retailer and matching requirements are unchanged. The catalogue is now a **core, multi-retailer, in-application system** with product matching, seamless substitution and whole-project price optimisation. It must not depend on retailer approval, affiliate programmes, trade integrations or private APIs. Evidence: [research/retailer-data-access.md](../research/retailer-data-access.md). Decisions: [ADR-0013](../adr/0013-retailer-data-without-approval.md), [ADR-0014](../adr/0014-matching-substitution-optimisation.md). ADR-0010 is superseded.
 
 ## 1. What the user experiences
 
@@ -14,6 +14,50 @@
 8. At any time, run **Price Optimisation** over the whole design. It shows the realistic total saving after delivery, collection, minimum orders and availability, as individual recommendations or one complete optimised basket to review and apply.
 
 The rest of this document explains how this works **without** retailer cooperation, and where honest limits apply.
+
+### 1.1 The in-app catalogue experience (required from the beginning)
+
+The user designs from a **proper product catalogue inside the application**. Manual entry, spreadsheet imports, own-record imports and licensed sources only **populate** it, behind the scenes. A product is entered once and reused in every future design, and is never re-entered per room.
+
+```text
+┌ Product Browser ─────────────────────────────────────────────────────────────────────┐
+│ Room: Bathroom ▾   Search: [ basin 600          ]  Sort: [Price ▲ ▾]  View: ▦ ☰       │
+│ Retailers: ☑ B&Q ☑ Howdens ☑ IKEA ☑ Wickes ☑ My products     Price: £[  ]–£[  ]       │
+├───────────────┬──────────────────────────────────────────────────────────────────────┤
+│ Categories    │  [image]        [image]        [image]        [image]                │
+│ ▸ Baths       │  Vanity 600     Vanity 600     Basin 550      Vanity 800             │
+│ ▾ Basins &    │  B&Q · £189     Wickes · £175  IKEA · £95     B&Q · £249             │
+│   vanities    │  W600 D450      W600 D460      W550 D440      W800 D450              │
+│   · Wall-hung │  ✓ verified 3d  ● manual 12d   ✓ verified 1d  ✓ verified 3d          │
+│   · Floor     │  ⇄ 2 alternatives                                                     │
+│ ▸ Taps        │                                                                      │
+├───────────────┴──────────────────────────────────────────────────────────────────────┤
+│ Detail: dimensions · finishes (swatches) · specifications · price comparison table    │
+│ (by retailer, with status and date) · SmartMatch alternatives (Exact / Compatible /   │
+│ Similar, with reasons) · [ Place in room ]  or drag into the 3D view                  │
+└──────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+| Capability | How the architecture supports it |
+|---|---|
+| Attractive browsing (grid and list) | Thumbnails from the asset system: our own renders of each product's 3D model and finish (generated automatically at entry), the business's own photos, or licensed images. Retailer photos are not copied |
+| Categories and subcategories | Our own taxonomy (`category` tree) mapped to room types; the browser opens on the current room's relevant categories |
+| Retailer filters | Offers per retailer; filter by retailer, availability status, price status and freshness |
+| Search | SQLite **FTS5** full-text index over names, brands, codes and attributes, plus structured filters (dimensions within ranges, finish family, colour) |
+| Sorting | Price (normalised effective cost), size, name, recently used, best match to the current slot |
+| Dimensions, finishes, specifications | Variant attributes and interface specifications; finish swatches from the materials library |
+| Price comparisons | Per-variant table of offers across retailers, with price status, date and the effective cost after the business's discounts and VAT basis |
+| SmartMatch alternatives | Equivalence records shown on cards (⇄) and in the detail panel, with level and explanation |
+| Direct placement | Drag from the browser into 3D (or 2D), or press "Place in room"; placement behaviour comes from the category |
+| Fast population | Smart entry forms with category templates; bulk spreadsheet and own-record imports; "duplicate and edit" for families of sizes; finishes and dimensions shared across variants |
+
+**Delivery:**
+
+- **M1d:** Product Browser v0 over the representative products (categories, search, sort, place).
+- **M3:** full catalogue data model and browser (filters, variants, finishes, images).
+- **M4:** retailer offers and price status.
+- **M6:** SmartMatch alternatives in cards and detail.
+- **M7:** basket-level comparison.
 
 ## 2. Six separate but connected systems
 

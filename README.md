@@ -86,7 +86,7 @@ Representative products from kitchens, bathrooms, bedrooms, living rooms and lig
 | 4 | **Custom Room Builder** | Experienced users; unusual geometry | Draw and edit the outline in 2D: add and move points, diagonal walls, angled corners, alcoves, recesses, extensions, conservatory facets, with exact typed dimensions |
 | 5 | **Direct 3D Creation** | Users who think in 3D; editing any room | Draw walls on the 3D floor with typed lengths; move walls and corners, add corners, change heights directly in 3D, with exact values in an inspector |
 
-Measurements are stored in **millimetres** and can be entered and displayed in **mm, cm or m**. All geometry comes from the measurements entered, never from screen positions.
+Measurements are stored in **millimetres** and can be entered and displayed in **mm, cm or m**. All geometry comes from the measurements entered, never from screen positions. Each dimension is either **driving** (defines the room), **derived** (calculated from it) or a **reference** (a check measurement such as a diagonal). Contradictions are identified and explained in plain English. Dimensions are shown at practical precision (whole millimetres), with no false claims of accuracy.
 
 ## Doors, windows and architectural features
 
@@ -126,7 +126,8 @@ Both modes use **the same room, products, materials and scene**. Nothing is rebu
 
 This is a **core** part of the application.
 
-- **Our own product catalogue** *(planned: M3)*. Products, dimensions, specifications, finishes and categories, with prices stored as dated records, so **price updates never break existing designs or issued quotes**.
+- **A proper in-app product catalogue** *(planned: v0 in M1d, full in M3)*: attractive browsing, categories and subcategories, retailer filters, search and sorting, images where legitimately available, dimensions, finishes and specifications, price comparisons, SmartMatch alternatives and direct placement into 3D. Manual entry and spreadsheet imports populate it behind the scenes, so products are entered once and reused in every design.
+- **Our own product data model** *(planned: M3)*. Products, dimensions, specifications, finishes and categories, with prices stored as dated records, so **price updates never break existing designs or issued quotes**.
 - **In-app retailer browsing** *(planned: M4)*. Browse B&Q, Howdens, IKEA, Wickes and other suppliers' live websites inside the application. Add products with a smart product form beside the page, then place them directly into the room.
 - **Cross-retailer matching** *(planned: M6)*. **SmartMatch** finds *exact*, *compatible* and *similar* alternatives at other retailers, explains why they match, and shows potential savings. Accepted alternatives **replace the product in place**, and quantities, cutting plans, quotations and drawings update. Incompatible sizes are never replaced silently.
 - **Whole-project price optimisation** *(planned: M7)*. **SmartSave** finds the lowest realistic total cost, accounting for delivery, collection, minimum orders, availability, trade discounts and VAT. It does not assume the cheapest product on every line is the cheapest overall purchase.
@@ -135,7 +136,7 @@ This is a **core** part of the application.
 
 - the default is **assisted manual entry**: the user enters the facts they need while viewing the retailer's page;
 - the business's **own receipts, invoices and supplier quotes** are the preferred price source, and the only one for trade-only Howdens;
-- **automatic capture is off by default**, and would only ever be enabled per retailer after review;
+- **automatic capture is disabled** (owner decision); it remains a per-retailer option in the architecture for the future;
 - retailer photographs, descriptions and 3D models are **not copied**. Products are shown with our own accurate models.
 
 Details: [retailer-by-retailer findings](docs/research/retailer-data-access.md).
@@ -267,10 +268,10 @@ Running work streams in parallel could shorten this by roughly 15–25%. Full ro
 
 | Area | Status |
 |---|---|
-| Architecture, decision records, research, roadmap (revision 3) | ✅ **Written**, in pull request #1, awaiting owner review |
-| Approval to start implementation | ⬜ Not yet given |
-| Application code | ⬜ Not started |
-| Milestone 1 (M1a–M1e) | ⬜ Not started |
+| Architecture, decision records, research, roadmap (revision 3) | ✅ **Written and approved in direction** (pull request #1) |
+| Approval to start implementation | ✅ M1a approved (2026-12-09); M1b–M1e need separate approval |
+| M1a: Foundation & Basic Rooms | 🔨 **In progress** on branch `dev/m1a`. See [M1 plan and acceptance criteria](docs/milestones/M1-plan.md) |
+| M1b–M1e | ⬜ Not started |
 | Milestones 2–11 | ⬜ Not started |
 
 **Implemented features:** none yet.

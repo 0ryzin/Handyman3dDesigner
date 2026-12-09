@@ -13,6 +13,8 @@
 >
 > The estimate has been revised honestly and the milestone split into five installable checkpoints.
 
+> **Owner decisions (2026-12-09):** architecture direction approved; **M1a approved to start**; one development stream until M1a is accepted; automatic retailer capture disabled. Checkpoint acceptance criteria and tests: [docs/milestones/M1-plan.md](../milestones/M1-plan.md).
+
 ## 1. Principles
 
 - **Every checkpoint and milestone ends in an installable build** that does something real and has been tested. Each is documented in `docs/milestones/` (what was built, how it was tested, known limits), and the README status table is updated.

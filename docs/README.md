@@ -1,6 +1,6 @@
 # Handyman 3D Designer: Architecture and Planning Documentation
 
-**Status:** Revision 3 (2026-12-09): universal room model, five room-creation methods, openings, 3D-first workspace, room-type packs, retailer-by-retailer findings, revised Milestone 1. **Awaiting owner review; implementation not approved yet.** **No application code has been written yet.** Nothing in these documents is implemented until a milestone report in `docs/milestones/` says it has been built and tested.
+**Status:** Revision 3 (2026-12-09): universal room model, five room-creation methods, openings, 3D-first workspace, room-type packs, retailer-by-retailer findings, revised Milestone 1. Architecture direction **approved** by the owner; **M1a implementation started** (2026-12-09). **No application code has been written yet.** Nothing in these documents is implemented until a milestone report in `docs/milestones/` says it has been built and tested.
 
 **Product name:** Handyman 3D Designer. Logo, colours and business details are configuration data, not code (see [ADR-0012](adr/0012-configurable-business-branding.md)).
 
@@ -55,6 +55,10 @@
 | [0014](adr/0014-matching-substitution-optimisation.md) | Matching, compatibility, substitution and price optimisation as separate deterministic systems |
 | [0015](adr/0015-universal-room-model-and-creation-methods.md) | One universal room model; five creation methods as front-ends over shared commands and a constraint solver |
 | [0016](adr/0016-3d-first-workspace.md) | 3D-first workspace; 2D plan optional |
+
+## Milestones
+
+- [Milestone 1 plan: checkpoints, acceptance criteria and tests](milestones/M1-plan.md)
 
 ## Research notes
 

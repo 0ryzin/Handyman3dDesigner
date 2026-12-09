@@ -6,9 +6,9 @@
 
 | # | Decision | Needed before | Recommendation |
 |---|---|---|---|
-| D1 | **Approve revision 3:** universal room model, five creation methods, openings, 3D-first workspace, room-type packs, and the **revised Milestone 1** (M1a–M1e, 31–45 weeks) | Starting any implementation | Approve |
-| D2 | **Speed-up option for M1:** single stream (estimate as given), or two parallel streams (rendering and room work in parallel; about 15–25% faster; more review for you) | Start of M1 | Single stream for M1a, then decide with real velocity data |
-| D3 | **Retailer acquisition policy:** confirm the conservative default (assisted *manual* entry, own records first, no automatic capture), and whether to commission a short solicitor's review of B&Q and Wickes terms before any assisted capture is enabled | M4 (not needed for M1) | Confirm the default; decide on a legal review when M4 approaches |
+| D1 | ✅ **Decided 2026-12-09: approved** (M1a only to start). **Approve revision 3:** universal room model, five creation methods, openings, 3D-first workspace, room-type packs, and the **revised Milestone 1** (M1a–M1e, 31–45 weeks) | Starting any implementation | Approve |
+| D2 | ✅ **Decided: one main workstream; reconsider after M1a.** **Speed-up option for M1:** single stream (estimate as given), or two parallel streams (rendering and room work in parallel; about 15–25% faster; more review for you) | Start of M1 | Single stream for M1a, then decide with real velocity data |
+| D3 | ✅ **Decided: automatic capture disabled for now; manual entry and permitted imports; no legal or retailer blockers.** **Retailer acquisition policy:** confirm the conservative default (assisted *manual* entry, own records first, no automatic capture), and whether to commission a short solicitor's review of B&Q and Wickes terms before any assisted capture is enabled | M4 (not needed for M1) | Confirm the default; decide on a legal review when M4 approaches |
 | D4 | **Clickable retailer links in customer documents** | M5 | Off (B&Q needs consent for linking; Howdens allows home-page links only) |
 | D5 | **Merge PR #1** (documentation) into `main` | Before M1 work branches off | Merge after reviewing this revision |
 
