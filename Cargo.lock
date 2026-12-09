@@ -13,6 +13,11 @@ version = "0.1.0"
 [[package]]
 name = "h3d-room-authoring"
 version = "0.1.0"
+dependencies = [
+ "h3d-room-model",
+ "h3d-room-solver",
+ "h3d-units",
+]
 
 [[package]]
 name = "h3d-room-model"

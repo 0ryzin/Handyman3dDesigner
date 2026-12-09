@@ -32,6 +32,8 @@ unsafe_code = "forbid"
 missing_debug_implementations = "warn"
 
 [workspace.lints.clippy]
+# Index loops are clearer than iterator chains in geometry code.
+needless_range_loop = "allow"
 dbg_macro = "warn"
 todo = "warn"
 unwrap_used = "warn"

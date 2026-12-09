@@ -1,11 +1,19 @@
 [package]
 name = "h3d-room-authoring"
+description = "Room creation front-ends for Handyman 3D Designer (Basic Shapes in M1a); every method emits the same model commands"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
 authors.workspace = true
 publish.workspace = true
+
+[dependencies]
+h3d-units.workspace = true
+h3d-room-model.workspace = true
+
+[dev-dependencies]
+h3d-room-solver.workspace = true
 
 [lints]
 workspace = true
