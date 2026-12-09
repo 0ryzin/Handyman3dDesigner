@@ -208,6 +208,32 @@ fn random_rooms_with_random_openings_stay_watertight_and_exact() {
             );
         }
         cut_openings += room.openings.len() - rejected.len();
+        // Nothing would flicker in the 3D view.
+        let meshes: Vec<&Mesh> = g.surfaces.iter().map(|s| &s.mesh).collect();
+        let clashing: Vec<OpeningId> = g
+            .swing_clashes
+            .iter()
+            .map(|c| c.opening)
+            .chain(g.swing_clashes.iter().filter_map(|c| match c.target {
+                ClashTarget::Opening(o) => Some(o),
+                ClashTarget::Wall(_) => None,
+            }))
+            .collect();
+        let reported =
+            |id: &SurfaceId| matches!(id, SurfaceId::OpeningPart(o, _) if clashing.contains(o));
+        // Overlaps between doors the user has been warned about are a design clash, not a rendering fault.
+        let overlaps: Vec<_> = find_coplanar_overlaps(&meshes, 1.0)
+            .into_iter()
+            .filter(|o| !(reported(&g.surfaces[o.a].id) && reported(&g.surfaces[o.b].id)))
+            .collect();
+        assert!(
+            overlaps.is_empty(),
+            "case {case}: z-fighting {:?}",
+            overlaps
+                .iter()
+                .map(|o| (&g.surfaces[o.a].id, &g.surfaces[o.b].id, o.area))
+                .collect::<Vec<_>>()
+        );
         // Floor area agrees with the solver.
         let floor = g
             .surfaces

@@ -20,35 +20,47 @@ Steps A–F need no 2D drawing at all. Methods 1–3 use forms and diagrams, and
 
 ## 2. Workspace layout and navigation
 
+> **Revision 3.1 (2026-12-09):** layout refined for the owner's visual and usability requirements (§2.1, §10). These are **M1a acceptance requirements**.
+
 ```text
-┌──────────────────────────────────────────────────────────────────────────────────┐
-│ Handyman 3D Designer · Project ▾ · Room ▾ (Kitchen ▾)   [3D] [2D] [Split] [Render] │
-├────────────┬──────────────────────────────────────────────────────┬──────────────┤
-│ Left panel │                                                      │ Inspector    │
-│ (context): │                 3D WORKSPACE (default)               │ (selection): │
-│ • Rooms    │   orbit · walk · top · elevation · section cut       │ wall / door /│
-│ • Product  │   on-object dimension labels & handles               │ window /     │
-│   Browser  │   live warnings (clearance, fit)                     │ product /    │
-│ • Finishes │                                                      │ finish:      │
-│ • Lighting │                                                      │ exact numeric│
-│ • Layers   │                                                      │ fields       │
-├────────────┴──────────────────────────────────────────────────────┴──────────────┤
-│ Status bar: units (mm/cm/m) · snapping · quality tier · warnings · price total     │
-└──────────────────────────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────────────────────────────┐
+│ ◧ Handyman 3D Designer   Smith Kitchen ▾  · Kitchen ▾     ↶ ↷     [Design] Render  Plan   │
+│                                                                   Saved ✓   ⚙   Advanced ○ │
+├──────────┬──────────────────────────────────────────────────────────────────┬─────────────┤
+│  BUILD   │                                                                  │ INSPECTOR   │
+│          │                                                                  │ (only when  │
+│ ▣ Room   │                                                                  │ something is│
+│ ▯ Doors  │              3D ROOM VIEW (clean, solid, lit)                    │ selected)   │
+│ ▭ Windows│                                                                  │             │
+│ ◐ Walls  │      no vertices, wireframes, outlines or handles                │ Door D1     │
+│ ▦ Floor  │      selected item: soft highlight + its own controls            │ 838 × 2040  │
+│ ○ Ceiling│                                                                  │ From right  │
+│          │                                                                  │ corner 300  │
+│ (later:  │                                                                  │ Hinge ◉L ○R │
+│ Products)│    ┌────────────────────────────────────────────────────┐        │ Opens ◉In ○Out│
+│          │    │ ⌂ Overview  ⬒ Top  🚶 Walk  │ Walls: Up · Cutaway · Down │ ⛶ │     │ ● Closed ○ Open│
+│          │    └────────────────────────────────────────────────────┘        │ Angle 90°  ━━○ │
+├──────────┴──────────────────────────────────────────────────────────────────┴─────────────┤
+│ 13.4 m² · 2.40 m ceiling     ⚠ 1 note                                    mm ▾   Quality ▾  │
+└──────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-- **Top bar:** project and room switcher; room type; workspace toggles **3D / 2D / Split (3D + plan side by side) / Render**.
-- **Left panel:** context tools; the Product Browser (room type → retailer → category → product); finishes; lighting.
-- **Inspector:** exact numbers for whatever is selected. This is where precision lives, so the 3D view never needs fiddly mouse precision.
-- **Navigation:**
-  - orbit, pan and zoom (default);
-  - **walk-through** at eye height with collision;
-  - **top view**, plus a perspective/orthographic toggle;
-  - **elevation views** per wall (select a wall, then "look at");
-  - **section cut**, which hides the walls nearest the camera, or cuts at a height so the interior is visible;
-  - saved views.
-- **Selection:** click walls, floors, ceilings, openings, features or products. Selection is shared with 2D and the inspector through the same entity ID.
-- **Measurement tools:** distance, angle and area, computed from the model, never from pixels. Any element can show its dimensions on demand.
+### 2.1 Principles
+
+- **One clean, solid, lit view.** Everyday design (Design Mode) shows finished surfaces only: walls, floors, ceilings, joinery, glass, products. It never shows vertices, wireframes, mesh edges, outlines, geometry handles, cross-sections or debug overlays.
+- **Simple building, like a game's build mode; finish like an interior-design tool.** Big icon tiles on the left (*Build* panel) add or change things: room, doors, windows, wall finish, floor, ceiling (and products from M1d). A placed door or window can be dragged along its wall, and it snaps to sensible positions.
+- **Precision lives in the Inspector.** It appears only when something is selected and shows exact values (practical mm display) with plain controls (toggles, radio buttons, sliders with typed values). It disappears when nothing is selected.
+- **Temporary helpers only.** When an item is selected or dragged, a soft highlight and its own helpers appear: a distance-to-corner label, and a swing arc for a door. They disappear on deselect.
+- **Advanced editing is deliberate.** An **Advanced** switch (top bar, off by default) turns on technical overlays: corner points, dimension lines with driving/derived/reference badges, wall thickness labels, opening position dimensions, and in later milestones geometry handles and the Custom Builder. Switching it off returns to the clean view. Nothing is lost: the same model and precision are underneath.
+
+### 2.2 Navigation
+
+- **Camera bar** (bottom centre of the view): **Overview** (orbit around the room), **Top**, **Walk** (eye height 1.6 m, collision with walls, through doorways), **Fit**.
+- **Mouse:** left-drag orbits; right-drag or middle-drag pans; the wheel zooms towards the cursor. **Keys:** W A S D or the arrow keys move in Walk; F fits; Esc deselects. Motion is smoothed and the camera can't pass through walls, under the floor or above the roof in Overview.
+- **Walls: Up · Cutaway · Down** (like a game's wall toggle). *Cutaway* lowers the walls between the camera and the room centre so the room is always visible; *Down* shows all walls cut at a low height. Cut walls get proper finished **caps** (generated by the geometry engine at the cut height, not hidden by shader tricks), so you never see inside a wall.
+- **Elevation** of a wall: select the wall, then *Look at wall*. **Saved views** come later.
+- **Selection:** click to select (walls, floor, ceiling, doors, windows; products later). Hover shows a subtle highlight; selection shows a soft coloured outline on the selected item only. Selection is shared with the 2D plan and the Inspector by entity ID.
+- **Measure** (in the camera bar's ⋯ menu): distance between picked points, computed from the model, shown in whole mm.
 
 ## 3. The 2D workspace (optional)
 
@@ -131,7 +143,33 @@ Real colours, textures and finishes with lighting and shadows at every quality t
 | Resource reference counting | GPU resources are disposed when unused |
 | Room-based visibility | Render the current room plus what is visible through openings |
 
+
 ## 9. Synchronisation and responsiveness
 
 - The core sends **ChangeSets** containing entity updates, IR deltas and mesh buffer deltas. 3D, 2D, the inspector and quote totals all update in the same frame.
 - **During drags** (in 3D or 2D), the UI moves the visual object immediately, the core returns lightweight previews (geometry, dimensions, warnings), and one undoable command is committed on release. Typed values during a drag are applied exactly.
+
+## 10. Visual standard and rendering quality (M1a acceptance)
+
+The live view must look like a finished room, not a modelling tool. `room.png` from the engine work was a **geometry-debugging plot** (matplotlib: flat shading, drawn mesh edges, no textures, no shadows, painter's-algorithm sorting that causes slivers). None of that style or tooling is used in the application.
+
+| Requirement | How it is achieved |
+|---|---|
+| Solid, finished surfaces | Watertight wall solids (engine-tested); smooth, uninterrupted faces; no edges drawn (no `EdgesGeometry` or wireframe in Design Mode); per-surface materials keyed by stable surface IDs; skirting boards along walls (except at doorways) |
+| Real materials and textures | three.js `MeshPhysicalMaterial` (PBR); CC0 texture sets (wood floor, tile, painted plaster with subtle normal map); real-world UV scale from the engine (1 unit = 1 m); KTX2 compression; anisotropic filtering; texture colour in sRGB, lighting in linear |
+| Natural lighting and shadows | Image-based lighting from a CC0 interior/sky HDRI (PMREM); sun (directional) through windows with soft shadows (PCF soft, tuned bias and normal bias); warm ceiling light; ambient occlusion (GTAO) for contact shadows in corners and under joinery; filmic tone mapping (AgX or ACES); MSAA/SMAA anti-aliasing |
+| No textures showing through walls | Closed solid walls with thickness (never single planes); correct face orientation and back-face culling; shadow bias tuned per quality tier; walls cast and receive shadows; light can't leak at joins because mitred solids meet exactly |
+| No Z-fighting or flicker | **Engine rule, automatically tested:** no two visible faces may share a plane and overlap. A detector runs on fixture rooms and on thousands of random rooms in CI. Joinery is modelled as it is built (boards rest on sills, architraves stand on boards, architraves are trimmed at corners and meet halfway between close openings). Depth precision: near plane 5 cm, far plane bounded to the scene, with reversed-Z where WebGPU allows |
+| Correct wall joins | Mitred solids meeting at the outer corner (convex and reflex), tested for watertightness and exact volume |
+| No exposed internal geometry | Cutaway and section views use engine-generated caps at the cut height; the camera can't enter wall solids (collision) |
+| Correct material assignments | Every surface has a material by finish key; unknown keys are flagged in the UI, never shown as grey; a test checks each surface type gets its expected finish |
+| Openings look right | Real holes with reveals finished like the wall; linings, architraves, sills, boards, frames, glass (physically based transmission); trimmed joinery; doors **closed by default**; open leaves rotate about the correct hinge; swing clashes reported, not drawn as broken geometry |
+| Clean selection | Hover and selection use a soft outline pass on the selected object only; no handles or vertices unless **Advanced** is on |
+
+### 10.1 Doors
+
+- **Closed by default** (engine default since 2026-12-09).
+- Door Inspector: **Closed / Open** toggle; **opening angle** slider (0–120°) with a typed value; **Opens inward / outward**; **Hinge left / right**, as seen from inside the room, with a small picture; size and position.
+- The leaf rotates about its real hinge line (engine-tested for every hinge/swing combination); handles on both faces.
+- **Swing arcs:** an optional "Show door swings" overlay in 3D (a subtle arc on the floor) and in the 2D plan (standard architectural arc and leaf line). On in the plan by default, off in 3D by default; shown temporarily while a door is selected.
+- **Clearance:** the engine reports a door whose open leaf (or handle) would hit another door, joinery or a wall ("D1 would hit D2 when open at 120°…"). Furniture clearance joins this check when products arrive (SmartClearance).

@@ -301,6 +301,9 @@ fn door_parts_are_placed_in_the_room() {
         depth: mm(2450),
     });
     let d = j.add(OpeningKind::SingleDoor, 0, PositionFrom::RightCorner, 300);
+    let mut o = j.opening(d);
+    o.leaf_open_degrees = 90;
+    j.set(o);
     let g = j.build();
     let leaf = g
         .surface(&SurfaceId::OpeningPart(d, "leaf".into()))

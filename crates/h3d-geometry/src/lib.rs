@@ -20,13 +20,15 @@
 
 mod mesh;
 
-pub use mesh::{check_closed, enclosed_volume, Mesh};
+pub use mesh::{check_closed, enclosed_volume, find_coplanar_overlaps, CoplanarOverlap, Mesh};
 
-use h3d_openings::{components, validate, HostWall, OpeningIssue, OpeningSeverity, Part};
+use h3d_openings::{
+    components_within, validate, HostWall, OpeningIssue, OpeningSeverity, Part, PartRole,
+};
 use h3d_room_model::*;
 use h3d_room_solver::RoomSolution;
 use h3d_units::Unit;
-use mesh::{cross, dot, normalize, sub, triangulate};
+use mesh::{cross, dot, normalize, overlap_area, sub, triangulate};
 
 /// What a surface is (stable identity for picking and finishes).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
@@ -160,8 +162,28 @@ pub struct RoomGeometry {
     pub quantities: Quantities,
     /// Opening findings (openings with errors are left out of the geometry).
     pub opening_problems: Vec<OpeningProblem>,
+    /// Doors whose open leaves would hit something (also reported as warnings).
+    pub swing_clashes: Vec<SwingClash>,
     /// Which wall hosts each cut opening.
     reveal_hosts: Vec<(OpeningId, WallId)>,
+}
+
+/// What an open door leaf would hit.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ClashTarget {
+    /// Another opening (its leaf, frame or architrave).
+    Opening(OpeningId),
+    /// A wall of the room.
+    Wall(WallId),
+}
+
+/// A door whose leaf, at its current opening angle, would hit something.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SwingClash {
+    /// The door.
+    pub opening: OpeningId,
+    /// What it hits.
+    pub target: ClashTarget,
 }
 
 impl RoomGeometry {
@@ -408,15 +430,127 @@ pub fn build_room(
         mesh: ceiling,
     });
 
-    // Door and window parts.
+    // Door and window parts. Architraves of neighbouring openings meet halfway.
+    let mut placed: Vec<(OpeningId, usize, Vec<Part>)> = Vec::new();
     for (i, o) in &accepted {
         let f = &frames[*i];
-        for part in components(o, &f.host(h)) {
+        let me = cuts[*i].iter().find(|c| c.id == o.id).copied();
+        // At outside-facing (convex) room corners, stop short of where the
+        // other wall's architraves sit.
+        let convex = |a: &WallFrame, b: &WallFrame| a.u[0] * b.u[1] - a.u[1] * b.u[0] > 1e-9;
+        let prev = &frames[(*i + n - 1) % n];
+        let next = &frames[(*i + 1) % n];
+        let margin = h3d_openings::ARCHITRAVE_DEPTH;
+        let mut lo = if convex(prev, f) { margin } else { 0.0 };
+        let mut hi = if convex(f, next) {
+            f.length - margin
+        } else {
+            f.length
+        };
+        if let Some(me) = me {
+            for c in cuts[*i].iter().filter(|c| c.id != o.id) {
+                if c.e <= me.s {
+                    lo = f64::max(lo, (c.e + me.s) / 2.0);
+                } else if c.s >= me.e {
+                    hi = f64::min(hi, (me.e + c.s) / 2.0);
+                }
+            }
+        }
+        let parts = components_within(o, &f.host(h), lo, hi);
+        for part in &parts {
             surfaces.push(Surface {
                 id: SurfaceId::OpeningPart(o.id, part.name.clone()),
                 material: part.material.clone(),
-                mesh: part_mesh(f, &part),
+                mesh: part_mesh(f, part),
             });
+        }
+        placed.push((o.id, *i, parts));
+    }
+
+    // Open door leaves must not hit other openings or walls.
+    let mut swing_clashes = Vec::new();
+    for (oid, wi, parts) in &placed {
+        let f = &frames[*wi];
+        // Moving parts: leaves and the handles on them.
+        for leaf in parts
+            .iter()
+            .filter(|p| matches!(p.role, PartRole::Leaf | PartRole::Handle))
+        {
+            let (fp, lv) = footprint(f, leaf);
+            let hit = |target: ClashTarget, swing_clashes: &mut Vec<SwingClash>| {
+                let c = SwingClash {
+                    opening: *oid,
+                    target,
+                };
+                if !swing_clashes.contains(&c) {
+                    swing_clashes.push(c);
+                }
+            };
+            for (wj, g) in frames.iter().enumerate() {
+                if wj == *wi {
+                    continue;
+                }
+                let trap: Vec<[f64; 2]> = [
+                    [0.0, 0.0],
+                    [g.length, 0.0],
+                    [g.exterior_to, g.thickness],
+                    [g.exterior_from, g.thickness],
+                ]
+                .iter()
+                .map(|q| {
+                    let w = g.to_world([q[0], 0.0, q[1]]);
+                    [w[0], w[1]]
+                })
+                .collect();
+                if overlap_area(&fp, &trap) > 1.0 {
+                    hit(ClashTarget::Wall(g.wall), &mut swing_clashes);
+                }
+            }
+            for (other, oj, oparts) in &placed {
+                if other == oid {
+                    continue;
+                }
+                let g = &frames[*oj];
+                for p in oparts {
+                    let (ofp, ov) = footprint(g, p);
+                    let vertical = lv.0 < ov.1 && ov.0 < lv.1;
+                    if vertical && overlap_area(&fp, &ofp) > 1.0 {
+                        hit(ClashTarget::Opening(*other), &mut swing_clashes);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    let label_of = |id: OpeningId| {
+        room.opening(id)
+            .map(|o| o.label.clone())
+            .unwrap_or_default()
+    };
+    for c in &swing_clashes {
+        let me = room.opening(c.opening);
+        let angle = me.map(|o| o.leaf_open_degrees).unwrap_or(0);
+        let what = match &c.target {
+            ClashTarget::Opening(o) => label_of(*o),
+            ClashTarget::Wall(w) => format!(
+                "wall {}",
+                level.walls.get(w).map(|x| x.label.as_str()).unwrap_or("?")
+            ),
+        };
+        let issue = OpeningIssue {
+            severity: OpeningSeverity::Warning,
+            message: format!(
+                "{} would hit {what} when open at {angle}°. Reduce the angle, change the hinge side or \
+                 opening direction, or move it.",
+                label_of(c.opening)
+            ),
+        };
+        match problems.iter_mut().find(|p| p.opening == c.opening) {
+            Some(p) => p.issues.push(issue),
+            None => problems.push(OpeningProblem {
+                opening: c.opening,
+                issues: vec![issue],
+            }),
         }
     }
 
@@ -456,6 +590,7 @@ pub fn build_room(
         walls: frames,
         quantities,
         opening_problems: problems,
+        swing_clashes,
         reveal_hosts,
     })
 }
@@ -739,6 +874,17 @@ fn wall_solid(f: &WallFrame, h: f64, cuts: &[Cut], finish: &str, out: &mut Vec<S
 fn sorted_spans(mut v: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
     v.sort_by(|a, b| a.0.total_cmp(&b.0));
     v
+}
+
+/// Plan footprint (world x, y) and height range of a part.
+fn footprint(f: &WallFrame, part: &Part) -> (Vec<[f64; 2]>, (f64, f64)) {
+    let c = part.corners().map(|p| f.to_world(p));
+    let fp = [c[0], c[1], c[5], c[4]]
+        .iter()
+        .map(|p| [p[0], p[1]])
+        .collect();
+    let (a, b) = (c[0][2], c[2][2]);
+    (fp, (a.min(b), a.max(b)))
 }
 
 fn part_mesh(f: &WallFrame, part: &Part) -> Mesh {

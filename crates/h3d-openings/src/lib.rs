@@ -33,7 +33,8 @@ pub struct OpeningDefaults {
     pub leaf_open_degrees: i32,
 }
 
-/// Defaults per kind: a 762 mm (2'6") door in a lined opening, a 1500 mm
+/// Defaults per kind (doors are shown **closed**: opening is a per-door choice):
+/// a 762 mm (2'6") door in a lined opening, a 1500 mm
 /// pair of French doors, a 1200 × 1050 casement at 900 mm sill height, etc.
 pub fn defaults(kind: OpeningKind) -> OpeningDefaults {
     let mm = Length::from_mm;
@@ -43,14 +44,14 @@ pub fn defaults(kind: OpeningKind) -> OpeningDefaults {
             height: mm(2040),
             sill_height: Length::ZERO,
             frame_width: mm(70),
-            leaf_open_degrees: 90,
+            leaf_open_degrees: 0,
         },
         OpeningKind::DoubleDoor => OpeningDefaults {
             width: mm(1500),
             height: mm(2040),
             sill_height: Length::ZERO,
             frame_width: mm(70),
-            leaf_open_degrees: 90,
+            leaf_open_degrees: 0,
         },
         OpeningKind::CasementWindow => OpeningDefaults {
             width: mm(1200),
@@ -193,6 +194,11 @@ pub fn validate(
     }
     if o.kind.is_window() && !o.sill_height.is_positive() {
         err(format!("{name} needs a sill height above the floor."));
+    }
+    if !(0..=MAX_LEAF_ANGLE).contains(&o.leaf_open_degrees) {
+        err(format!(
+            "{name} can be shown open between 0° (closed) and {MAX_LEAF_ANGLE}°."
+        ));
     }
     let top = (o.sill_height + o.height).mm_f64();
     if top > host.ceiling_height + 1e-6 {
@@ -390,8 +396,18 @@ const M_WINDOW: &str = "upvc.white";
 const M_GLASS: &str = "glass.clear";
 const M_BOARD: &str = "wood.window-board";
 
+/// Largest door opening angle offered (degrees).
+pub const MAX_LEAF_ANGLE: i32 = 120;
+
 /// Parametric parts for an opening hosted on a wall.
 pub fn components(o: &Opening, host: &HostWall) -> Vec<Part> {
+    components_within(o, host, 0.0, host.length)
+}
+
+/// Like [`components`], with architraves and window-board horns trimmed to
+/// `[from, to]` along the wall: where two openings are close their
+/// architraves meet halfway, and at corners they stop short of the other wall's.
+pub fn components_within(o: &Opening, host: &HostWall, from: f64, to: f64) -> Vec<Part> {
     let (s, e) = span(o, host.length);
     let sill = o.sill_height.mm_f64();
     let top = sill + o.height.mm_f64();
@@ -422,7 +438,7 @@ pub fn components(o: &Opening, host: &HostWall) -> Vec<Part> {
                 [s + LINING, top - LINING, 0.0],
                 [e - LINING, top, t],
             ));
-            architraves(&mut parts, s, e, 0.0, top, fw, true);
+            architraves(&mut parts, host, (from, to), s, e, 0.0, top, fw, true);
             let clear_s = s + LINING + LEAF_GAP;
             let clear_e = e - LINING - LEAF_GAP;
             let leaf_h = top - LINING - LEAF_GAP - FLOOR_GAP;
@@ -478,12 +494,15 @@ pub fn components(o: &Opening, host: &HostWall) -> Vec<Part> {
                 out
             };
             if o.kind == OpeningKind::SingleDoor {
-                let width = clear_e - clear_s;
+                let full = clear_e - clear_s;
+                let width = full - (swing_gap(full, 1.0) - LEAF_GAP);
                 let hinge_on_left = o.hinge == HingeSide::Left;
                 let hinge_u = if hinge_on_left { clear_e } else { clear_s };
                 parts.extend(leaf("leaf", hinge_u, width, hinge_on_left));
             } else {
-                let width = (clear_e - clear_s - LEAF_GAP) / 2.0;
+                // Both leaves swing towards each other at the meeting stiles.
+                let first = (clear_e - clear_s - LEAF_GAP) / 2.0;
+                let width = (clear_e - clear_s - swing_gap(first, 2.0)) / 2.0;
                 parts.extend(leaf("leaf-right", clear_s, width, false));
                 parts.extend(leaf("leaf-left", clear_e, width, true));
             }
@@ -561,23 +580,44 @@ pub fn components(o: &Opening, host: &HostWall) -> Vec<Part> {
                     [e - fw, top - fw, gw + GLASS],
                 ));
             }
-            // Window board from the room side to the frame, with a small nosing.
+            // Window board resting on the structural sill, from the frame to a
+            // small nosing in the room (never coplanar with the sill: no flicker).
             parts.push(Part::boxed(
                 "window-board",
                 PartRole::WindowBoard,
                 M_BOARD,
-                [s - BOARD_NOSING, sill - BOARD_THICKNESS, -BOARD_NOSING],
-                [e + BOARD_NOSING, sill, w0],
+                [(s - BOARD_NOSING).max(from.max(0.0)), sill, -BOARD_NOSING],
+                [
+                    (e + BOARD_NOSING).min(to.min(host.length)),
+                    sill + BOARD_THICKNESS,
+                    w0,
+                ],
             ));
-            architraves(&mut parts, s, e, sill, top, fw.min(45.0), false);
+            // Architraves stand on the window board.
+            architraves(
+                &mut parts,
+                host,
+                (from, to),
+                s,
+                e,
+                sill + BOARD_THICKNESS,
+                top,
+                fw.min(45.0),
+                false,
+            );
         }
         OpeningKind::SquareOpening => {}
     }
     parts
 }
 
+/// Architraves, trimmed (as a joiner would) so they never run past the wall's
+/// ends or above the ceiling. Pieces narrower than 5 mm are left out.
+#[allow(clippy::too_many_arguments)]
 fn architraves(
     parts: &mut Vec<Part>,
+    host: &HostWall,
+    limit: (f64, f64),
     s: f64,
     e: f64,
     bottom: f64,
@@ -590,27 +630,45 @@ fn architraves(
     }
     let d = ARCHITRAVE_DEPTH;
     let v0 = if to_floor { 0.0 } else { bottom };
-    parts.push(Part::boxed(
-        "architrave-right",
-        PartRole::Architrave,
-        M_LINING,
-        [s - fw, v0, -d],
-        [s, top + fw, 0.0],
-    ));
-    parts.push(Part::boxed(
-        "architrave-left",
-        PartRole::Architrave,
-        M_LINING,
-        [e, v0, -d],
-        [e + fw, top + fw, 0.0],
-    ));
-    parts.push(Part::boxed(
-        "architrave-head",
-        PartRole::Architrave,
-        M_LINING,
-        [s, top, -d],
-        [e, top + fw, 0.0],
-    ));
+    let v1 = (top + fw).min(host.ceiling_height);
+    let left = (s - fw).max(limit.0.max(0.0));
+    let right = (e + fw).min(limit.1.min(host.length));
+    const MIN: f64 = 5.0;
+    if s - left >= MIN {
+        parts.push(Part::boxed(
+            "architrave-right",
+            PartRole::Architrave,
+            M_LINING,
+            [left, v0, -d],
+            [s, v1, 0.0],
+        ));
+    }
+    if right - e >= MIN {
+        parts.push(Part::boxed(
+            "architrave-left",
+            PartRole::Architrave,
+            M_LINING,
+            [e, v0, -d],
+            [right, v1, 0.0],
+        ));
+    }
+    if v1 - top >= MIN {
+        parts.push(Part::boxed(
+            "architrave-head",
+            PartRole::Architrave,
+            M_LINING,
+            [s, top, -d],
+            [e, v1, 0.0],
+        ));
+    }
+}
+
+/// Gap needed at a leaf's free edge so a square-edged leaf of width `w` and
+/// thickness [`LEAF_THICKNESS`] clears what it closes against while swinging
+/// (its far corner moves out by about t²/2w), never less than [`LEAF_GAP`].
+fn swing_gap(w: f64, sides: f64) -> f64 {
+    let t = LEAF_THICKNESS;
+    (sides * t * t / (2.0 * w.max(1.0)) + 1.0).max(LEAF_GAP)
 }
 
 #[cfg(test)]

@@ -233,7 +233,7 @@ Milestone 1 is delivered as five installable checkpoints:
 
 | Checkpoint | Outcome | Estimate |
 |---|---|---|
-| **M1a** | Installable app; Basic Room Shapes; doors and windows with real openings; realistic 3D | 8–11 weeks |
+| **M1a** | Installable app; Basic Room Shapes; doors and windows with real openings; clean, realistic 3D with simple controls (Advanced mode for technical overlays) | 9–13 weeks |
 | **M1b** | Predefined Layouts; Guided Room Builder | 6–9 weeks |
 | **M1c** | Optional 2D workspace; Custom Room Builder foundation; floor plan print/PDF at any scale | 6–9 weeks |
 | **M1d** | Direct 3D creation and editing; representative products from five room categories; conflict flags | 7–10 weeks |
@@ -257,8 +257,8 @@ Later milestones:
 At about 30 focused hours per week:
 
 - **Milestone 1:** about 7–10.5 months, with a first useful build at about 2–2.5 months.
-- **First real-job version:** about 14–20.5 months.
-- **v1.0:** about 24–35 months.
+- **First real-job version:** about 14.5–21 months.
+- **v1.0:** about 24.5–35.5 months.
 
 Running work streams in parallel could shorten this by roughly 15–25%. Full roadmap: [docs/architecture/11-roadmap.md](docs/architecture/11-roadmap.md).
 
@@ -282,8 +282,8 @@ Running work streams in parallel could shorten this by roughly 15–25%. Full ro
 | `h3d-room-model` | Rooms, walls, corners, openings, driving and reference dimensions, finishes; every change undoable; failed batches roll back | 4 |
 | `h3d-room-solver` | Solves the room from wall lengths, angles and diagonals; reports fully defined, needs more measurements (and which ones) or conflicting; checks reference measurements without moving the room; explains conflicts in plain English | 18 |
 | `h3d-room-authoring` | Basic Shapes: rectangle, square, angled corner, L-shape, recess, chimney breast/projection | 10 |
-| `h3d-openings` | Single and double doors, casement and fixed windows, plain openings; UK default sizes; positioned from a measured corner; validation; linings, architraves, hinged leaves, handles, frames, glass, window boards | 9 |
-| `h3d-geometry` | Watertight mitred wall solids with openings cut through (reveals, heads, sills, no wall under doors); floor, ceiling, parts; real-world UVs; quantities (areas, perimeter, volume, skirting). Includes a randomised test over hundreds of random rooms and openings | 11 |
+| `h3d-openings` | Single and double doors (closed by default; open angle 0–120°, hinge side, inward/outward), casement and fixed windows, plain openings; UK default sizes; positioned from a measured corner; validation; linings, architraves trimmed like real joinery, hinged leaves, handles, frames, glass, window boards | 12 |
+| `h3d-geometry` | Watertight mitred wall solids with openings cut through (reveals, heads, sills, no wall under doors); floor, ceiling, parts; real-world UVs; quantities (areas, perimeter, volume, skirting); **z-fighting detector** (no flicker-prone faces); door-swing clash reports. Includes a randomised test over random rooms and openings | 15 |
 | `h3d-scene` | Shared scene for all renderers (metres, Y up), PBR materials, lights, camera presets, versioned binary encoding with strict decoding | 4 |
 
 Continuous integration runs formatting, lint and all tests on **Windows and Linux** for every push.

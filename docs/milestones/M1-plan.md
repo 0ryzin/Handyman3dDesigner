@@ -87,6 +87,14 @@ Defects found by the randomised test and fixed:
 1. A very short wall between thick walls (outside face lying entirely past the inside face) had its mitred end faces turned the wrong way. Fixed by orienting against the centre of the wall's plan trapezoid.
 2. Two openings touching edge to edge left a zero-width strip of wall. This is now refused with a message requiring at least 50 mm of wall between openings.
 
+**2026-12-09 (later): visual and usability requirements added as acceptance criteria A14–A19** ([06 §2](../architecture/06-2d-3d-scene-architecture.md#2-workspace-layout-and-navigation), [§10](../architecture/06-2d-3d-scene-architecture.md#10-visual-standard-and-rendering-quality-m1a-acceptance)). Engine work done for them:
+
+- Doors are now **closed by default**; the opening angle is validated (0–120°).
+- **Z-fighting detector** (`find_coplanar_overlaps`) added. It runs on a fixture room with every opening kind and on every random room. It found, and these were fixed: window board coplanar with the sill (the board now rests on the sill); window architraves starting inside the board (they now stand on it); architraves running into the next wall at corners, into neighbouring openings' architraves, and above the ceiling (now trimmed as a joiner would); window-board horns running into neighbours (trimmed).
+- **Door leaf clearance:** square-edged leaves get enough gap at their free edge to swing without touching the lining or the other leaf of a pair.
+- **Swing clash reporting:** doors whose open leaf or handle would hit another door, joinery or a wall are reported in plain English (`SwingClash`).
+- Stress run: 100,000 random rooms over 10 seeds: all walls watertight with exact volumes and no flicker-prone faces.
+
 **Next:** tasks 9–15 (storage, Tauri host, UI shell, room wizard, 3D workspace, assets, end-to-end tests and report). These need npm/crates.io packages, so they are built where packages can be installed (CI, a session with package installs allowed, or Claude Code on the owner's Windows PC) and tested on Windows. **None of the acceptance criteria A1–A13 is claimed as met yet**: they are judged on the installable build.
 
 ### Acceptance criteria
@@ -106,6 +114,12 @@ Defects found by the randomised test and fixed:
 | A11 | The measure tool gives model distances (whole-mm display) between picked points; a measured wall equals its entered length | Manual + automated (picking maths) |
 | A12 | Performance: at least 60 fps in a furnished-free basic room at 1080p on the RTX 4060 PC; at least 30 fps on an Iris Xe-class laptop if available (otherwise recorded as "not tested") | Manual (fps overlay recorded in report) |
 | A13 | Universality guard: CI fixtures include a non-rectangular basic room (chamfered, recess, projection) with openings on angled and short walls | Automated |
+| **A14** | **Clean Design Mode:** the normal 3D view shows solid, lit, finished walls, floors and ceilings with real materials. **No** vertices, corner points, wireframes, mesh edges or outlines, geometry handles, wall cross-sections or technical overlays are visible unless **Advanced** is switched on, or temporarily on the selected item (soft highlight, distance label, door swing). Switching Advanced off restores the clean view | Automated (scene-graph check: no line, point or helper objects in Design Mode) + screenshots in report + owner review |
+| **A15** | **Doors:** doors are **closed by default**. Selecting a door lets the user open or close it, set the opening angle (0–120°), choose inward or outward, and choose the hinge side; the leaf rotates about the correct hinge. A door whose leaf would hit another door, joinery or a wall is reported in plain English | Automated (engine tests for every hinge/swing combination and clashes) + manual |
+| **A16** | **Swing arcs:** an optional "Show door swings" overlay shows each door's opening direction and arc on the floor in 3D, and temporarily while a door is selected. (In the 2D plan from M1c) | Manual + automated UI check |
+| **A17** | **Rendering quality:** no Z-fighting or flicker, no textures or light showing through walls, correct wall joins, no exposed wall interiors (including Cutaway and Down views, which show finished caps), correct material on every surface, openings that look like finished openings (reveals, linings, architraves, boards, frames, glass). Checked from the Overview, Top, Walk and each wall view in every fixture room | Automated (engine: coplanar-overlap detector on fixtures and random rooms, watertightness, material-assignment test) + screenshots in report + owner review |
+| **A18** | **Simple navigation:** camera bar with Overview, Top, Walk and Fit; Walls Up / Cutaway / Down; the mouse and keys as specified in [06 §2.2](../architecture/06-2d-3d-scene-architecture.md#22-navigation); the camera never ends up inside a wall or under the floor | Manual + automated UI smoke |
+| **A19** | **Everyday vs advanced:** the Build panel and Inspector cover everything M1a needs without Advanced mode. Advanced mode adds dimension lines with driving/derived/reference badges, corner points and wall thickness labels, without changing the model | Manual (owner review, ideally with your dad as tester) |
 
 ### Automated test suites (M1a)
 
@@ -122,7 +136,7 @@ Defects found by the randomised test and fixed:
 
 - **Core crates (tasks 1–8):** being implemented now in this cloud session, with tests. They are platform-neutral, have no external dependencies, and can be verified here.
 - **App layers (tasks 9–15):** need a build environment with package access (CI, and either a session with package installs enabled or the owner's Windows Claude Code) and Windows testing.
-- **Calendar:** the roadmap's **8–11 weeks** remains the honest upper bound for an *accepted* M1a. The estimate will be re-forecast in the progress report once the core crates and the first CI build are done.
+- **Calendar:** **9–13 weeks** for an *accepted* M1a (was 8–11; +1–2 weeks for the visual and usability requirements A14–A19: Advanced mode, cutaway walls with finished caps, swing arcs, selection outline, skirting, visual checks). The estimate will be re-forecast in the progress report once the core crates and the first CI build are done.
 
 ---
 

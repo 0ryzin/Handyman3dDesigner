@@ -60,12 +60,12 @@ It is delivered in five installable checkpoints:
 | **M1d** | Direct 3D creation and editing; about 15 representative products from kitchen, bathroom, bedroom, living and lighting; door and window conflict flags |
 | **M1e** | Same scene rendered by Quick Render and Cycles; measured proof report |
 
-**Estimate: 31–45 weeks (about 7–10.5 months)** at about 30 focused hours per week. The first useful build (M1a) arrives at about 2–2.5 months.
+**Estimate: 32–47 weeks (about 7.5–11 months)** at about 30 focused hours per week (revised 2026-12-09 for the visual and usability requirements). The first useful build (M1a) arrives at about 2–3 months.
 
 ## Overall timescale
 
-- **First real-job version (end of M5):** about 14–20.5 months.
-- **v1.0:** about 24–35 months.
+- **First real-job version (end of M5):** about 14.5–21 months.
+- **v1.0:** about 24.5–35.5 months.
 - Parallel work streams could shorten both by roughly 15–25% ([11](11-roadmap.md)).
 
 ## Remaining risks and decisions

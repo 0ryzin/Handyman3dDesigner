@@ -48,12 +48,12 @@
 
 | Checkpoint | You can… | Estimate |
 |---|---|---|
-| **M1a: Foundation & Basic Rooms** | Install the app; create a project; make a rectangular or other basic room by entering numbers; add a door and a window with exact positions; see it in 3D with real materials and shadows; walk around; change finishes | 8–11 weeks |
+| **M1a: Foundation & Basic Rooms** | Install the app; create a project; make a rectangular or other basic room by entering numbers; add a door and a window with exact positions; see it in 3D with real materials and shadows; walk around; change finishes; **clean Design Mode with an optional Advanced mode, doors closed by default with open/angle/hinge/direction controls, cutaway walls, swing arcs** (owner requirements 2026-12-09) | 9–13 weeks |
 | **M1b: Predefined Layouts & Guided Builder** | Build L/U/T rooms and extensions from diagrams; build an irregular room wall-by-wall with closure checking and correction help | 6–9 weeks |
 | **M1c: 2D workspace, Custom Builder, plan printing** | Draw and edit unusual rooms in 2D with exact values; full door and window editing in all views; print or PDF the floor plan at any scale with preview and fit warnings | 6–9 weeks |
 | **M1d: Direct 3D editing & multi-category products** | Create and edit rooms entirely in 3D; place kitchen, bathroom, bedroom, living and lighting items with sensible snapping; see conflicts with doors and windows | 7–10 weeks |
 | **M1e: Shared-scene rendering & proof report** | Quick Render and Cycles Final Render of the same design; measured report (frame rates on RTX 4060 and a laptop, edit latency, render times, material parity, print scale accuracy) | 4–6 weeks |
-| **Total M1** | | **31–45 weeks (about 7–10.5 months)** |
+| **Total M1** | | **32–47 weeks (about 7.5–11 months)** |
 
 **Why the estimate grew** from the previous 10–14 weeks:
 
@@ -111,10 +111,10 @@ flowchart TB
 
 | Point | Cumulative weeks | Approx. calendar time |
 |---|---|---|
-| M1a: first useful build (rooms + doors/windows in realistic 3D) | 8–11 | 2–2.5 months |
-| **M1 complete**: universal foundation proven | 31–45 | **7–10.5 months** |
-| **M5**: first real-job version (design, products, drawings, branded quote, printing) | 62–89 | **14–20.5 months** |
-| **v1.0 (M11)**: all room types, matching, optimisation, SmartCut, production rendering | 105–150 | **24–35 months** |
+| M1a: first useful build (rooms + doors/windows in clean, realistic 3D) | 9–13 | 2–3 months |
+| **M1 complete**: universal foundation proven | 32–47 | **7.5–11 months** |
+| **M5**: first real-job version (design, products, drawings, branded quote, printing) | 63–91 | **14.5–21 months** |
+| **v1.0 (M11)**: all room types, matching, optimisation, SmartCut, production rendering | 106–152 | **24.5–35.5 months** |
 
 **Options to shorten** (your call; none changes the architecture):
 

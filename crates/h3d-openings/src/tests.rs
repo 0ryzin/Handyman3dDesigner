@@ -109,6 +109,13 @@ fn open_leaf_swings_into_the_room_on_its_hinge_side() {
 }
 
 #[test]
+fn doors_are_closed_by_default() {
+    for kind in [OpeningKind::SingleDoor, OpeningKind::DoubleDoor] {
+        assert_eq!(door(kind).leaf_open_degrees, 0);
+    }
+}
+
+#[test]
 fn handles_are_on_both_faces_at_handle_height() {
     let o = door(OpeningKind::SingleDoor);
     let parts = components(&o, &host());
@@ -131,8 +138,48 @@ fn double_doors_have_two_leaves_meeting_in_the_middle() {
     let (s, e) = span(&o, 3600.0);
     let (_, r_hi) = bounds(&parts, "leaf-right");
     let (l_lo, _) = bounds(&parts, "leaf-left");
-    assert!(near(l_lo[0] - r_hi[0], LEAF_GAP));
+    let gap = l_lo[0] - r_hi[0];
+    assert!((LEAF_GAP - 1e-9..6.0).contains(&gap), "{gap}");
     assert!(near((r_hi[0] + l_lo[0]) / 2.0, (s + e) / 2.0));
+}
+
+#[test]
+fn architraves_are_trimmed_at_corners_and_ceiling() {
+    let mut o = door(OpeningKind::SingleDoor);
+    o.position_from = PositionFrom::RightCorner;
+    o.distance = Length::from_mm(30);
+    o.height = Length::from_mm(2380);
+    let parts = components(&o, &host());
+    let (lo, _) = bounds(&parts, "architrave-right");
+    assert!(near(lo[0], 0.0), "trimmed to the corner: {lo:?}");
+    let (_, hi) = bounds(&parts, "architrave-left");
+    assert!(near(hi[1], 2400.0), "trimmed to the ceiling: {hi:?}");
+    o.distance = Length::from_mm(2);
+    let parts = components(&o, &host());
+    assert!(
+        !parts.iter().any(|p| p.name == "architrave-right"),
+        "a 2 mm sliver is left out"
+    );
+}
+
+#[test]
+fn narrow_double_door_leaves_never_collide_while_swinging() {
+    let mut o = door(OpeningKind::DoubleDoor);
+    o.width = Length::from_mm(600);
+    let (s, e) = span(&o, 3600.0);
+    let mid = (s + e) / 2.0;
+    for deg in 0..=120 {
+        o.leaf_open_degrees = deg;
+        let parts = components(&o, &host());
+        let (_, r_hi) = bounds(&parts, "leaf-right");
+        let (l_lo, _) = bounds(&parts, "leaf-left");
+        assert!(
+            r_hi[0] < mid && l_lo[0] > mid,
+            "{deg}°: {} / {}",
+            r_hi[0],
+            l_lo[0]
+        );
+    }
 }
 
 #[test]
@@ -158,7 +205,7 @@ fn window_parts_are_within_opening_and_wall() {
                 assert!(lo[2] >= 0.0 && hi[2] <= 100.0, "{}", p.name);
             }
             PartRole::WindowBoard => {
-                assert!(near(hi[1], 900.0) && near(lo[2], -BOARD_NOSING));
+                assert!(near(lo[1], 900.0) && near(lo[2], -BOARD_NOSING));
             }
             _ => {}
         }

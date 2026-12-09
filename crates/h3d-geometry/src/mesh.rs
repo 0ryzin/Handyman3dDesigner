@@ -294,3 +294,133 @@ mod tests {
         assert!(check_closed(&[&m]).is_err());
     }
 }
+
+/// A pair of surfaces whose triangles lie in the same plane, facing the same
+/// way and overlapping: the renderer cannot decide which is in front, so they
+/// flicker ("z-fighting").
+#[derive(Clone, Debug, PartialEq)]
+pub struct CoplanarOverlap {
+    /// Index of the first mesh.
+    pub a: usize,
+    /// Index of the second mesh.
+    pub b: usize,
+    /// Overlapping area (mm²).
+    pub area: f64,
+}
+
+/// Finds same-facing coplanar overlaps between triangles of different meshes
+/// (and within a mesh). Overlaps smaller than `min_area` mm² are ignored.
+pub fn find_coplanar_overlaps(meshes: &[&Mesh], min_area: f64) -> Vec<CoplanarOverlap> {
+    struct Tri {
+        mesh: usize,
+        n: [f64; 3],
+        d: f64,
+        p: [[f64; 3]; 3],
+    }
+    let mut tris = Vec::new();
+    for (mi, m) in meshes.iter().enumerate() {
+        for t in m.indices.chunks(3) {
+            let p = [
+                m.positions[t[0] as usize],
+                m.positions[t[1] as usize],
+                m.positions[t[2] as usize],
+            ];
+            let n = cross(sub(p[1], p[0]), sub(p[2], p[0]));
+            if dot(n, n) < 1e-12 {
+                continue;
+            }
+            let n = normalize(n);
+            tris.push(Tri {
+                mesh: mi,
+                n,
+                d: dot(n, p[0]),
+                p,
+            });
+        }
+    }
+    // Bucket by plane so only candidates are compared.
+    let mut buckets: std::collections::HashMap<(i64, i64, i64, i64), Vec<usize>> =
+        Default::default();
+    for (i, t) in tris.iter().enumerate() {
+        let k = (
+            (t.n[0] * 1e4).round() as i64,
+            (t.n[1] * 1e4).round() as i64,
+            (t.n[2] * 1e4).round() as i64,
+            (t.d * 10.0).round() as i64,
+        );
+        buckets.entry(k).or_default().push(i);
+    }
+    let mut found: std::collections::HashMap<(usize, usize), f64> = Default::default();
+    for idx in buckets.values() {
+        for x in 0..idx.len() {
+            for y in (x + 1)..idx.len() {
+                let (ta, tb) = (&tris[idx[x]], &tris[idx[y]]);
+                // Project onto the dominant plane axes.
+                let ax = (0..3)
+                    .max_by(|&i, &j| ta.n[i].abs().total_cmp(&ta.n[j].abs()))
+                    .unwrap_or(2);
+                let (u, v) = match ax {
+                    0 => (1, 2),
+                    1 => (2, 0),
+                    _ => (0, 1),
+                };
+                let pa: Vec<[f64; 2]> = ta.p.iter().map(|q| [q[u], q[v]]).collect();
+                let pb: Vec<[f64; 2]> = tb.p.iter().map(|q| [q[u], q[v]]).collect();
+                let area = overlap_area(&pa, &pb);
+                if area > 1e-6 {
+                    let key = (ta.mesh.min(tb.mesh), ta.mesh.max(tb.mesh));
+                    *found.entry(key).or_insert(0.0) += area;
+                }
+            }
+        }
+    }
+    let mut out: Vec<CoplanarOverlap> = found
+        .into_iter()
+        .filter(|(_, a)| *a >= min_area)
+        .map(|((a, b), area)| CoplanarOverlap { a, b, area })
+        .collect();
+    out.sort_by_key(|x| (x.a, x.b));
+    out
+}
+
+fn signed_area2(p: &[[f64; 2]]) -> f64 {
+    let n = p.len();
+    (0..n)
+        .map(|i| p[i][0] * p[(i + 1) % n][1] - p[(i + 1) % n][0] * p[i][1])
+        .sum::<f64>()
+        / 2.0
+}
+
+/// Area of intersection of two triangles (convex clipping).
+pub(crate) fn overlap_area(a: &[[f64; 2]], b: &[[f64; 2]]) -> f64 {
+    let ccw = |p: &[[f64; 2]]| {
+        let mut v = p.to_vec();
+        if signed_area2(&v) < 0.0 {
+            v.reverse();
+        }
+        v
+    };
+    let mut poly = ccw(a);
+    let clip = ccw(b);
+    for i in 0..clip.len() {
+        let (c0, c1) = (clip[i], clip[(i + 1) % clip.len()]);
+        let side =
+            |p: [f64; 2]| (c1[0] - c0[0]) * (p[1] - c0[1]) - (c1[1] - c0[1]) * (p[0] - c0[0]);
+        let input = std::mem::take(&mut poly);
+        for j in 0..input.len() {
+            let (p, q) = (input[j], input[(j + 1) % input.len()]);
+            let (sp, sq) = (side(p), side(q));
+            if sp >= 0.0 {
+                poly.push(p);
+            }
+            if (sp >= 0.0) != (sq >= 0.0) {
+                let t = sp / (sp - sq);
+                poly.push([p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]);
+            }
+        }
+        if poly.len() < 3 {
+            return 0.0;
+        }
+    }
+    signed_area2(&poly).abs()
+}
