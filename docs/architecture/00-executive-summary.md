@@ -1,88 +1,75 @@
 # 00 · Executive Summary
 
-> **Revision 2 (2026-12-09).** Includes the owner's clarifications:
+> **Revision 3 (2026-12-09).** Includes:
 >
-> - name: Handyman 3D Designer; development hardware; placeholder palette;
-> - retailer data without retailer approval;
-> - in-app multi-retailer browsing, matching, substitution and price optimisation as **core** features;
-> - configurable VAT and business details;
-> - the Milestone 1 definition.
+> - five room-creation methods on one universal room model;
+> - doors, windows and architectural features as first-class geometry;
+> - 3D-first workspace with optional 2D;
+> - universal residential room support from the start;
+> - user-selectable drawing scales;
+> - retailer-by-retailer data findings;
+> - a revised, larger Milestone 1 with an honest estimate.
 
 ## What we are building
 
-**Handyman 3D Designer** is a Windows desktop application for designing kitchens, bathrooms and other interior rooms. Its first user is the family handyman business. It must:
+**Handyman 3D Designer** is a general-purpose **residential interior design application** for Windows: kitchens, bathrooms, bedrooms, living and dining rooms, utility rooms, conservatories, home offices, hallways, dressing rooms, en-suites, cloakrooms, garages and custom spaces. It is built for a working handyman business and usable by people who have never used design software.
 
-- produce accurate technical drawings and realistic 3D visuals;
-- produce customer quotations, presentations and cutting lists;
-- print directly from the application;
-- work offline;
-- let the user browse real products from B&Q, Howdens, IKEA and Wickes inside the application, place them in the room, and find equivalent products that are cheaper elsewhere.
+Its main capabilities:
 
-One design engine serves every room type. A room is walls, openings, surfaces and placed products; room types are content and rules, not separate programs.
+- create rooms in five ways;
+- design in realistic 3D;
+- use products from multiple retailers, with cross-retailer matching and price optimisation;
+- produce photorealistic renders, branded quotations and to-scale technical drawings;
+- print from inside the app;
+- work offline.
 
-## The architecture in brief
+## Architecture in brief
 
-| Layer | Choice |
+| Area | Decision | Why |
+|---|---|---|
+| Room model | **One universal room model**: wall graph, rooms, hosted openings, parametric features, ceiling and floor zones, plus **dimension constraints** and a **room solver** | Every system (3D, 2D, drawings, placement, quotes) understands one format; rooms can be edited with any method; measured values are never silently changed |
+| Room creation | **Five authoring front-ends:**<br/>• Basic Shapes;<br/>• Predefined Layouts;<br/>• Guided Builder;<br/>• Custom Builder;<br/>• Direct 3D.<br/>All emit the **same commands** | Users choose the method that suits them; no method owns geometry; no 2D drawing is ever forced |
+| Openings | Doors, windows and openings **hosted by walls**, positioned by **measured references**, cutting **real holes** with frames, leaves and glass; clearance volumes constrain placement | Accurate drawings, quantities and clearance checks; positions stay as measured when walls change |
+| Workspace | **3D-first**; precision through an inspector with exact numbers and typed values during drags; **2D is an optional workspace** on the same model | Matches how customers and non-CAD users think, without losing accuracy |
+| Room types | **Room-type packs** (data + small rule sets) over the same engine | General-purpose from day one; specialist tools added per room without engine changes |
+| Platform | **Tauri 2** + **Rust** core + **React/TypeScript** UI | Rust for correctness-critical geometry, solver, documents and printing; web UI for a polished, brandable interface |
+| Design Mode | **three.js**: realistic materials, lighting and shadows at every quality tier | Realism on office laptops, more on an RTX 4060 |
+| Render Mode | The **same scene description** feeds Quick Render (in-app path tracer) and Final Render (**Cycles** worker; OptiX or CPU) | No rebuilding or converting designs to render |
+| Drawings and printing | One **Drawing IR** for screen, PDF, DXF and print; **native Windows printing**; **any user-selected scale** with fit warnings | What you see is what prints, at true scale |
+| Catalogue | **Our own catalogue**; retailers are sources; SmartMatch → compatibility → substitution → SmartSave | Retailer-independent; core matching and optimisation requirements kept |
+| Retailer data | Default **assisted manual entry** beside the live retailer page; **own records first** (receipts, invoices, quotes); automatic capture is a per-retailer policy, **off by default** | All four retailers' terms restrict copying or storing their content; this approach needs no approval and minimises legal risk |
+
+## Retailer findings in one line each
+
+- **B&Q:** personal use only, no copying, linking needs consent. Use manual entry and own TradePoint records. Automatic capture would only be considered after a legal review.
+- **Wickes:** copyright covers the selection and arrangement of content; extracts may be kept for administrative purposes, but not used commercially. Use manual entry and own TradePro records.
+- **IKEA:** content may not be stored in any retrieval system. Use manual entry only; no capture; no use of its 3D models.
+- **Howdens:** trade-only, and storing website material needs consent. Prices come only from the business's own Howdens quotes and invoices.
+
+Details: [research/retailer-data-access.md](../research/retailer-data-access.md).
+
+## Milestone 1: universal room-design foundation
+
+It is delivered in five installable checkpoints:
+
+| Checkpoint | Outcome |
 |---|---|
-| Desktop shell | **Tauri 2** on Microsoft WebView2 |
-| Core | **Rust** crates: design document, geometry, Smart systems, catalogue, matching, pricing, documents, printing |
-| UI | **React + TypeScript** |
-| Design Mode | **three.js**: physically based materials, HDRI lighting, soft shadows, ambient occlusion; quality tiers from office laptops to RTX GPUs |
-| Render Mode | The **same scene description** feeds an in-app Quick Render path tracer and a **Cycles** (Apache 2.0) Final Render worker (OptiX on RTX, CPU fallback). Cycles is subject to Milestone 1 testing |
-| Drawings and documents | One vector **Drawing IR** for screen, PDF, DXF and print; **Typst** for paginated documents |
-| Printing | **Native Windows printing** via PDFium and Win32: printer choice, preview, copies, page ranges, paper size, orientation, colour or mono, true scale |
-| Storage | **SQLite**: app database, catalogue database, one file per project |
-| Catalogue and retailers | **Our own catalogue.** Retailers feed it through the **Retailer Browser** (live retailer websites inside the app) with one-click **Page Capture** of product facts, plus spreadsheet import and manual entry. No affiliate, trade or API dependency |
-| Matching and savings | **SmartMatch** (Exact / Compatible / Similar, with explanations) → in-situ **compatibility check** → undoable **substitution** → **SmartSave** whole-basket optimisation (HiGHS) including delivery, collection, minimum orders and availability |
+| **M1a** | Installable app; Basic Room Shapes; doors and windows with real openings; immediate realistic 3D |
+| **M1b** | Predefined Layouts; Guided Room Builder with closure checks and correction help |
+| **M1c** | Optional 2D workspace; Custom Room Builder foundation; floor plan print and PDF at any scale |
+| **M1d** | Direct 3D creation and editing; about 15 representative products from kitchen, bathroom, bedroom, living and lighting; door and window conflict flags |
+| **M1e** | Same scene rendered by Quick Render and Cycles; measured proof report |
 
-## Retailer data, honestly
+**Estimate: 31–45 weeks (about 7–10.5 months)** at about 30 focused hours per week. The first useful build (M1a) arrives at about 2–2.5 months.
 
-- **What is possible without retailer cooperation:**
-  - browse retailers' live websites inside the app;
-  - capture the facts of a product the user is viewing (name, code/EAN, dimensions, specs, price, availability, URL) with one click and a confirmation form;
-  - re-check prices whenever the page is viewed again, or by a guided, visible step-through of a quote's products;
-  - import spreadsheets;
-  - enter products manually.
-- **What we deliberately do not do:**
-  - bulk crawling;
-  - copying retailer photos, descriptions or 3D models;
-  - CAPTCHA or access-control circumvention;
-  - unattended background fetching (unless you decide otherwise).
+## Overall timescale
 
-  B&Q's website terms limit use of its material to personal use and prohibit copying, so we store facts only and keep URLs private.
-- **Howdens is trade-only:** its prices exist in the app only if the business enters, imports or captures its own account prices. Otherwise Howdens alternatives show "price unknown".
-- **Savings are estimates:** labelled with price dates and status, and computed for the whole basket rather than per item.
+- **First real-job version (end of M5):** about 14–20.5 months.
+- **v1.0:** about 24–35 months.
+- Parallel work streams could shorten both by roughly 15–25% ([11](11-roadmap.md)).
 
-## What Milestone 1 will actually produce
+## Remaining risks and decisions
 
-An installable Handyman 3D Designer build (placeholder branding) in which you can:
-
-1. draw a room in 2D with exact measurements;
-2. see it immediately in 3D with real materials, lighting and shadows;
-3. place a few parametric base units and a worktop;
-4. render the **same scene** with Quick Render and Cycles (OptiX on your RTX 4060);
-5. **print the floor plan to scale** from an in-app print centre, or save it as PDF.
-
-Performance, latency, render times, material parity and print scale are measured on your PC and an office laptop, and reported. Estimate: **10–14 weeks**.
-
-## Timescale
-
-At about 30 focused hours a week:
-
-- **Milestone 1 (architecture proven):** about 2.5–3.5 months.
-- **First real-job kitchen version (end of M5):** about 10.5–14.5 months. This covers design, B&Q products captured in-app, drawings, a branded quote with configurable VAT, and printing.
-- **v1.0:** all listed room types, cross-retailer matching and price optimisation, SmartCut and production rendering; about 21–29 months.
-
-## What is hard
-
-Unrestricted room geometry, render quality and parity, Windows printing accuracy, SmartCut, retailer page changes, and match accuracy. Each has a mitigation and a milestone in [12-risks.md](12-risks.md).
-
-## Decisions still needed
-
-See [open questions](../research/open-questions.md):
-
-- approve this revision, including the Milestone 1 scope;
-- by Milestone 4: accept the fact-capture policy for retailer pages; decide on background price refresh (recommended: no);
-- by Milestone 5: decide whether customer documents may include clickable retailer links (recommended: off).
-
-VAT values, business details, the logo and any retailer accounts are **settings to fill in later**, not blockers.
+- **Top risks:** room solver robustness; first-time-user usability of the Guided Builder and 3D editing; Cycles packaging; print accuracy; match accuracy with a slowly growing catalogue ([12](12-risks.md)).
+- **Decisions:** approve revision 3 and M1; choose single or parallel streams; confirm the conservative retailer policy (and a legal review before any capture); retailer links in documents ([open questions](../research/open-questions.md)).
+- **Not blocking:** VAT values, business details, the logo and any retailer accounts are settings to fill in later.

@@ -1,10 +1,10 @@
 # Handyman 3D Designer
 
-**A Windows desktop application for designing, visualising, pricing and documenting kitchens, bathrooms and other interior rooms, built for a working handyman business.**
+**A general-purpose residential interior design application for Windows, for creating, visualising, pricing and documenting any room in a home. Built for a working handyman business and designed to be usable by people who have never used design software.**
 
-> ### Current status: architecture and planning complete; implementation not yet started
+> ### Current status: architecture and planning; implementation not yet started
 >
-> As of **December 2026**, this repository contains **design documentation only**: architecture, decision records, research and a roadmap. **No application code exists yet, and none of the features below are implemented.** Every feature is described as *planned*, with the milestone in which it is scheduled. The [status table](#development-status) is updated as milestones are completed and tested.
+> As of **December 2026**, this repository contains **design documentation only**: architecture, decision records, research and a roadmap, under review in pull request #1. **No application code exists yet, and none of the features below are implemented.** Every feature is described as *planned*, with the milestone it is scheduled for. The [status table](#development-status) is updated as each milestone is built **and** tested.
 
 ---
 
@@ -13,11 +13,14 @@
 - [What it is](#what-it-is)
 - [Who it is for](#who-it-is-for)
 - [Supported room types](#supported-room-types)
-- [The design experience](#the-design-experience)
-- [Product catalogue, retailers and price optimisation](#product-catalogue-retailers-and-price-optimisation)
+- [Five ways to create a room](#five-ways-to-create-a-room)
+- [Doors, windows and architectural features](#doors-windows-and-architectural-features)
+- [A 3D-first design experience](#a-3d-first-design-experience)
+- [Design Mode and Render Mode](#design-mode-and-render-mode)
+- [Products, retailers and price optimisation](#products-retailers-and-price-optimisation)
 - [Smart systems](#smart-systems)
 - [Pricing, quotations and customers](#pricing-quotations-and-customers)
-- [Drawings, presentations and the Export Centre](#drawings-presentations-and-the-export-centre)
+- [Technical drawings and the Export Centre](#technical-drawings-and-the-export-centre)
 - [Printing and PDF](#printing-and-pdf)
 - [Technology](#technology)
 - [Roadmap](#roadmap)
@@ -30,203 +33,187 @@
 
 ## What it is
 
-Handyman 3D Designer is intended to take a job from **measuring the room** to a **printed, branded quotation and installation drawings**, in one application, without re-keying anything.
+Handyman 3D Designer is intended to take a job from **measuring a room** to a **printed, branded quotation and installation drawings** in one application, without re-keying anything.
 
 The planned workflow:
 
-1. **Measure and draw the room** in 2D with exact dimensions, including out-of-square walls, chimney breasts, alcoves, doors, windows and sloped ceilings.
-2. **Design in 3D** with real products, real dimensions and realistic materials, lighting and shadows.
-3. **Choose products from real retailers** (B&Q first, then Howdens, IKEA and Wickes) without leaving the application, and place them straight into the room.
-4. **Find savings:** the application looks for equivalent or compatible products at other retailers and can optimise the whole project's cost.
-5. **Produce everything the job needs:**
+1. **Create or open a project.**
+2. **Create the room** using whichever of five methods suits the room and the user. There is no need to draw a floor plan.
+3. **Add doors, windows and architectural features** at their exact measured positions.
+4. **Step straight into the room in 3D:** look around, select walls, check measurements.
+5. **Design the interior** with realistic products, finishes, lighting and shadows.
+6. **Choose products from real retailers** (B&Q, Howdens, IKEA, Wickes and others), compare equivalents across retailers, and optimise the whole project's cost.
+7. **Produce the job documents:**
    - photorealistic renders and a customer presentation;
    - a branded quotation;
-   - technical drawings for installation;
-   - material lists and cutting plans.
-6. **Print directly** from the application, or export PDFs.
+   - to-scale technical drawings;
+   - material and cutting lists.
+8. **Print directly** from the application, or export PDFs.
 
-It works **offline** for design, drawings, quotations and printing. The internet is only needed to browse retailer websites, capture products and re-check prices.
+It works **offline** for design, drawings, quotations and printing.
 
 ## Who it is for
 
 - **First and foremost:** a family handyman business, designed around how tradespeople actually measure, price and install.
-- **Non-CAD users:** typed measurements, smart snapping, automatic fillers and worktops, and clear warnings instead of CAD jargon.
-- **Future:** the architecture keeps business details, branding, pricing and labour rates as configuration, so other tradespeople or businesses could use it later without a rebuild. A multi-user commercial platform is **not** a current goal.
+- **Beginners and non-CAD users:** numeric room creation, a guided room-measurement wizard, typed measurements everywhere, and clear plain-English warnings.
+- **Experienced users:** a precise drawing-based room builder and direct 3D editing.
+- **Future:** business details, branding, pricing and labour rates are configuration, so other tradespeople could use it later without a rebuild. A multi-user commercial platform is not a current goal.
 
 ## Supported room types
 
-Planned, all built on **one unified design engine**:
+A **general-purpose residential application from the beginning**, not a kitchen planner extended later. Every room type uses the same room, geometry, measurement, 3D, rendering, catalogue, quoting and drawing systems. Room types add their own product categories, placement rules and specialist tools as **room-type packs**.
 
-| Room types | |
-|---|---|
-| Kitchens | Utility rooms |
-| Bathrooms | En-suites and shower rooms |
-| Bedrooms (incl. fitted wardrobes) | Dressing rooms |
-| Living rooms | Dining rooms |
-| Home offices | Hallways |
-| Other custom interior spaces | |
+| | | |
+|---|---|---|
+| Kitchens | Bathrooms | En-suites |
+| Shower rooms | Cloakrooms | Bedrooms |
+| Dressing rooms | Walk-in wardrobes | Living rooms |
+| Dining rooms | Utility rooms | Conservatories |
+| Home offices | Hallways | Garages |
+| Other custom residential spaces | | |
 
-Kitchens come first (Milestones 1–9); bathrooms and the other rooms follow in Milestone 10.
+Representative products from kitchens, bathrooms, bedrooms, living rooms and lighting are part of the very first milestone, to prove the engine is universal. Full specialist packs follow in later milestones.
 
-## The design experience
+## Five ways to create a room
 
-### 2D technical design *(planned: M1–M2)*
+*(Planned: Milestone 1.)* All five methods produce **the same universal room model**, so a room created one way can be refined another way. For example, a rectangle can gain a diagonal corner without starting again.
 
-- Interactive floor-plan construction with walls at any angle and thickness, typed exact lengths, and diagonals for out-of-square rooms.
-- Doors, windows, arches, chimney breasts, alcoves, boxing-in and pillars.
-- Wall elevations, installation and setting-out plans, worktop plans.
-- Parametric dimensions that update when the design changes.
+| # | Method | For | How it works |
+|---|---|---|---|
+| 1 | **Basic Room Shapes** | Beginners; simple rooms | Pick a rectangle, square or other basic shape, type length, width and ceiling height, then create. No drawing |
+| 2 | **Predefined Room Layouts** | Common irregular rooms | Pick L-shape, U-shape, extension, chimney breast with alcoves, conservatory…; type each labelled section's dimension on a diagram; the app checks the sections form a valid room |
+| 3 | **Guided Room Builder** | Irregular rooms, no design experience needed | A wall-by-wall measuring wizard: enter a length, choose *turn left*, *turn right* or *angled corner*, repeat, then *close the room*. A live sketch and 3D preview update as you go; the app checks the room closes and explains which measurement is probably wrong |
+| 4 | **Custom Room Builder** | Experienced users; unusual geometry | Draw and edit the outline in 2D: add and move points, diagonal walls, angled corners, alcoves, recesses, extensions, conservatory facets, with exact typed dimensions |
+| 5 | **Direct 3D Creation** | Users who think in 3D; editing any room | Draw walls on the 3D floor with typed lengths; move walls and corners, add corners, change heights directly in 3D, with exact values in an inspector |
 
-### Design Mode: real-time 3D *(planned: M1, extended in later milestones)*
+Measurements are stored in **millimetres** and can be entered and displayed in **mm, cm or m**. All geometry comes from the measurements entered, never from screen positions.
 
-- Smooth orbit and walk-through navigation.
-- **Realistic from the start:** real product colours, textures and finishes, physically based materials, image-based lighting, soft shadows and ambient occlusion. Not a viewport of grey boxes.
-- Accurate room geometry and real product dimensions; semantic snapping (units to walls, wall units to standard heights, appliances into housings).
-- Quality tiers, so it runs on an ordinary office laptop and looks even better on a dedicated GPU.
+## Doors, windows and architectural features
 
-### Render Mode: photorealistic images *(planned: proven in M1, production in M8)*
+*(Planned: Milestone 1 for doors, windows and openings; Milestone 2 for further features.)*
 
-- **The same scene as Design Mode.** Nothing is rebuilt or re-exported.
-- **Quick Render:** an in-app progressive path tracer for instant previews.
-- **Final Render:** Blender's Cycles engine running in the background, GPU-accelerated (OptiX on NVIDIA RTX) with a CPU fallback for laptops. It gives global illumination, realistic reflections, glass and metal, high-resolution output, multiple cameras and design variants.
+A room is never an empty box. For each door, window or opening the user can set:
 
-## Product catalogue, retailers and price optimisation
+- **type**: single, double and sliding doors; casement and fixed windows; openings without doors; more types later;
+- **wall**, width and height;
+- **exact position** as a distance from a corner or another reference;
+- **sill height** for windows;
+- **opening direction and hinge side**;
+- **frame** dimensions.
+
+Doors and windows **cut real openings in the walls**, with reveals and sills. They appear in 3D with frames, leaves and glass, and in floor plans, elevations, measurements and drawings. They can be added, moved, resized and removed at any time. Products placed through an opening, or in the way of a door swing or window, are **blocked or flagged**.
+
+Further architectural elements are planned: chimney breasts, fireplaces, alcoves, recesses, columns, bulkheads, steps, sloped ceilings, roof windows and ceiling variations.
+
+## A 3D-first design experience
+
+*(Planned: Milestone 1.)*
+
+- After creating a room you are **inside it in 3D**. You can orbit, walk through, look at any wall, select walls, check measurements and start placing products.
+- **Precision without CAD skills:** an inspector shows exact values for whatever is selected, and you can type numbers while dragging.
+- **The 2D floor plan is an optional workspace** for precise geometry editing and technical drawings. It is never compulsory, and works side by side with 3D in Split view.
+
+## Design Mode and Render Mode
+
+| Mode | Purpose | Milestone |
+|---|---|---|
+| **Design Mode** | The everyday interactive workspace: realistic products, textures, colours, finishes, worktops, flooring, lighting and shadows at **every** quality level. Never plain white or grey placeholders | M1 |
+| **Render Mode** | Photorealistic images: advanced lighting, reflections, glass and metal, high resolution, multiple cameras and design variations | Proven in M1, production in M8 |
+
+Both modes use **the same room, products, materials and scene**. Nothing is rebuilt or converted to render. Final renders use Blender's Cycles engine (GPU-accelerated on NVIDIA RTX, CPU fallback on laptops).
+
+## Products, retailers and price optimisation
 
 This is a **core** part of the application.
 
-### An independent catalogue *(planned: M3)*
+- **Our own product catalogue** *(planned: M3)*. Products, dimensions, specifications, finishes and categories, with prices stored as dated records, so **price updates never break existing designs or issued quotes**.
+- **In-app retailer browsing** *(planned: M4)*. Browse B&Q, Howdens, IKEA, Wickes and other suppliers' live websites inside the application. Add products with a smart product form beside the page, then place them directly into the room.
+- **Cross-retailer matching** *(planned: M6)*. **SmartMatch** finds *exact*, *compatible* and *similar* alternatives at other retailers, explains why they match, and shows potential savings. Accepted alternatives **replace the product in place**, and quantities, cutting plans, quotations and drawings update. Incompatible sizes are never replaced silently.
+- **Whole-project price optimisation** *(planned: M7)*. **SmartSave** finds the lowest realistic total cost, accounting for delivery, collection, minimum orders, availability, trade discounts and VAT. It does not assume the cheapest product on every line is the cheapest overall purchase.
 
-Handyman 3D Designer owns its product database. Retailers are sources of products and prices, not the foundation. The catalogue will support:
+**How retailer data is handled.** No affiliate programme, trade integration, private API or retailer cooperation is required. We reviewed each retailer's website terms individually. All four restrict copying or storing their website content without permission, so:
 
-- manual products and spreadsheet/CSV/XLSX imports;
-- product codes and retailer references;
-- dimensions and specifications;
-- prices with "last checked" dates;
-- colours, finishes and material options;
-- categories and subcategories by room;
-- our own parametric or custom 3D models.
+- the default is **assisted manual entry**: the user enters the facts they need while viewing the retailer's page;
+- the business's **own receipts, invoices and supplier quotes** are the preferred price source, and the only one for trade-only Howdens;
+- **automatic capture is off by default**, and would only ever be enabled per retailer after review;
+- retailer photographs, descriptions and 3D models are **not copied**. Products are shown with our own accurate models.
 
-**Price updates never break existing designs or change issued quotes**, because prices are stored as dated observations.
-
-### Browsing retailers inside the application *(planned: M4 for B&Q; M6 for Howdens, IKEA, Wickes)*
-
-1. Choose the room type.
-2. Choose a retailer (or all retailers).
-3. Browse the relevant categories.
-4. Select a product.
-5. Place it directly into the 3D room.
-
-Products come into the catalogue in four ways:
-
-- the **Retailer Browser**, which shows the retailer's live website inside the application. **Add** captures the product's facts (name, code, dimensions, specifications, price, availability, URL) from the page being viewed, with a confirmation step;
-- spreadsheet imports;
-- manual entry;
-- permitted supplier feeds, if any are ever obtained. These are optional and never relied upon.
-
-**No retailer approval, affiliate programme, trade integration or private API is required.** Retailer photographs, descriptions and 3D models are not copied. Products are represented by our own accurate models, and catalogue images are our own renders or the business's own photos. There is no bulk scraping, and no CAPTCHA or access-control circumvention.
-
-### Cross-retailer matching and substitution *(planned: M6)*
-
-When a product is selected, the application looks for equivalents at the other retailers and classifies them:
-
-- **Exact match:** verified identical product or specification;
-- **Compatible alternative:** suitable, with any differences listed;
-- **Similar alternative:** meaningful differences that need review.
-
-Each recommendation explains *why* it matched and shows the potential saving. Accepting an alternative **replaces the product in place**. Pricing, quantities, material lists, worktop and panel requirements, cutting plans, quotations and drawings all update. Size differences are checked, and incompatible replacements are never applied silently.
-
-### Whole-project price optimisation *(planned: M7)*
-
-Analyses every product in a design. It finds the lowest realistic total cost across retailers, accounting for:
-
-- delivery charges and minimum orders;
-- collection costs;
-- availability;
-- the business's trade discounts and VAT position.
-
-Because these costs are included, the cheapest product on every line is not automatically treated as the cheapest overall purchase. Recommendations can be accepted individually or reviewed and applied as a complete optimised basket.
-
-Prices show whether they are *verified current*, *ageing*, *manual* or *account* prices, and when they were last checked. **Howdens is trade-only**, so Howdens prices appear only if the business enters, imports or captures its own account prices.
+Details: [retailer-by-retailer findings](docs/research/retailer-data-access.md).
 
 ## Smart systems
 
-Real engineering systems with their own logic, data structures and tests, not superficial "AI" features. All are **planned**:
+Real engineering systems with their own logic and data, not superficial "AI" features. All are **planned**:
 
 | System | Purpose | Milestone |
 |---|---|---|
-| **SmartMeasure** | Turns site measurements (lengths, diagonals, angles, heights) into accurate geometry and reports how far out of square or plumb a room is | M2 |
-| **SmartFit** | Checks products physically fit and are compatible (voids, cut-outs, fillers, worktop joints, services) | M3 |
-| **SmartClearance** | Door, drawer and appliance swings, walkways, hob and extractor clearances, sanitaryware activity spaces | M3 |
-| **SmartMaterials** | Material and finish library; tile setting-out; paint, flooring and tile quantities | M1 → M10 |
-| **SmartQuote** | Builds the quotation automatically from the design: products, materials, labour, installation, delivery | M5 |
-| **SmartStock** | Availability as last seen on retailer pages, with honest "unknown" handling | M4 → M7 |
-| **SmartMatch** | Cross-retailer equivalent products with confidence levels and explanations | M6 |
-| **SmartSave** | Whole-project price optimisation across retailers | M7 |
-| **SmartLighting** | Light fittings, downlight layouts, lighting for renders, lighting plans | M8 → M10 |
-| **SmartCut** | Cutting optimisation for boards, worktops and linear stock, with saw kerf, grain direction and offcut reuse | M9 |
-| **SmartLayout** | Rule-based layout suggestions for kitchens and bathrooms, with explanations | M10 |
-| **SmartExport** | Assembles presentations, quotations, drawings and cutting documents into packages | M5 → M9 |
+| **SmartMeasure** | Turns measurements into accurate geometry; checks rooms close; explains inconsistent measurements | M1 → M2 |
+| **SmartClearance** | Door swings, window zones, walkways, appliance and sanitaryware clearances | M1 → M3 |
+| **SmartMaterials** | Materials and finishes; later tile setting-out and quantities | M1 → M10 |
+| **SmartFit** | Physical fit and compatibility of products and installations | M3 |
+| **SmartQuote** | Automatic quotations from the design | M5 |
+| **SmartStock** | Availability as last seen, with honest "unknown" handling | M4 → M7 |
+| **SmartMatch** | Cross-retailer equivalents with confidence levels and explanations | M6 |
+| **SmartSave** | Whole-project price optimisation | M7 |
+| **SmartLighting** | Lighting layouts and render lighting | M8 → M10 |
+| **SmartCut** | Cutting optimisation with saw kerf, grain direction and offcut reuse | M9 |
+| **SmartLayout** | Explainable layout suggestions per room type | M10 |
+| **SmartExport** | Presentations, quotations, drawings and cutting documents | M5 → M9 |
 
 ## Pricing, quotations and customers
 
-*(Planned: M5)*
+*(Planned: M5.)*
 
-- Customer and project records, quotation numbering and revisions; issued quotes are locked.
-- Quotation sections:
-  - products;
-  - materials and accessories;
-  - labour;
-  - installation;
-  - delivery;
-  - other charges;
-  - optional extras.
-- Supplier costs, labour and other charges are kept separate. Internal costs and margins never appear on customer documents.
-- **VAT is configurable:** on or off, with a configurable rate and per-line overrides. Nothing waits for VAT details to be entered.
-- **Business details are configurable:** name, address, contact details, logo, terms, quote validity. Empty fields are simply left off documents until filled in.
+- Customers, projects and quotation revisions.
+- Quotation sections: products, materials and accessories, labour, installation, delivery and other charges, kept separate. Internal costs and margins never appear on customer documents.
+- **VAT is configurable** (on or off, rate, per-line overrides), never assumed.
+- **Business details and logo are optional settings.** Nothing waits for them.
 
-## Drawings, presentations and the Export Centre
+## Technical drawings and the Export Centre
 
-Every project will have an **Export Centre** with four independent sections. Each section can be viewed, exported or printed on its own, or combined into a complete customer package:
+Drawings are generated from **the same room geometry** as 3D:
 
-| Section | Contents | Milestone |
-|---|---|---|
-| **A. Design presentation** | Photorealistic renders from multiple cameras, design variations, product and material information | M8 |
-| **B. Customer quotation** | Branded quotation with all line items, VAT where applicable, totals, date and validity | M5 |
-| **C. Technical drawings** | Floor plans, wall elevations, dimensions, cabinet and appliance positions, installation information; DXF export | M2 → M5 |
-| **D. Materials and cutting** | Product and material lists, SmartCut cutting diagrams, board quantities, reusable offcuts, estimated waste | M9 |
+- floor plans;
+- wall elevations;
+- door and window positions;
+- room dimensions;
+- product, cabinet and appliance positions;
+- installation measurements.
+
+The planned Export Centre has four sections that can be viewed, exported and printed individually or as one package:
+
+- **A** Design presentation (M8);
+- **B** Customer quotation (M5);
+- **C** Technical drawings (M1 floor plan → M2 full set);
+- **D** Materials and cutting documents (M9).
 
 ## Printing and PDF
 
-*(Planned: print centre v0 in M1, complete in M5)*
+*(Planned: print centre v0 in M1, complete in M5.)*
 
-Press **Print** inside the application. There is no need to save a file, find it in Windows Explorer and print it separately. The built-in print centre will offer:
+Press **Print** inside the application. The planned print centre offers:
 
-- installed printer selection;
-- a true print preview;
-- number of copies and page ranges;
-- A4, A3 and other paper sizes;
+- installed printer selection and a true preview;
+- copies and page ranges;
+- A4, A3 and custom paper sizes;
 - portrait or landscape;
 - colour or black-and-white;
-- individual documents or the complete project package.
+- individual documents or the whole package.
 
-Technical drawings print at **true scale**: 1:20 means 1:20, never silently shrunk to fit. Every document can also be exported as a PDF.
+Drawing **scales are user-selectable**: any 1:N, with presets such as 1:20 and 1:50. The app **warns when a drawing does not fit** the chosen page and offers alternatives. Every document can also be exported as PDF.
 
 ## Technology
 
-| Area | Planned technology |
-|---|---|
-| Desktop shell | [Tauri 2](https://v2.tauri.app/) on Microsoft WebView2 |
-| Core logic | Rust: geometry, Smart systems, catalogue, matching, pricing, documents, printing |
-| User interface | React + TypeScript |
-| Real-time 3D | three.js (WebGL 2 first; WebGPU later) |
-| Photorealistic rendering | In-app path tracer (Quick Render) + Blender **Cycles** (Apache 2.0) render worker with Intel Open Image Denoise (Final Render), subject to Milestone 1 testing |
-| Geometry | Own wall-graph model; Clipper2 (2D) and Manifold (3D) |
-| Documents | Shared Drawing IR; Typst for paginated documents; DXF export |
-| Printing | Native Windows printing via PDFium and the Win32 print APIs |
-| Storage | SQLite (application, catalogue and per-project files) |
-| Optimisation | HiGHS solver for price optimisation |
-
-Only permissively licensed components (MIT, Apache 2.0, BSD, Boost and similar) are used in shipped builds. Details and the reasons for each choice are in the [architecture documentation](docs/README.md).
+| Area | Planned technology | Why |
+|---|---|---|
+| Desktop shell | Tauri 2 on Microsoft WebView2 | Small, secure, native Windows integration with a modern UI |
+| Core logic | Rust | Correctness and speed for geometry, the room solver, documents and printing |
+| User interface | React + TypeScript | Mature ecosystem for a polished, accessible interface |
+| 3D | three.js | Realistic real-time rendering that scales to laptops |
+| Photorealistic rendering | In-app path tracer + Blender **Cycles** (Apache 2.0) | Production quality; same scene; GPU or CPU |
+| Geometry | Universal room model, constraint solver, Clipper2, Manifold | Robust walls, joins and real openings |
+| Documents and printing | Drawing IR, Typst, PDFium, Win32 printing | True-scale output; what you see is what prints |
+| Storage | SQLite | Offline, reliable, one file per project |
+| Optimisation | HiGHS | Exact whole-basket price optimisation |
 
 ### Hardware
 
@@ -234,30 +221,45 @@ Only permissively licensed components (MIT, Apache 2.0, BSD, Boost and similar) 
 |---|---|---|
 | OS | Windows 11 64-bit | Windows 11 64-bit |
 | CPU | 4 cores / 8 threads (Intel Core i5 11th gen+, AMD Ryzen 5 5000-series+) | AMD Ryzen 5 5500 |
-| RAM | 8 GB (16 GB advised) | 16 GB |
+| RAM | 8 GB (16 GB advised) | 16 GB DDR4 |
 | GPU | Intel Iris Xe / AMD Radeon integrated | NVIDIA RTX 4060 |
 
-Laptops get the full design experience with lighter lighting effects. Final renders run on the CPU there, more slowly, and can be queued. These figures are proposals until measured in Milestone 1.
+These figures are proposals until they are measured in Milestone 1.
 
 ## Roadmap
 
-Each milestone ends with an installable, tested build and a written report of what was actually built and tested.
+Milestone 1 is delivered as five installable checkpoints:
+
+| Checkpoint | Outcome | Estimate |
+|---|---|---|
+| **M1a** | Installable app; Basic Room Shapes; doors and windows with real openings; realistic 3D | 8–11 weeks |
+| **M1b** | Predefined Layouts; Guided Room Builder | 6–9 weeks |
+| **M1c** | Optional 2D workspace; Custom Room Builder foundation; floor plan print/PDF at any scale | 6–9 weeks |
+| **M1d** | Direct 3D creation and editing; representative products from five room categories; conflict flags | 7–10 weeks |
+| **M1e** | Same scene in Design Mode, Quick Render and Cycles; measured proof report | 4–6 weeks |
+
+Later milestones:
 
 | Milestone | Outcome | Estimate |
 |---|---|---|
-| **M1** Foundations + architecture proof | Draw a room in 2D → see it in 3D with real materials → render the same scene (Quick + Cycles) → print the floor plan to scale | 10–14 weeks |
-| **M2** Room geometry and drawings | Openings, room features, elevations, drawing sheets, DXF | 10–13 weeks |
-| **M3** Catalogue, parametric products, SmartFit/Clearance | A complete kitchen layout from our own catalogue | 10–14 weeks |
-| **M4** Retailer Browser and capture (B&Q first) | Browse B&Q inside the app, capture products, place them | 7–10 weeks |
-| **M5** Export Centre v1 | Branded quotation, configurable VAT, drawing sets, full print centre: **first real-job version** | 8–11 weeks |
-| **M6** SmartMatch and substitution | Cross-retailer matches; Howdens, IKEA, Wickes; in-place replacement | 8–11 weeks |
-| **M7** SmartSave | Whole-project price optimisation | 5–8 weeks |
-| **M8** Render Mode production | Presentations, lighting, batch rendering | 7–10 weeks |
-| **M9** SmartCut | Cutting plans and documents | 8–11 weeks |
-| **M10** Other rooms | Bathrooms, bedrooms and more; tiling; SmartLayout; sloped ceilings, curved walls | 12–16 weeks |
-| **M11** Hardening and v1.0 | Signed installer, updates, backups, user guide | 4–6 weeks |
+| M2 | Architectural features, sloped ceilings, elevations, drawing sets | 8–11 weeks |
+| M3 | Product catalogue, placement framework, SmartFit/Clearance | 9–13 weeks |
+| M4 | Retailer Browser and product acquisition | 6–9 weeks |
+| M5 | Quotations, customers, full print centre: **first real-job version** | 8–11 weeks |
+| M6 | SmartMatch and in-place substitution | 8–11 weeks |
+| M7 | SmartSave | 5–8 weeks |
+| M8 | Render Mode production and presentations | 6–9 weeks |
+| M9 | SmartCut | 8–11 weeks |
+| M10 | Complete room-type packs, SmartLayout, curved walls | 12–16 weeks |
+| M11 | Hardening and v1.0 | 4–6 weeks |
 
-At about 30 focused hours per week, that is roughly **10.5–14.5 months to the first real-job version** and **21–29 months to v1.0**. Estimates are revised after every milestone. Full roadmap: [docs/architecture/11-roadmap.md](docs/architecture/11-roadmap.md).
+At about 30 focused hours per week:
+
+- **Milestone 1:** about 7–10.5 months, with a first useful build at about 2–2.5 months.
+- **First real-job version:** about 14–20.5 months.
+- **v1.0:** about 24–35 months.
+
+Running work streams in parallel could shorten this by roughly 15–25%. Full roadmap: [docs/architecture/11-roadmap.md](docs/architecture/11-roadmap.md).
 
 ## Development status
 
@@ -265,17 +267,17 @@ At about 30 focused hours per week, that is roughly **10.5–14.5 months to the 
 
 | Area | Status |
 |---|---|
-| Architecture, decision records, research, roadmap | ✅ **Written** (pull request #1, under review) |
-| Architecture approval | ✅ Approved in principle by the owner; Milestone 1 will test the remaining risks |
+| Architecture, decision records, research, roadmap (revision 3) | ✅ **Written**, in pull request #1, awaiting owner review |
+| Approval to start implementation | ⬜ Not yet given |
 | Application code | ⬜ Not started |
-| Milestone 1: Foundations + architecture proof | ⬜ Not started (awaiting go-ahead) |
+| Milestone 1 (M1a–M1e) | ⬜ Not started |
 | Milestones 2–11 | ⬜ Not started |
 
 **Implemented features:** none yet.
 
-**Planned features:** everything described above, scheduled by milestone.
+**Planned features:** everything described above.
 
-Each feature will move to ✅ only when it has been implemented **and** tested, with evidence in `docs/milestones/`.
+A feature moves to ✅ only when it has been implemented **and** tested, with evidence recorded in `docs/milestones/`.
 
 ## Repository layout
 
@@ -286,21 +288,23 @@ Handyman3dDesigner/
 ├─ README.md            ← this file
 └─ docs/
    ├─ README.md         ← documentation index
-   ├─ architecture/     ← the 13 architecture deliverables + performance/hardware
+   ├─ architecture/     ← architecture documents (room model, creation methods, openings, 3D-first workspace,
+   │                       room types, rendering, catalogue, smart systems, printing, roadmap, risks, hardware)
    ├─ adr/              ← Architecture Decision Records (why each choice was made)
-   └─ research/         ← evidence: rendering, retailers, printing, environment, open questions
+   └─ research/         ← evidence: rendering, retailer-by-retailer findings, printing, environment, open questions
 ```
 
-Planned layout once development starts (see [docs/architecture/03-repository-and-development.md](docs/architecture/03-repository-and-development.md)):
+Planned layout once development starts:
 
 ```text
 apps/desktop/        Tauri host + React app shell
-packages/            TypeScript UI packages (2D editor, 3D viewport, design system)
-crates/              Rust crates: geometry, catalogue, smart-*, pricing, docgen, print-win, …
+packages/            UI packages: room wizards, 3D workspace, optional 2D workspace, design system
+crates/              Rust crates: room-model, room-solver, room-authoring, openings, geometry, room-types,
+                     catalogue, smart-*, pricing, docgen, print-win, …
 render-worker/       Cycles-based Final Render worker
-templates/           Document templates (quotes, drawings, presentations)
+templates/           Document templates
 assets/              Starter materials, HDRIs and generic models (Git LFS)
-tests/               Fixtures, golden images and PDFs, end-to-end tests
+tests/               Fixture rooms and projects, golden images and PDFs, end-to-end tests
 docs/                Architecture, ADRs, research, milestone reports, user guide
 ```
 
@@ -308,21 +312,20 @@ docs/                Architecture, ADRs, research, milestone reports, user guide
 
 - [Documentation index](docs/README.md)
 - [Executive summary](docs/architecture/00-executive-summary.md)
-- [Technology stack](docs/architecture/01-technology-stack.md)
-- [Product catalogue, retailers, matching and price optimisation](docs/architecture/08-product-catalogue.md)
-- [Roadmap and estimates](docs/architecture/11-roadmap.md)
-- [Risks](docs/architecture/12-risks.md)
-- [Decisions and open questions](docs/research/open-questions.md)
+- [Universal room model](docs/architecture/05-room-geometry.md) · [Five creation methods](docs/architecture/14-room-creation-workflows.md) · [Doors, windows and features](docs/architecture/15-openings-and-architectural-features.md) · [3D-first workspace](docs/architecture/06-2d-3d-scene-architecture.md) · [Room types](docs/architecture/16-room-types.md)
+- [Catalogue, retailers, matching and optimisation](docs/architecture/08-product-catalogue.md) · [Retailer findings](docs/research/retailer-data-access.md)
+- [Roadmap and estimates](docs/architecture/11-roadmap.md) · [Risks](docs/architecture/12-risks.md) · [Decisions and open questions](docs/research/open-questions.md)
 
 ## Working principles
 
 - **Nothing is described as implemented until it has been built and tested.**
-- **One design, many views:** 2D, 3D, renders, quotes, drawings and cutting lists all derive from the same design.
-- **Offline first:** the internet is optional for everything except retailer browsing and price checks.
-- **Retailer-independent:** our catalogue, our models; retailers are sources, never dependencies.
-- **Respect for retailers' content:** facts only, user-initiated, no copying of photos, descriptions or models, and no circumvention.
+- **One universal room model:** five ways to create a room, every room type, one engine.
+- **3D-first, 2D optional; precision always** (exact millimetre measurements).
+- **One design, many views:** 3D, 2D, renders, quotes, drawings and cutting lists derive from the same design.
+- **Offline first.**
+- **Retailer-independent and respectful of retailers' terms:** no copying of retailer content, no automation without review, no circumvention.
 - **No direct pushes to `main`:** all work arrives through reviewed pull requests.
-- **This README is maintained:** the status table and roadmap are updated at the end of every milestone.
+- **This README is maintained:** the status table and roadmap are updated at the end of every milestone checkpoint.
 
 ---
 

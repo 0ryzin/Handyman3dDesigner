@@ -77,7 +77,13 @@ Re-printing an issued quote produces the identical document, even after prices o
 ## 4. Technical drawing output
 
 - **Paper sizes:** A4, A3 (default for drawings), A2, A1, Letter; portrait and landscape.
-- **Scales:** 1:10, 1:20, 1:25, 1:50, 1:100, or "fit to sheet" (clearly labelled "NOT TO SCALE").
+- **Scales:** **user-selectable, any 1:N**. Common presets (1:10, 1:20, 1:25, 1:50, 1:100) are offered, and a custom value can be typed (for example 1:30). "Fit to sheet" is also available, labelled "NOT TO SCALE" on the sheet.
+- **Fit check:** before printing or exporting, the drawing extent at the chosen scale is compared with the printable area of the chosen paper and orientation. If it does not fit, the preview shows the overflow and offers to:
+  - choose the largest preset scale that fits;
+  - change paper size or orientation;
+  - split across pages (tiled with alignment marks; later milestone);
+  - print "not to scale".
+- **Custom settings where practical:** custom paper sizes (width × height), margins, line-weight scaling, colour or black-and-white drawings, which layers to show (for example hide products), and title-block fields.
 - **Sheets:** title block from the business profile (logo, project, drawing title, number, revision, scale, date, drawn by), scale bar, north point, notes.
 - **Line weights** in physical mm; hatching for cut walls; layer visibility per sheet.
 - **DXF export** of plans and elevations for worktop templaters and other trades.
@@ -140,8 +146,8 @@ Every section and the full package can be saved as PDF (standard and PDF/A for a
 
 | Milestone | Printing and export capability |
 |---|---|
-| M1 | Print centre v0: printer selection, preview, copies, page ranges, A4/A3, orientation, colour/mono; scaled floor plan printed and exported to PDF; true scale verified on a real printer |
-| M2 | Full plan and elevation drawing sheets with title blocks |
+| M1 (checkpoint M1c) | Print centre v0: printer selection, preview, copies, page ranges, A4/A3 and custom sizes, portrait/landscape, colour/mono; **floor plan with doors and windows at any user-selected scale**, with fit warnings; PDF export; true scale verified on a real printer |
+| M2 | Wall elevations, installation and setting-out plans, door and window schedule, drawing sheets with title blocks, DXF |
 | M5 | Full Export Centre v1: drawings + quotation, print centre with all listed options |
 | M8 | Presentations with renders |
 | M9 | Cutting and materials documents |

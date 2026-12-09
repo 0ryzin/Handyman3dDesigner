@@ -2,19 +2,20 @@
 
 ## 1. Principles
 
-1. **One design document, many views.** The design (rooms, walls, openings, products, materials, lights, cameras) is one document. The 2D plan, elevations, 3D Design Mode, Render Mode, quotations, cutting lists and drawings are all *views or derivations* of it. Nothing is drawn twice and nothing is re-entered.
-2. **The native core is the authority.** The Rust core owns the document, validates every change, and keeps the undo history. The UI sends commands and displays results. See [ADR-0002](../adr/0002-rust-core-and-document-authority.md).
-3. **Engineering systems are pure libraries.** SmartCut, SmartFit and the other Smart systems are Rust crates with explicit inputs and outputs. They have no UI and no hidden state, and can be tested in isolation.
-4. **Everything external sits behind an interface we own.** This applies to retailers, renderers, the PDF engine, the printer and the database, so any one of them can be replaced.
-5. **Offline first.** Design, drawings, quotations, printing and project management need no network. Only catalogue refresh, price refresh and stock checks go online.
-6. **Never block the UI.** Anything that can take more than about 50 ms runs as a background job with progress and cancellation.
+1. **One design document, many views, one room model.** All five room-creation methods produce the same universal room model through the same commands ([05](05-room-geometry.md), [14](14-room-creation-workflows.md)). The 3D workspace is primary; 2D is optional ([06](06-2d-3d-scene-architecture.md)).
+2. **Design document as the single source.** The design (rooms, walls, openings, products, materials, lights, cameras) is one document. The 2D plan, elevations, 3D Design Mode, Render Mode, quotations, cutting lists and drawings are all *views or derivations* of it. Nothing is drawn twice and nothing is re-entered.
+3. **The native core is the authority.** The Rust core owns the document, validates every change, and keeps the undo history. The UI sends commands and displays results. See [ADR-0002](../adr/0002-rust-core-and-document-authority.md).
+4. **Engineering systems are pure libraries.** SmartCut, SmartFit and the other Smart systems are Rust crates with explicit inputs and outputs. They have no UI and no hidden state, and can be tested in isolation.
+5. **Everything external sits behind an interface we own.** This applies to retailers, renderers, the PDF engine, the printer and the database, so any one of them can be replaced.
+6. **Offline first.** Design, drawings, quotations, printing and project management need no network. Only catalogue refresh, price refresh and stock checks go online.
+7. **Never block the UI.** Anything that can take more than about 50 ms runs as a background job with progress and cancellation.
 
 ## 2. Process model
 
 ```mermaid
 flowchart LR
   subgraph App["Desktop application (one Windows process tree)"]
-    UI["UI process: WebView2<br/>React UI · 2D plan canvas · three.js viewport"]
+    UI["UI process: WebView2<br/>React UI · three.js 3D workspace · optional 2D canvas"]
     Core["Core host process: Rust (Tauri)<br/>Document · Commands/Undo · Geometry · Smart systems<br/>Storage · Documents/PDF · Printing · Job scheduler"]
     RW["Render worker process: C++/Rust<br/>Cycles + Open Image Denoise"]
     RBW["Retailer Browser webview<br/>live retailer websites · isolated · no IPC"]
@@ -29,13 +30,13 @@ flowchart LR
   Core --- DB
   Core --- PF
   Core --- AS
-  Core -. "page capture via WebView2 script API<br/>(user-initiated)" .-> RBW
+  Core -. "page address for smart entry form<br/>(optional capture: off by default)" .-> RBW
   RBW -. "user browsing" .-> NET
 ```
 
 - **UI process (WebView2).** This is presentation only. It holds a *read model*: a mirror of the parts of the document it displays, updated from change-sets the core sends. The 3D viewport and 2D canvas render from that mirror.
 - **Core host (Rust, Tauri back end).** Everything with business meaning runs here. Work uses a thread pool, and nothing heavy runs on the IPC thread.
-- **Retailer Browser (separate webview).** It shows live retailer websites to the user. Remote pages have no access to the application's IPC. The core reads structured product data from the page the user is viewing, through WebView2's script API, only when the user presses **Add** (see [08](08-product-catalogue.md#41-retailer-browser--page-capture-primary-bq-workflow)).
+- **Retailer Browser (separate webview).** It shows live retailer websites to the user. Remote pages have no access to the application's IPC. By default the app does **not** read page content: the user enters product facts in a smart form beside the page. Optional per-retailer assisted capture is off by default (see [08](08-product-catalogue.md#41-retailer-browser--assisted-manual-entry-default-for-all-retailers)).
 - **Render worker (separate process).** Cycles is large C++ and drives GPU drivers. Isolating it means a driver crash or out-of-memory during a 4K render cannot take the design session down. The core restarts the worker if it dies.
 
 ## 3. Layered module structure
@@ -44,8 +45,10 @@ flowchart LR
 flowchart TB
   subgraph Presentation["Presentation (TypeScript, apps/desktop/ui)"]
     Shell[App shell · navigation · branding]
-    Plan2D[2D plan & elevation editor]
-    View3D[3D viewport · Design Mode]
+    Create[Room creation: Basic Shapes · Layouts ·<br/>Guided Builder · Custom Builder · Direct 3D]
+    View3D[3D workspace: primary · Design Mode · direct 3D editing]
+    Plan2D[2D workspace: optional]
+    Browser[Product Browser · Retailer Browser]
     RenderUI[Render Mode UI]
     ExportUI[Export & Print centre]
     CustUI[Customers · Projects · Quotes UI]
@@ -59,6 +62,8 @@ flowchart TB
 
   subgraph Domain["Domain (Rust, pure crates)"]
     Model[core-model: document schema]
+    Room[room model · room solver · openings & features · room authoring]
+    Packs[room-type packs: kitchen, bathroom, bedroom, …]
     Geo[geometry]
     Draw[drawing: Drawing IR]
     Scene[scene: scene description]

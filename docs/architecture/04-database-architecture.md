@@ -71,7 +71,7 @@ erDiagram
 | Table | Purpose |
 |---|---|
 | `room_type`, `category` | Our own taxonomy (Kitchen › Worktops › Laminate), independent of any retailer's; room types map to relevant categories for browsing |
-| `product`, `variant` | Retailer-neutral product facts; exact dimensions in µm, handing, finish |
+| `product`, `variant` | Retailer-neutral product facts; exact dimensions in mm (fixed-point), handing, finish |
 | `attribute_value` | Typed specifications (cut-out size, required void, thickness, core material, tap holes, wattage…) with units and **source** (captured / manual / imported / derived) |
 | `interface_spec` | Per category: which attributes are *critical*, *important* or *cosmetic*, with tolerances. Drives SmartMatch and the Compatibility Checker |
 | `finish` | Finish taxonomy entry (family, colour value in CIELAB, sheen, texture class) linked to a material in the materials library |
@@ -80,8 +80,8 @@ erDiagram
 | `asset`, `asset_rights` | Content hash, type, source, **rights class** (own, licensed, user-supplied, retailer-permitted, reference-only), licence text or evidence |
 | `retailer` | B&Q, Wickes, IKEA, Howdens, Manual…; profile id and version; price basis default |
 | `offer` | Retailer product code, GTIN/EAN, URL (private reference), pack size, unit, linked variant, mapping confidence |
-| `capture_record` | How the offer was obtained: capture profile version, captured_at, fields captured, user corrections, import batch id |
-| `price_observation` | Append-only: amount, currency, **basis** (inc/ex VAT), VAT rate assumed, **status** (verified / manual / account / imported), observed_at, source |
+| `capture_record` | How the offer was obtained: method (assisted manual entry / own-record import / spreadsheet / manufacturer / assisted capture), entered_by, entered_at, profile version, import batch id |
+| `price_observation` | Append-only: amount, currency, **basis** (inc/ex VAT), VAT rate assumed, **status** (verified / paid / manual / account / imported), observed_at, source |
 | `stock_observation` | Append-only: status, location if shown, observed_at, source |
 | `fulfilment_rule` | Per retailer: delivery charge bands, free-delivery thresholds, minimum order, collection options, typical lead time (user-editable) |
 | `account_discount` | The business's own discount schemes per retailer (for example a TradePoint loyalty percentage); never assumed |
@@ -101,7 +101,7 @@ A single SQLite database with application id and `user_version` set so Windows t
 | Table | Purpose |
 |---|---|
 | `meta` | schema_version, app_version_created, app_version_last_saved, units, project_id |
-| `entity` | id, kind, variant_id (nullable for shared shell), data (MessagePack/CBOR blob), version |
+| `entity` | id, kind (level, wall node, wall, room, opening, feature, ceiling zone, floor zone, constraint, product instance…), variant_id (nullable for shared shell), data (MessagePack/CBOR blob), version |
 | `journal` | seq, timestamp, command (serialized), inverse; this is the undo/redo history and crash-recovery log |
 | `snapshot` | periodic full snapshots so opening a project doesn't replay the whole journal |
 | `variant` | design variants (name, description, base_variant) |

@@ -21,14 +21,20 @@ Handyman3dDesigner/
 │     └─ ui/                  # React app shell (routes, layout, branding)
 ├─ packages/                  # TypeScript packages (UI side)
 │  ├─ ui-kit/                 # design system components, theming from brand tokens
-│  ├─ plan2d/                 # Canvas 2D editor for plans and elevations
-│  ├─ viewport3d/             # three.js Design Mode viewport + quick path tracer
+│  ├─ room-wizards/           # Basic Shapes, Predefined Layouts and Guided Builder UIs (forms, diagrams, previews)
+│  ├─ viewport3d/             # three.js 3D workspace: Design Mode, direct 3D editing, quick path tracer
+│  ├─ plan2d/                 # optional 2D workspace: Custom Room Builder, plans, elevations
 │  ├─ core-client/            # typed IPC client, read-model store, generated types
 │  └─ i18n/                   # strings (UK English first)
 ├─ crates/                    # Rust crates
 │  ├─ core-model/             # document schema, IDs, units, validation
 │  ├─ commands/               # command bus, undo/redo, journal
-│  ├─ geometry/               # wall graph, room solids, openings, slopes
+│  ├─ room-model/             # universal room model: wall graph, rooms, openings, features, ceilings, constraints
+│  ├─ room-solver/            # 2D constraint solver (least squares, conflict explanations), shared with SmartMeasure
+│  ├─ room-authoring/         # front-end translators: basic-shapes, layouts (templates as data), guided builder
+│  ├─ geometry/               # meshes and solids: joins, extrusion, real opening cuts, semantic surfaces
+│  ├─ openings/               # parametric doors, windows, frames, leaves, glass; 2D symbols; clearance volumes
+│  ├─ room-types/             # room-type packs (data) + RoomTypeRules trait
 │  ├─ drawing/                # Drawing IR: plans, elevations, dimensions, hatches
 │  ├─ scene/                  # renderer-neutral scene description (+ glTF export)
 │  ├─ materials/              # material model, mapping to three.js and Cycles
@@ -52,7 +58,7 @@ Handyman3dDesigner/
 │  ├─ docgen/                 # Typst integration, PDF/DXF/SVG writers, templates
 │  ├─ print-win/              # Windows printing, PDFium bridge
 │  ├─ render-bridge/          # client for the render worker
-│  ├─ retailer-connectors/    # connector trait, Page Capture, CSV/XLSX import, profile engine
+│  ├─ retailer-connectors/    # connector trait, smart entry forms, own-record and CSV/XLSX import, optional assisted capture, profile engine
 │  │  └─ profiles/            # bq.toml, wickes.toml, ikea.toml, howdens.toml (+ capture fixtures)
 │  ├─ smart-save/             # whole-project price optimisation (HiGHS)
 │  └─ secrets/                # Windows Credential Manager wrapper

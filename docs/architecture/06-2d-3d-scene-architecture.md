@@ -1,106 +1,137 @@
-# 06 · 2D and 3D Scene Architecture
+# 06 · 3D-First Workspace, 2D Integration and Scene Architecture
 
-## 1. One document, three derived representations
+> **Revision 3 (2026-12-09).** The application is **3D-first**. The 3D workspace is the primary experience. The 2D floor plan is an optional workspace for precise geometry editing and technical drawings; it is never compulsory. Decision: [ADR-0016](../adr/0016-3d-first-workspace.md).
+
+## 1. The normal workflow
 
 ```mermaid
 flowchart LR
-  Doc["Design document<br/>(core-model)"] --> Geo["Derived geometry<br/>(geometry crate)"]
-  Geo --> IR["Drawing IR<br/>(drawing crate)<br/>vector: lines, arcs, fills,<br/>hatches, text, dimensions"]
-  Geo --> SD["Scene Description<br/>(scene crate)<br/>meshes, instances, materials,<br/>lights, cameras, environment"]
-  IR --> P2D["2D editor canvas"]
-  IR --> PDF["PDF / print"]
-  IR --> DXF["DXF / SVG export"]
-  SD --> V3D["Design Mode<br/>(three.js)"]
-  SD --> QR["Quick Render<br/>(in-app path tracer)"]
-  SD --> FR["Final Render<br/>(Cycles worker)"]
+  A[Create / open project] --> B[Choose room-creation method<br/>1 Basic · 2 Layout · 3 Guided · 4 Custom · 5 Direct 3D]
+  B --> C[Enter measurements]
+  C --> D[Add doors, windows, features]
+  D --> E[Room generated in 3D<br/>camera placed inside the room]
+  E --> F[Design: browse & place products,<br/>apply finishes, lighting]
+  F -.optional.-> G[2D plan workspace:<br/>precise edits, dimensions, drawings]
+  G -.same model.-> F
+  F --> H[Render Mode · Export Centre · Print]
 ```
 
-The **Drawing IR** and the **Scene Description** are both produced by Rust code from the same document. Neither the 2D editor nor the 3D viewport invents geometry of its own. That is how the plan, the 3D view, the printed drawing and the photorealistic render always agree.
+Steps A–F need no 2D drawing at all. Methods 1–3 use forms and diagrams, and Method 5 works entirely in 3D. The 2D workspace is one click away for users who want it.
 
-## 2. The 2D technical design system
+## 2. Workspace layout and navigation
 
-### 2.1 Drawing IR
+```text
+┌──────────────────────────────────────────────────────────────────────────────────┐
+│ Handyman 3D Designer · Project ▾ · Room ▾ (Kitchen ▾)   [3D] [2D] [Split] [Render] │
+├────────────┬──────────────────────────────────────────────────────┬──────────────┤
+│ Left panel │                                                      │ Inspector    │
+│ (context): │                 3D WORKSPACE (default)               │ (selection): │
+│ • Rooms    │   orbit · walk · top · elevation · section cut       │ wall / door /│
+│ • Product  │   on-object dimension labels & handles               │ window /     │
+│   Browser  │   live warnings (clearance, fit)                     │ product /    │
+│ • Finishes │                                                      │ finish:      │
+│ • Lighting │                                                      │ exact numeric│
+│ • Layers   │                                                      │ fields       │
+├────────────┴──────────────────────────────────────────────────────┴──────────────┤
+│ Status bar: units (mm/cm/m) · snapping · quality tier · warnings · price total     │
+└──────────────────────────────────────────────────────────────────────────────────┘
+```
 
-A renderer-neutral, units-true vector description:
+- **Top bar:** project and room switcher; room type; workspace toggles **3D / 2D / Split (3D + plan side by side) / Render**.
+- **Left panel:** context tools; the Product Browser (room type → retailer → category → product); finishes; lighting.
+- **Inspector:** exact numbers for whatever is selected. This is where precision lives, so the 3D view never needs fiddly mouse precision.
+- **Navigation:**
+  - orbit, pan and zoom (default);
+  - **walk-through** at eye height with collision;
+  - **top view**, plus a perspective/orthographic toggle;
+  - **elevation views** per wall (select a wall, then "look at");
+  - **section cut**, which hides the walls nearest the camera, or cuts at a height so the interior is visible;
+  - saved views.
+- **Selection:** click walls, floors, ceilings, openings, features or products. Selection is shared with 2D and the inspector through the same entity ID.
+- **Measurement tools:** distance, angle and area, computed from the model, never from pixels. Any element can show its dimensions on demand.
 
-- primitives: polyline, arc, circle, filled polygon (with holes), hatch pattern, text (font, size in mm on paper), image;
-- semantic layers: walls-cut, walls-beyond, openings, products, worktops, appliances, services, dimensions, annotations, grid;
-- line weights in mm on paper (ISO 128-style: 0.13 / 0.18 / 0.25 / 0.35 / 0.5 / 0.7), line types (continuous, hidden, centre);
-- **dimension objects** that remain parametric (linear, aligned, angular, radial, chain, running/ordinate) and carry references to the model points they measure, so they update automatically;
-- sheet composition: title block (from the business profile), scale, north arrow, revision table, key.
+## 3. The 2D workspace (optional)
 
-One IR feeds every output, so on-screen equals PDF equals print equals DXF.
+**Purpose:** precise geometry editing (Custom Room Builder), dimensioning, annotation and technical drawings.
 
-### 2.2 Views
+- **Same model, same commands:** an edit in 2D is the same command as in 3D. Both views update together; in Split view they update simultaneously.
+- **Rendering:** a custom Canvas 2D renderer drawing the **Drawing IR**, with retained display lists, culling and a spatial index for hit-testing and snapping.
+- **Tools:** the Custom Room Builder tools ([14 §5](14-room-creation-workflows.md#5-method-4-custom-room-builder-advanced-drawing-based)); opening placement; dimensions; notes; measuring.
+- **Precision:** typed lengths and angles while drawing; editable dimension labels; snapping; constraint glyphs. Nothing is rounded silently.
+- **Not compulsory:** a user can complete a full design, quote and print without ever opening it. Drawings for print are generated from the model whether or not the 2D workspace was used.
 
-| View | Generated from |
+## 4. One document, several derived representations
+
+```mermaid
+flowchart LR
+  Doc["Design document<br/>(universal room model + products)"] --> Geo["Derived geometry<br/>(geometry crate)"]
+  Geo --> SD["Scene Description<br/>meshes · instances · materials ·<br/>lights · cameras · environment"]
+  Geo --> IR["Drawing IR<br/>vector: lines, arcs, fills, hatches,<br/>text, parametric dimensions"]
+  SD --> V3D["3D workspace · Design Mode<br/>(three.js)"]
+  SD --> QR["Quick Render (in-app path tracer)"]
+  SD --> FR["Final Render (Cycles worker)"]
+  IR --> P2D["2D workspace canvas"]
+  IR --> PDF["PDF / Print (true scale)"]
+  IR --> DXF["DXF / SVG"]
+```
+
+Both the Scene Description and the Drawing IR are produced in Rust from the same document. **Neither view invents geometry.** That is why the 3D room, the 2D plan, the printed drawing and the photorealistic render always agree.
+
+### 4.1 Drawing IR
+
+- **Primitives:** polylines, arcs, filled polygons with holes, hatches, text sized in paper-mm, images.
+- **Semantic layers:** walls-cut, walls-beyond, openings, features, products, services, dimensions, annotations.
+- **Line weights** in paper-mm.
+- **Parametric dimensions** bound to model references.
+- **Sheet composition:** title block from the business profile, scale, scale bar, north point.
+
+### 4.2 Drawing views (generated from the room model)
+
+| View | Contents |
 |---|---|
-| Floor plan | Horizontal cut through walls at a configurable height; products below the cut drawn in plan, wall units dashed (convention) |
-| Wall elevations | One per wall surface: wall outline, openings, ceiling slope, base and wall units, worktop, splashback, tiles, sockets/services |
-| Installation plan | Floor plan plus setting-out dimensions to cabinet edges, service positions (water, waste, gas, electrical points), clearances |
-| Worktop plan | Worktop pieces with joints, cut-outs (sink, hob), edge profiles: feeds SmartCut |
-| Tile setting-out | Elevation with tile grid, start lines, cut tiles highlighted: feeds SmartMaterials |
-| Reflected ceiling plan (later) | Lights, extractor, ceiling slopes |
+| Floor plan | Walls cut at a configurable height; doors with swing arcs, windows, openings; features; products in plan (wall units dashed); room dimensions; opening positions |
+| Wall elevations | Per wall: outline, openings with sill and head heights, features, ceiling slope, products, finishes |
+| Installation / setting-out | Product and appliance positions dimensioned from corners and openings; services; clearances |
+| Door and window schedule | From opening entities |
+| Specialist views (by room type) | Worktop plan, tile setting-out, wardrobe interior elevations, lighting plan (later milestones) |
 
-### 2.3 The 2D editor (UI side)
+## 5. Scene Description and the 3D viewport
 
-- **Rendering:** a custom Canvas 2D renderer with retained display lists per layer, viewport culling, and a quadtree spatial index for hit-testing and snapping. Canvas 2D is hardware-accelerated in Chromium/WebView2 and fast enough for many thousands of primitives. Moving to WebGL drawing later is possible because the renderer consumes the IR, not ad-hoc shapes.
-- **Tools:** draw walls (click-click or type lengths), draw room by outline, place openings on walls, place products, dimension, measure, annotate.
-- **Precision input for non-CAD users:**
-  - typed lengths while drawing ("3600 ↵", then "90° ↵");
-  - editable dimension labels: click a dimension, type a new value, and the model moves;
-  - snapping to wall faces, ends, midpoints, intersections, perpendicular and parallel, product edges, and a 10 mm grid;
-  - constraint hints ("parallel to wall 2", "aligned with sink centre") shown, not hidden.
-- **Measurement guarantees:** the editor never quietly rounds. Values shown are model values, with display rounding only.
+- **Content:** the scene crate converts derived geometry and placed products into mesh resources, instances, materials ([07 §6](07-rendering-strategy.md#6-material-model)), lights, cameras and environment.
+- **Streaming:** it is streamed to the UI as **binary buffers** over Tauri's raw IPC channels, and unchanged meshes are never resent.
+- **Scene manager:** a three.js scene manager mirrors the Scene Description by ID. React talks to it through a small typed API, so three.js stays replaceable.
+- **Openings:** these appear as real holes in the walls, with frames, leaves and glass ([15](15-openings-and-architectural-features.md)).
 
-## 3. The 3D design system (Design Mode)
+## 6. Product placement (all room types)
 
-### 3.1 Scene Description
+- **Placing:** drag from the Product Browser into 3D (or 2D). Products use **semantic snapping** defined by their category:
+  - against walls (cabinets, wardrobes, vanity units, radiators);
+  - into corners;
+  - to standard heights (wall units, shelves, mirrors);
+  - onto the floor centred in a zone (beds, tables, rugs);
+  - into housings (appliances);
+  - to set-out distances from walls (WCs, basins).
+- **Feedback:** instant collision feedback in the UI (BVH). Authoritative fit and clearance checks run in the core: SmartFit, plus SmartClearance including door swings and window zones.
+- **Blocked or flagged placement:** products cannot sit inside an opening void. Conflicts with swings, windows and walkways are flagged with fixes.
+- **Runs and assemblies** (cabinet runs, wardrobe runs, vanity plus basin plus tap) generate dependent items automatically: worktops, plinths, end panels, fillers.
 
-The scene crate converts derived geometry plus placed products into:
+## 7. Realism in Design Mode (no grey placeholders)
 
-- mesh resources (room shell meshes per semantic surface; product meshes by asset hash);
-- instances (a product placed six times is one mesh, six transforms, which is cheap to draw);
-- materials, expressed in our own material model ([07](07-rendering-strategy.md#6-material-model));
-- lights (ceiling downlights, pendants, under-cabinet strips, windows as sky portals), cameras, environment (HDRI, sun position, time of day).
+Real colours, textures and finishes with lighting and shadows at every quality tier ([07](07-rendering-strategy.md)). This applies to room surfaces from the moment a room is created: the default finishes are real materials (painted plaster, a neutral floor), not grey.
 
-It is streamed to the UI as **binary buffers** (vertex and index data) over Tauri's raw IPC channels, not JSON. Large JSON payloads are slow because encoding runs on the WebView's UI thread. Unchanged meshes are never resent.
-
-### 3.2 Viewport (three.js)
-
-- A scene manager mirrors the Scene Description: it creates, updates and disposes three.js objects by ID. Neither React nor other UI code creates 3D objects directly. React talks to the scene manager through a small typed API, which keeps three.js replaceable.
-- **Navigation:** orbit, pan, zoom (default); walk-through at eye height (1.6 m) with collision against walls; top and elevation cameras; saved views.
-- **Selection is shared across 2D and 3D:** selecting a unit in the plan highlights it in 3D and vice versa, through the same entity ID.
-
-### 3.3 Object placement and snapping
-
-- Products are placed with **semantic snapping**:
-  - base units snap to walls, other base units and corners;
-  - wall units snap to standard heights (configurable per business, for example the underside at 1,450 mm from the floor);
-  - tall units align with wall-unit tops;
-  - appliances snap into housings;
-  - sanitaryware snaps to walls with its required set-out from adjacent walls.
-- Collision and overlap are checked with BVH (three-mesh-bvh) in the UI for instant feedback during drags. The authoritative fit and clearance verdict comes from SmartFit and SmartClearance in the core.
-- Runs: placing several base units creates a *run*, which automatically generates the worktop, plinth, end panels and fillers as parametric items (all editable).
-
-### 3.4 Realism in Design Mode (no grey placeholders)
-
-Design Mode shows real product colours, textures and finishes, with lighting and shadows, from the first milestone that has products in it. See [07-rendering-strategy.md](07-rendering-strategy.md) for the techniques and quality tiers.
-
-## 4. Level of detail and memory management
+## 8. Level of detail and memory
 
 | Technique | Purpose |
 |---|---|
-| Product LODs (LOD0 detailed, LOD1 medium, LOD2 box-with-texture) | Distant or small items cost less; Standard-Lite uses LOD1 for distant products |
-| Instancing | Repeated items (handles, downlights, tiles) drawn in one call |
-| KTX2 / Basis Universal textures | Textures stay compressed in GPU memory (often 4–8× less video memory than PNG/JPG) |
-| Texture resolution caps per quality tier | 2K on Standard-Lite, 4K on High and High+ (Final Render always uses full resolution) |
-| Tile surfaces as tiled textures + normal maps | Not one mesh per tile in Design Mode. The Cycles render can use real tile geometry where it matters |
-| Resource reference counting | Meshes and textures disposed when no instance uses them (three.js does not do this automatically) |
-| Frustum culling + room-based visibility | Only render the room you are in plus what is visible through openings |
+| Product LODs (LOD0, LOD1, LOD2) | Distant or small items cost less; Standard-Lite uses LOD1 for distant products |
+| Instancing | Repeated items drawn in one call |
+| KTX2 / Basis Universal textures | Textures stay compressed in GPU memory |
+| Texture caps per tier | 2K on Standard-Lite, 4K on High and High+ (Final Render always uses full resolution) |
+| Tiled textures for tiles in Design Mode | Real tile geometry only where Final Render needs it |
+| Resource reference counting | GPU resources are disposed when unused |
+| Room-based visibility | Render the current room plus what is visible through openings |
 
-## 5. Synchronisation and responsiveness
+## 9. Synchronisation and responsiveness
 
-- The core sends **ChangeSets** containing entity updates, IR deltas and mesh buffer deltas.
-- The UI applies them in one animation frame: the plan, 3D view and quote panel update together.
-- During drags, the UI moves the visual object immediately, the core sends lightweight previews (geometry plus rule warnings), and one command is committed on release.
+- The core sends **ChangeSets** containing entity updates, IR deltas and mesh buffer deltas. 3D, 2D, the inspector and quote totals all update in the same frame.
+- **During drags** (in 3D or 2D), the UI moves the visual object immediately, the core returns lightweight previews (geometry, dimensions, warnings), and one undoable command is committed on release. Typed values during a drag are applied exactly.

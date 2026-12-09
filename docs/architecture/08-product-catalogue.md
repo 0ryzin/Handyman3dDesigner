@@ -1,13 +1,13 @@
 # 08 · Product Catalogue, Retailer Connectors, Matching and Price Optimisation
 
-> **Revision 2 (2026-12-09).** This replaces the first version. The catalogue is now a **core, multi-retailer, in-application system** with product matching, seamless substitution and whole-project price optimisation. It must not depend on retailer approval, affiliate programmes, trade integrations or private APIs. Evidence: [research/retailer-data-access.md](../research/retailer-data-access.md). Decisions: [ADR-0013](../adr/0013-retailer-data-without-approval.md), [ADR-0014](../adr/0014-matching-substitution-optimisation.md). ADR-0010 is superseded.
+> **Revision 3 (2026-12-09).** Revision 2 introduced the multi-retailer system. Revision 3 applies the **retailer-by-retailer terms findings**: assisted *manual* entry is the default, own records come first, and automatic capture is a per-retailer policy that is off by default. The retailer and matching requirements are unchanged. The catalogue is now a **core, multi-retailer, in-application system** with product matching, seamless substitution and whole-project price optimisation. It must not depend on retailer approval, affiliate programmes, trade integrations or private APIs. Evidence: [research/retailer-data-access.md](../research/retailer-data-access.md). Decisions: [ADR-0013](../adr/0013-retailer-data-without-approval.md), [ADR-0014](../adr/0014-matching-substitution-optimisation.md). ADR-0010 is superseded.
 
 ## 1. What the user experiences
 
-1. Choose the room or project type (Kitchen, Bathroom, Bedroom, Utility, Living, Office, Hallway…).
+1. Choose the room or project type (any residential room type, see [16](16-room-types.md)).
 2. Open the **Product Browser** inside Handyman 3D Designer and choose a retailer (B&Q, Howdens, IKEA, Wickes, or *All retailers*).
 3. Browse categories relevant to the room (for a kitchen: cabinets, worktops, sinks, taps, handles, appliances, splashbacks…).
-4. Select a product: see its name, code, dimensions, finishes, price (with "last checked" date and price status) and specifications.
+4. Select a product: from **our catalogue** (products already entered or imported), or from the retailer's **live website in the Retailer Browser**, adding it with the smart product form. See its name, code, dimensions, finishes, price (with source, status and "last checked" date) and specifications.
 5. **Place it straight into the 3D room.** It appears with an accurate model and material.
 6. Handyman 3D Designer automatically looks for **equivalent or compatible products at other retailers** and shows savings with an explanation and a confidence level.
 7. Accept an alternative and the product is **replaced in place**. Pricing, quantities, material lists, worktop and panel requirements, SmartCut, quotations and drawings all update. Size differences are checked, never silently applied.
@@ -21,7 +21,10 @@ The rest of this document explains how this works **without** retailer cooperati
 flowchart TB
   subgraph ACQ["1 · Acquisition (retailer connectors)"]
     RB["Retailer Browser<br/>(embedded live retailer website)"]
-    CAP["Page Capture<br/>(structured data on the page the user is viewing)"]
+    FORM["Assisted manual entry<br/>(smart product form beside the page; default)"]
+    CAP["Assisted capture<br/>(per-retailer policy; off by default)"]
+    OWN["Own records import<br/>(receipts, invoices, supplier quotes)"]
+    MFR["Manufacturer data & licensed models"]
     IMP["Spreadsheet / CSV / XLSX import"]
     MAN["Manual entry"]
     FEED["Permitted feeds (optional, future)"]
@@ -40,7 +43,10 @@ flowchart TB
   SUB["Substitution command<br/>(replace in design, undoable)"]
   DESIGN[("Design document")]
 
-  RB --> CAP --> CAT
+  RB --> FORM --> CAT
+  RB -.-> CAP -.-> CAT
+  OWN --> CAT
+  MFR --> CAT
   IMP --> CAT
   MAN --> CAT
   FEED -.-> CAT
@@ -83,10 +89,11 @@ Every price shown anywhere in the app carries a status badge and a "last checked
 
 | Status | Meaning |
 |---|---|
-| **Verified current** | Captured from the retailer's own product page or a permitted feed within the freshness window (default 7 days, configurable per category) |
-| **Verified, ageing** | Captured from the retailer but older than the freshness window |
-| **Manual** | Typed in or imported from a spreadsheet; date of entry recorded |
-| **Account price** | The business's own trade or account price (for example Howdens trade price seen by the account holder), entered or imported by the user |
+| **Verified current** | Entered or confirmed by the user against the retailer's live page in the Retailer Browser (or assisted capture, where enabled) within the freshness window (default 7 days, configurable per category) |
+| **Verified, ageing** | As above, but older than the freshness window |
+| **Paid** | From the business's own receipt, order confirmation or invoice (an actual purchase price, dated) |
+| **Manual** | Typed in or imported from a spreadsheet without page confirmation; date recorded |
+| **Account price** | The business's own trade price from its own quotes or invoices (for example Howdens), entered or imported by the user |
 | **Unknown** | No price; the product can still be designed with, and quotes flag it |
 
 Price observations are **append-only**. A price update never edits history. Designs and issued quotes reference the specific observation they used, so **updating prices never breaks existing designs or changes issued quotes** (requirement from the clarification). A draft quote can be refreshed to current prices with a visible "what changed" summary.
@@ -125,58 +132,62 @@ Every asset has a **rights record**, and export rules enforce it:
 
 ## 4. How product information is acquired (no retailer approval needed)
 
-### 4.1 Retailer Browser + Page Capture (primary B&Q workflow)
+The full retailer-by-retailer terms findings are in [research/retailer-data-access.md](../research/retailer-data-access.md). The acquisition design follows them.
 
-The Product Browser includes a **live, embedded view of the retailer's own website**. Tauri can host an external website in its own webview, isolated from the application: remote pages get **no access** to the app's IPC unless a capability explicitly grants it, and we grant none.
+### 4.1 Retailer Browser + assisted manual entry (default for all retailers)
 
-- Handyman 3D Designer opens the right retailer category page for the room and category chosen. For example, Kitchen › Worktops › B&Q opens B&Q's worktop category, using a maintained category map in that retailer's profile.
-- The user browses normally. Images, prices and stock are exactly what the retailer serves to any browser.
-- On a product page, an **"Add to Handyman 3D Designer"** panel appears beside the page. When the user presses **Add** (or **Add & place in room**), the app reads the structured data the retailer has published on that page:
-  - schema.org `Product` JSON-LD: name, product code / GTIN, price, currency, availability, brand, `additionalProperty` specifications;
-  - plus the visible specification table, mapped through the retailer's capture profile.
-- A **confirmation form** shows what was understood: name, code, dimensions parsed to mm, finish and colour, price and basis, category. The user fixes anything uncertain and assigns:
-  - a 3D representation: auto-suggested parametric generator or generic model sized to the captured dimensions;
-  - a material: an auto-suggested finish family.
-- The product URL is saved for reference.
-- **Passive price refresh:** whenever the user later views a product page that is already in the catalogue, the panel shows "price changed £149 → £139" and records the new observation with one click (or automatically if enabled). No extra requests are made to the retailer.
+- **Browsing:** the Product Browser includes a **live, embedded view of the retailer's own website** (isolated: remote pages get no access to the app's IPC). Handyman 3D Designer opens the retailer category page matching the room type and category; the user browses normally.
+- **Adding a product:** beside the page, a **smart product form**:
+  - category templates ask only for the facts that matter;
+  - unit parsing understands strings like "W 600 × D 560 × H 720 mm";
+  - **retailer and URL are filled in from the page address** (not its content);
+  - a 3D representation and finish are suggested, and the user confirms.
 
-**What capture does and does not copy:**
+  The user reads the page and types or pastes the facts they choose. **The app does not read the page content in this mode.**
+- **What is stored:** facts only (name, code, dimensions, specs, price with basis, availability noted, URL), the source, the date, and who entered it. No photos, no marketing text, no models.
 
-| Captured (facts the user is looking at) | Not captured |
-|---|---|
-| Name, retailer product code / EAN, brand, dimensions, key specs, price, availability, URL, category | Product photos, marketing copy, reviews, retailer 3D models, retailer's category structure in bulk |
+### 4.2 Assisted capture (optional, per-retailer policy; off by default)
 
-How the page is read:
+When the owner enables it for a retailer, pressing **Add** lets the native host read the structured data published on the product page being viewed (schema.org JSON-LD and the specification table, via the WebView2 script API). The confirmation form is pre-filled, and the stored data is the same facts as §4.1.
 
-- The page is read by the **native host** through WebView2's script-execution API (via Tauri's `with_webview` access to the platform webview).
-- The retailer page never receives a channel into the app.
-- Capture is user-initiated and one page at a time. There is no background crawling, no harvesting of search results, and no CAPTCHA or access-control circumvention.
-- Any unattended, automated request (if ever approved) must never touch URLs that the retailer's `robots.txt` disallows. For B&Q these include search, filter and facet pages.
-- A search the user runs, or a search link the user clicks in the Retailer Browser, is ordinary browsing by a person, not automated access.
+| Retailer | Default policy | Reason (from the terms findings) |
+|---|---|---|
+| B&Q | Off; owner may enable after legal review | Terms limit material to personal use and prohibit copying |
+| Wickes | Off; owner may enable after full terms check and legal review | Copyright includes "selection and arrangement"; extracts for keeping a copy or administrative purposes; full text to verify |
+| IKEA | **Off (recommended to stay off)** | Content may not be stored in any retrieval system; data-collection clause |
+| Howdens | **Off (recommended to stay off)** | Storing website material prohibited without consent; prices are account-only |
 
-### 4.2 Spreadsheet / CSV / XLSX import
+Assisted capture is always user-initiated, one page at a time, never automated in the background, and never touches robots-disallowed URLs.
 
-- A mapping wizard (column → field, units, price basis) with saved mappings per source. Examples: a Howdens trade quote exported or retyped into Excel, a supplier price list, a TradePoint order history.
-- Validation and duplicate detection by code/EAN; dry-run preview; import report.
+### 4.3 The business's own records (preferred source of prices)
 
-### 4.3 Manual entry
+- **Import** receipts, order confirmations, trade invoices and supplier quotes (CSV/XLSX, or PDF text the user pastes) through a mapping wizard with saved mappings per source.
+- These give **actual prices paid** ("Paid" status) and are the **only** route for Howdens trade prices.
 
-A full product form with category templates that ask for the right interface attributes (for example the sink form asks for bowl size, cut-out, minimum base unit width and tap holes).
+### 4.4 Manufacturer and licensed sources
 
-### 4.4 Permitted feeds (optional, future)
+- Manufacturer data sheets and installation guides: the user enters the facts (cut-outs, voids, service positions).
+- Manufacturer BIM/CAD libraries and other licensed model sources: the user imports the model, and its licence is recorded in the asset's rights record. Models are used in the business's own designs, never redistributed.
 
-If a permitted feed is ever obtained (affiliate catalogue, supplier price list subscription), it is **one more import source**. The application never relies on it.
+### 4.5 Manual entry and spreadsheet import
 
-### 4.5 Retailer reality (from research; affects UX, not architecture)
+- A full product form with category templates.
+- CSV/XLSX import with a mapping wizard, validation, duplicate detection by code or EAN, dry-run preview and an import report.
 
-| Retailer | Public prices on website? | Structured data on product pages | Notes |
+### 4.6 Permitted feeds (optional, future)
+
+If a permitted feed is ever obtained, it becomes **one more import source**. Nothing relies on it.
+
+### 4.7 Retailer reality that affects the user experience
+
+| Retailer | Public prices | Default acquisition | Notes |
 |---|---|---|---|
-| **B&Q** (diy.com) | Yes (consumer, inc-VAT) | Product pages are reported to carry schema.org Product JSON-LD with GTIN and specs (third-party report; to be verified in M4) | Website terms limit use of site content to personal use and prohibit copying, distribution and commercial exploitation; they also require written consent for linking. We capture facts only, keep URLs private, and default to *not* putting clickable retailer links in customer documents |
-| **Wickes** | Yes (consumer, inc-VAT) | To verify | TradePro discounts configurable |
-| **IKEA** | Yes (consumer, inc-VAT) | To verify | Some IKEA country sites' terms prohibit data mining, robots and similar extraction tools. User-initiated capture only |
-| **Howdens** | **No.** Trade-only; confidential trade prices visible only to account holders | Product facts public; prices only in the account holder's own session | Prices come from the business's own trade account (viewed in the Retailer Browser while logged in, or imported). They are marked *Account price*, ex-VAT |
+| B&Q | Yes (inc-VAT) | Assisted manual entry; own TradePoint records | Linking in customer documents needs B&Q's consent, so it is off |
+| Wickes | Yes (inc-VAT) | Assisted manual entry; own TradePro records | TradePro discount configurable |
+| IKEA | Yes (inc-VAT) | Assisted manual entry | Strictest storage wording; no capture |
+| Howdens | **No** (trade-only) | Own quotes and invoices; manual entry of public product facts | Prices ex-VAT; Howdens alternatives show "price unknown" without the business's own prices; deep links not permitted |
 
-**Consequence for the example in the brief** (B&Q £149 → Howdens £119): Handyman 3D Designer can recommend that switch **only if** the business has a Howdens price, from its own trade account or a manual or imported entry. Otherwise the match is shown as "equivalent product found; price unknown – check your Howdens account". This is a data-availability limit, not an architectural one.
+**Consequence for the example in the brief** (B&Q £149 → Howdens £119): the app recommends that switch when it has a Howdens price, from the business's own Howdens quote or invoice, or entered from its account. Otherwise the match is shown as "equivalent product found; price unknown".
 
 ## 5. How products from different retailers are matched (SmartMatch)
 
@@ -305,13 +316,14 @@ A small **mixed-integer optimisation** per project or room:
 
 | Mechanism | Retailer load | User effort | Default |
 |---|---|---|---|
-| **Passive refresh:** any time the user views a known product page in the Retailer Browser | None extra | None | On |
-| **Guided refresh:** "Check prices for this quote" steps through the quote's product pages in the Retailer Browser, one page at a time, at a human-like pace, showing each page; the user can stop at any time | One normal page view per product | One click, then watch | On request |
-| **Background automated refresh** (unattended page fetches on a schedule) | Automated requests | None | **Off and not built until approved** ([open questions](../research/open-questions.md)); legal and terms risk |
+| **Passive refresh:** when the user views a known product page in the Retailer Browser, the form shows the stored price for confirmation or update (automatic comparison only where assisted capture is enabled) | None extra | One click to confirm | On |
+| **Guided refresh:** "Check prices for this quote" opens each of the quote's product pages in turn for the user to confirm or update the price | One normal page view per product | A few clicks | On request |
+| **Own records:** importing new receipts and invoices adds "Paid" prices | None | Some | Available |
+| **Background automated refresh** (unattended page fetches) | Automated requests | None | **Not built**: all four retailers' terms restrict storing or copying content |
 | Spreadsheet re-import | None | Some | Available |
 | Permitted feed (if ever obtained) | Per feed terms | None | Not available |
 
-Availability comes from the same page captures, as "In stock online" or "Click & Collect available", stamped with time and store where the page shows it. SmartStock shows **Unknown** when it has nothing recent.
+Availability is recorded when the user notes it during entry or confirmation ("In stock online", "Click & Collect"), with time and store. SmartStock shows **Unknown** when it has nothing recent.
 
 ## 10. Adding retailers without rewriting the core
 
@@ -320,9 +332,10 @@ A retailer is a **profile + optional small adapter crate**, never a core change.
 ```text
 crates/retailer-connectors/profiles/
 ├─ bq.toml          # domain(s), category map (our taxonomy → retailer category URLs),
-│                   # capture mapping (JSON-LD fields, spec-table labels → our attributes, units),
+│                   # acquisition policy (assisted capture allowed? default off), form templates,
+│                   # capture mapping (used only if capture is enabled), unit parsing,
 │                   # price basis, VAT default, delivery & collection rules, discount schemes,
-│                   # robots-disallowed path patterns (never automated), rate limits
+│                   # linking policy, robots-disallowed path patterns
 ├─ wickes.toml
 ├─ ikea.toml
 └─ howdens.toml     # prices: account-only; ex-VAT basis
@@ -336,10 +349,10 @@ crates/retailer-connectors/profiles/
 
 | Risk | Mitigation |
 |---|---|
-| Retailer pages change structure | Prefer schema.org JSON-LD (stable, SEO-driven) over HTML scraping; per-retailer fixtures; capture shows a confirmation form, so failures are visible, not silent |
-| Terms of use and legal exposure | Facts only; user-initiated; no photos or descriptions copied; URLs private; no automated background fetching unless you approve it; reference-only asset class; revisit with a solicitor before any commercial distribution of the app |
+| Retailer pages change structure | Only affects optional assisted capture; manual entry is unaffected; JSON-LD-first parsing and fixtures where capture is enabled |
+| Terms of use and legal exposure | Default is user-driven manual entry of facts; assisted capture per retailer, off by default, legal review before enabling; own records preferred; no photos, descriptions or models; no automation; reference-only asset class; links off by default |
 | Howdens prices unavailable without an account | Account-price entry and import; matches shown with "price unknown" rather than hidden |
 | Wrong matches leading to wrong orders | Deterministic rules; critical-attribute gating; confidence levels; explanations; user confirmation; precision tracked in CI |
-| Catalogue too small for useful matching early on | Retailer Browser lets the user discover and capture candidates quickly; matching suggests "search Howdens for 3000×600×38 oak worktop" and opens that search in the browser for the user |
+| Catalogue too small for useful matching early on | Smart forms make entry fast; own-record imports add many products at once; matching suggests "search Howdens for 3000×600×38 oak worktop" and opens that search in the browser for the user |
 | Embedded browsing blocked or disrupted by retailer bot protection | The embedded view is a normal WebView2 (Edge) browser session driven by the user. If a site still presents a challenge, the user completes it normally; we never bypass it |
 | Multi-webview in one window is an unstable Tauri API | Use a separate stable Retailer Browser window docked beside the main window initially; adopt in-window child webviews when stable |

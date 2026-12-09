@@ -1,6 +1,6 @@
 # Handyman 3D Designer: Architecture and Planning Documentation
 
-**Status:** Revision 2 (2026-12-09). Architecture approved in principle by the owner; Milestone 1 will test the remaining risks. **No application code has been written yet.** Nothing in these documents is implemented until a milestone report in `docs/milestones/` says it has been built and tested.
+**Status:** Revision 3 (2026-12-09): universal room model, five room-creation methods, openings, 3D-first workspace, room-type packs, retailer-by-retailer findings, revised Milestone 1. **Awaiting owner review; implementation not approved yet.** **No application code has been written yet.** Nothing in these documents is implemented until a milestone report in `docs/milestones/` says it has been built and tested.
 
 **Product name:** Handyman 3D Designer. Logo, colours and business details are configuration data, not code (see [ADR-0012](adr/0012-configurable-business-branding.md)).
 
@@ -21,8 +21,11 @@
 | 2 | Technical architecture | [02-technical-architecture.md](architecture/02-technical-architecture.md) |
 | 3 | Repository structure and development management | [03-repository-and-development.md](architecture/03-repository-and-development.md) |
 | 4 | Database architecture | [04-database-architecture.md](architecture/04-database-architecture.md) |
-| 5 | Room geometry architecture | [05-room-geometry.md](architecture/05-room-geometry.md) |
-| 6 | 2D and 3D scene architecture | [06-2d-3d-scene-architecture.md](architecture/06-2d-3d-scene-architecture.md) |
+| 5 | Universal room model and geometry engine | [05-room-geometry.md](architecture/05-room-geometry.md) |
+| 5a | Room creation workflows (five methods) | [14-room-creation-workflows.md](architecture/14-room-creation-workflows.md) |
+| 5b | Doors, windows, openings and architectural features | [15-openings-and-architectural-features.md](architecture/15-openings-and-architectural-features.md) |
+| 5c | Universal residential room support | [16-room-types.md](architecture/16-room-types.md) |
+| 6 | 3D-first workspace, 2D integration and scene architecture | [06-2d-3d-scene-architecture.md](architecture/06-2d-3d-scene-architecture.md) |
 | 7 | Rendering strategy | [07-rendering-strategy.md](architecture/07-rendering-strategy.md) |
 | 8 | Product catalogue, retailer connectors, matching and price optimisation | [08-product-catalogue.md](architecture/08-product-catalogue.md) |
 | 9 | Smart systems architecture | [09-smart-systems.md](architecture/09-smart-systems.md) |
@@ -41,20 +44,22 @@
 | [0003](adr/0003-ui-react-typescript.md) | UI: React + TypeScript |
 | [0004](adr/0004-realtime-3d-threejs.md) | Real-time 3D: three.js, WebGL 2 first, WebGPU later |
 | [0005](adr/0005-render-pipeline-shared-scene.md) | One scene description feeds Design Mode, Quick Render and Final Render (Cycles) |
-| [0006](adr/0006-geometry-kernel.md) | Geometry: own wall graph + Clipper2 + Manifold, integer micrometre units |
+| [0006](adr/0006-geometry-kernel.md) | Geometry: own wall graph + Clipper2 + Manifold; millimetre units (fixed-point) |
 | [0007](adr/0007-storage-sqlite.md) | Storage: SQLite; one file per project |
 | [0008](adr/0008-documents-typst-and-drawing-ir.md) | Documents: Drawing IR + Typst-based document generation |
 | [0009](adr/0009-native-windows-printing.md) | Printing: native Windows print path via PDFium |
 | [0010](adr/0010-retailer-adapter-model.md) | *(Superseded by 0013/0014)* Retailer adapters via permitted feeds |
 | [0011](adr/0011-dependency-licensing-policy.md) | Licensing policy: permissive licences only in shipped binaries |
 | [0012](adr/0012-configurable-business-branding.md) | Branding and business details are configuration; product name and placeholder palette |
-| [0013](adr/0013-retailer-data-without-approval.md) | Retailer data without retailer approval: Retailer Browser, Page Capture, imports |
+| [0013](adr/0013-retailer-data-without-approval.md) | Retailer data without approval: own records, assisted manual entry, imports; capture per-retailer and off by default |
 | [0014](adr/0014-matching-substitution-optimisation.md) | Matching, compatibility, substitution and price optimisation as separate deterministic systems |
+| [0015](adr/0015-universal-room-model-and-creation-methods.md) | One universal room model; five creation methods as front-ends over shared commands and a constraint solver |
+| [0016](adr/0016-3d-first-workspace.md) | 3D-first workspace; 2D plan optional |
 
 ## Research notes
 
 - [Development environment assessment](research/environment-assessment.md)
 - [Rendering approaches compared](research/rendering-options.md)
-- [Retailer data without retailer approval](research/retailer-data-access.md)
+- [Retailer-by-retailer product data findings and compliant acquisition strategy](research/retailer-data-access.md)
 - [Windows printing](research/windows-printing.md)
 - [Decisions, open questions and verification items](research/open-questions.md)

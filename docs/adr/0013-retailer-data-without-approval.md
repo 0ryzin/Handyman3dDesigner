@@ -1,6 +1,6 @@
-# ADR-0013: Retailer product data is acquired without retailer approval, through user-driven capture, imports and manual entry
+# ADR-0013: Retailer product data is acquired without retailer approval, through the business's own records, assisted manual entry and imports; automatic capture is a per-retailer policy, off by default
 
-- **Status:** Proposed (owner has approved the direction; details subject to Milestone 4 verification)
+- **Status:** Proposed. Amended 2026-12-09 (revision 3) after retailer-by-retailer terms review.
 - **Date:** 2026-12-09
 - **Supersedes:** ADR-0010 (together with ADR-0014)
 
@@ -40,3 +40,19 @@ Research findings ([retailer-data-access.md](../research/retailer-data-access.md
 - Catalogue size grows with use. Matching quality improves as the catalogue grows. The Retailer Browser keeps discovery fast.
 - Capture depends on page structure. Mitigations: JSON-LD-first parsing, per-retailer profiles, fixtures, and visible confirmation.
 - **Legal position:** not legal advice. The design minimises copying (facts, individual items, user-initiated) and avoids automated extraction. If the application is ever distributed to other businesses, take advice from a solicitor, and consider seeking permission from retailers.
+
+## Amendment (revision 3, 2026-12-09)
+
+The retailer-by-retailer review ([research](../research/retailer-data-access.md)) found that all four retailers' website terms restrict copying or storing their content without permission:
+
+- **B&Q:** personal use only; no copying;
+- **Wickes:** extracts for keeping a copy or administrative purposes, with no commercial use;
+- **IKEA:** content may not be stored in any retrieval system; a data-collection clause;
+- **Howdens:** storing website material prohibited without consent; prices account-only.
+
+Therefore, replacing decision items 3 and 5 above:
+
+- **Default for every retailer: assisted *manual* entry.** The live retailer page is shown beside a smart product form. The user enters or pastes the facts; the app fills in only the URL and retailer from the page address and does not read page content.
+- **The business's own records** (receipts, invoices, supplier quotes) are the preferred source of prices, and the only source for Howdens.
+- **Assisted capture** (reading published structured data on the user's click) is a **per-retailer policy, off by default**. It may be enabled for B&Q and Wickes by the owner after a legal review. It is recommended to stay off for IKEA and Howdens.
+- **Refresh** is user-confirmed (passive or guided). No background fetching is built.

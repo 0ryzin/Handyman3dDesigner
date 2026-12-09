@@ -1,180 +1,123 @@
 # 11 · Development Roadmap
 
-> **Revision 2 (2026-12-09).** Reflects the owner's clarifications:
+> **Revision 3 (2026-12-09).** Replaces earlier roadmaps. Milestone 1 now establishes and proves the **universal room-design foundation**:
 >
-> - Milestone 1 must **prove** the 2D/3D room workflow, realistic live materials, the shared rendering scene and Windows printing;
-> - the multi-retailer catalogue, matching, substitution and price optimisation are **core**;
-> - nothing waits for retailer approvals, VAT confirmation or branding assets.
+> - five room-creation methods;
+> - real doors and windows;
+> - 3D-first workspace with direct 3D editing;
+> - optional 2D;
+> - realistic materials;
+> - representative products from several room categories;
+> - the shared Design/Render scene;
+> - floor-plan printing at a user-selected scale.
+>
+> The estimate has been revised honestly and the milestone split into five installable checkpoints.
 
 ## 1. Principles
 
-- **Every milestone ends in an installable build** that does something real and has been tested. It finishes with a milestone report (`docs/milestones/Mx-report.md`) stating what was built, how it was tested, and known limitations. The README's status table is updated at the same time.
-- **No throwaway code.** Milestone 1 is a *thin vertical slice built on the real architecture*: real crates, real storage, real scene description, real print path. It is narrow, not disposable. Anything genuinely experimental is labelled as such in the report.
-- **De-risk first.** Milestone 1 measures the riskiest assumptions on real hardware: an RTX 4060 desktop and an office laptop.
-- **Printing and export are woven through:** Milestone 1 prints a scaled floor plan.
-- **Hard systems are staged:** geometry G1–G4, matching per category, SmartCut v1 then improvements.
-- **Nothing is blocked by optional inputs.** Placeholder branding, blank business details and "VAT off" defaults are used until real values are entered in Settings.
-- **Merges to `main` require your approval** at each milestone.
+- **Every checkpoint and milestone ends in an installable build** that does something real and has been tested. Each is documented in `docs/milestones/` (what was built, how it was tested, known limits), and the README status table is updated.
+- **No throwaway code.** Milestone 1 builds the real foundations (room model, solver, commands, scene, drawing, print path), deliberately narrow in breadth.
+- **Universal from day one.** CI includes non-kitchen and non-rectangular fixture projects, so kitchen-only or rectangle-only shortcuts fail the build.
+- **Nothing blocked by optional inputs** (logo, business details, VAT values, retailer decisions).
+- **Merges to `main` only with your approval.**
 
-## 2. Dependency map
+## 2. Milestone 1: Universal room-design foundation
+
+### 2.1 Deliverables (mapped to your list)
+
+| # | Your requirement | M1 deliverable | Checkpoint |
+|---|---|---|---|
+| 1 | Windows app and installable build | Tauri 2 app "Handyman 3D Designer", placeholder branding, NSIS installer, project files with autosave and crash recovery, settings (units mm/cm/m, VAT on/off + rate, optional business details) | M1a |
+| 2 | All five creation methods, foundational and testable | Methods 1–3 complete at foundation level; Method 4 foundation (draw outline, move and add points, angled and diagonal walls, typed lengths and angles, editable dimensions); Method 5 create and edit in 3D | M1a–M1d |
+| 3 | Numerical room creation without drawing | **Basic Room Shapes**: rectangle, square, chamfered-corner rectangle, rectangle with recess or projection | M1a |
+| 4 | Predefined shapes with editable dimensions | **Predefined Layouts**: L, U, T, rear and side extensions, chimney breast with alcoves; diagram with labelled sections, derived-value validation, live preview | M1b |
+| 5 | Guided builder for irregular rooms | **Guided Room Builder**: wall-by-wall wizard with turns and angles, live sketch and 3D preview, closure check, plain-English correction suggestions, diagonal check measurement | M1b |
+| 6 | Foundation of the custom builder | **Custom Room Builder** foundation in the 2D workspace | M1c |
+| 7 | Create and edit rooms directly in 3D | **Direct 3D**: draw room on floor grid with typed lengths; edit any room: move walls and corners, add corners (chamfer), wall heights, inspector with exact values | M1d |
+| 8 | Doors and windows with real openings, accurate positioning | Single, double and sliding doors; casement and fixed windows; square openings. Measured position references, width, height, sill, hinge side, opening direction, frame. Real cuts with reveals and sills; 3D frames, leaves and glass; add, move, resize and remove in forms, 3D and 2D | M1a (basic) → M1c (complete) |
+| 9 | Immediate 3D generation | Every method ends in the 3D workspace inside the room | M1a |
+| 10 | Accurate measurements and geometry | Universal room model R1, room solver v1 (constraints, closure, conflict explanation), fixed-point mm, measurement tools (distance, angle, area), cross-method round-trip tests | M1a–M1d |
+| 11 | Realistic materials, lighting, shadows | PBR materials (paint, plaster, wood and stone floors, tiles, wood, fabric, ceramic, chrome, glass), HDRI lighting, window daylight, soft shadows, AO, quality tiers (Standard-Lite, High) | M1a → M1d |
+| 12 | Representative products from different room categories | About 15 representative items:<br/>• kitchen: base unit, wall unit, worktop;<br/>• bathroom: bath, WC (set-out snapping), vanity + basin;<br/>• bedroom: bed, wardrobe;<br/>• living: sofa, coffee table, rug;<br/>• lighting: pendant, downlights.<br/>Placement behaviours: wall-run, set-out, floor-centred, ceiling; collision; **conflicts with door swings and windows flagged** | M1d |
+| 13 | Foundation of optional 2D editing | 2D workspace (Canvas renderer of the Drawing IR), Split view, plan with openings and dimensions; **print or PDF of the floor plan at a user-selected scale** (any 1:N) with A4/A3, portrait/landscape, preview and does-not-fit warnings | M1c |
+| 14 | Same scene for Design Mode and Render Mode | Quick Render (in-app path tracer) and Final Render (Cycles worker, OptiX on RTX 4060 / CPU) from the **same scene**; material parity check | M1e |
+
+### 2.2 Checkpoints (each an installable, tested build)
+
+| Checkpoint | You can… | Estimate |
+|---|---|---|
+| **M1a: Foundation & Basic Rooms** | Install the app; create a project; make a rectangular or other basic room by entering numbers; add a door and a window with exact positions; see it in 3D with real materials and shadows; walk around; change finishes | 8–11 weeks |
+| **M1b: Predefined Layouts & Guided Builder** | Build L/U/T rooms and extensions from diagrams; build an irregular room wall-by-wall with closure checking and correction help | 6–9 weeks |
+| **M1c: 2D workspace, Custom Builder, plan printing** | Draw and edit unusual rooms in 2D with exact values; full door and window editing in all views; print or PDF the floor plan at any scale with preview and fit warnings | 6–9 weeks |
+| **M1d: Direct 3D editing & multi-category products** | Create and edit rooms entirely in 3D; place kitchen, bathroom, bedroom, living and lighting items with sensible snapping; see conflicts with doors and windows | 7–10 weeks |
+| **M1e: Shared-scene rendering & proof report** | Quick Render and Cycles Final Render of the same design; measured report (frame rates on RTX 4060 and a laptop, edit latency, render times, material parity, print scale accuracy) | 4–6 weeks |
+| **Total M1** | | **31–45 weeks (about 7–10.5 months)** |
+
+**Why the estimate grew** from the previous 10–14 weeks:
+
+- Five creation methods instead of one, including a guided wizard with closure analysis and a direct-3D editing layer, each needing careful UX.
+- A constraint-based room solver, needed so measurements stay faithful across methods.
+- Real door and window openings with frames, leaves and glass, plus their 2D symbols.
+- Representative products across five room categories with different placement behaviours.
+
+These are the foundations everything else depends on, so they are being built properly rather than squeezed in.
+
+**Earliest useful build:** after **M1a** (about 2–2.5 months) you can already create real rooms with doors and windows and inspect them in realistic 3D.
+
+### 2.3 Explicitly not in M1
+
+Full product catalogue and retailer acquisition, quotations, SmartCut, SmartMatch and SmartSave, parametric features (chimney breast objects, columns, bulkheads; alcoves are drawn as plain walls in M1), sloped ceilings, elevations and full drawing sets, and full room-type packs.
+
+## 3. Later milestones
 
 ```mermaid
 flowchart TB
-  M1["M1 Foundations + architecture proof<br/>2D room → 3D with live materials →<br/>shared scene → Cycles render → print"] --> M2[M2 Room geometry & drawings]
-  M2 --> M3["M3 Catalogue core, parametric products,<br/>placement, SmartFit/Clearance"]
-  M3 --> M4["M4 Retailer Browser & capture (B&Q first),<br/>imports, price status, asset rights"]
-  M4 --> M5["M5 Export Centre v1: quotation (VAT config),<br/>customers, drawing sets, print centre<br/>FIRST REAL-JOB VERSION"]
-  M4 --> M6["M6 SmartMatch + substitution;<br/>Wickes, IKEA, Howdens profiles"]
-  M5 --> M7[M7 SmartSave price optimisation]
+  M1["M1 Universal room-design foundation<br/>(M1a–M1e)"] --> M2["M2 Architectural features,<br/>ceilings & technical drawings"]
+  M2 --> M3["M3 Catalogue core, placement framework,<br/>SmartFit/Clearance, kitchen & bathroom basics"]
+  M3 --> M4["M4 Retailer Browser & acquisition<br/>(assisted entry, own records, policies)"]
+  M4 --> M5["M5 Export Centre v1: quotes, VAT,<br/>customers, drawing sets, print centre<br/>FIRST REAL-JOB VERSION"]
+  M4 --> M6["M6 SmartMatch + substitution"]
+  M5 --> M7["M7 SmartSave price optimisation"]
   M6 --> M7
-  M1 --> M8["M8 Render Mode production:<br/>Quick + Cycles, presentations, lighting"]
-  M3 --> M8
-  M5 --> M9[M9 SmartCut + cutting documents]
-  M7 --> M10["M10 Bathrooms & other rooms, tiling,<br/>SmartLayout, geometry G3/G4"]
+  M1 --> M8["M8 Render Mode production"]
+  M5 --> M9["M9 SmartCut + cutting documents"]
+  M7 --> M10["M10 Room-type packs complete,<br/>SmartLayout, curved walls"]
   M8 --> M10
   M9 --> M10
   M10 --> M11[M11 Hardening + v1.0]
 ```
 
-## 3. Milestones
-
-### M1 – Foundations and architecture proof (the first implementation milestone)
-
-**Purpose:** prove, on the real architecture and your hardware, the four things you asked for:
-
-- the 2D/3D room workflow;
-- realistic live materials;
-- the shared rendering scene;
-- the Windows printing approach.
-
-**What you will be able to do with the M1 build:**
-
-1. Install **Handyman 3D Designer**, with placeholder branding in the agreed colour direction, on Windows 11.
-2. Create a project, which saves automatically, survives a crash, and reopens.
-3. In the **2D plan**, draw a room: rectangular or any-angled walls, wall thickness, typed exact lengths, out-of-square input with a diagonal. Live dimensions and area are shown.
-4. Add one door and one window. *(Simple rectangular openings only; full openings and features come in M2.)*
-5. Switch to or split with **3D Design Mode**: the same room, with **real PBR materials** applied to walls, floor and ceiling. You can choose from a starter library: paint colours, oak and stone-effect flooring, tiles. It has HDRI lighting, a window "sun", soft shadows and ambient occlusion. You can orbit and walk through. Edits in 2D appear in 3D immediately.
-6. Place a few **parametric base units and a worktop**: real dimensions, door finish and worktop material. They are basic, but they prove products, materials and placement on the real pipeline.
-7. Press **Quick Render** (in-app path tracer) and **Final Render** (Cycles worker) on the *same* scene. Final Render uses OptiX on the RTX 4060 and the CPU on a laptop. Results open in a render viewer.
-8. Open the **Print centre v0**: choose an installed printer, preview, copies, page ranges, A4/A3, portrait/landscape, colour or black-and-white. Print the **floor plan at 1:20 or 1:50 with a title block**, or save it as PDF. A calibration line verifies true scale on paper.
-
-**Measured and reported:**
-
-- frame times per quality tier (RTX 4060 desktop and an office laptop);
-- drag latency (UI ↔ core);
-- Cycles render times (OptiX/CPU);
-- Design Mode versus Cycles material parity on a calibration scene;
-- PDF generation times;
-- print scale accuracy on a real printer and Microsoft Print to PDF.
-
-**Internal checkpoints:** each is demonstrable and merged to a `dev/` branch with your review.
-
-| Checkpoint | Content |
-|---|---|
-| M1.1 Shell & storage | Repository skeleton, CI on Windows, Tauri 2 shell, React app shell with brand tokens, SQLite app DB and project file with journal and autosave, settings incl. **VAT on/off + rate**, **business details (all optional)**, NSIS installer |
-| M1.2 2D room | Geometry crate G1 core (walls, joins, room detection, areas, integer µm), SmartMeasure basic, Drawing IR v1, Canvas 2D editor with typed input and snapping, undo/redo |
-| M1.3 3D Design Mode | Scene crate, binary scene streaming, three.js scene manager, material model v1 + starter material library (CC0), quality tiers (auto-detect), orbit and walk navigation, basic parametric base unit and worktop |
-| M1.4 Shared scene → renders | Quick Render on the live scene; Cycles render worker built in CI (CPU) and locally with OptiX; scene package translator; render queue; OIDN denoise; same tone mapping |
-| M1.5 Print & PDF | Typst-based drawing sheet; PDFium preview; native print path with the options above; scale verification |
-
-**Not in M1:** full catalogue, retailers, quotes, SmartCut, multiple rooms, advanced openings.
-
-### M2 – Room geometry and technical drawings
-
-- Geometry G1 complete + G2: openings with frames, reveals and sills; chimney breasts, alcoves, boxing, pillars; semantic surfaces.
-- Elevations; installation and setting-out plan; dimension tools (chain, running, angular); drawing sheets A4/A3 with title blocks; DXF export.
-- Wall and floor finish assignment per surface.
-- **Tested by:** geometry fixtures and property tests; drawing snapshots; printed scale checks.
-
-### M3 – Catalogue core, parametric products, placement, SmartFit and SmartClearance
-
-- `catalogue.db` with products, variants, offers, price observations (append-only), interface specifications, product families, asset rights classes, room and category taxonomy.
-- Parametric kitchen system (carcasses, doors and drawers, handles, worktops, panels, plinths, fillers); generic appliance, sink and tap models at exact sizes.
-- Placement with semantic snapping; runs with auto worktop and plinth; SmartFit and SmartClearance kitchen rules with fixes.
-- Manual product entry; CSV/XLSX import wizard.
-- **Product Browser (local catalogue)** by room → category → retailer → product, with our own thumbnails; "place in room".
-
-### M4 – Retailer Browser and capture (B&Q first)
-
-- Retailer Browser (embedded live retailer website, isolated, no IPC for remote pages); category map from our taxonomy to B&Q category pages.
-- **Page Capture** of schema.org/JSON-LD + spec tables with the B&Q capture profile; confirmation form; unit parsing; auto-suggested 3D representation and finish; URL saved privately; "Add & place in room".
-- Passive price refresh; guided "check prices for this quote" refresh; price status badges (verified, ageing, manual, account, unknown).
-- Asset rights enforcement in exports (reference-only never exported).
-- Retailer profile format and contract tests with saved fixtures.
-- **Tested by:** capture fixtures; unit-parsing tests; end-to-end "find a B&Q worktop → add → place → it appears with correct size and price".
-
-### M5 – Export Centre v1: quotation, customers, drawings, print centre (first real-job version)
-
-- Customers and projects dashboard; business profile editor (logo, details, terms; all optional; placeholders until filled).
-- SmartQuote v1: products, materials and accessories, labour and installation, delivery, kept as separate sections. **VAT configurable** (off/on, rate per line); totals; validity; revisions; locked issued quotes.
-- Full drawing sets; Export Centre sections B and C; full print centre (all options); PDF export; package export.
-- **Tested by:** quote snapshot tests (VAT on/off, rates, rounding); PDF golden tests; printer matrix.
-
-### M6 – SmartMatch and seamless substitution; more retailers
-
-- Interface specifications and finish taxonomy for the main kitchen categories (worktops, sinks, taps, handles, appliances, doors).
-- SmartMatch (Exact / Compatible / Similar with explanations); recommendations on select or place; "search other retailers for this" helper that opens the user's search in the Retailer Browser.
-- In-situ compatibility via SmartFit; ReplaceProduct command (anchor mapping, dimension delta, adjustments, family handling, substitution report); downstream recalculation.
-- Capture profiles: **Wickes, IKEA**; **Howdens** account-price workflow (logged-in view or import, ex-VAT).
-- Ground-truth set, precision and recall in CI, shadow mode.
-
-### M7 – SmartSave: whole-project price optimisation
-
-- Retailer fulfilment rules (delivery charges, thresholds, minimum orders, collection costs per store), account discounts, VAT-basis normalisation.
-- Mixed-integer optimiser (HiGHS) with family, compatibility, availability and lock constraints.
-- Comparison view; per-recommendation accept or reject; whole-basket review and apply (one undoable batch); freshness labelling; guided re-check before applying.
-
-### M8 – Render Mode production
-
-- Cycles worker productionised (GPU pack, device fallback, batch queue, cameras × variants); SmartLighting v1 (fittings, downlight layout, IES); presentation documents (Export Centre section A); "renders out of date" tracking.
-
-### M9 – SmartCut and cutting documents
-
-- 1D and 2D guillotine optimisation with kerf, grain, trims and offcuts; offcut inventory; Export Centre section D; SmartQuote uses board quantities; substitution triggers re-optimisation.
-
-### M10 – Bathrooms, en-suites, shower rooms and other rooms; SmartLayout; geometry G3/G4
-
-- Bathroom catalogue and rules; tiling setting-out (SmartMaterials); wall panelling; fitted bedrooms and wardrobes (reuses the cabinet engine); utility, living, dining, office, hallway, dressing room content; SmartLayout; sloped ceilings and varying heights (G3); curved walls and bays (G4).
-
-### M11 – Hardening and v1.0
-
-- Performance and memory pass on the minimum laptop; signed installer and updater; backup and restore; data export and deletion; user guide; accessibility pass.
+| Milestone | Scope | Estimate (weeks) |
+|---|---|---|
+| **M2** Architectural features, ceilings, drawings | Parametric chimney breasts, fireplaces, alcoves/niches, columns, bulkheads, boxing, steps; sloped and multi-zone ceilings; roof windows; more door and window types; wall elevations; installation and setting-out plans; door/window schedule; DXF; drawing sheets with title blocks | 8–11 |
+| **M3** Catalogue core & placement framework | Catalogue database (products, offers, observations, rights, interface specs); parametric cabinet and wardrobe engine; kitchen pack; bathroom basics; SmartFit and SmartClearance rule sets; Product Browser over our catalogue | 9–13 |
+| **M4** Retailer Browser & acquisition | Retailer Browser; assisted manual entry with smart forms; own-record imports (receipts, invoices, quotes); manufacturer and licensed model import with rights; per-retailer policy (assisted capture off by default); price status and freshness | 6–9 |
+| **M5** Export Centre v1 | Customers; business profile (optional fields); SmartQuote with configurable VAT and separated cost categories; drawing sets; full print centre; PDF packages: **first real-job version** | 8–11 |
+| **M6** SmartMatch & substitution | Interface specs and finish taxonomy; Exact / Compatible / Similar with explanations; in-situ compatibility; ReplaceProduct; accuracy harness | 8–11 |
+| **M7** SmartSave | Whole-basket optimisation with delivery, collection, minimum orders, availability, discounts, VAT basis | 5–8 |
+| **M8** Render Mode production | GPU pack, batch cameras × variants, SmartLighting, presentations | 6–9 |
+| **M9** SmartCut | 1D and 2D guillotine optimisation, offcuts, cutting documents | 8–11 |
+| **M10** Room-type packs & SmartLayout | Full bathroom (tiling setting-out, panelling), bedrooms and dressing rooms (wardrobe interiors), living, dining, office, hallway, conservatory and garage packs; SmartLayout; curved walls and bays; multiple storeys | 12–16 |
+| **M11** Hardening & v1.0 | Performance and memory, signed installer and updater, backups, user guide, accessibility | 4–6 |
 
 ## Milestone estimates
 
 **Assumptions:**
 
-- One developer (you) directing Claude Code, about **30 focused hours per week**, with your dad as domain expert and tester.
-- Development and testing hardware: **Ryzen 5 5500, RTX 4060, 16 GB RAM**, plus an office laptop for minimum-spec checks.
-- Ranges are revised with actual figures at every milestone. At half the pace, roughly double the calendar time.
+- One developer (you) directing Claude Code, about **30 focused hours per week**, with your dad as domain expert and first-time-user tester.
+- Development hardware: Ryzen 5 5500, RTX 4060, 16 GB; plus an office laptop for minimum-spec checks.
 
-| Milestone | Estimate (weeks) | Cumulative (weeks) | Main uncertainty |
-|---|---|---|---|
-| M1 Foundations + architecture proof | 10 – 14 | 10 – 14 | Cycles Windows build; WebView2/IPC performance; printer behaviour |
-| M2 Room geometry & drawings | 10 – 13 | 20 – 27 | Wall-join robustness; drawing conventions |
-| M3 Catalogue core, parametric products, Fit/Clearance | 10 – 14 | 30 – 41 | Breadth of product rules |
-| M4 Retailer Browser & capture (B&Q) | 7 – 10 | 37 – 51 | Page structure; embedded browsing behaviour |
-| M5 Export Centre v1 (quote, drawings, print) | 8 – 11 | 45 – 62 | Printer matrix; document polish |
-| M6 SmartMatch + substitution + retailer profiles | 8 – 11 | 53 – 73 | Interface specs per category; matching precision |
-| M7 SmartSave optimisation | 5 – 8 | 58 – 81 | Fulfilment rules data; UX of basket review |
-| M8 Render Mode production | 7 – 10 | 65 – 91 | GPU variety; material parity |
-| M9 SmartCut + cutting docs | 8 – 11 | 73 – 102 | Optimisation quality versus time |
-| M10 Other rooms, tiling, SmartLayout, G3/G4 | 12 – 16 | 85 – 118 | Breadth; tiling edge cases |
-| M11 Hardening, v1.0 | 4 – 6 | 89 – 124 | Unknown unknowns |
+| Point | Cumulative weeks | Approx. calendar time |
+|---|---|---|
+| M1a: first useful build (rooms + doors/windows in realistic 3D) | 8–11 | 2–2.5 months |
+| **M1 complete**: universal foundation proven | 31–45 | **7–10.5 months** |
+| **M5**: first real-job version (design, products, drawings, branded quote, printing) | 62–89 | **14–20.5 months** |
+| **v1.0 (M11)**: all room types, matching, optimisation, SmartCut, production rendering | 105–150 | **24–35 months** |
 
-**Headlines:**
+**Options to shorten** (your call; none changes the architecture):
 
-- **M1 (architecture proven on your hardware): about 2.5–3.5 months.**
-- **First real-job-ready kitchen version (end of M5): about 10.5–14.5 months.** This covers design, B&Q products from the Retailer Browser, drawings, a branded quote with VAT as configured, and printing.
-- **v1.0 with all listed room types, matching and price optimisation: about 21–29 months** at the stated pace.
+1. **Run streams in parallel** (two Claude Code sessions on separate branches): rendering (M1e, M8) alongside room work; catalogue (M3–M4) alongside drawings (M2). This could save roughly 15–25%, at the cost of more review effort for you.
+2. **Order room-type packs by business need**, for example bathrooms and kitchens first, then bedrooms, with the remaining packs after v1.0.
+3. **Reduce M1e** to a smaller rendering proof, keeping the full Cycles work for M8. This saves about 2 weeks, but leaves more render risk open longer.
 
-The estimate grew from revision 1 because the multi-retailer matching, substitution and optimisation systems are now core features. Parallel streams shorten it: M8 can run alongside M4–M7, and M9 alongside M6–M7.
-
-## 4. Why this order
-
-1. **M1 proves the architecture end to end** before breadth is built on it. If something fails, for example Cycles packaging or IPC latency, we change course early and cheaply.
-2. **Geometry and drawings next,** because everything derives from them.
-3. **Catalogue before retailers:** the catalogue is ours, and retailers are sources feeding it.
-4. **B&Q capture before quotes,** so the first real-job version uses real B&Q products with dated prices.
-5. **Matching and optimisation after quotes:** they need real offers and a trustworthy quote model to be meaningful.
-6. **Render production, SmartCut and other rooms** build on a proven core.
+Estimates are revised with actual figures at the end of every checkpoint.
