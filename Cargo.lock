@@ -24,6 +24,10 @@ dependencies = [
 [[package]]
 name = "h3d-room-solver"
 version = "0.1.0"
+dependencies = [
+ "h3d-room-model",
+ "h3d-units",
+]
 
 [[package]]
 name = "h3d-scene"
