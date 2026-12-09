@@ -24,27 +24,33 @@ macro_rules! id_type {
 
 id_type!(
     /// Identifies a level (storey).
-    LevelId, "level-"
+    LevelId,
+    "level-"
 );
 id_type!(
     /// Identifies a corner (wall graph node).
-    CornerId, "corner-"
+    CornerId,
+    "corner-"
 );
 id_type!(
     /// Identifies a wall.
-    WallId, "wall-"
+    WallId,
+    "wall-"
 );
 id_type!(
     /// Identifies a room.
-    RoomId, "room-"
+    RoomId,
+    "room-"
 );
 id_type!(
     /// Identifies a door, window or opening.
-    OpeningId, "opening-"
+    OpeningId,
+    "opening-"
 );
 id_type!(
     /// Identifies a dimension (measurement).
-    DimensionId, "dim-"
+    DimensionId,
+    "dim-"
 );
 
 /// Allocates unique identifiers within a project. IDs are never reused, so
