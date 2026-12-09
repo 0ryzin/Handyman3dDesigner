@@ -1,4 +1,4 @@
-//! Doors, windows and openings (see `docs/architecture/15-openings-and-features.md`).
+//! Doors, windows and openings (see `docs/architecture/15-openings-and-architectural-features.md`).
 //!
 //! * [`defaults`] gives typical UK sizes for each kind.
 //! * An opening is positioned by a **measured distance from a corner** (as a
@@ -232,7 +232,15 @@ pub fn validate(
         } else {
             let gap = if e <= os { os - e } else { s - oe };
             let need = (o.frame_width + other.frame_width).mm_f64();
-            if gap < need - 1e-6 {
+            if gap < MIN_PIER - 1e-6 {
+                err(format!(
+                    "There must be at least {} of wall between {name} and {} (currently {}). For \
+                     one wide opening, use a single opening instead.",
+                    f(MIN_PIER),
+                    other.label,
+                    f(gap)
+                ));
+            } else if gap < need - 1e-6 {
                 warnings.push(OpeningIssue {
                     severity: OpeningSeverity::Warning,
                     message: format!(
@@ -354,6 +362,8 @@ impl Part {
     }
 }
 
+/// Least wall left between two openings on the same wall (mm).
+pub const MIN_PIER: f64 = 50.0;
 /// Lining (door frame) thickness.
 pub const LINING: f64 = 32.0;
 /// Architrave projection from the wall face.

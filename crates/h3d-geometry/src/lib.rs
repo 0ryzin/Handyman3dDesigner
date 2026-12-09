@@ -639,7 +639,8 @@ fn wall_solid(f: &WallFrame, h: f64, cuts: &[Cut], finish: &str, out: &mut Vec<S
     });
 
     // Mitred ends.
-    let body = f.to_world([l / 2.0, 0.0, t / 2.0]);
+    // Centre of the wall's plan quadrilateral (robust for short, skewed walls).
+    let body = f.to_world([(l + a + b) / 4.0, 0.0, t / 2.0]);
     let end = |u_in: f64, u_out: f64| {
         let mut m = Mesh::default();
         let p0 = f.to_world([u_in, 0.0, 0.0]);

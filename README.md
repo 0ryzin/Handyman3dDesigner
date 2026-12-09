@@ -2,9 +2,9 @@
 
 **A general-purpose residential interior design application for Windows, for creating, visualising, pricing and documenting any room in a home. Built for a working handyman business and designed to be usable by people who have never used design software.**
 
-> ### Current status: architecture and planning; implementation not yet started
+> ### Current status: M1a in progress (core engine built and tested; no installable app yet)
 >
-> As of **December 2026**, this repository contains **design documentation only**: architecture, decision records, research and a roadmap, under review in pull request #1. **No application code exists yet, and none of the features below are implemented.** Every feature is described as *planned*, with the milestone it is scheduled for. The [status table](#development-status) is updated as each milestone is built **and** tested.
+> As of **9 December 2026**, the repository contains the architecture documentation and, on branch `dev/m1a`, the first **tested core engine crates** (Rust): units and measurement tolerances, the universal room model with undo/redo, the room measurement solver, Basic Shapes room creation, doors and windows, 3D room geometry with real opening cuts, and the shared scene description. **There is no application to install or run yet**: the desktop app, user interface, 3D viewport and storage are the next M1a steps. All other features below are *planned* and labelled with their milestone. The [status table](#development-status) lists exactly what is implemented.
 
 ---
 
@@ -270,43 +270,67 @@ Running work streams in parallel could shorten this by roughly 15–25%. Full ro
 |---|---|
 | Architecture, decision records, research, roadmap (revision 3) | ✅ **Written and approved in direction** (pull request #1) |
 | Approval to start implementation | ✅ M1a approved (2026-12-09); M1b–M1e need separate approval |
-| M1a: Foundation & Basic Rooms | 🔨 **In progress** on branch `dev/m1a`. See [M1 plan and acceptance criteria](docs/milestones/M1-plan.md) |
+| M1a: Foundation & Basic Rooms | 🔨 **In progress** on branch `dev/m1a`: steps 1–8 of 15 (core engine) done and tested; app, UI, 3D viewport and storage next. See [M1 plan and acceptance criteria](docs/milestones/M1-plan.md) |
 | M1b–M1e | ⬜ Not started |
 | Milestones 2–11 | ⬜ Not started |
 
-**Implemented features:** none yet.
+**Implemented and tested (core engine, branch `dev/m1a`; not yet usable without the app):**
 
-**Planned features:** everything described above.
+| Crate | What it does | Tests |
+|---|---|---|
+| `h3d-units` | Exact millimetre storage; mm/cm/m input and practical-precision display (whole mm, "≈" when rounded); angles; measuring tolerances by method (tape ±3 mm ≤ 5 m / ±5 mm above; laser tighter; ±0.5°) | 12 |
+| `h3d-room-model` | Rooms, walls, corners, openings, driving and reference dimensions, finishes; every change undoable; failed batches roll back | 4 |
+| `h3d-room-solver` | Solves the room from wall lengths, angles and diagonals; reports fully defined, needs more measurements (and which ones) or conflicting; checks reference measurements without moving the room; explains conflicts in plain English | 18 |
+| `h3d-room-authoring` | Basic Shapes: rectangle, square, angled corner, L-shape, recess, chimney breast/projection | 10 |
+| `h3d-openings` | Single and double doors, casement and fixed windows, plain openings; UK default sizes; positioned from a measured corner; validation; linings, architraves, hinged leaves, handles, frames, glass, window boards | 9 |
+| `h3d-geometry` | Watertight mitred wall solids with openings cut through (reveals, heads, sills, no wall under doors); floor, ceiling, parts; real-world UVs; quantities (areas, perimeter, volume, skirting). Includes a randomised test over hundreds of random rooms and openings | 11 |
+| `h3d-scene` | Shared scene for all renderers (metres, Y up), PBR materials, lights, camera presets, versioned binary encoding with strict decoding | 4 |
+
+Continuous integration runs formatting, lint and all tests on **Windows and Linux** for every push.
+
+**Planned:** everything else described above, including everything a user would see in M1a (the app, wizard, 3D view, saving). M1a is accepted only when its [acceptance criteria](docs/milestones/M1-plan.md) pass in an installable build.
 
 A feature moves to ✅ only when it has been implemented **and** tested, with evidence recorded in `docs/milestones/`.
 
 ## Repository layout
 
-Current contents:
+Current contents (branch `dev/m1a`):
 
 ```text
 Handyman3dDesigner/
-├─ README.md            ← this file
-└─ docs/
-   ├─ README.md         ← documentation index
-   ├─ architecture/     ← architecture documents (room model, creation methods, openings, 3D-first workspace,
-   │                       room types, rendering, catalogue, smart systems, printing, roadmap, risks, hardware)
-   ├─ adr/              ← Architecture Decision Records (why each choice was made)
-   └─ research/         ← evidence: rendering, retailer-by-retailer findings, printing, environment, open questions
+├─ README.md               ← this file
+├─ Cargo.toml              ← Rust workspace
+├─ .github/workflows/      ← CI: format, lint, tests on Windows and Linux
+├─ crates/
+│  ├─ h3d-units/           ← lengths, units, tolerances
+│  ├─ h3d-room-model/      ← universal room model, commands, undo/redo
+│  ├─ h3d-room-solver/     ← measurement solver and conflict explanations
+│  ├─ h3d-room-authoring/  ← Basic Shapes
+│  ├─ h3d-openings/        ← doors, windows, openings
+│  ├─ h3d-geometry/        ← 3D walls with opening cuts, floor, ceiling, quantities
+│  └─ h3d-scene/           ← shared scene description and encoding
+└─ docs/                   ← architecture, ADRs, research, milestone plans
 ```
 
-Planned layout once development starts:
+Still to come (from the plan):
 
 ```text
 apps/desktop/        Tauri host + React app shell
 packages/            UI packages: room wizards, 3D workspace, optional 2D workspace, design system
-crates/              Rust crates: room-model, room-solver, room-authoring, openings, geometry, room-types,
-                     catalogue, smart-*, pricing, docgen, print-win, …
 render-worker/       Cycles-based Final Render worker
 templates/           Document templates
 assets/              Starter materials, HDRIs and generic models (Git LFS)
 tests/               Fixture rooms and projects, golden images and PDFs, end-to-end tests
-docs/                Architecture, ADRs, research, milestone reports, user guide
+```
+
+### Building and testing the core
+
+Requires the Rust stable toolchain ([rustup](https://rustup.rs)).
+
+```sh
+cargo test --workspace                                   # all tests
+cargo run -p h3d-room-solver --example explain           # see the solver's messages for typical mistakes
+cargo run -p h3d-scene --example export_obj -- room      # write a sample room as room.obj/.mtl for any 3D viewer
 ```
 
 ## Documentation

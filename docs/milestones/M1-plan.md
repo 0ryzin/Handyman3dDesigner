@@ -67,6 +67,28 @@ flowchart LR
 
 The core crates (2–8) come first because everything else depends on them, and they can be fully tested in isolation.
 
+### Progress log
+
+**2026-12-09: tasks 1–8 (core engine) implemented and tested on branch `dev/m1a`.**
+
+| Task | Status | Evidence |
+|---|---|---|
+| 1 Scaffold & CI | ✅ Cargo workspace, toolchain, lints, `.gitignore` (secrets and customer projects excluded), `.gitattributes` (LFS), GitHub Actions on Windows and Linux (format, lint, tests). ⬜ Still to add with the app: pnpm workspace and the NSIS installer artifact | CI green on both platforms |
+| 2 `h3d-units` | ✅ | 12 tests |
+| 3 `h3d-room-model` | ✅ Model, commands, undo/redo, atomic batches. ⬜ Journal records move to task 9 (storage), where they are persisted | 4 tests |
+| 4 `h3d-room-solver` v1 | ✅ Defined / under-defined (with suggested measurements) / conflict; references checked against tolerance; plain-English explanations including shape assumptions | 18 tests; `cargo run -p h3d-room-solver --example explain` |
+| 5 Basic Shapes | ✅ Rectangle, square, angled corner, rectangle with recess, rectangle with projection, **plus L-shape** | 10 tests |
+| 6 `h3d-openings` | ✅ All five kinds; measured position from left/right corner or centred; validation (wall ends, width, ceiling, overlap, **minimum 50 mm pier between openings**, architrave clashes); parametric parts | 9 tests |
+| 7 `h3d-geometry` | ✅ Watertight mitred wall solids with real cuts; floor/ceiling; parts; UVs; quantities. Randomised test: 150 rooms per CI run; locally 110,000 rooms over 11 seeds passed after the two fixes below | 11 tests; `cargo run -p h3d-scene --example export_obj` |
+| 8 `h3d-scene` | ✅ Scene (metres, Y up), materials, lights, cameras, versioned binary encoding with strict decoding | 4 tests |
+
+Defects found by the randomised test and fixed:
+
+1. A very short wall between thick walls (outside face lying entirely past the inside face) had its mitred end faces turned the wrong way. Fixed by orienting against the centre of the wall's plan trapezoid.
+2. Two openings touching edge to edge left a zero-width strip of wall. This is now refused with a message requiring at least 50 mm of wall between openings.
+
+**Next:** tasks 9–15 (storage, Tauri host, UI shell, room wizard, 3D workspace, assets, end-to-end tests and report). These need npm/crates.io packages, so they are built where packages can be installed (CI, a session with package installs allowed, or Claude Code on the owner's Windows PC) and tested on Windows. **None of the acceptance criteria A1–A13 is claimed as met yet**: they are judged on the installable build.
+
 ### Acceptance criteria
 
 | ID | Criterion | Verified by |

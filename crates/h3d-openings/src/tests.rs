@@ -226,6 +226,16 @@ fn validation_messages() {
     );
     b.distance = Length::from_mm(1600);
     assert!(validate(&b, &h, &[&a], Unit::Mm).is_empty());
+    // Touching openings leave no wall between them: refused.
+    b.distance = Length::from_mm(1338);
+    let issues = validate(&b, &h, &[&a], Unit::Mm);
+    assert_eq!(issues[0].severity, OpeningSeverity::Error);
+    assert!(
+        issues[0].message.contains(
+            "at least 50 mm of wall between W1 (casement window) and D1 (currently 0 mm)"
+        ),
+        "{issues:?}"
+    );
 
     let mut win = new_opening(
         OpeningId(3),
