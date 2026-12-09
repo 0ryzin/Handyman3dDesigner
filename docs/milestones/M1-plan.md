@@ -1,5 +1,7 @@
 # Milestone 1 Plan: Checkpoints, Acceptance Criteria and Tests
 
+> **Scheduling note (2026-12-09):** the first release is now scoped in [v0.1-plan.md](v0.1-plan.md), which supersedes the timings below and adds basic 2D editing, the four-retailer catalogue and the basket. The acceptance criteria in this file still apply.
+
 **Approved by the owner on 2026-12-09:** M1a only. M1b–M1e need separate go-ahead after each previous checkpoint passes.
 
 ## Rules for every checkpoint

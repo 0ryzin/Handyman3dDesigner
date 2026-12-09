@@ -6,6 +6,8 @@
 
 **Prepared:** December 2026, on branch `dev/initial-setup`.
 
+**Current plan:** [v0.1 first usable release](milestones/v0.1-plan.md). **Developer setup on Windows:** [DEVELOPMENT-WINDOWS.md](DEVELOPMENT-WINDOWS.md).
+
 ## How to read this
 
 1. Start with the [Executive summary](architecture/00-executive-summary.md). It gives the whole recommendation in a few pages.
