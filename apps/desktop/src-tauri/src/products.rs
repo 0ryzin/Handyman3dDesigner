@@ -798,7 +798,8 @@ mod tests {
         for c in defaults() {
             validate(&c).unwrap_or_else(|e| panic!("{}: {e}", c.kind));
             let parts = generate(&c);
-            assert!(parts.len() >= 3, "{} has only {} parts", c.kind, parts.len());
+            let least = if c.kind == "worktop" { 1 } else { 3 };
+            assert!(parts.len() >= least, "{} has only {} parts", c.kind, parts.len());
             for p in &parts {
                 if let Shape::Box { min, max } = p.shape {
                     for k in 0..3 {

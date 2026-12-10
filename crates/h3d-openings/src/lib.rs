@@ -612,7 +612,8 @@ pub fn components_within(o: &Opening, host: &HostWall, from: f64, to: f64) -> Ve
                 // proud of the outer frame on the room side.
                 let (a, b) = (mid + fw / 2.0, e - fw);
                 let (lo, hi) = (sill + fw, top - fw);
-                let (z0, z1) = (w0 - SASH_PROUD, w0 + 15.0);
+                // Proud of the frame, but never out of the wall's own depth.
+                let (z0, z1) = ((w0 - SASH_PROUD).max(0.0), w0 + 15.0);
                 let sash = b - a > 2.0 * SASH + 20.0 && hi - lo > 2.0 * SASH + 20.0;
                 if sash {
                     for (name, min, max) in [
