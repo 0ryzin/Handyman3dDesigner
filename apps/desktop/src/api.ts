@@ -78,6 +78,19 @@ export interface Supplier {
   aliases: string[];
   kind: "retailer" | "manufacturer" | "other";
   builtin: boolean;
+  website: string;
+  showPictures: boolean;
+}
+
+export interface CategoryLink { retailer: string; room: string; category: string; url: string; addedBy: "builtin" | "user"; addedOn: string }
+/** A page the user chose in the Shop window. */
+export interface Captured { kind: "product" | "link"; url: string; title: string; jsonLd: string[]; meta: Record<string, string>; text: string }
+export interface SourceRef { catalogueId: number; name: string; retailer: string; code: string; url: string; imageUrl: string }
+export interface Compatibility {
+  status: "generated" | "needs-sizes" | "catalogue-only";
+  message: string;
+  config: ProductConfig | null;
+  notes: string[];
 }
 
 export interface PricePoint { pricePence: number; recordedOn: string; note: string }
@@ -111,6 +124,8 @@ export interface Product {
   flags: string[];
   priceAgeDays: number | null;
   recheckDue: boolean;
+  imageUrl: string;
+  availability: string;
 }
 
 /** What the product form sends. `price` is text as typed (e.g. "129.99"). */
@@ -138,6 +153,8 @@ export interface ProductInput {
   source: string;
   sourceNote: string;
   currency: string;
+  imageUrl?: string;
+  availability?: string;
 }
 
 export interface ProductQuery {
@@ -263,6 +280,14 @@ export const api = {
   confirmProducts: (ids: number[], newPrice: string | null) => invoke<Product[]>("confirm_products", { ids, newPrice }),
   priceHistory: (productId: number) => invoke<PricePoint[]>("price_history", { productId }),
   recheckList: () => invoke<Product[]>("recheck_list"),
+  shopOpen: (url: string) => invoke<void>("shop_open", { url }),
+  captureCandidate: (captured: Captured) => invoke<Candidate>("capture_candidate", { captured }),
+  catalogueCompat: (productId: number) => invoke<Compatibility>("catalogue_compat", { productId }),
+  catalogueCompatAll: () => invoke<[number, Compatibility["status"], string][]>("catalogue_compat_all"),
+  retailerLinks: () => invoke<CategoryLink[]>("retailer_links"),
+  saveRetailerLink: (retailer: string, room: string, category: string, url: string) =>
+    invoke<CategoryLink>("save_retailer_link", { retailer, room, category, url }),
+  setRetailerPictures: (name: string, on: boolean) => invoke<void>("set_retailer_pictures", { name, on }),
   catalogueDuplicates: () => invoke<{ kind: string; products: Product[] }[]>("catalogue_duplicates"),
   getBasket: (projectId: number) => invoke<Basket>("get_basket", { projectId }),
   addToBasket: (projectId: number, productId: number, quantity: number) =>
@@ -377,6 +402,7 @@ export interface ProductConfig {
   worktopFinish: string;
   elevationMm: number;
   applianceFinish: string;
+  source?: SourceRef | null;
 }
 export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }
 export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null }

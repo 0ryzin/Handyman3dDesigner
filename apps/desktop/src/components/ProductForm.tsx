@@ -9,6 +9,7 @@ function blank(retailer: string): ProductInput {
     retailer, category: "", name: "", code: "", description: "", widthMm: 0, heightMm: 0, depthMm: 0, price: "",
     imageFile: "", productUrl: "", colour: "", finish: "", lastVerified: "", modelRef: "", roomTypes: [],
     material: "", verification: "needs_checking", imageRights: "", source: "manual", sourceNote: "", currency: "GBP",
+    imageUrl: "", availability: "",
   };
 }
 
@@ -20,7 +21,7 @@ function fromProduct(p: Product): ProductInput {
     imageFile: p.imageFile, productUrl: p.productUrl, colour: p.colour, finish: p.finish,
     lastVerified: p.lastVerified, modelRef: p.modelRef, roomTypes: p.roomTypes,
     material: p.material, verification: p.verification, imageRights: p.imageRights, source: p.source,
-    sourceNote: p.sourceNote, currency: "GBP",
+    sourceNote: p.sourceNote, currency: "GBP", imageUrl: p.imageUrl, availability: p.availability,
   };
 }
 
@@ -54,7 +55,7 @@ export function ProductForm({ product, defaultRetailer, onSaved, onClose }: {
     <Modal title={product ? "Edit product" : "Add a product"} onClose={onClose} wide>
       <form className="form pform" onSubmit={(e) => { e.preventDefault(); void save(); }}>
         <div className="photo-pick">
-          <ProductImage file={f.imageFile} size={44} />
+          <ProductImage file={f.imageFile} url={f.imageUrl} size={44} />
           <div className="photo-actions">
             <button type="button" className="btn sm" onClick={choosePhoto}>{f.imageFile ? "Change photo" : "Choose photo…"}</button>
             {f.imageFile && <button type="button" className="btn sm" onClick={() => set("imageFile", "")}>Remove photo</button>}

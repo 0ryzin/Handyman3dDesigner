@@ -45,6 +45,11 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
   const [version, setVersion] = useState(0);
   const toast = useToast();
   const reload = useCallback(() => setVersion((v) => v + 1), []);
+  const [compat, setCompat] = useState<Map<number, [string, string]>>(new Map());
+  useEffect(() => {
+    api.catalogueCompatAll().then((l) => setCompat(new Map(l.map(([id, st, msg]) => [id, [st, msg]])))).catch(() => undefined);
+  }, [version]);
+  const pictures = (r: string) => suppliers.find((s) => s.name === r)?.showPictures ?? true;
 
   useEffect(() => {
     api.catalogueFacets().then(setFacets).catch((e) => setError(errorText(e)));
@@ -93,7 +98,7 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
         <div className="empty-state">
           <Icon name="box" size={compact ? 34 : 48} stroke={1.4} />
           <h2>Your catalogue is empty</h2>
-          <p className="muted">Add the products you actually use. Paste product links or the text of product pages, or load a spreadsheet, and check each product before it is added. Nothing is filled in for you.</p>
+          <p className="muted">Add the products you actually use. Browse a retailer under <strong>Shop</strong> and add products from their pages, paste product links or the text of product pages, or load a spreadsheet, and check each product before it is added. Nothing is filled in for you.</p>
           <div className="empty-actions">
             <button className="btn primary" onClick={() => setDialog({ kind: "import" })}><Icon name="upload" size={16} /> Add products…</button>
             <button className="btn" onClick={() => setDialog({ kind: "form" })}><Icon name="plus" size={16} /> Add one product</button>
@@ -160,12 +165,14 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
             {products.map((p) => (
               <article key={p.id} className="pcard">
                 <button className="pcard-main" onClick={() => setDialog({ kind: "detail", product: p })} aria-label={`Details for ${p.name}`}>
-                  <ProductImage file={p.imageFile} size={40} />
+                  <ProductImage file={p.imageFile} url={p.imageUrl} allowUrl={pictures(p.retailer)} size={40} />
                   <span className="pcard-retailer">{p.retailer}</span>
                   <strong className="pcard-name">{p.name}</strong>
                   <span className="pcard-size muted small">{sizeText(p)}</span>
                   <span className="pcard-code muted small">Code {p.code}</span>
-                  <span className="price">{money(p.pricePence)}</span>
+                  <span className="price">{p.pricePence ? money(p.pricePence) : <span className="muted small">No price</span>}</span>
+                  {compat.get(p.id)?.[0] === "generated" && <span className="badge room-ok" title={compat.get(p.id)?.[1]}>Can go in a room</span>}
+                  {compat.get(p.id)?.[0] === "needs-sizes" && <span className="badge muted-badge" title={compat.get(p.id)?.[1]}>Needs sizes for the room</span>}
                   <span className={`badge ${p.verification === "verified" ? "ok" : "warn"}`}>{p.verification === "verified" ? "Verified" : "Needs checking"}{p.recheckDue && p.verification === "verified" ? " · re-check price" : ""}</span>
                 </button>
                 <div className="pcard-actions">

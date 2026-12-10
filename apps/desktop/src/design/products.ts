@@ -156,10 +156,12 @@ const KEY = "h3d.productChoices";
 export function rememberedConfig(base: ProductConfig): ProductConfig {
   try {
     const all = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, Partial<ProductConfig>>;
-    return { ...base, ...(all[base.kind] ?? {}), kind: base.kind };
+    return { ...base, ...(all[base.kind] ?? {}), kind: base.kind, source: base.source ?? null };
   } catch { return base; }
 }
 export function remember(c: ProductConfig) {
+  // A real product's sizes and colours are its own; only home-made choices are remembered.
+  if (c.source) return;
   try {
     const all = JSON.parse(localStorage.getItem(KEY) ?? "{}") as Record<string, Partial<ProductConfig>>;
     all[c.kind] = c;

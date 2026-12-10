@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, dateText, errorText, money, PricePoint, Product, sizeText } from "../api";
+import { api, Compatibility, dateText, errorText, money, PricePoint, Product, sizeText } from "../api";
 import { roomName, useTaxonomy } from "./hooks";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Modal } from "./Modal";
@@ -16,7 +16,13 @@ export function ProductDetail({ product, onAdd, onEdit, onDeleted, onClose }: {
   const [p, setP] = useState(product);
   const [history, setHistory] = useState<PricePoint[]>([]);
   const [newPrice, setNewPrice] = useState("");
+  const [compat, setCompat] = useState<Compatibility | null>(null);
+  const [pictures, setPictures] = useState(true);
   useEffect(() => { api.priceHistory(p.id).then(setHistory).catch(() => undefined); }, [p]);
+  useEffect(() => { api.catalogueCompat(p.id).then(setCompat).catch(() => setCompat(null)); }, [p]);
+  useEffect(() => {
+    api.listRetailers().then((l) => setPictures(l.find((s) => s.name === p.retailer)?.showPictures ?? true)).catch(() => undefined);
+  }, [p.retailer]);
 
   async function confirmPrice(change: boolean) {
     try {
@@ -41,13 +47,18 @@ export function ProductDetail({ product, onAdd, onEdit, onDeleted, onClose }: {
     ["Material", p.material || "—"],
     ["Suits", p.roomTypes.length ? p.roomTypes.map((r) => roomName(rooms, r)).join(", ") : "Any room"],
     ["Price checked", dateText(p.lastVerified)],
+    ...(p.availability ? [["Availability (when added)", p.availability] as [string, string]] : []),
   ];
   return (
     <Modal title={p.name} onClose={onClose} wide>
       <div className="pdetail">
-        <ProductImage file={p.imageFile} size={64} className="big" />
+        <div className="pdetail-pic">
+          <ProductImage file={p.imageFile} url={p.imageUrl} allowUrl={pictures} size={64} className="big" credit={!p.imageFile && p.imageUrl ? `Picture: ${p.retailer} website` : undefined} />
+          {compat && <p className={`small compat ${compat.status}`}>{compat.message}</p>}
+          {compat?.notes.map((n, i) => <p key={i} className="muted small">{n}</p>)}
+        </div>
         <div className="pdetail-body">
-          <p className="big-price">{money(p.pricePence)}</p>
+          <p className="big-price">{p.pricePence ? money(p.pricePence) : "No price saved"}</p>
           <p className={`badge ${p.verification === "verified" ? "ok" : "warn"}`}>{p.verification === "verified" ? "Verified" : "Needs checking"}</p>
           {p.flags.length > 0 && <p className="small warn-text">{p.flags.join(" · ")}</p>}
           <p className="muted small">Price as entered on {dateText(p.lastVerified)}. Check the retailer's page for the current price.</p>

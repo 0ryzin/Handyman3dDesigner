@@ -76,6 +76,15 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
           {error && <p className="problem">{error}</p>}
         </div>
         <div className="cfg-options">
+          {c.source && (
+            <section className="cfg-source">
+              <p><strong>{c.source.name}</strong></p>
+              <p className="muted small">{c.source.retailer} · code {c.source.code}. Shown at the sizes saved in My Catalogue. Change the colour or handles to match the real product as closely as you can; the room shows a simple model, not the retailer's own picture.</p>
+              {(c.widthMm !== initial.widthMm || c.depthMm !== initial.depthMm || c.heightMm !== initial.heightMm) && (
+                <p className="notice small">You've changed its size, so it no longer matches the real product's sizes.</p>
+              )}
+            </section>
+          )}
           <section>
             <h4>Size</h4>
             <div className="width-chips">

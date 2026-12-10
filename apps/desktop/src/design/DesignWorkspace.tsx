@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
+import { api, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
 import { ProductLibrary } from "./ProductLibrary";
 import { ProductConfigurator } from "./ProductConfigurator";
 import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, WORKTOPS } from "./products";
@@ -342,6 +342,18 @@ export function DesignWorkspace({ project }: { project: Project }) {
                 {selItem.config.worktop && ` · ${optionName(WORKTOPS, selItem.config.worktopFinish)} worktop`}
               </p>
               {selItem.problem && <p className="problem">{selItem.problem}</p>}
+              {selItem.config.source && (
+                <div className="item-source">
+                  <p className="small"><strong>{selItem.config.source.name}</strong><br /><span className="muted">{selItem.config.source.retailer} · code {selItem.config.source.code}</span></p>
+                  <div className="wbw-actions">
+                    {selItem.config.source.url && <button className="btn sm" onClick={() => api.openUrl(selItem.config.source!.url).catch(() => undefined)}><Icon name="link" size={14} /> View product</button>}
+                    <button className="btn sm" onClick={async () => {
+                      try { await api.addToBasket(project.id, selItem.config.source!.catalogueId, 1); toast(`Added ${selItem.config.source!.name} to the basket`); }
+                      catch (e) { toast(errorText(e)); }
+                    }}>Add to basket</button>
+                  </div>
+                </div>
+              )}
               <p className="muted small">Drag it in the 3D room to move it. It snaps against walls and next to other units.</p>
               <div className="wbw-actions">
                 <button className="btn sm" onClick={() => setDialog({ kind: "configure", config: selItem.config, editing: selItem })}><Icon name="edit" size={14} /> Size and colour…</button>

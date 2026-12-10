@@ -2,6 +2,7 @@ const paths: Record<string, string> = {
   projects: "M4 5h7v6H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 13h7v6H4z",
   customers: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 8a7 7 0 0 1 14 0",
   catalogue: "M4 6h16M4 12h16M4 18h10",
+  shop: "M4 8h16l-1.5 11h-13zM8 8V6a4 4 0 0 1 8 0v2",
   about: "M12 8h.01M11 12h1v5h1M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z",
   plus: "M12 5v14M5 12h14",
   search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zm9 3-4.3-4.3",
