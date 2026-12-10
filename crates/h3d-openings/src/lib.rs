@@ -481,15 +481,20 @@ pub fn components_within(o: &Opening, host: &HostWall, from: f64, to: f64) -> Ve
                 if !inward {
                     leaf.size[2] = -leaf.size[2];
                 }
-                // Handles on both faces near the latch edge.
+                // Handles on both faces near the latch edge, standing on the stile when the
+                // leaf is panelled (never on the same plane as it: no flicker).
+                let panelled =
+                    width > 2.0 * STILE + 60.0 && leaf_h > BOTTOM_RAIL + 3.0 * STILE + 200.0;
+                let relief = if panelled { PANEL_RELIEF } else { 0.0 };
+                let sz = leaf.size[2].signum();
                 let lx = width - 60.0;
                 let mut out = vec![leaf.clone()];
                 for (side, z0, z1) in [
-                    ("room", -55.0 * leaf.size[2].signum(), 0.0),
+                    ("room", -(55.0 + relief) * sz, -relief * sz),
                     (
                         "far",
-                        leaf.size[2],
-                        leaf.size[2] + 55.0 * leaf.size[2].signum(),
+                        leaf.size[2] + relief * sz,
+                        leaf.size[2] + (55.0 + relief) * sz,
                     ),
                 ] {
                     let (za, zb) = if z0 < z1 { (z0, z1) } else { (z1, z0) };
@@ -503,8 +508,8 @@ pub fn components_within(o: &Opening, host: &HostWall, from: f64, to: f64) -> Ve
                     });
                 }
                 // Stiles and rails on both faces, so the leaf reads as a panelled door.
-                if width > 2.0 * STILE + 60.0 && leaf_h > BOTTOM_RAIL + 3.0 * STILE + 200.0 {
-                    let face = leaf.size[2].signum();
+                if panelled {
+                    let face = sz;
                     let inner = width - 2.0 * STILE;
                     let rails = [
                         ("stile-hinge", 0.0, 0.0, STILE, leaf_h),
