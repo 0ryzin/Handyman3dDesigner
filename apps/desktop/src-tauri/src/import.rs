@@ -26,7 +26,7 @@ pub const FIELDS: &[(&str, &str, &[&str])] = &[
     ("finish", "Finish", &["finish", "material"]),
     ("verified", "Last verified", &["lastverified", "verified", "verifieddate", "pricedate", "dateverified", "checked"]),
     ("rooms", "Room types", &["rooms", "roomtypes", "room", "roomtype"]),
-    ("model", "3D model reference", &["model", "modelref", "modelfile", "3dmodel"]),
+    ("model", "3D model reference", &["model", "modelref", "modelfile", "3dmodel", "3dmodelreference", "modelreference"]),
 ];
 
 pub const TEMPLATE_HEADERS: [&str; 16] = [
