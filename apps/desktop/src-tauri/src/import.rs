@@ -91,6 +91,7 @@ pub struct Report {
     pub warnings: Vec<RowIssue>,
 }
 
+#[derive(Debug)]
 pub struct Table {
     pub headers: Vec<String>,
     pub rows: Vec<Vec<String>>,

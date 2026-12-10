@@ -205,6 +205,7 @@ fn run_steps(
 }
 
 /// In-memory or fresh databases: migrate straight to the latest schema.
+#[cfg(test)]
 pub fn init(c: &mut Connection) -> Result<(), String> {
     migrate(c, MIGRATIONS)
 }
