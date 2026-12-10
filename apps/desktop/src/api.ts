@@ -372,6 +372,7 @@ export interface WallView {
 }
 export interface OpeningView extends OpeningSpec {
   id: number | null; name: string; span: [number, number] | null; problem: string | null;
+  openDegrees: number; swingNote: string | null; fromLeftMm: number | null; fromRightMm: number | null;
 }
 export interface RoomView {
   name: string; recipe: RoomRecipe; walls: WallView[]; corners: [number, number][]; openings: OpeningView[];
@@ -388,6 +389,9 @@ export const designApi = {
   get: (projectId: number) => invoke<DesignView>("design_get", { projectId }),
   preview: (recipe: RoomRecipe) => invoke<RoomView>("design_preview", { recipe }),
   apply: (projectId: number, edit: Edit) => invoke<DesignView>("design_apply", { projectId, edit }),
+  /** What an edit would look like, without saving it (live preview while dragging). */
+  tryEdit: (projectId: number, edit: Edit) => invoke<DesignView>("design_try", { projectId, edit }),
+  setDoorOpen: (projectId: number, label: string, degrees: number) => invoke<DesignView>("design_door", { projectId, label, degrees }),
   undo: (projectId: number) => invoke<DesignView>("design_undo", { projectId }),
   redo: (projectId: number) => invoke<DesignView>("design_redo", { projectId }),
   openingTypes: () => invoke<OpeningType[]>("opening_types"),

@@ -8,7 +8,7 @@ import { LengthInput, mmText } from "./units";
 type Method = "simple" | "readyMade" | "walls";
 
 const METHODS: { id: Method | "draw"; title: string; text: string; icon: string; soon?: boolean }[] = [
-  { id: "simple", title: "Simple room", text: "A square or rectangular room. You only need the width and length.", icon: "10,25 90,25 90,80 10,80" },
+  { id: "simple", title: "Simple room", text: "A square or rectangular room. You only need the lengths of two walls.", icon: "10,25 90,25 90,80 10,80" },
   { id: "readyMade", title: "Ready-made layout", text: "Pick a common shape, such as an L-shaped room or a chimney breast, then type its measurements.", icon: "10,10 55,10 55,40 90,40 90,90 10,90" },
   { id: "walls", title: "Measure wall by wall", text: "Go round the room and type each wall's length and what each corner is like, the way you wrote them down on site.", icon: "12,30 48,12 88,26 80,84 22,78" },
   { id: "draw", title: "Draw it", text: "Click to mark the corners on a plan, then adjust the lengths.", icon: "15,80 15,20 60,20 85,55 60,80", soon: true },
@@ -150,14 +150,7 @@ export function RoomWizard({ project, onCreated, onCancel }: {
               <span className="len-label">Room name</span>
               <input className="input" value={name} onChange={(e) => setName(e.target.value)} style={{ width: 220 }} />
             </label>
-            {method === "simple" && (
-              <div className="seg" role="radiogroup" aria-label="Shape">
-                {SIMPLE.map((l) => (
-                  <button key={l.kind} role="radio" aria-checked={layout?.kind === l.kind} className={layout?.kind === l.kind ? "on" : ""}
-                    onClick={() => chooseLayout(l)}>{l.name}</button>
-                ))}
-              </div>
-            )}
+            {method === "simple" && <p className="muted small">Type the length of wall A and wall B. If they're the same, the room is square.</p>}
             {method !== "walls" && layout && layout.fields.map((f, i) => (
               <LengthInput key={`${layout.kind}-${f.key}`} label={f.label} hint={f.hint} value={values[f.key] ?? null} autoFocus={i === 0}
                 onCommit={(v) => setValues((x) => ({ ...x, [f.key]: v }))} />

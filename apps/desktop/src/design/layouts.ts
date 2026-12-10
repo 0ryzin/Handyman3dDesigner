@@ -14,19 +14,15 @@ export interface Layout {
   icon: string;
 }
 
+/** One simple room: two wall lengths. Equal lengths make a square; it is stored as a rectangle either way. */
 export const SIMPLE: Layout[] = [
   {
-    kind: "rectangle", name: "Rectangle", blurb: "Four walls, square corners.",
+    kind: "rectangle", name: "Simple room", blurb: "Four walls with square corners.",
     fields: [
-      { key: "widthMm", label: "Width", hint: "Along the front wall (wall A)" },
-      { key: "depthMm", label: "Length", hint: "Along the side wall (wall B)" },
+      { key: "widthMm", label: "Wall A", hint: "The front wall, along the bottom of the plan" },
+      { key: "depthMm", label: "Wall B", hint: "The side wall, up the right of the plan. Same as wall A for a square room." },
     ],
-    defaults: { widthMm: 4000, depthMm: 3000 }, icon: "10,25 90,25 90,80 10,80",
-  },
-  {
-    kind: "square", name: "Square", blurb: "All four walls the same length.",
-    fields: [{ key: "sideMm", label: "Wall length", hint: "Any one wall" }],
-    defaults: { sideMm: 3000 }, icon: "20,15 80,15 80,85 20,85",
+    defaults: { widthMm: 3000, depthMm: 3000 }, icon: "10,25 90,25 90,80 10,80",
   },
 ];
 
@@ -83,8 +79,13 @@ export function outlineFrom(layout: Layout, values: Record<string, number>): Out
   return { kind: layout.kind, ...values } as Outline;
 }
 
+/** Older projects may have been made as a "square"; it is shown with one length field. */
+const SQUARE: Layout = {
+  kind: "square", name: "Square room", blurb: "", fields: [{ key: "sideMm", label: "Wall length", hint: "" }], defaults: { sideMm: 3000 }, icon: "",
+};
+
 export function findLayout(kind: string): Layout | undefined {
-  return [...SIMPLE, ...READY_MADE].find((l) => l.kind === kind);
+  return [...SIMPLE, ...READY_MADE, SQUARE].find((l) => l.kind === kind);
 }
 
 export const CEILING_DEFAULT = 2400;

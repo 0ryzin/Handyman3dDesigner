@@ -503,6 +503,25 @@ fn design_apply(
 }
 
 #[tauri::command]
+fn design_try(
+    db: State<'_, Db>,
+    project_id: i64,
+    edit: design::Edit,
+) -> Result<design::DesignView, String> {
+    with_db(&db, |c| design::try_edit(c, project_id, edit))
+}
+
+#[tauri::command]
+fn design_door(
+    db: State<'_, Db>,
+    project_id: i64,
+    label: String,
+    degrees: i32,
+) -> Result<design::DesignView, String> {
+    with_db(&db, |c| design::set_door_open(c, project_id, &label, degrees))
+}
+
+#[tauri::command]
 fn design_undo(db: State<'_, Db>, project_id: i64) -> Result<design::DesignView, String> {
     with_db(&db, |c| design::undo(c, project_id))
 }
@@ -583,6 +602,8 @@ pub fn run() {
             design_preview,
             design_apply,
             design_undo,
+            design_try,
+            design_door,
             design_redo,
             opening_types,
         ])

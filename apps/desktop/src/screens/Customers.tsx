@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ago, api, Customer, CustomerInput, errorText, Project, roomLabel } from "../api";
 import { Icon } from "../components/Icon";
+import { ContextMenu } from "../components/ContextMenu";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useToast } from "../components/Toast";
 import { CustomerInUseDialog } from "./CustomerInUseDialog";
@@ -19,6 +20,7 @@ export function CustomersScreen({ onOpenProject }: { onOpenProject: (p: Project)
   const [tick, setTick] = useState(0);
   const [deleteStep, setDeleteStep] = useState<null | "confirm" | "inuse">(null);
   const [busy, setBusy] = useState(false);
+  const [menu, setMenu] = useState<{ c: Customer; x: number; y: number } | null>(null);
   const toast = useToast();
 
   useEffect(() => { api.listCustomers(query).then(setCustomers).catch((e) => setError(errorText(e))); }, [query, tick]);
@@ -42,6 +44,16 @@ export function CustomersScreen({ onOpenProject }: { onOpenProject: (p: Project)
   function startDelete() {
     if (!form?.id) return;
     setDeleteStep(projects.length > 0 ? "inuse" : "confirm");
+  }
+  /** Right-click → Delete: same safeguards as the Delete button (projects are never deleted with the customer). */
+  async function deleteFromMenu(c: Customer) {
+    setForm({ ...c }); setError(null); setSaved(false);
+    try {
+      const all = await api.listProjects("", "recent");
+      const mine = all.filter((x) => x.customerId === c.id);
+      setProjects(mine);
+      setDeleteStep(mine.length > 0 ? "inuse" : "confirm");
+    } catch (e) { setError(errorText(e)); }
   }
   async function deleteNow() {
     if (!form?.id) return;
@@ -72,7 +84,8 @@ export function CustomersScreen({ onOpenProject }: { onOpenProject: (p: Project)
           {customers.length === 0 && <p className="muted pad">{query ? "No matching customers." : "No customers yet."}</p>}
           {customers.map((c) => (
             <button key={c.id} className={`list-item ${form?.id === c.id ? "on" : ""}`}
-              onClick={() => { setForm({ ...c }); setError(null); setSaved(false); }}>
+              onClick={() => { setForm({ ...c }); setError(null); setSaved(false); }}
+              onContextMenu={(e) => { e.preventDefault(); setMenu({ c, x: e.clientX, y: e.clientY }); }}>
               <strong>{c.name}</strong>
               <span className="muted small">{c.projectCount} project{c.projectCount === 1 ? "" : "s"}{c.phone ? ` · ${c.phone}` : ""}</span>
             </button>
@@ -117,6 +130,12 @@ export function CustomersScreen({ onOpenProject }: { onOpenProject: (p: Project)
           </div>
         )}
       </section>
+      {menu && (
+        <ContextMenu x={menu.x} y={menu.y} onClose={() => setMenu(null)} items={[
+          { label: "Open", onClick: () => { setForm({ ...menu.c }); setError(null); setSaved(false); } },
+          { label: "Delete customer…", danger: true, onClick: () => void deleteFromMenu(menu.c) },
+        ]} />
+      )}
       {deleteStep === "confirm" && form?.id && (
         <ConfirmDialog title="Delete this customer?" confirmLabel="Delete customer" danger busy={busy}
           onConfirm={deleteNow} onCancel={() => setDeleteStep(null)}>

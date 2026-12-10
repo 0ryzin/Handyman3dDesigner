@@ -162,6 +162,10 @@ pub struct DesignDoc {
     pub version: u32,
     pub edits: Vec<Edit>,
     pub undone: Vec<Edit>,
+    /// How far each door is shown open (degrees). A display choice: saved, but not part of Undo,
+    /// and it never changes the room's layout.
+    #[serde(default)]
+    pub door_open: BTreeMap<String, i32>,
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -170,6 +174,7 @@ pub struct DesignDoc {
 /// The design after replaying the edits, before it is given to the engine.
 #[derive(Clone, Debug, Default)]
 struct State {
+    door_open: BTreeMap<String, i32>,
     recipe: Option<RoomRecipe>,
     openings: Vec<OpeningSpec>,
     wall_finish: Option<String>,
@@ -530,7 +535,12 @@ fn build(state: &State) -> Result<Option<Built>, String> {
             } else {
                 Swing::Inward
             },
-            leaf_open_degrees: 0,
+            leaf_open_degrees: state
+                .door_open
+                .get(&spec.label)
+                .copied()
+                .unwrap_or(0)
+                .clamp(0, h3d_openings::MAX_LEAF_ANGLE),
         };
         Command::SetOpening {
             room: room_id,
@@ -639,6 +649,13 @@ pub struct OpeningView {
     pub span: Option<[f64; 2]>,
     /// Plain-English problem if it can't be built where it is.
     pub problem: Option<String>,
+    /// How far it is shown open (doors).
+    pub open_degrees: i32,
+    /// What the door would hit when open, if anything (plain English).
+    pub swing_note: Option<String>,
+    /// Distance from the left-hand and right-hand corners (as seen from inside), mm.
+    pub from_left_mm: Option<f64>,
+    pub from_right_mm: Option<f64>,
 }
 
 #[derive(Serialize, Debug, Clone)]
@@ -775,6 +792,28 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
                         .map(|i| i.message.clone())
                 })
             };
+            let wall_len = walls.get(spec.wall).map(|w| w.length_mm);
+            let swing_note = geom.and_then(|g| {
+                g.swing_clashes
+                    .iter()
+                    .find(|c| Some(c.opening.0) == id)
+                    .map(|c| match c.target {
+                        h3d_geometry::ClashTarget::Wall(w) => {
+                            let label = room
+                                .wall_index(w)
+                                .map(wall_label)
+                                .unwrap_or_else(|| "?".into());
+                            format!("When it's open, {} would hit wall {label}.", spec.label)
+                        }
+                        h3d_geometry::ClashTarget::Opening(o) => {
+                            let other = room
+                                .opening(o)
+                                .map(|x| x.label.clone())
+                                .unwrap_or_default();
+                            format!("When it's open, {} would hit {other}.", spec.label)
+                        }
+                    })
+            });
             OpeningView {
                 spec: spec.clone(),
                 id,
@@ -783,6 +822,10 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
                     .unwrap_or_else(|| spec.kind.clone()),
                 span,
                 problem,
+                open_degrees: engine.map(|o| o.leaf_open_degrees).unwrap_or(0),
+                swing_note,
+                from_left_mm: span.zip(wall_len).map(|(s, l)| l - s[1]),
+                from_right_mm: span.map(|s| s[0]),
             }
         })
         .collect();
@@ -855,8 +898,14 @@ fn scene_view(b: &Built) -> Option<SceneView> {
     })
 }
 
+fn state_of(doc: &DesignDoc) -> State {
+    let mut s = replay(&doc.edits);
+    s.door_open = doc.door_open.clone();
+    s
+}
+
 fn view_of(doc: &DesignDoc, saved_at: i64) -> Result<DesignView, String> {
-    let state = replay(&doc.edits);
+    let state = state_of(doc);
     let built = build(&state)?;
     let (room, scene) = match &built {
         Some(b) => (room_view(&state, b), scene_view(b)),
@@ -966,7 +1015,46 @@ fn validate_opening(spec: &OpeningSpec) -> Result<(), String> {
 /// Applies one edit if the result is possible; saves and returns the new view.
 pub fn apply(c: &Connection, project: i64, edit: Edit) -> Result<DesignView, String> {
     let (mut doc, _) = load(c, project)?;
-    let before = replay(&doc.edits);
+    let edit = check(&doc, edit)?;
+    doc.edits.push(edit);
+    doc.undone.clear();
+    let at = store(c, project, &doc)?;
+    view_of(&doc, at)
+}
+
+/// Shows what an edit would look like without saving it (used while dragging a door or window).
+pub fn try_edit(c: &Connection, project: i64, edit: Edit) -> Result<DesignView, String> {
+    let (mut doc, at) = load(c, project)?;
+    let edit = check(&doc, edit)?;
+    doc.edits.push(edit);
+    view_of(&doc, at)
+}
+
+/// Opens or closes a door in the 3D view (not an undo step; the layout is unchanged).
+pub fn set_door_open(
+    c: &Connection,
+    project: i64,
+    label: &str,
+    degrees: i32,
+) -> Result<DesignView, String> {
+    let (mut doc, _) = load(c, project)?;
+    let state = state_of(&doc);
+    if !state.openings.iter().any(|o| o.label == label) {
+        return Err(format!("{label} could not be found."));
+    }
+    let d = degrees.clamp(0, 90);
+    if d == 0 {
+        doc.door_open.remove(label);
+    } else {
+        doc.door_open.insert(label.to_string(), d);
+    }
+    let at = store(c, project, &doc)?;
+    view_of(&doc, at)
+}
+
+/// Validates an edit against the current design; returns it ready to keep (labels filled in).
+fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
+    let before = state_of(doc);
     let mut edit = edit;
     match &mut edit {
         Edit::CreateRoom { recipe } => {
@@ -1022,10 +1110,7 @@ pub fn apply(c: &Connection, project: i64, edit: Edit) -> Result<DesignView, Str
             }
         }
     }
-    doc.edits.push(edit);
-    doc.undone.clear();
-    let at = store(c, project, &doc)?;
-    view_of(&doc, at)
+    Ok(edit)
 }
 
 pub fn undo(c: &Connection, project: i64) -> Result<DesignView, String> {
@@ -1280,6 +1365,33 @@ mod tests {
         let scene = v.scene.expect("scene");
         assert!(scene.materials.iter().any(|m| m.key == "floor.grey-vinyl"));
         assert!(scene.camera.is_some());
+    }
+
+    #[test]
+    fn doors_open_without_touching_the_layout_or_undo_and_dragging_previews_without_saving() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        apply(&c, p, Edit::SetOpening { opening: door(0) }).expect("door");
+        let before = get(&c, p).expect("get");
+        let v = set_door_open(&c, p, "D1", 80).expect("open");
+        let o = &v.room.as_ref().expect("room").openings[0];
+        assert_eq!(o.open_degrees, 80);
+        assert_eq!(o.span, before.room.as_ref().expect("room").openings[0].span, "same place");
+        assert_eq!(v.undo, before.undo, "opening a door is not an undo step");
+        assert_eq!(get(&c, p).expect("get").room.expect("room").openings[0].open_degrees, 80, "saved");
+        assert!(set_door_open(&c, p, "D9", 10).is_err());
+        // Distances from both corners are given.
+        let left = o.from_left_mm.expect("left");
+        let right = o.from_right_mm.expect("right");
+        assert!((left + right + 838.0 - 4000.0).abs() < 0.5, "{left} {right}");
+        // A drag preview is not saved.
+        let mut moved = o.spec.clone();
+        moved.from = "right".into();
+        moved.distance_mm = 200;
+        let t = try_edit(&c, p, Edit::SetOpening { opening: moved }).expect("try");
+        assert!((t.room.expect("room").openings[0].from_right_mm.expect("r") - 200.0).abs() < 0.5);
+        let saved = get(&c, p).expect("get").room.expect("room");
+        assert!((saved.openings[0].from_right_mm.expect("r") - right).abs() < 0.5, "unchanged");
     }
 
     /// Prints real engine output for sample rooms so the interface can be checked in a browser
