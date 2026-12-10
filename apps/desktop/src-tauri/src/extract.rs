@@ -78,6 +78,17 @@ pub fn url_code(retailer: &str, url: &str) -> Option<String> {
     }
 }
 
+/// Howdens links carry the colour, the size and the code in the last part of the address, e.g.
+/// `white-720mm-x-1000mm-x-575mm-ready-assembled-base-cabinet-rkc8272`. Howdens words the size as
+/// height x width x depth. Returns (colour, height, width, depth, code).
+pub fn howdens_slug(url: &str) -> Option<(String, i64, i64, i64, String)> {
+    let path = url.split(['?', '#']).next()?.trim_end_matches('/');
+    let seg = path.rsplit('/').next()?.to_lowercase();
+    let c = re!(r"^([a-z][a-z-]*?)-(\d{2,4})mm-x-(\d{2,4})mm-x-(\d{2,4})mm-.*-([a-z]{2,4}\d{3,6})$").captures(&seg)?;
+    let n = |i: usize| c[i].parse::<i64>().ok();
+    Some((c[1].replace('-', " "), n(2)?, n(3)?, n(4)?, c[5].to_uppercase()))
+}
+
 fn name_from_url(url: &str) -> Option<String> {
     let path = url.split(['?', '#']).next()?;
     let seg = path
@@ -100,7 +111,8 @@ fn name_from_url(url: &str) -> Option<String> {
 }
 
 fn base_candidate(source: &str, note: &str, raw: &str) -> Candidate {
-    let mut c = Candidate { raw: short(raw, 300), ..Candidate::default() };
+    // The pasted text is kept whole (up to a generous cap) so it can be inspected next to the extracted fields.
+    let mut c = Candidate { raw: short(raw, 20_000), ..Candidate::default() };
     c.input.source = source.into();
     c.input.source_note = note.into();
     c.input.verification = "needs_checking".into();
@@ -166,12 +178,35 @@ pub fn from_urls(list: &[Retailer], text: &str, hint: &str) -> Extracted {
                     None => c.notes.push(format!("{host} isn't a known supplier. Choose one, or add it under Suppliers.")),
                 },
             }
-            if let Some(code) = url_code(&c.input.retailer, &url) {
+            if c.input.retailer == "Howdens" {
+                if let Some((colour, h, w, d, code)) = howdens_slug(&url) {
+                    c.input.code = code;
+                    c.set("code", "guessed");
+                    c.input.colour = colour.split(' ').map(|w| { let mut ch = w.chars(); ch.next().map(|f| f.to_uppercase().collect::<String>() + ch.as_str()).unwrap_or_default() }).collect::<Vec<_>>().join(" ");
+                    c.set("colour", "guessed");
+                    c.input.height_mm = h;
+                    c.input.width_mm = w;
+                    c.input.depth_mm = d;
+                    for f in ["height", "width", "depth"] {
+                        c.set(f, "guessed");
+                    }
+                    c.notes.push("Colour, code and size were read from the link (Howdens words sizes as height x width x depth); check them against the page.".into());
+                }
+            }
+            if c.input.code.is_empty() {
+              if let Some(code) = url_code(&c.input.retailer, &url) {
                 c.input.code = code;
                 c.set("code", "guessed");
                 c.notes.push("The code was read from the link; check it against the page.".into());
+              }
             }
-            if let Some(n) = name_from_url(&url) {
+            if let Some(mut n) = name_from_url(&url) {
+                // The code is its own field; don't leave it on the end of the name.
+                let last = n.rsplit(' ').next().unwrap_or("").to_string();
+                if !last.is_empty() && last.eq_ignore_ascii_case(&c.input.code) {
+                    n.truncate(n.len() - last.len());
+                    n = n.trim_end().to_string();
+                }
                 c.input.name = n;
                 c.set("name", "guessed");
                 c.notes.push("The name was made from the link; check it against the page.".into());
@@ -627,5 +662,59 @@ mod tests {
         assert_eq!(e.candidates[3].input.retailer, "", "an unknown site is left for the owner to choose");
         let hinted = from_urls(&list(), "https://unknown.example.com/p/thing\n", "wickes");
         assert_eq!((hinted.candidates[0].input.retailer.as_str(), hinted.candidates[0].field_status.get("retailer").map(String::as_str)), ("Wickes", Some("guessed")));
+    }
+
+    // ---- Owner-supplied real product links (2026-12-10). Only the LINKS are real here; no page text was
+    // supplied, so nothing below claims that real page text has been validated.
+
+    const BQ_01: &str = "https://www.diy.com/departments/jd-greta-kitchen-base-sink-unit-1000mm-cabinet-with-doors-100cm-white-matt/5060925060157_BQ.prd";
+    const BQ_02: &str = "https://www.diy.com/departments/kitchen-kit-base-unit-1000mm-w-shaker-cabinet-door-ultra-matt-cashmere/5056396803911_BQ.prd";
+    const HD_01: &str = "https://www.howdens.com/kitchens/kitchen-cabinets/white-720mm-x-1000mm-x-575mm-ready-assembled-base-cabinet-rkc8272";
+    const HD_02: &str = "https://www.howdens.com/kitchens/kitchen-cabinets/natural-oak-720mm-x-1000mm-x-575mm-ready-assembled-base-cabinet-rkc1272";
+    const IK_01: &str = "https://www.ikea.com/gb/en/p/knoxhult-base-cabinet-with-doors-and-drawer-white-30326790/";
+    const IK_02: &str = "https://www.ikea.com/gb/en/p/metod-base-cabinet-f-sink-w-2-doors-front-black-grey-voxtorp-oak-effect-s79587267/";
+
+    #[test]
+    fn owner_supplied_links_give_the_codes_the_owner_expects() {
+        let text = [BQ_01, BQ_02, HD_01, HD_02, IK_01, IK_02].join("\n");
+        let e = from_urls(&list(), &text, "");
+        assert_eq!(e.candidates.len(), 6);
+        let by = |i: usize| &e.candidates[i].input;
+        assert_eq!((by(0).retailer.as_str(), by(0).code.as_str()), ("B&Q", "5060925060157"));
+        assert_eq!(by(1).code, "5056396803911");
+        assert_eq!((by(2).retailer.as_str(), by(2).code.as_str()), ("Howdens", "RKC8272"));
+        assert_eq!(by(3).code, "RKC1272");
+        // IKEA article numbers are kept in the dotted form IKEA prints (303.267.90 = 30326790).
+        assert_eq!(by(4).code.replace('.', ""), "30326790");
+        assert_eq!(by(5).code.replace('.', ""), "79587267");
+        for c in &e.candidates {
+            assert_eq!(c.input.price, "", "no price is supplied, so none is invented");
+            assert_eq!(c.field_status.get("price").map(String::as_str), Some("missing"));
+            assert_eq!(c.input.verification, "needs_checking");
+            assert_eq!(c.field_status.get("code").map(String::as_str), Some("guessed"), "a code read from a link is never certain");
+        }
+    }
+
+    #[test]
+    fn howdens_links_give_size_as_height_width_depth_and_are_marked_as_guesses() {
+        let e = from_urls(&list(), HD_01, "");
+        let c = &e.candidates[0];
+        assert_eq!((c.input.width_mm, c.input.height_mm, c.input.depth_mm), (1000, 720, 575));
+        assert_eq!(c.input.colour, "White");
+        assert_eq!(c.field_status.get("width").map(String::as_str), Some("guessed"));
+        assert!(!c.input.name.to_lowercase().contains("rkc8272"), "the code is not left on the name: {}", c.input.name);
+        let e2 = from_urls(&list(), HD_02, "");
+        assert_eq!(e2.candidates[0].input.colour, "Natural Oak");
+    }
+
+    #[test]
+    fn the_two_howdens_cabinets_are_variants_not_duplicates() {
+        let e = from_urls(&list(), &format!("{HD_01}\n{HD_02}"), "");
+        let (a, b) = (&e.candidates[0].input, &e.candidates[1].input);
+        assert_ne!(a.code, b.code);
+        let ka = crate::catalogue::variant_key(&a.name, &a.colour, &a.finish);
+        let kb = crate::catalogue::variant_key(&b.name, &b.colour, &b.finish);
+        assert!(ka.is_some());
+        assert_eq!(ka, kb, "same range, different colour: related variants");
     }
 }
