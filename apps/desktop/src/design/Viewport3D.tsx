@@ -35,7 +35,6 @@ export interface ViewportHandle {
 const SELECT = new THREE.Color("#568F72");
 /** Height (m) a cut-away wall is cut down to, so you can still see where it is. */
 const CUT = 0.3;
-const CUT_PLANE = new THREE.Plane(new THREE.Vector3(0, -1, 0), CUT);
 const SEE_THROUGH = 0.16;
 
 interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; item: string | null; part: string; material: THREE.MeshStandardMaterial; glass: boolean; look: Look }
@@ -78,7 +77,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     world: THREE.Scene;
     group: THREE.Group;
     items: Item[];
-    /** Solid tops shown on walls while they are cut down, so no cut edge is ever visible. */
+    /** Low solid walls shown in place of walls that are cut away (no clipping, no cut faces). */
     caps: Map<number, THREE.Mesh>;
     render: () => void;
     animate: (pos: THREE.Vector3, target: THREE.Vector3) => void;
@@ -221,8 +220,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
           m.opacity = opacity;
           m.transparent = opacity < 1;
           m.depthWrite = opacity >= 1;
-          m.clippingPlanes = look === "cut" ? [CUT_PLANE] : null;
           m.needsUpdate = true;
+          // Cut-away walls are swapped for real low walls (see the stubs below), so nothing is clipped.
+          it.mesh.visible = look !== "cut" && !(ghostRef.current?.moving && it.item === ghostRef.current.moving);
           it.mesh.castShadow = look === "full" && !it.glass;
         }
         m.emissive.copy(isSel ? SELECT : BLACK);
@@ -527,12 +527,14 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const rect = renderer.domElement.getBoundingClientRect();
       const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
-      const targets = c.items.filter((i) => i.look !== "ghost" && !(i.glass && i.look !== "full")).map((i) => i.mesh);
-      // A cut-down wall can only be clicked on the part that is still drawn.
-      const hit = ray.intersectObjects(targets, false).find((h) => {
-        const i = c.items.find((x) => x.mesh === h.object);
-        return i && (i.look !== "cut" || h.point.y <= CUT + 0.001);
-      });
+      const targets = c.items.filter((i) => i.look === "full" || (i.look !== "ghost" && i.mesh.visible && !i.glass)).map((i) => i.mesh);
+      // A cut-down wall is clicked on its low stub.
+      const stubs = Array.from(c.caps.entries());
+      const hits = ray.intersectObjects([...targets, ...stubs.map(([, m]) => m).filter((m) => m.visible)], false);
+      const first = hits[0];
+      const stub = first && stubs.find(([, m]) => m === first.object);
+      if (stub) { props.current.onPick({ kind: "wall", index: stub[0] }); return; }
+      const hit = first;
       const it = hit && c.items.find((i) => i.mesh === hit.object);
       if (!it) props.current.onPick(null);
       else if (it.item) props.current.onPick({ kind: "item", id: it.item });
@@ -650,15 +652,14 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         const p0: [number, number] = [w.start[0] + u[0] * a, w.start[1] + u[1] * a];
         const p1: [number, number] = [w.start[0] + u[0] * b, w.start[1] + u[1] * b];
         const pts: [number, number][] = [p0, p1, [p1[0] + w.outward[0] * t, p1[1] + w.outward[1] * t], [p0[0] + w.outward[0] * t, p0[1] + w.outward[1] * t]];
-        const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0] / 1000, p[1] / 1000))));
-        // Shape is drawn in plan (x, y); lay it flat: plan y → scene −z, at the cut height.
+        const g = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0] / 1000, p[1] / 1000))), { depth: CUT, bevelEnabled: false });
+        // Drawn in plan (x, y) and raised CUT metres: plan y → scene −z, height → scene y.
         g.rotateX(-Math.PI / 2);
-        g.translate(0, CUT, 0);
         geoms.push(g);
       }
       if (geoms.length === 0) continue;
       const g = geoms.length === 1 ? geoms[0] : mergeGeometries(geoms);
-      const capMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#E8E0D4", roughness: 0.9, side: THREE.DoubleSide }));
+      const capMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#EAE3D8", roughness: 0.9 }));
       capMesh.visible = false;
       capMesh.receiveShadow = true;
       c.group.add(capMesh);

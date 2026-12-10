@@ -31,11 +31,11 @@ const F = (surface: "floor" | "wall" | "product", group: string, key: string, na
 
 export const FINISHES: Finish[] = [
   // ---- Floors
-  F("floor", "Laminate", "floor.oak-natural", "Natural oak laminate", 0.55, { kind: "planks", colors: ["#B98D5E", "#C49A6A", "#AE8152", "#BF9563"], plankW: 190, plankL: 1380, seam: "#7C5A38" }),
-  F("floor", "Laminate", "floor.laminate-grey-oak", "Grey oak laminate", 0.55, { kind: "planks", colors: ["#A49F97", "#B0ABA2", "#9A958C", "#ABA59C"], plankW: 190, plankL: 1380, seam: "#6E6A63" }),
+  F("floor", "Laminate", "floor.oak-natural", "Natural oak laminate", 0.55, { kind: "planks", colors: ["#BC9366", "#C1986B", "#B78E61", "#C39C70"], plankW: 190, plankL: 1380, seam: "#8A6845" }),
+  F("floor", "Laminate", "floor.laminate-grey-oak", "Grey oak laminate", 0.55, { kind: "planks", colors: ["#A8A39B", "#ADA89F", "#A39E96", "#B0AAA1"], plankW: 190, plankL: 1380, seam: "#7A766F" }),
   F("floor", "Wood flooring", "floor.wood-walnut", "Walnut wood flooring", 0.45, { kind: "planks", colors: ["#6B4A33", "#76533A", "#5F422D", "#7A573D"], plankW: 140, plankL: 900, seam: "#3E2A1C" }),
   F("floor", "Wood flooring", "floor.wood-light-ash", "Light ash wood flooring", 0.5, { kind: "planks", colors: ["#D9C4A2", "#E0CDAD", "#D2BC98", "#DCC7A6"], plankW: 180, plankL: 1200, seam: "#9F8A68" }),
-  F("floor", "LVT", "floor.lvt-rustic-oak", "Rustic oak LVT", 0.5, { kind: "planks", colors: ["#9C744C", "#A87F55", "#8F6A44", "#B08659"], plankW: 180, plankL: 1220, seam: "#5C4128" }),
+  F("floor", "LVT", "floor.lvt-rustic-oak", "Rustic oak LVT", 0.5, { kind: "planks", colors: ["#9F774F", "#A57D54", "#987149", "#A98157"], plankW: 180, plankL: 1220, seam: "#674A30" }),
   F("floor", "LVT", "floor.lvt-stone-grey", "Grey stone LVT tile", 0.6, { kind: "tiles", color: "#9A9893", vary: 0.06, grout: "#7E7C78", w: 600, h: 300, joint: 2, bond: "brick" }),
   F("floor", "Vinyl", "floor.grey-vinyl", "Grey vinyl", 0.65, { kind: "vinyl", color: "#8E9092", mottle: "#7E8082" }),
   F("floor", "Vinyl", "floor.vinyl-concrete", "Concrete-effect vinyl", 0.7, { kind: "vinyl", color: "#A8A49E", mottle: "#96928C" }),
@@ -162,8 +162,8 @@ function draw(f: Finish): Drawn {
         g.fillRect(x, y, len, h);
         // grain
         for (let k = 0; k < 9; k++) {
-          g.strokeStyle = shade(base, (r() - 0.5) * 0.25);
-          g.globalAlpha = 0.5;
+          g.strokeStyle = shade(base, (r() - 0.5) * 0.18);
+          g.globalAlpha = 0.35;
           g.lineWidth = 1 + r() * 1.5;
           g.beginPath();
           const gy = y + r() * h;
