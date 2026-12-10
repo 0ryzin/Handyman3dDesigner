@@ -69,7 +69,7 @@ Assert-Equal "migrate-dev1" "productCount" $r.productCount $ExpectedProducts
 Assert-Equal "migrate-dev1" "backupFiles" $r.backupFiles 1
 $backup = Get-ChildItem (Join-Path $old "backups") -Filter *.sqlite | Select-Object -First 1
 if ($backup.Length -ne (Get-Item $Fixture).Length) { throw "Backup size $($backup.Length) differs from the original $((Get-Item $Fixture).Length)" }
-Write-Host "  ok  backup is a byte-for-byte size match: $($backup.Name)"
+Write-Host "  ok  backup has the same size as the original database: $($backup.Name)"
 
 # 3. Opening the migrated database again must not migrate or back up again.
 $r = Invoke-App "reopen" $old
