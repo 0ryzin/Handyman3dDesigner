@@ -4,7 +4,7 @@
 
 > ### Current status: M1a in progress (core engine built and tested; no installable app yet)
 >
-> As of **9 December 2026**, the repository contains the architecture documentation and, on branch `dev/m1a`, the first **tested core engine crates** (Rust): units and measurement tolerances, the universal room model with undo/redo, the room measurement solver, Basic Shapes room creation, doors and windows, 3D room geometry with real opening cuts, and the shared scene description. **There is no application to install or run yet**: the desktop app, user interface, 3D viewport and storage are the next steps. The first usable release is now defined as [v0.1](docs/milestones/v0.1-plan.md) (includes basic 2D plan editing, a four-retailer catalogue, product placement and a live-costed basket); estimate 22–28 weeks to the first release candidate. All other features below are *planned* and labelled with their milestone. The [status table](#development-status) lists exactly what is implemented.
+> As of **9 December 2026**, the repository contains the architecture documentation and, on branch `dev/m1a`, the first **tested core engine crates** (Rust): units and measurement tolerances, the universal room model with undo/redo, the room measurement solver, Basic Shapes room creation, doors and windows, 3D room geometry with real opening cuts, and the shared scene description. **A first internal development build can be installed** (Releases page, `v0.1.0-dev.1`): customers, projects and a sample catalogue only, no room design yet. The first usable release is now defined as [v0.1](docs/milestones/v0.1-plan.md) (includes basic 2D plan editing, a four-retailer catalogue, product placement and a live-costed basket); estimate 22–28 weeks to the first release candidate. All other features below are *planned* and labelled with their milestone. The [status table](#development-status) lists exactly what is implemented.
 
 ---
 
@@ -270,7 +270,7 @@ Running work streams in parallel could shorten this by roughly 15–25%. Full ro
 |---|---|
 | Architecture, decision records, research, roadmap (revision 3) | ✅ **Written and approved in direction** (pull request #1) |
 | Approval to start implementation | ✅ M1a approved (2026-12-09); M1b–M1e need separate approval |
-| M1a / v0.1: first usable release | 🔨 **In progress** on branch `dev/m1a` (the single active development branch): core engine done and tested (75 tests); app, UI, 2D/3D workspace, storage, catalogue and basket next, built on Windows. See [v0.1 plan](docs/milestones/v0.1-plan.md), [M1 acceptance criteria](docs/milestones/M1-plan.md) and [Windows setup](docs/DEVELOPMENT-WINDOWS.md) |
+| M1a / v0.1: first usable release | 🔨 **In progress** on branch `dev/m1a` (the single active development branch): core engine done and tested (75 tests). **Development build 1** (`v0.1.0-dev.1`, pre-release) installs on Windows with the splash screen, customers, projects and a sample four-retailer catalogue; room design, 2D/3D, placement and basket are next. Results: [v0.1 report](docs/milestones/v0.1-report.md). See [v0.1 plan](docs/milestones/v0.1-plan.md), [M1 acceptance criteria](docs/milestones/M1-plan.md) and [Windows setup](docs/DEVELOPMENT-WINDOWS.md) |
 | M1b–M1e | ⬜ Not started |
 | Milestones 2–11 | ⬜ Not started |
 
