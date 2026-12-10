@@ -107,12 +107,18 @@ export function PlanPreview({ room, selectedWall, onWallClick, selectedOpening, 
         const inside = add(mid, out, -font * 1.5);
         const outside = add(mid, out, t + font * 1.4);
         const sel = selectedWall === i;
+        // Lengths run along their wall, turned so they never read upside down.
+        let ang = (Math.atan2(-(wall.end[1] - wall.start[1]), wall.end[0] - wall.start[0]) * 180) / Math.PI;
+        if (ang > 90) ang -= 180;
+        if (ang <= -90) ang += 180;
+        const ox = outside[0] - minX;
+        const oy = fy(outside[1]);
         return (
           <g key={`l${i}`} className="pp-labels" onClick={onWallClick ? () => onWallClick(i) : undefined}>
             <circle cx={inside[0] - minX} cy={fy(inside[1])} r={font * 0.85} className={`pp-badge ${sel ? "sel" : ""}`} />
             <text x={inside[0] - minX} y={fy(inside[1])} fontSize={font} textAnchor="middle" dominantBaseline="central" className="pp-letter">{wall.label}</text>
             {showLengths && (
-              <text x={outside[0] - minX} y={fy(outside[1])} fontSize={font * 0.85} textAnchor="middle" dominantBaseline="central" className="pp-len">
+              <text x={ox} y={oy} transform={`rotate(${ang.toFixed(1)} ${ox} ${oy})`} fontSize={font * 0.85} textAnchor="middle" dominantBaseline="central" className="pp-len">
                 {mmText(wall.lengthMm)}
               </text>
             )}

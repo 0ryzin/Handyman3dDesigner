@@ -5,6 +5,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RoomView, SceneView } from "../api";
 
 export type WallMode = "auto" | "up" | "see-through";
+type Look = "full" | "cut" | "ghost";
 export type Picked = { kind: "wall"; index: number } | { kind: "opening"; label: string } | null;
 
 export interface ViewportHandle {
@@ -17,9 +18,12 @@ export interface ViewportHandle {
 }
 
 const SELECT = new THREE.Color("#568F72");
-const FADED = 0.14;
+/** Height (m) a cut-away wall is cut down to, so you can still see where it is. */
+const CUT = 0.3;
+const CUT_PLANE = new THREE.Plane(new THREE.Vector3(0, -1, 0), CUT);
+const SEE_THROUGH = 0.16;
 
-interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; material: THREE.MeshStandardMaterial; glass: boolean }
+interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; material: THREE.MeshStandardMaterial; glass: boolean; look: Look }
 
 /** Plan millimetres (y up) → scene metres (y up, plan y becomes −z). */
 const toScene = (p: [number, number], h = 0) => new THREE.Vector3(p[0] / 1000, h, -p[1] / 1000);
@@ -48,11 +52,12 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     render: () => void;
     animate: (pos: THREE.Vector3, target: THREE.Vector3) => void;
     sun: THREE.DirectionalLight;
+    /** False until the camera has been placed for the first room shown in this renderer. */
+    fitted: boolean;
     dispose: () => void;
   } | null>(null);
   const props = useRef({ room, wallMode, selected, onPick });
   props.current = { room, wallMode, selected, onPick };
-  const firstFit = useRef(true);
 
   // ---- One-time set-up: renderer, camera, lights, controls, picking.
   useEffect(() => {
@@ -61,10 +66,11 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "default" });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMapping = THREE.NeutralToneMapping;
+    renderer.toneMappingExposure = 0.9;
+    renderer.localClippingEnabled = true;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     el.appendChild(renderer.domElement);
     renderer.domElement.className = "viewport-canvas";
 
@@ -73,11 +79,15 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     world.environment = envTex;
-    world.environmentIntensity = 0.45;
+    world.environmentIntensity = 0.55;
 
-    const hemi = new THREE.HemisphereLight("#ffffff", "#c9c2b8", 1.1);
+    const hemi = new THREE.HemisphereLight("#ffffff", "#d8d0c4", 1.2);
     world.add(hemi);
-    const sun = new THREE.DirectionalLight("#fff6e8", 1.6);
+    // A soft fill from the other side so walls facing away from the sun aren't grey.
+    const fill = new THREE.DirectionalLight("#eef3ff", 0.7);
+    fill.position.set(20, 25, -20);
+    world.add(fill);
+    const sun = new THREE.DirectionalLight("#fff6e8", 1.7);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1536, 1536);
     sun.shadow.bias = -0.0004;
@@ -143,19 +153,24 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         if (toCam.dot(out) > 0.05) faded.add(i);
       });
       for (const it of c.items) {
-        const fade = it.wall != null && faded.has(it.wall);
+        const hidden = it.wall != null && faded.has(it.wall);
+        const look: Look = !hidden ? "full" : mode === "see-through" ? "ghost" : "cut";
         const m = it.material;
         const isSel = sel != null && ((sel.kind === "wall" && it.wall === sel.index && it.opening == null) || (sel.kind === "opening" && it.opening === sel.label));
-        const opacity = it.glass ? (fade ? 0.08 : 0.28) : fade ? FADED : 1;
-        if (m.opacity !== opacity) {
+        if (look !== it.look) {
+          it.look = look;
+          const opacity = it.glass ? (look === "full" ? 0.28 : 0.08) : look === "ghost" ? SEE_THROUGH : 1;
           m.opacity = opacity;
           m.transparent = opacity < 1;
           m.depthWrite = opacity >= 1;
+          m.clippingPlanes = look === "cut" ? [CUT_PLANE] : null;
+          // Cut walls are open at the top; drawing both sides keeps them looking solid.
+          m.side = look === "cut" ? THREE.DoubleSide : THREE.FrontSide;
           m.needsUpdate = true;
+          it.mesh.castShadow = look === "full" && !it.glass;
         }
-        it.mesh.castShadow = !fade && !it.glass;
         m.emissive.copy(isSel ? SELECT : BLACK);
-        m.emissiveIntensity = isSel ? 0.35 : 0;
+        m.emissiveIntensity = isSel ? 0.6 : 0;
       }
     }
 
@@ -171,8 +186,12 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const rect = renderer.domElement.getBoundingClientRect();
       const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
-      const targets = c.items.filter((i) => i.material.opacity >= 0.5 || (i.glass && i.material.opacity > 0.2)).map((i) => i.mesh);
-      const hit = ray.intersectObjects(targets, false)[0];
+      const targets = c.items.filter((i) => i.look !== "ghost" && !(i.glass && i.look !== "full")).map((i) => i.mesh);
+      // A cut-down wall can only be clicked on the part that is still drawn.
+      const hit = ray.intersectObjects(targets, false).find((h) => {
+        const i = c.items.find((x) => x.mesh === h.object);
+        return i && (i.look !== "cut" || h.point.y <= CUT + 0.001);
+      });
       const it = hit && c.items.find((i) => i.mesh === hit.object);
       if (!it) props.current.onPick(null);
       else if (it.opening) props.current.onPick({ kind: "opening", label: it.opening });
@@ -194,7 +213,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     ro.observe(el);
 
     ctx.current = {
-      renderer, camera, controls, world, group, items: [], render, animate, sun,
+      renderer, camera, controls, world, group, items: [], render, animate, sun, fitted: false,
       dispose: () => {
         cancelAnimationFrame(frame);
         ro.disconnect();
@@ -251,7 +270,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       mesh.castShadow = !glass;
       mesh.receiveShadow = true;
       c.group.add(mesh);
-      items.push({ mesh, wall, opening, material: mat, glass });
+      items.push({ mesh, wall, opening, material: mat, glass, look: "full" });
     }
     c.items = items;
 
@@ -260,15 +279,15 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const size = box.getSize(new THREE.Vector3());
     const centre = box.getCenter(new THREE.Vector3());
     const r = Math.max(size.x, size.z, 2);
-    c.sun.position.set(centre.x - r * 0.6, Math.max(size.y, 2.4) * 3.2, centre.z + r * 0.9);
+    c.sun.position.set(centre.x - r * 0.5, Math.max(size.y, 2.4) * 4 + r, centre.z + r * 0.7);
     c.sun.target.position.copy(centre);
     const sc = c.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 0.1; sc.far = r * 8 + 20;
     sc.updateProjectionMatrix();
 
-    if (firstFit.current) {
-      firstFit.current = false;
-      const [p, t] = fitView(box, scene.camera);
+    if (!c.fitted) {
+      c.fitted = true;
+      const [p, t] = fitView(box);
       c.camera.position.copy(p);
       c.controls.target.copy(t);
       c.controls.update();
@@ -293,7 +312,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     fit() {
       const c = ctx.current;
       if (!c) return;
-      const [p, t] = fitView(new THREE.Box3().setFromObject(c.group), null);
+      const [p, t] = fitView(new THREE.Box3().setFromObject(c.group));
       c.animate(p, t);
     },
     turn(dir) {
@@ -310,19 +329,11 @@ export const Viewport3D = forwardRef<ViewportHandle, {
 
 const BLACK = new THREE.Color(0, 0, 0);
 
-/** A three-quarter view from the front-left, high enough to see into the room over the faded walls. */
-function fitView(box: THREE.Box3, preset: SceneView["camera"]): [THREE.Vector3, THREE.Vector3] {
+/** A three-quarter view from the front-left (the wall A side), high enough to see into the room. */
+function fitView(box: THREE.Box3): [THREE.Vector3, THREE.Vector3] {
   const centre = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
-  const target = new THREE.Vector3(centre.x, Math.min(size.y * 0.3, 0.8), centre.z);
+  const target = new THREE.Vector3(centre.x, Math.min(size.y * 0.25, 0.6), centre.z);
   const r = Math.max(size.x, size.z, 2.5);
-  if (preset) {
-    const dir = new THREE.Vector3(...preset[0]).sub(new THREE.Vector3(...preset[1]));
-    dir.y = 0;
-    if (dir.lengthSq() > 0.01) {
-      dir.normalize();
-      return [target.clone().add(dir.multiplyScalar(r * 1.15)).add(new THREE.Vector3(0, r * 1.05, 0)), target];
-    }
-  }
-  return [target.clone().add(new THREE.Vector3(-r * 0.55, r * 1.05, r * 0.95)), target];
+  return [target.clone().add(new THREE.Vector3(-r * 0.5, r * 1.05, r * 1.15)), target];
 }

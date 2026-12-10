@@ -427,7 +427,9 @@ dd { margin: 0; }
 .swatch { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px #C9D1DC; cursor: pointer; }
 .swatch.on { box-shadow: 0 0 0 3px var(--green); }
 .olist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.olist li { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 6px; border-radius: 8px; }
+.olist li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 2px 4px; padding: 4px 6px; border-radius: 8px; }
+.olist li .problem { grid-column: 1 / -1; grid-row: 2; margin: 2px 0; }
+.olist li .spacer { display: none; }
 .olist li.on { background: #E5F1EA; }
 .olist li.bad .olabel strong { color: #9A2B2B; }
 .olabel { text-decoration: none; color: var(--ink); }
