@@ -1,0 +1,31 @@
+[package]
+name = "handyman3d-desktop"
+version = "0.1.0"
+description = "Handyman 3D Designer desktop application"
+edition = "2021"
+rust-version = "1.85"
+license = "LicenseRef-Proprietary"
+publish = false
+
+# This crate is its own workspace root so the engine's Linux/Windows CI
+# (`cargo test --workspace` at the repository root) does not need Tauri's
+# system libraries. It depends on the engine crates by path.
+[workspace]
+
+[lib]
+name = "handyman3d_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rusqlite = { version = "0.32", features = ["bundled"] }
+h3d-units = { path = "../../../crates/h3d-units" }
+h3d-room-model = { path = "../../../crates/h3d-room-model" }
+h3d-room-solver = { path = "../../../crates/h3d-room-solver" }
+h3d-room-authoring = { path = "../../../crates/h3d-room-authoring" }
+h3d-geometry = { path = "../../../crates/h3d-geometry" }

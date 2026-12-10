@@ -1,0 +1,583 @@
+{
+ "note": "SAMPLE DATA for development. Names, codes, sizes and prices are illustrative, not real retailer data. Replace via manual entry or permitted CSV/XLSX import.",
+ "products": [
+  {
+   "retailer": "B&Q",
+   "category": "Baths",
+   "name": "Sample straight bath 1700 x 700",
+   "code": "SMP-BQ-001",
+   "width_mm": 1700,
+   "height_mm": 560,
+   "depth_mm": 700,
+   "price_pence": 14900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Single-ended acrylic bath, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Basins",
+   "name": "Sample semi-recessed basin 550",
+   "code": "SMP-BQ-002",
+   "width_mm": 550,
+   "height_mm": 170,
+   "depth_mm": 420,
+   "price_pence": 6900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Ceramic basin with single tap hole, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Toilets",
+   "name": "Sample close-coupled toilet",
+   "code": "SMP-BQ-003",
+   "width_mm": 650,
+   "height_mm": 780,
+   "depth_mm": 370,
+   "price_pence": 12900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Close-coupled WC with soft-close seat, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Showers",
+   "name": "Sample walk-in shower enclosure 1200",
+   "code": "SMP-BQ-004",
+   "width_mm": 1200,
+   "height_mm": 1950,
+   "depth_mm": 800,
+   "price_pence": 25900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "8 mm glass panel and tray, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Taps",
+   "name": "Sample monobloc basin mixer",
+   "code": "SMP-BQ-005",
+   "width_mm": 60,
+   "height_mm": 160,
+   "depth_mm": 140,
+   "price_pence": 4500,
+   "room_types": [
+    "bathroom",
+    "kitchen"
+   ],
+   "description": "Chrome monobloc mixer, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Base units",
+   "name": "Sample 600 base unit, shaker",
+   "code": "SMP-BQ-006",
+   "width_mm": 600,
+   "height_mm": 720,
+   "depth_mm": 560,
+   "price_pence": 9500,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Single door base unit, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Wall units",
+   "name": "Sample 600 wall unit, shaker",
+   "code": "SMP-BQ-007",
+   "width_mm": 600,
+   "height_mm": 720,
+   "depth_mm": 320,
+   "price_pence": 7900,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Single door wall unit, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Worktops",
+   "name": "Sample laminate worktop 3000",
+   "code": "SMP-BQ-008",
+   "width_mm": 3000,
+   "height_mm": 38,
+   "depth_mm": 600,
+   "price_pence": 11900,
+   "room_types": [
+    "kitchen",
+    "utility"
+   ],
+   "description": "Oak-effect laminate worktop, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Flooring",
+   "name": "Sample vinyl flooring, per pack",
+   "code": "SMP-BQ-009",
+   "width_mm": 1220,
+   "height_mm": 5,
+   "depth_mm": 180,
+   "price_pence": 3200,
+   "room_types": [
+    "kitchen",
+    "bathroom",
+    "bedroom",
+    "utility",
+    "other"
+   ],
+   "description": "Click vinyl planks, sample entry."
+  },
+  {
+   "retailer": "B&Q",
+   "category": "Lighting",
+   "name": "Sample bathroom downlight, IP65",
+   "code": "SMP-BQ-010",
+   "width_mm": 90,
+   "height_mm": 60,
+   "depth_mm": 90,
+   "price_pence": 1200,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "IP65 fire-rated downlight, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Base units",
+   "name": "Sample 500 base unit, matt",
+   "code": "SMP-HW-001",
+   "width_mm": 500,
+   "height_mm": 720,
+   "depth_mm": 570,
+   "price_pence": 8800,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Single door base unit, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Base units",
+   "name": "Sample 1000 drawer pack",
+   "code": "SMP-HW-002",
+   "width_mm": 1000,
+   "height_mm": 720,
+   "depth_mm": 570,
+   "price_pence": 21500,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Three-drawer base unit, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Wall units",
+   "name": "Sample 800 wall unit, matt",
+   "code": "SMP-HW-003",
+   "width_mm": 800,
+   "height_mm": 720,
+   "depth_mm": 340,
+   "price_pence": 9900,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Double door wall unit, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Tall units",
+   "name": "Sample 600 tall larder",
+   "code": "SMP-HW-004",
+   "width_mm": 600,
+   "height_mm": 2130,
+   "depth_mm": 570,
+   "price_pence": 25900,
+   "room_types": [
+    "kitchen",
+    "utility"
+   ],
+   "description": "Tall larder unit, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Worktops",
+   "name": "Sample solid oak worktop 3000",
+   "code": "SMP-HW-005",
+   "width_mm": 3000,
+   "height_mm": 40,
+   "depth_mm": 620,
+   "price_pence": 32500,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Solid oak worktop, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Sinks",
+   "name": "Sample 1.5 bowl inset sink",
+   "code": "SMP-HW-006",
+   "width_mm": 860,
+   "height_mm": 200,
+   "depth_mm": 500,
+   "price_pence": 14500,
+   "room_types": [
+    "kitchen",
+    "utility"
+   ],
+   "description": "Stainless steel inset sink, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Appliances",
+   "name": "Sample 60 cm built-in oven",
+   "code": "SMP-HW-007",
+   "width_mm": 595,
+   "height_mm": 595,
+   "depth_mm": 550,
+   "price_pence": 34900,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Built-in single oven, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Appliances",
+   "name": "Sample 60 cm integrated dishwasher",
+   "code": "SMP-HW-008",
+   "width_mm": 598,
+   "height_mm": 820,
+   "depth_mm": 550,
+   "price_pence": 39900,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Integrated dishwasher, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Handles",
+   "name": "Sample bar handle 160 mm",
+   "code": "SMP-HW-009",
+   "width_mm": 160,
+   "height_mm": 32,
+   "depth_mm": 30,
+   "price_pence": 450,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Brushed steel bar handle, sample entry."
+  },
+  {
+   "retailer": "Howdens",
+   "category": "Bathroom furniture",
+   "name": "Sample 600 vanity unit",
+   "code": "SMP-HW-010",
+   "width_mm": 600,
+   "height_mm": 550,
+   "depth_mm": 450,
+   "price_pence": 17900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Wall-hung vanity unit, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Base units",
+   "name": "Sample 800 base cabinet",
+   "code": "SMP-IK-001",
+   "width_mm": 800,
+   "height_mm": 800,
+   "depth_mm": 600,
+   "price_pence": 9500,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Base cabinet frame, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Wall units",
+   "name": "Sample 600 wall cabinet",
+   "code": "SMP-IK-002",
+   "width_mm": 600,
+   "height_mm": 700,
+   "depth_mm": 370,
+   "price_pence": 5500,
+   "room_types": [
+    "kitchen"
+   ],
+   "description": "Wall cabinet frame, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Wardrobes",
+   "name": "Sample 2-door wardrobe 1000",
+   "code": "SMP-IK-003",
+   "width_mm": 1000,
+   "height_mm": 2010,
+   "depth_mm": 580,
+   "price_pence": 17900,
+   "room_types": [
+    "bedroom"
+   ],
+   "description": "Freestanding wardrobe, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Beds",
+   "name": "Sample double bed frame",
+   "code": "SMP-IK-004",
+   "width_mm": 1450,
+   "height_mm": 950,
+   "depth_mm": 2050,
+   "price_pence": 22900,
+   "room_types": [
+    "bedroom"
+   ],
+   "description": "Double bed frame, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Bedroom storage",
+   "name": "Sample 6-drawer chest",
+   "code": "SMP-IK-005",
+   "width_mm": 800,
+   "height_mm": 1100,
+   "depth_mm": 480,
+   "price_pence": 14900,
+   "room_types": [
+    "bedroom"
+   ],
+   "description": "Chest of drawers, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Bedroom storage",
+   "name": "Sample bedside table",
+   "code": "SMP-IK-006",
+   "width_mm": 400,
+   "height_mm": 600,
+   "depth_mm": 350,
+   "price_pence": 3500,
+   "room_types": [
+    "bedroom"
+   ],
+   "description": "Bedside table with drawer, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Bathroom furniture",
+   "name": "Sample wash-stand with basin 800",
+   "code": "SMP-IK-007",
+   "width_mm": 800,
+   "height_mm": 880,
+   "depth_mm": 480,
+   "price_pence": 24900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Wash-stand with basin, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Bathroom furniture",
+   "name": "Sample mirror cabinet 600",
+   "code": "SMP-IK-008",
+   "width_mm": 600,
+   "height_mm": 750,
+   "depth_mm": 150,
+   "price_pence": 9900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Mirror cabinet, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Lighting",
+   "name": "Sample pendant lamp",
+   "code": "SMP-IK-009",
+   "width_mm": 400,
+   "height_mm": 300,
+   "depth_mm": 400,
+   "price_pence": 2500,
+   "room_types": [
+    "bedroom",
+    "kitchen"
+   ],
+   "description": "Pendant lamp, sample entry."
+  },
+  {
+   "retailer": "IKEA",
+   "category": "Utility storage",
+   "name": "Sample utility shelving unit",
+   "code": "SMP-IK-010",
+   "width_mm": 800,
+   "height_mm": 1800,
+   "depth_mm": 400,
+   "price_pence": 7900,
+   "room_types": [
+    "utility"
+   ],
+   "description": "Open shelving unit, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Base units",
+   "name": "Sample 600 base unit, white",
+   "code": "SMP-WK-001",
+   "width_mm": 600,
+   "height_mm": 720,
+   "depth_mm": 560,
+   "price_pence": 7900,
+   "room_types": [
+    "kitchen",
+    "utility"
+   ],
+   "description": "Single door base unit, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Wall units",
+   "name": "Sample 600 wall unit, white",
+   "code": "SMP-WK-002",
+   "width_mm": 600,
+   "height_mm": 720,
+   "depth_mm": 300,
+   "price_pence": 6500,
+   "room_types": [
+    "kitchen",
+    "utility"
+   ],
+   "description": "Single door wall unit, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Worktops",
+   "name": "Sample laminate worktop 2000",
+   "code": "SMP-WK-003",
+   "width_mm": 2000,
+   "height_mm": 38,
+   "depth_mm": 600,
+   "price_pence": 8900,
+   "room_types": [
+    "kitchen",
+    "utility"
+   ],
+   "description": "Laminate worktop, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Sinks",
+   "name": "Sample single bowl sink",
+   "code": "SMP-WK-004",
+   "width_mm": 1000,
+   "height_mm": 180,
+   "depth_mm": 500,
+   "price_pence": 9900,
+   "room_types": [
+    "kitchen",
+    "utility"
+   ],
+   "description": "Stainless steel sink, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Taps",
+   "name": "Sample kitchen mixer tap",
+   "code": "SMP-WK-005",
+   "width_mm": 60,
+   "height_mm": 300,
+   "depth_mm": 180,
+   "price_pence": 5900,
+   "room_types": [
+    "kitchen",
+    "utility"
+   ],
+   "description": "Chrome mixer tap, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Baths",
+   "name": "Sample P-shaped shower bath",
+   "code": "SMP-WK-006",
+   "width_mm": 1700,
+   "height_mm": 560,
+   "depth_mm": 850,
+   "price_pence": 27900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Shower bath with screen, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Toilets",
+   "name": "Sample back-to-wall toilet",
+   "code": "SMP-WK-007",
+   "width_mm": 600,
+   "height_mm": 400,
+   "depth_mm": 360,
+   "price_pence": 9900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Back-to-wall WC, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Showers",
+   "name": "Sample 900 quadrant enclosure",
+   "code": "SMP-WK-008",
+   "width_mm": 900,
+   "height_mm": 1900,
+   "depth_mm": 900,
+   "price_pence": 22900,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Quadrant enclosure, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Radiators",
+   "name": "Sample heated towel rail",
+   "code": "SMP-WK-009",
+   "width_mm": 500,
+   "height_mm": 1200,
+   "depth_mm": 100,
+   "price_pence": 7500,
+   "room_types": [
+    "bathroom"
+   ],
+   "description": "Chrome towel rail, sample entry."
+  },
+  {
+   "retailer": "Wickes",
+   "category": "Flooring",
+   "name": "Sample laminate flooring, per pack",
+   "code": "SMP-WK-010",
+   "width_mm": 1285,
+   "height_mm": 8,
+   "depth_mm": 192,
+   "price_pence": 2400,
+   "room_types": [
+    "kitchen",
+    "bathroom",
+    "bedroom",
+    "utility",
+    "other"
+   ],
+   "description": "Laminate planks, sample entry."
+  }
+ ]
+}
