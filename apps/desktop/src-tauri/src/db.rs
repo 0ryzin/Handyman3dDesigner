@@ -2,7 +2,7 @@
 
 use rusqlite::{params, Connection};
 use serde::{Deserialize, Serialize};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 /// Room types a project can start with. The room model itself is not limited to these.
@@ -15,52 +15,210 @@ pub fn now() -> i64 {
         .unwrap_or(0)
 }
 
-pub fn open(path: &Path) -> rusqlite::Result<Connection> {
-    let c = Connection::open(path)?;
-    init(&c)?;
+fn es(e: rusqlite::Error) -> String {
+    e.to_string()
+}
+
+// ---------------------------------------------------------------------------
+// Schema and migrations
+// ---------------------------------------------------------------------------
+
+/// Schema version this build reads and writes.
+pub const LATEST_SCHEMA: i32 = 2;
+
+/// Development build 1 schema (customers always required for a project).
+const V1: &str = "
+CREATE TABLE IF NOT EXISTS customers (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    phone TEXT NOT NULL DEFAULT '',
+    email TEXT NOT NULL DEFAULT '',
+    address TEXT NOT NULL DEFAULT '',
+    notes TEXT NOT NULL DEFAULT '',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY,
+    customer_id INTEGER NOT NULL REFERENCES customers(id),
+    name TEXT NOT NULL,
+    room_type TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    last_opened_at INTEGER
+);
+CREATE TABLE IF NOT EXISTS products (
+    id INTEGER PRIMARY KEY,
+    retailer TEXT NOT NULL,
+    category TEXT NOT NULL,
+    name TEXT NOT NULL,
+    code TEXT NOT NULL,
+    width_mm INTEGER NOT NULL,
+    height_mm INTEGER NOT NULL,
+    depth_mm INTEGER NOT NULL,
+    price_pence INTEGER NOT NULL,
+    price_date TEXT NOT NULL,
+    source TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    room_types TEXT NOT NULL DEFAULT '',
+    UNIQUE (retailer, code)
+);
+";
+
+/// Schema 2: a project's customer is optional. A one-off job keeps its contact
+/// details on the project itself. Existing projects keep their customer link.
+const V2: &str = "
+CREATE TABLE projects_v2 (
+    id INTEGER PRIMARY KEY,
+    customer_id INTEGER REFERENCES customers(id),
+    contact_name TEXT NOT NULL DEFAULT '',
+    contact_phone TEXT NOT NULL DEFAULT '',
+    contact_email TEXT NOT NULL DEFAULT '',
+    contact_address TEXT NOT NULL DEFAULT '',
+    contact_notes TEXT NOT NULL DEFAULT '',
+    name TEXT NOT NULL,
+    room_type TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    last_opened_at INTEGER
+);
+INSERT INTO projects_v2 (id, customer_id, name, room_type, created_at, updated_at, last_opened_at)
+    SELECT id, customer_id, name, room_type, created_at, updated_at, last_opened_at FROM projects;
+DROP TABLE projects;
+ALTER TABLE projects_v2 RENAME TO projects;
+CREATE INDEX idx_projects_customer ON projects(customer_id);
+";
+
+/// Ordered, append-only list of schema steps.
+pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2)];
+
+const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
+Please update the app. Your data has not been changed.";
+
+pub fn user_version(c: &Connection) -> Result<i32, String> {
+    c.query_row("PRAGMA user_version", [], |r| r.get(0))
+        .map_err(es)
+}
+
+/// Brings the database up to the newest step in `steps`.
+///
+/// All pending steps run in ONE transaction with foreign-key checking verified
+/// before commit, so a failure leaves the database exactly as it was.
+pub fn migrate(c: &mut Connection, steps: &[(i32, &str)]) -> Result<(), String> {
+    let current = user_version(c)?;
+    let target = steps.iter().map(|s| s.0).max().unwrap_or(current);
+    if current > target {
+        return Err(NEWER.into());
+    }
+    if current == target {
+        return c.execute_batch("PRAGMA foreign_keys = ON;").map_err(es);
+    }
+    c.execute_batch("PRAGMA foreign_keys = OFF;").map_err(es)?;
+    let result = run_steps(c, steps, current, target);
+    let on = c.execute_batch("PRAGMA foreign_keys = ON;").map_err(es);
+    result?;
+    on
+}
+
+fn run_steps(
+    c: &mut Connection,
+    steps: &[(i32, &str)],
+    current: i32,
+    target: i32,
+) -> Result<(), String> {
+    let tx = c.transaction().map_err(es)?;
+    for (v, sql) in steps.iter().filter(|(v, _)| *v > current) {
+        tx.execute_batch(sql)
+            .map_err(|e| format!("Updating your data to version {v} failed: {e}"))?;
+    }
+    tx.pragma_update(None, "user_version", target).map_err(es)?;
+    let bad: i64 = tx
+        .query_row("SELECT COUNT(*) FROM pragma_foreign_key_check", [], |r| {
+            r.get(0)
+        })
+        .map_err(es)?;
+    if bad > 0 {
+        return Err(
+            "Updating your data failed its consistency check, so nothing was changed.".into(),
+        );
+    }
+    tx.commit().map_err(es)
+}
+
+/// In-memory or fresh databases: migrate straight to the latest schema.
+pub fn init(c: &mut Connection) -> Result<(), String> {
+    migrate(c, MIGRATIONS)
+}
+
+pub fn backups_dir(db_path: &Path) -> PathBuf {
+    db_path
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .join("backups")
+}
+
+const KEEP_BACKUPS: usize = 5;
+
+fn backup_before_migration(db_path: &Path, from: i32) -> Result<PathBuf, String> {
+    let dir = backups_dir(db_path);
+    std::fs::create_dir_all(&dir)
+        .map_err(|e| format!("Could not create the backup folder: {e}"))?;
+    let name = format!("handyman3d-schema{from}-before-update-{}.sqlite", now());
+    let dest = dir.join(name);
+    std::fs::copy(db_path, &dest)
+        .map_err(|e| format!("Could not back up your data before updating it: {e}"))?;
+    // Keep only the newest few backups.
+    let mut files: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(&dir)
+        .map(|rd| {
+            rd.filter_map(|e| e.ok())
+                .filter(|e| {
+                    e.file_name()
+                        .to_string_lossy()
+                        .starts_with("handyman3d-schema")
+                })
+                .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+                .collect()
+        })
+        .unwrap_or_default();
+    files.sort();
+    while files.len() > KEEP_BACKUPS {
+        let (_, p) = files.remove(0);
+        let _ = std::fs::remove_file(p);
+    }
+    Ok(dest)
+}
+
+/// Opens (creating if needed) the database. An existing older database is copied
+/// to the backups folder first, then migrated. A database from a newer app
+/// version is refused untouched.
+pub fn open(path: &Path) -> Result<Connection, String> {
+    let existed = path.metadata().map(|m| m.len() > 0).unwrap_or(false);
+    if existed {
+        let version = {
+            let probe = Connection::open(path).map_err(es)?;
+            user_version(&probe)?
+        };
+        if version > LATEST_SCHEMA {
+            return Err(NEWER.into());
+        }
+        if version > 0 && version < LATEST_SCHEMA {
+            backup_before_migration(path, version)?;
+        }
+    }
+    let mut c = Connection::open(path).map_err(es)?;
+    migrate(&mut c, MIGRATIONS)?;
     Ok(c)
 }
 
-pub fn init(c: &Connection) -> rusqlite::Result<()> {
-    c.execute_batch(
-        "PRAGMA foreign_keys = ON;
-         CREATE TABLE IF NOT EXISTS customers (
-            id INTEGER PRIMARY KEY,
-            name TEXT NOT NULL,
-            phone TEXT NOT NULL DEFAULT '',
-            email TEXT NOT NULL DEFAULT '',
-            address TEXT NOT NULL DEFAULT '',
-            notes TEXT NOT NULL DEFAULT '',
-            created_at INTEGER NOT NULL,
-            updated_at INTEGER NOT NULL
-         );
-         CREATE TABLE IF NOT EXISTS projects (
-            id INTEGER PRIMARY KEY,
-            customer_id INTEGER NOT NULL REFERENCES customers(id),
-            name TEXT NOT NULL,
-            room_type TEXT NOT NULL,
-            created_at INTEGER NOT NULL,
-            updated_at INTEGER NOT NULL,
-            last_opened_at INTEGER
-         );
-         CREATE TABLE IF NOT EXISTS products (
-            id INTEGER PRIMARY KEY,
-            retailer TEXT NOT NULL,
-            category TEXT NOT NULL,
-            name TEXT NOT NULL,
-            code TEXT NOT NULL,
-            width_mm INTEGER NOT NULL,
-            height_mm INTEGER NOT NULL,
-            depth_mm INTEGER NOT NULL,
-            price_pence INTEGER NOT NULL,
-            price_date TEXT NOT NULL,
-            source TEXT NOT NULL,
-            description TEXT NOT NULL DEFAULT '',
-            room_types TEXT NOT NULL DEFAULT '',
-            UNIQUE (retailer, code)
-         );
-         PRAGMA user_version = 1;",
-    )
+/// Counts used by the start-up self test.
+pub fn stats(c: &Connection) -> Result<(i32, i64, i64), String> {
+    let customers: i64 = c
+        .query_row("SELECT COUNT(*) FROM customers", [], |r| r.get(0))
+        .map_err(es)?;
+    let projects: i64 = c
+        .query_row("SELECT COUNT(*) FROM projects", [], |r| r.get(0))
+        .map_err(es)?;
+    Ok((user_version(c)?, customers, projects))
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -95,13 +253,31 @@ pub struct CustomerInput {
 #[serde(rename_all = "camelCase")]
 pub struct Project {
     pub id: i64,
-    pub customer_id: i64,
+    /// `None` for a one-off job whose contact details live on the project.
+    pub customer_id: Option<i64>,
+    pub is_one_off: bool,
     pub customer_name: String,
+    pub customer_phone: String,
+    pub customer_email: String,
+    pub customer_address: String,
     pub name: String,
     pub room_type: String,
     pub created_at: i64,
     pub updated_at: i64,
     pub last_opened_at: Option<i64>,
+}
+
+/// Contact details for a one-off job (not stored as a customer).
+#[derive(Deserialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ContactInput {
+    pub name: String,
+    #[serde(default)]
+    pub phone: String,
+    #[serde(default)]
+    pub email: String,
+    #[serde(default)]
+    pub address: String,
 }
 
 fn like(q: &str) -> String {
@@ -131,12 +307,11 @@ pub fn list_customers(c: &Connection, query: &str) -> Result<Vec<Customer>, Stri
         "{CUSTOMER_SELECT} WHERE c.name LIKE ?1 OR c.phone LIKE ?1 OR c.email LIKE ?1 OR c.address LIKE ?1
          ORDER BY c.name COLLATE NOCASE"
     );
-    let mut st = c.prepare(&sql).map_err(|e| e.to_string())?;
+    let mut st = c.prepare(&sql).map_err(es)?;
     let rows = st
         .query_map(params![like(query)], customer_row)
-        .map_err(|e| e.to_string())?;
-    rows.collect::<Result<Vec<_>, _>>()
-        .map_err(|e| e.to_string())
+        .map_err(es)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(es)
 }
 
 pub fn get_customer(c: &Connection, id: i64) -> Result<Customer, String> {
@@ -158,7 +333,7 @@ pub fn save_customer(c: &Connection, input: &CustomerInput) -> Result<Customer, 
                     "UPDATE customers SET name=?1, phone=?2, email=?3, address=?4, notes=?5, updated_at=?6 WHERE id=?7",
                     params![name, input.phone.trim(), input.email.trim(), input.address.trim(), input.notes.trim(), t, id],
                 )
-                .map_err(|e| e.to_string())?;
+                .map_err(es)?;
             if n == 0 {
                 return Err("That customer could not be found.".into());
             }
@@ -169,7 +344,7 @@ pub fn save_customer(c: &Connection, input: &CustomerInput) -> Result<Customer, 
                 "INSERT INTO customers (name, phone, email, address, notes, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,?6,?6)",
                 params![name, input.phone.trim(), input.email.trim(), input.address.trim(), input.notes.trim(), t],
             )
-            .map_err(|e| e.to_string())?;
+            .map_err(es)?;
             c.last_insert_rowid()
         }
     };
@@ -183,7 +358,7 @@ pub fn delete_customer(c: &Connection, id: i64) -> Result<(), String> {
             params![id],
             |r| r.get(0),
         )
-        .map_err(|e| e.to_string())?;
+        .map_err(es)?;
     if n > 0 {
         return Err(format!(
             "This customer still has {n} project{}. Delete or move those first.",
@@ -191,41 +366,48 @@ pub fn delete_customer(c: &Connection, id: i64) -> Result<(), String> {
         ));
     }
     c.execute("DELETE FROM customers WHERE id=?1", params![id])
-        .map_err(|e| e.to_string())?;
+        .map_err(es)?;
     Ok(())
 }
 
 fn project_row(r: &rusqlite::Row<'_>) -> rusqlite::Result<Project> {
+    let customer_id: Option<i64> = r.get(1)?;
     Ok(Project {
         id: r.get(0)?,
-        customer_id: r.get(1)?,
+        customer_id,
+        is_one_off: customer_id.is_none(),
         customer_name: r.get(2)?,
-        name: r.get(3)?,
-        room_type: r.get(4)?,
-        created_at: r.get(5)?,
-        updated_at: r.get(6)?,
-        last_opened_at: r.get(7)?,
+        customer_phone: r.get(3)?,
+        customer_email: r.get(4)?,
+        customer_address: r.get(5)?,
+        name: r.get(6)?,
+        room_type: r.get(7)?,
+        created_at: r.get(8)?,
+        updated_at: r.get(9)?,
+        last_opened_at: r.get(10)?,
     })
 }
 
-const PROJECT_SELECT: &str = "SELECT p.id, p.customer_id, c.name, p.name, p.room_type, p.created_at, p.updated_at, p.last_opened_at
-     FROM projects p JOIN customers c ON c.id = p.customer_id";
+const PROJECT_SELECT: &str = "SELECT p.id, p.customer_id,
+        COALESCE(c.name, p.contact_name), COALESCE(c.phone, p.contact_phone),
+        COALESCE(c.email, p.contact_email), COALESCE(c.address, p.contact_address),
+        p.name, p.room_type, p.created_at, p.updated_at, p.last_opened_at
+     FROM projects p LEFT JOIN customers c ON c.id = p.customer_id";
 
 pub fn list_projects(c: &Connection, query: &str, sort: &str) -> Result<Vec<Project>, String> {
     let order = match sort {
         "name" => "p.name COLLATE NOCASE",
-        "customer" => "c.name COLLATE NOCASE, p.name COLLATE NOCASE",
+        "customer" => "COALESCE(c.name, p.contact_name) COLLATE NOCASE, p.name COLLATE NOCASE",
         _ => "COALESCE(p.last_opened_at, p.updated_at) DESC, p.id DESC",
     };
     let sql = format!(
-        "{PROJECT_SELECT} WHERE p.name LIKE ?1 OR c.name LIKE ?1 OR p.room_type LIKE ?1 ORDER BY {order}"
+        "{PROJECT_SELECT} WHERE p.name LIKE ?1 OR COALESCE(c.name, p.contact_name) LIKE ?1 OR p.room_type LIKE ?1 ORDER BY {order}"
     );
-    let mut st = c.prepare(&sql).map_err(|e| e.to_string())?;
+    let mut st = c.prepare(&sql).map_err(es)?;
     let rows = st
         .query_map(params![like(query)], project_row)
-        .map_err(|e| e.to_string())?;
-    rows.collect::<Result<Vec<_>, _>>()
-        .map_err(|e| e.to_string())
+        .map_err(es)?;
+    rows.collect::<Result<Vec<_>, _>>().map_err(es)
 }
 
 pub fn get_project(c: &Connection, id: i64) -> Result<Project, String> {
@@ -234,9 +416,12 @@ pub fn get_project(c: &Connection, id: i64) -> Result<Project, String> {
         .map_err(|_| "That project could not be found.".to_string())
 }
 
+/// Creates a project for an existing customer (`customer_id`) or a one-off job
+/// (`contact`). Exactly one of the two must be given.
 pub fn create_project(
     c: &Connection,
-    customer_id: i64,
+    customer_id: Option<i64>,
+    contact: Option<&ContactInput>,
     name: &str,
     room_type: &str,
 ) -> Result<Project, String> {
@@ -247,13 +432,35 @@ pub fn create_project(
     if !ROOM_TYPES.contains(&room_type) {
         return Err("Please choose a room type.".into());
     }
-    get_customer(c, customer_id)?;
     let t = now();
-    c.execute(
-        "INSERT INTO projects (customer_id, name, room_type, created_at, updated_at, last_opened_at) VALUES (?1,?2,?3,?4,?4,?4)",
-        params![customer_id, name, room_type, t],
-    )
-    .map_err(|e| e.to_string())?;
+    match (customer_id, contact) {
+        (Some(id), None) => {
+            get_customer(c, id)?;
+            c.execute(
+                "INSERT INTO projects (customer_id, name, room_type, created_at, updated_at, last_opened_at) VALUES (?1,?2,?3,?4,?4,?4)",
+                params![id, name, room_type, t],
+            )
+            .map_err(es)?;
+        }
+        (None, Some(ct)) => {
+            let who = ct.name.trim();
+            if who.is_empty() {
+                return Err("Please enter the customer's name.".into());
+            }
+            c.execute(
+                "INSERT INTO projects (customer_id, contact_name, contact_phone, contact_email, contact_address, name, room_type, created_at, updated_at, last_opened_at)
+                 VALUES (NULL,?1,?2,?3,?4,?5,?6,?7,?7,?7)",
+                params![who, ct.phone.trim(), ct.email.trim(), ct.address.trim(), name, room_type, t],
+            )
+            .map_err(es)?;
+        }
+        (None, None) => {
+            return Err("Please choose a customer or enter the customer's details.".into())
+        }
+        (Some(_), Some(_)) => {
+            return Err("Give either an existing customer or new details, not both.".into())
+        }
+    }
     get_project(c, c.last_insert_rowid())
 }
 
@@ -262,7 +469,7 @@ pub fn open_project(c: &Connection, id: i64) -> Result<Project, String> {
         "UPDATE projects SET last_opened_at=?1 WHERE id=?2",
         params![now(), id],
     )
-    .map_err(|e| e.to_string())?;
+    .map_err(es)?;
     get_project(c, id)
 }
 
@@ -275,14 +482,106 @@ pub fn rename_project(c: &Connection, id: i64, name: &str) -> Result<Project, St
         "UPDATE projects SET name=?1, updated_at=?2 WHERE id=?3",
         params![name, now(), id],
     )
-    .map_err(|e| e.to_string())?;
+    .map_err(es)?;
     get_project(c, id)
 }
 
+/// Deletes one project. Its customer is never touched.
 pub fn delete_project(c: &Connection, id: i64) -> Result<(), String> {
-    c.execute("DELETE FROM projects WHERE id=?1", params![id])
-        .map_err(|e| e.to_string())?;
+    let n = c
+        .execute("DELETE FROM projects WHERE id=?1", params![id])
+        .map_err(es)?;
+    if n == 0 {
+        return Err("That project could not be found.".into());
+    }
     Ok(())
+}
+
+/// Links a project to `target`, or (None) turns it into a one-off job that keeps
+/// a copy of its current customer's details.
+pub fn reassign_project(
+    c: &Connection,
+    project_id: i64,
+    target: Option<i64>,
+) -> Result<Project, String> {
+    let n = match target {
+        Some(cid) => {
+            get_customer(c, cid)?;
+            c.execute(
+                "UPDATE projects SET customer_id=?1, contact_name='', contact_phone='', contact_email='', contact_address='', contact_notes='', updated_at=?2 WHERE id=?3",
+                params![cid, now(), project_id],
+            )
+            .map_err(es)?
+        }
+        None => c
+            .execute(
+                "UPDATE projects SET
+                    contact_name = COALESCE((SELECT name FROM customers WHERE id = customer_id), contact_name),
+                    contact_phone = COALESCE((SELECT phone FROM customers WHERE id = customer_id), contact_phone),
+                    contact_email = COALESCE((SELECT email FROM customers WHERE id = customer_id), contact_email),
+                    contact_address = COALESCE((SELECT address FROM customers WHERE id = customer_id), contact_address),
+                    contact_notes = COALESCE((SELECT notes FROM customers WHERE id = customer_id), contact_notes),
+                    customer_id = NULL, updated_at = ?1
+                 WHERE id = ?2",
+                params![now(), project_id],
+            )
+            .map_err(es)?,
+    };
+    if n == 0 {
+        return Err("That project could not be found.".into());
+    }
+    get_project(c, project_id)
+}
+
+/// Turns every project of `customer_id` into a one-off job that keeps a copy of
+/// the customer's details, so the customer can then be deleted. No project is deleted.
+pub fn detach_customer_projects(c: &Connection, customer_id: i64) -> Result<usize, String> {
+    get_customer(c, customer_id)?;
+    c.execute(
+        "UPDATE projects SET
+            contact_name = (SELECT name FROM customers WHERE id = ?1),
+            contact_phone = (SELECT phone FROM customers WHERE id = ?1),
+            contact_email = (SELECT email FROM customers WHERE id = ?1),
+            contact_address = (SELECT address FROM customers WHERE id = ?1),
+            contact_notes = (SELECT notes FROM customers WHERE id = ?1),
+            customer_id = NULL, updated_at = ?2
+         WHERE customer_id = ?1",
+        params![customer_id, now()],
+    )
+    .map_err(es)
+}
+
+/// Saves a one-off job's contact details as a customer and links the project to it.
+pub fn save_project_as_customer(c: &Connection, project_id: i64) -> Result<Customer, String> {
+    let tx = c.unchecked_transaction().map_err(es)?;
+    let (name, phone, email, address, notes, cust): (String, String, String, String, String, Option<i64>) = tx
+        .query_row(
+            "SELECT contact_name, contact_phone, contact_email, contact_address, contact_notes, customer_id FROM projects WHERE id=?1",
+            params![project_id],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?)),
+        )
+        .map_err(|_| "That project could not be found.".to_string())?;
+    if cust.is_some() {
+        return Err("This project already belongs to a saved customer.".into());
+    }
+    let customer = save_customer(
+        &tx,
+        &CustomerInput {
+            id: None,
+            name,
+            phone,
+            email,
+            address,
+            notes,
+        },
+    )?;
+    tx.execute(
+        "UPDATE projects SET customer_id=?1, contact_name='', contact_phone='', contact_email='', contact_address='', contact_notes='', updated_at=?2 WHERE id=?3",
+        params![customer.id, now(), project_id],
+    )
+    .map_err(es)?;
+    tx.commit().map_err(es)?;
+    get_customer(c, customer.id)
 }
 
 #[cfg(test)]
@@ -290,8 +589,8 @@ mod tests {
     use super::*;
 
     fn mem() -> Connection {
-        let c = Connection::open_in_memory().expect("open");
-        init(&c).expect("init");
+        let mut c = Connection::open_in_memory().expect("open");
+        init(&mut c).expect("init");
         c
     }
 
@@ -304,6 +603,21 @@ mod tests {
             address: String::new(),
             notes: String::new(),
         }
+    }
+
+    fn contact(name: &str) -> ContactInput {
+        ContactInput {
+            name: name.into(),
+            phone: "0123".into(),
+            email: String::new(),
+            address: "1 High St".into(),
+        }
+    }
+
+    fn temp_dir(tag: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("h3d-{tag}-{}-{}", std::process::id(), now()));
+        std::fs::create_dir_all(&d).expect("dir");
+        d
     }
 
     #[test]
@@ -326,43 +640,278 @@ mod tests {
         let c = mem();
         let a = save_customer(&c, &cust("Alice")).expect("a");
         let b = save_customer(&c, &cust("Bob")).expect("b");
-        let p1 = create_project(&c, a.id, "Kitchen refit", "kitchen").expect("p1");
-        create_project(&c, b.id, "Bathroom", "bathroom").expect("p2");
+        let p1 = create_project(&c, Some(a.id), None, "Kitchen refit", "kitchen").expect("p1");
+        create_project(&c, Some(b.id), None, "Bathroom", "bathroom").expect("p2");
         assert_eq!(p1.customer_name, "Alice");
+        assert!(!p1.is_one_off);
         assert_eq!(list_projects(&c, "", "name").expect("l").len(), 2);
         assert_eq!(list_projects(&c, "alice", "recent").expect("l").len(), 1);
         assert_eq!(list_projects(&c, "bathroom", "recent").expect("l").len(), 1);
-        assert!(create_project(&c, a.id, "x", "garage").is_err());
-        assert!(create_project(&c, 999, "x", "kitchen").is_err());
-        assert!(create_project(&c, a.id, " ", "kitchen").is_err());
+        assert!(create_project(&c, Some(a.id), None, "x", "garage").is_err());
+        assert!(create_project(&c, Some(999), None, "x", "kitchen").is_err());
+        assert!(create_project(&c, Some(a.id), None, " ", "kitchen").is_err());
+        assert!(create_project(&c, None, None, "x", "kitchen").is_err());
+        assert!(create_project(&c, Some(a.id), Some(&contact("Z")), "x", "kitchen").is_err());
     }
 
     #[test]
-    fn customer_with_projects_cannot_be_deleted() {
+    fn one_off_project_does_not_create_a_customer() {
+        let c = mem();
+        let p = create_project(
+            &c,
+            None,
+            Some(&contact("  Mr Walker ")),
+            "Utility",
+            "utility",
+        )
+        .expect("p");
+        assert!(p.is_one_off);
+        assert_eq!(p.customer_id, None);
+        assert_eq!(p.customer_name, "Mr Walker");
+        assert_eq!(p.customer_phone, "0123");
+        assert_eq!(
+            list_customers(&c, "").expect("l").len(),
+            0,
+            "no permanent customer"
+        );
+        // One-off customers are searchable and sortable like any other.
+        assert_eq!(list_projects(&c, "walker", "customer").expect("l").len(), 1);
+        assert!(create_project(&c, None, Some(&contact("  ")), "x", "other").is_err());
+    }
+
+    #[test]
+    fn deleting_a_project_never_deletes_its_customer() {
         let c = mem();
         let a = save_customer(&c, &cust("Alice")).expect("a");
-        let p = create_project(&c, a.id, "Job", "other").expect("p");
-        assert!(delete_customer(&c, a.id).is_err());
-        assert_eq!(get_customer(&c, a.id).expect("c").project_count, 1);
-        delete_project(&c, p.id).expect("del");
-        delete_customer(&c, a.id).expect("del customer");
+        let p = create_project(&c, Some(a.id), None, "Job", "other").expect("p");
+        delete_project(&c, p.id).expect("delete");
+        assert!(get_project(&c, p.id).is_err());
+        assert_eq!(
+            get_customer(&c, a.id)
+                .expect("customer still here")
+                .project_count,
+            0
+        );
+        assert!(
+            delete_project(&c, p.id).is_err(),
+            "second delete reports not found"
+        );
+    }
+
+    #[test]
+    fn customer_with_projects_cannot_be_deleted_until_projects_are_handled() {
+        let c = mem();
+        let a = save_customer(&c, &cust("Alice")).expect("a");
+        let b = save_customer(&c, &cust("Bob")).expect("b");
+        let p1 = create_project(&c, Some(a.id), None, "One", "other").expect("p1");
+        let p2 = create_project(&c, Some(a.id), None, "Two", "kitchen").expect("p2");
+        let msg = delete_customer(&c, a.id).expect_err("blocked");
+        assert!(msg.contains("2 projects"), "{msg}");
+        assert_eq!(
+            list_projects(&c, "", "name").expect("l").len(),
+            2,
+            "nothing deleted"
+        );
+        // Move one project to Bob; the other stays as a one-off job.
+        reassign_project(&c, p1.id, Some(b.id)).expect("move");
+        assert_eq!(get_project(&c, p1.id).expect("p1").customer_name, "Bob");
+        assert_eq!(detach_customer_projects(&c, a.id).expect("detach"), 1);
+        let kept = get_project(&c, p2.id).expect("p2");
+        assert!(kept.is_one_off);
+        assert_eq!(kept.customer_name, "Alice", "contact details kept");
+        delete_customer(&c, a.id).expect("now deletable");
+        assert_eq!(
+            list_projects(&c, "", "name").expect("l").len(),
+            2,
+            "no project was lost"
+        );
+    }
+
+    #[test]
+    fn reassign_to_none_copies_customer_details() {
+        let c = mem();
+        let mut input = cust("Alice");
+        input.phone = "999".into();
+        let a = save_customer(&c, &input).expect("a");
+        let p = create_project(&c, Some(a.id), None, "Job", "other").expect("p");
+        let one_off = reassign_project(&c, p.id, None).expect("detach");
+        assert!(one_off.is_one_off);
+        assert_eq!(
+            (
+                one_off.customer_name.as_str(),
+                one_off.customer_phone.as_str()
+            ),
+            ("Alice", "999")
+        );
+        assert_eq!(get_customer(&c, a.id).expect("c").project_count, 0);
+    }
+
+    #[test]
+    fn one_off_can_be_saved_as_a_customer_later() {
+        let c = mem();
+        let p = create_project(&c, None, Some(&contact("Mr Walker")), "Job", "other").expect("p");
+        let cu = save_project_as_customer(&c, p.id).expect("save");
+        assert_eq!(cu.name, "Mr Walker");
+        assert_eq!(cu.project_count, 1);
+        let linked = get_project(&c, p.id).expect("p");
+        assert_eq!(linked.customer_id, Some(cu.id));
+        assert!(!linked.is_one_off);
+        assert!(
+            save_project_as_customer(&c, p.id).is_err(),
+            "already linked"
+        );
     }
 
     #[test]
     fn data_survives_reopen() {
-        let dir = std::env::temp_dir().join(format!("h3d-test-{}-{}", std::process::id(), now()));
-        std::fs::create_dir_all(&dir).expect("dir");
+        let dir = temp_dir("reopen");
         let path = dir.join("t.sqlite");
         {
             let c = open(&path).expect("open");
             let a = save_customer(&c, &cust("Persisted")).expect("a");
-            create_project(&c, a.id, "Saved job", "bedroom").expect("p");
+            create_project(&c, Some(a.id), None, "Saved job", "bedroom").expect("p");
+            create_project(&c, None, Some(&contact("One Off")), "Quick job", "other").expect("p2");
         }
         let c = open(&path).expect("reopen");
-        let ps = list_projects(&c, "", "recent").expect("list");
-        assert_eq!(ps.len(), 1);
-        assert_eq!(ps[0].name, "Saved job");
-        assert_eq!(ps[0].customer_name, "Persisted");
+        let ps = list_projects(&c, "", "name").expect("list");
+        assert_eq!(ps.len(), 2);
+        assert_eq!(ps[1].name, "Saved job");
+        assert_eq!(ps[1].customer_name, "Persisted");
+        assert!(ps[0].is_one_off);
+        assert!(
+            !backups_dir(&path).exists(),
+            "a fresh database needs no backup"
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    // ----- migration v1 -> v2 -------------------------------------------------
+
+    /// Builds a database exactly as development build 1 left it.
+    fn make_v1(path: &Path) {
+        let mut c = Connection::open(path).expect("open");
+        migrate(&mut c, &MIGRATIONS[..1]).expect("v1");
+        assert_eq!(user_version(&c).expect("v"), 1);
+        c.execute_batch(
+            "INSERT INTO customers (id,name,phone,email,address,notes,created_at,updated_at) VALUES (1,'Mrs Patel','0770','p@x.uk','12 Elm Rd','n',100,100),(2,'John Carter','','','','',100,100);
+             INSERT INTO projects (id,customer_id,name,room_type,created_at,updated_at,last_opened_at) VALUES (1,1,'Kitchen refit','kitchen',200,300,400),(2,2,'Bathroom','bathroom',210,210,NULL),(3,1,'Loft','bedroom',220,230,NULL);
+             INSERT INTO products (retailer,category,name,code,width_mm,height_mm,depth_mm,price_pence,price_date,source,description,room_types) VALUES ('IKEA','Beds','Sample bed','SMP-1',1,1,1,100,'2026-12-09','sample','','bedroom');",
+        )
+        .expect("data");
+    }
+
+    #[test]
+    fn migrating_a_real_v1_database_keeps_everything_and_makes_a_backup() {
+        let dir = temp_dir("mig");
+        let path = dir.join("handyman3d.sqlite");
+        make_v1(&path);
+        let c = open(&path).expect("migrates");
+        assert_eq!(user_version(&c).expect("v"), LATEST_SCHEMA);
+        let (_, customers, projects) = stats(&c).expect("stats");
+        assert_eq!((customers, projects), (2, 3));
+        let ps = list_projects(&c, "", "name").expect("l");
+        let k = ps
+            .iter()
+            .find(|p| p.name == "Kitchen refit")
+            .expect("kitchen");
+        assert_eq!(
+            (k.customer_id, k.customer_name.as_str(), k.last_opened_at),
+            (Some(1), "Mrs Patel", Some(400))
+        );
+        assert_eq!((k.created_at, k.updated_at), (200, 300));
+        assert!(!k.is_one_off);
+        let products: i64 = c
+            .query_row("SELECT COUNT(*) FROM products", [], |r| r.get(0))
+            .expect("n");
+        assert_eq!(products, 1);
+        // Foreign keys are enforced again afterwards.
+        assert!(c.execute("INSERT INTO projects (customer_id,name,room_type,created_at,updated_at) VALUES (999,'x','other',1,1)", []).is_err());
+        // The backup is the untouched old database.
+        let files: Vec<_> = std::fs::read_dir(backups_dir(&path))
+            .expect("dir")
+            .collect();
+        assert_eq!(files.len(), 1);
+        let b = Connection::open(files[0].as_ref().expect("f").path()).expect("backup opens");
+        assert_eq!(user_version(&b).expect("v"), 1);
+        assert_eq!(stats(&b).expect("s").2, 3);
+        drop(c);
+        // Opening again does not migrate or back up again.
+        open(&path).expect("reopen");
+        assert_eq!(
+            std::fs::read_dir(backups_dir(&path)).expect("dir").count(),
+            1
+        );
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_failed_migration_changes_nothing() {
+        let dir = temp_dir("fail");
+        let path = dir.join("t.sqlite");
+        make_v1(&path);
+        let mut c = Connection::open(&path).expect("open");
+        let broken: Vec<(i32, &str)> = vec![
+            MIGRATIONS[0],
+            MIGRATIONS[1],
+            (3, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
+        ];
+        let err = migrate(&mut c, &broken).expect_err("must fail");
+        assert!(err.contains("version 3"), "{err}");
+        assert_eq!(user_version(&c).expect("v"), 1, "still version 1");
+        assert_eq!(stats(&c).expect("s").2, 3, "all projects still there");
+        assert!(
+            c.prepare("SELECT contact_name FROM projects").is_err(),
+            "old table shape intact"
+        );
+        // Foreign keys are back on even after the failure.
+        let fk: i64 = c
+            .query_row("PRAGMA foreign_keys", [], |r| r.get(0))
+            .expect("fk");
+        assert_eq!(fk, 1);
+        // And a correct migration still works afterwards.
+        migrate(&mut c, MIGRATIONS).expect("recovers");
+        assert_eq!(user_version(&c).expect("v"), LATEST_SCHEMA);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_database_from_a_newer_app_is_refused_untouched() {
+        let dir = temp_dir("newer");
+        let path = dir.join("t.sqlite");
+        {
+            let c = Connection::open(&path).expect("open");
+            c.execute_batch("CREATE TABLE keep_me (x); PRAGMA user_version = 99;")
+                .expect("setup");
+        }
+        let before = std::fs::read(&path).expect("read");
+        let err = open(&path).expect_err("refused");
+        assert!(err.contains("newer version"), "{err}");
+        assert_eq!(
+            std::fs::read(&path).expect("read"),
+            before,
+            "file unchanged"
+        );
+        assert!(!backups_dir(&path).exists());
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn only_the_newest_backups_are_kept() {
+        let dir = temp_dir("prune");
+        let path = dir.join("t.sqlite");
+        make_v1(&path);
+        let bdir = backups_dir(&path);
+        std::fs::create_dir_all(&bdir).expect("dir");
+        for i in 0..7 {
+            std::fs::write(
+                bdir.join(format!("handyman3d-schema1-before-update-{i}.sqlite")),
+                b"x",
+            )
+            .expect("w");
+            std::thread::sleep(std::time::Duration::from_millis(15));
+        }
+        backup_before_migration(&path, 1).expect("backup");
+        assert_eq!(std::fs::read_dir(&bdir).expect("d").count(), KEEP_BACKUPS);
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

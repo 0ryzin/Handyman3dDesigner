@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { ago, api, Customer, CustomerInput, errorText, Project, roomLabel } from "../api";
 import { Icon } from "../components/Icon";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { useToast } from "../components/Toast";
+import { CustomerInUseDialog } from "./CustomerInUseDialog";
 import { NewProjectDialog } from "./NewProjectDialog";
 
 const blank: CustomerInput = { id: null, name: "", phone: "", email: "", address: "", notes: "" };
@@ -14,6 +17,9 @@ export function CustomersScreen({ onOpenProject }: { onOpenProject: (p: Project)
   const [saved, setSaved] = useState(false);
   const [newProject, setNewProject] = useState(false);
   const [tick, setTick] = useState(0);
+  const [deleteStep, setDeleteStep] = useState<null | "confirm" | "inuse">(null);
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
 
   useEffect(() => { api.listCustomers(query).then(setCustomers).catch((e) => setError(errorText(e))); }, [query, tick]);
   useEffect(() => {
@@ -33,10 +39,20 @@ export function CustomersScreen({ onOpenProject }: { onOpenProject: (p: Project)
       setForm({ ...c }); setError(null); setSaved(true); setTick((t) => t + 1);
     } catch (e) { setError(errorText(e)); }
   }
-  async function remove() {
-    if (!form?.id || !window.confirm(`Delete ${form.name}?`)) return;
-    try { await api.deleteCustomer(form.id); setForm(null); setTick((t) => t + 1); }
-    catch (e) { setError(errorText(e)); }
+  function startDelete() {
+    if (!form?.id) return;
+    setDeleteStep(projects.length > 0 ? "inuse" : "confirm");
+  }
+  async function deleteNow() {
+    if (!form?.id) return;
+    setBusy(true);
+    try {
+      await api.deleteCustomer(form.id);
+      toast(`Deleted ${form.name}`);
+      setDeleteStep(null); setForm(null); setTick((t) => t + 1);
+    } catch (e) {
+      setDeleteStep(null); setError(errorText(e)); setTick((t) => t + 1);
+    } finally { setBusy(false); }
   }
 
   return (
@@ -78,7 +94,7 @@ export function CustomersScreen({ onOpenProject }: { onOpenProject: (p: Project)
             <label>Notes<textarea className="input" rows={3} value={form.notes} onChange={set("notes")} /></label>
             {error && <p className="error">{error}</p>}
             <footer className="form-foot">
-              {form.id && <button className="btn danger" onClick={remove}>Delete</button>}
+              {form.id && <button className="btn danger" onClick={startDelete}>Delete customer</button>}
               <div className="spacer" />
               {saved && <span className="ok">Saved</span>}
               <button className="btn primary" onClick={save}>Save</button>
@@ -101,6 +117,25 @@ export function CustomersScreen({ onOpenProject }: { onOpenProject: (p: Project)
           </div>
         )}
       </section>
+      {deleteStep === "confirm" && form?.id && (
+        <ConfirmDialog title="Delete this customer?" confirmLabel="Delete customer" danger busy={busy}
+          onConfirm={deleteNow} onCancel={() => setDeleteStep(null)}>
+          <div className="who">
+            <div className="room-badge"><Icon name="customers" size={24} /></div>
+            <div>
+              <strong>{form.name}</strong>
+              <span className="muted small">{[form.phone, form.email].filter(Boolean).join(" · ") || "No contact details"}</span>
+            </div>
+          </div>
+          <p>This permanently removes the customer's saved details. They have no projects, so no project is affected.</p>
+        </ConfirmDialog>
+      )}
+      {deleteStep === "inuse" && form?.id && (
+        <CustomerInUseDialog customer={{ id: form.id, name: form.name }} projects={projects}
+          others={customers.filter((c) => c.id !== form.id)}
+          onChanged={() => setTick((t) => t + 1)} onClose={() => setDeleteStep(null)}
+          onDeleted={() => { setDeleteStep(null); setForm(null); setTick((t) => t + 1); }} />
+      )}
       {newProject && form?.id && (
         <NewProjectDialog customerId={form.id} onClose={() => setNewProject(false)}
           onCreated={(p) => { setNewProject(false); onOpenProject(p); }} />

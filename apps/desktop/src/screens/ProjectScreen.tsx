@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { api, errorText, Project, roomLabel } from "../api";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { useToast } from "../components/Toast";
 import { CatalogueBrowser } from "../components/CatalogueBrowser";
 import { Icon } from "../components/Icon";
 
@@ -9,14 +11,26 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted }: {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(project.name);
   const [error, setError] = useState<string | null>(null);
+  const [confirmDel, setConfirmDel] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const toast = useToast();
 
   async function rename() {
     try { onChanged(await api.renameProject(project.id, name)); setRenaming(false); setError(null); }
     catch (e) { setError(errorText(e)); }
   }
   async function remove() {
-    if (!window.confirm(`Delete the project "${project.name}"? This cannot be undone.`)) return;
-    try { await api.deleteProject(project.id); onDeleted(); } catch (e) { setError(errorText(e)); }
+    setBusy(true);
+    try { await api.deleteProject(project.id); toast(`Deleted “${project.name}”`); onDeleted(); }
+    catch (e) { setError(errorText(e)); setConfirmDel(false); }
+    finally { setBusy(false); }
+  }
+  async function saveCustomer() {
+    try {
+      const c = await api.saveProjectAsCustomer(project.id);
+      onChanged(await api.openProject(project.id));
+      toast(`Saved ${c.name} as a customer`);
+    } catch (e) { setError(errorText(e)); }
   }
 
   return (
@@ -34,14 +48,29 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted }: {
         ) : (
           <div className="ws-title">
             <h1>{project.name}</h1>
-            <span className="muted small">{project.customerName} · {roomLabel(project.roomType)}</span>
+            <span className="muted small">{project.customerName}{project.isOneOff && <span className="tag">One-off job</span>} · {roomLabel(project.roomType)}</span>
           </div>
         )}
         <div className="spacer" />
+        {project.isOneOff && <button className="btn sm" onClick={saveCustomer}>Save as customer</button>}
         {!renaming && <button className="btn sm" onClick={() => setRenaming(true)}>Rename</button>}
-        <button className="btn sm danger" onClick={remove}>Delete</button>
+        <button className="btn sm danger" onClick={() => setConfirmDel(true)}>Delete</button>
       </header>
       {error && <p className="error pad">{error}</p>}
+      {confirmDel && (
+        <ConfirmDialog title="Delete this project?" confirmLabel="Delete project" danger busy={busy}
+          onConfirm={remove} onCancel={() => setConfirmDel(false)}>
+          <div className="who">
+            <div className={`room-badge room-${project.roomType}`}><Icon name={project.roomType} size={26} /></div>
+            <div>
+              <strong>{project.name}</strong>
+              <span className="muted small">{roomLabel(project.roomType)} · for {project.customerName}{project.isOneOff ? " (one-off job)" : ""}</span>
+            </div>
+          </div>
+          <p>This permanently deletes the project and everything saved in it. It can't be undone.</p>
+          <p className="muted small">{project.isOneOff ? "This was a one-off job, so its contact details are deleted with it." : `${project.customerName} is not deleted and stays in your customers.`}</p>
+        </ConfirmDialog>
+      )}
       <div className="ws-body">
         <aside className="ws-left">
           <h2 className="panel-title">Products</h2>

@@ -12,13 +12,16 @@ const paths: Record<string, string> = {
   bedroom: "M3 18v-6h18v6M3 12V7h8v5M3 18v2M21 18v2",
   utility: "M5 3h14v18H5zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 6h.01",
   other: "M4 4h16v16H4zM4 12h16M12 4v16",
+  more: "M12 5h.01M12 12h.01M12 19h.01",
+  trash: "M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3",
+  open: "M5 12h14M13 6l6 6-6 6",
   box: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
 };
 
-export function Icon({ name, size = 20 }: { name: string; size?: number }) {
+export function Icon({ name, size = 20, stroke = 1.8 }: { name: string; size?: number; stroke?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={paths[name] ?? paths.box} />
     </svg>
   );

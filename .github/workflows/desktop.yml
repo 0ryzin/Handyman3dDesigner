@@ -54,51 +54,11 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --release
 
-      - name: Install, launch and uninstall the installer
+      - name: Install, migrate a real v1 database, launch and uninstall
         run: |
           $installer = Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
           if (-not $installer) { throw "No installer was produced" }
-          Write-Host "Installer: $($installer.Name) ($([math]::Round($installer.Length/1MB,1)) MB)"
-          $p = Start-Process $installer.FullName -ArgumentList "/S" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
-          $dir = Join-Path $env:LOCALAPPDATA "Handyman 3D Designer"
-          if (-not (Test-Path $dir)) { throw "Install folder not found: $dir" }
-          Get-ChildItem $dir | Format-Table Name, Length
-          $exe = Get-ChildItem $dir -Filter *.exe | Where-Object { $_.Name -notlike "uninstall*" } | Select-Object -First 1
-          if (-not $exe) { throw "Installed app exe not found" }
-          $ver = (Get-Item $exe.FullName).VersionInfo
-          Write-Host "Exe: $($exe.Name)  ProductName: $($ver.ProductName)  FileVersion: $($ver.FileVersion)"
-          $lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "*Handyman*" -ErrorAction SilentlyContinue
-          Write-Host "Start menu entries: $($lnk.FullName -join ', ')"
-          if (-not $lnk) { throw "No Start menu shortcut" }
-
-          $out = Join-Path $env:RUNNER_TEMP "smoke.json"
-          $data = Join-Path $env:RUNNER_TEMP "h3d-data"
-          $env:H3D_SMOKE_OUT = $out
-          $env:H3D_DATA_DIR = $data
-          $app = Start-Process $exe.FullName -PassThru
-          $deadline = (Get-Date).AddSeconds(90)
-          while (-not (Test-Path $out) -and (Get-Date) -lt $deadline -and -not $app.HasExited) { Start-Sleep -Milliseconds 500 }
-          if (-not (Test-Path $out)) {
-            if (-not $app.HasExited) { Stop-Process -Id $app.Id -Force }
-            throw "The app did not report ready within 90 s (exited: $($app.HasExited))"
-          }
-          $r = Get-Content $out -Raw | ConvertFrom-Json
-          $r | Format-List
-          if (-not $r.frontendLoaded) { throw "Interface did not load" }
-          if (-not $r.engineOk) { throw "Engine self-check failed" }
-          if ($r.productCount -ne 40) { throw "Expected 40 sample products, got $($r.productCount)" }
-          if (-not (Test-Path (Join-Path $data "handyman3d.sqlite"))) { throw "Database file not created" }
-          $app.WaitForExit(15000) | Out-Null
-
-          Remove-Item Env:H3D_SMOKE_OUT, Env:H3D_DATA_DIR
-          $un = Join-Path $dir "uninstall.exe"
-          if (Test-Path $un) {
-            Start-Process $un -ArgumentList "/S" -Wait
-            Start-Sleep -Seconds 3
-            Write-Host "After uninstall, exe present: $(Test-Path $exe.FullName)"
-          }
-          "SMOKE TEST PASSED" | Write-Host
+          ./scripts/smoke-windows.ps1 -Installer $installer.FullName -Fixture (Resolve-Path apps/desktop/ci/fixtures/dev1.sqlite).Path
 
       - uses: actions/upload-artifact@v4
         with:

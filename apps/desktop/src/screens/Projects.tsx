@@ -1,14 +1,23 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ago, api, errorText, Project, roomLabel } from "../api";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { ContextMenu } from "../components/ContextMenu";
 import { Icon } from "../components/Icon";
+import { useToast } from "../components/Toast";
 import { NewProjectDialog } from "./NewProjectDialog";
 
 export function ProjectsScreen({ onOpen }: { onOpen: (p: Project) => void }) {
+  const toast = useToast();
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("recent");
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
+  const [menu, setMenu] = useState<{ p: Project; x: number; y: number } | null>(null);
+  const [deleting, setDeleting] = useState<Project | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const closeMenu = useCallback(() => setMenu(null), []);
 
   useEffect(() => {
     let alive = true;
@@ -18,12 +27,28 @@ export function ProjectsScreen({ onOpen }: { onOpen: (p: Project) => void }) {
     return () => { alive = false; };
   }, [query, sort]);
 
+  async function confirmDelete() {
+    if (!deleting) return;
+    setBusy(true);
+    try {
+      await api.deleteProject(deleting.id);
+      setProjects((list) => list?.filter((p) => p.id !== deleting.id) ?? null);
+      toast(`Deleted “${deleting.name}”`);
+      setDeleting(null);
+      setDeleteError(null);
+    } catch (e) {
+      setDeleteError(errorText(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="page">
       <header className="page-head">
         <div>
           <h1>Projects</h1>
-          <p className="muted">Every design belongs to a customer. Open one to continue where you left off.</p>
+          <p className="muted">Every design belongs to a customer or a one-off job. Open one to continue where you left off.</p>
         </div>
         <button className="btn primary" onClick={() => setCreating(true)}>
           <Icon name="plus" size={18} /> New project
@@ -57,16 +82,56 @@ export function ProjectsScreen({ onOpen }: { onOpen: (p: Project) => void }) {
       )}
       <div className="card-grid">
         {projects?.map((p) => (
-          <button key={p.id} className="project-card" onClick={() => onOpen(p)}>
+          <div key={p.id} className="project-card" role="button" tabIndex={0}
+            onClick={() => onOpen(p)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") onOpen(p);
+              if (e.key === "Delete") setDeleting(p);
+            }}
+            onContextMenu={(e) => { e.preventDefault(); setMenu({ p, x: e.clientX, y: e.clientY }); }}>
             <div className={`room-badge room-${p.roomType}`}><Icon name={p.roomType} size={26} /></div>
             <div className="project-card-body">
               <h3>{p.name}</h3>
-              <p>{p.customerName}</p>
+              <p>{p.customerName}{p.isOneOff && <span className="tag">One-off</span>}</p>
               <p className="muted small">{roomLabel(p.roomType)} · Edited {ago(p.lastOpenedAt ?? p.updatedAt)}</p>
             </div>
-          </button>
+            <button className="icon-btn card-menu" aria-label={`Actions for ${p.name}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                const r = e.currentTarget.getBoundingClientRect();
+                setMenu({ p, x: r.right - 170, y: r.bottom + 4 });
+              }}>
+              <Icon name="more" stroke={3} />
+            </button>
+          </div>
         ))}
       </div>
+
+      {menu && (
+        <ContextMenu x={menu.x} y={menu.y} onClose={closeMenu} items={[
+          { label: "Open project", onClick: () => onOpen(menu.p) },
+          { label: "Delete project…", danger: true, onClick: () => { setDeleteError(null); setDeleting(menu.p); } },
+        ]} />
+      )}
+
+      {deleting && (
+        <ConfirmDialog title="Delete this project?" confirmLabel="Delete project" danger busy={busy}
+          error={deleteError} onConfirm={confirmDelete} onCancel={() => setDeleting(null)}>
+          <div className="who">
+            <div className={`room-badge room-${deleting.roomType}`}><Icon name={deleting.roomType} size={26} /></div>
+            <div>
+              <strong>{deleting.name}</strong>
+              <span className="muted small">{roomLabel(deleting.roomType)} · for {deleting.customerName}{deleting.isOneOff ? " (one-off job)" : ""}</span>
+            </div>
+          </div>
+          <p>This permanently deletes the project and everything saved in it. It can't be undone.</p>
+          <p className="muted small">
+            {deleting.isOneOff
+              ? "This was a one-off job, so its contact details are deleted with it."
+              : `${deleting.customerName} is not deleted and stays in your customers.`}
+          </p>
+        </ConfirmDialog>
+      )}
 
       {creating && (
         <NewProjectDialog onClose={() => setCreating(false)}

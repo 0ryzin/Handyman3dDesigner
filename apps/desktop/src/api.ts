@@ -40,13 +40,25 @@ export interface CustomerInput {
 
 export interface Project {
   id: number;
-  customerId: number;
+  /** null for a one-off job whose contact details belong to the project */
+  customerId: number | null;
+  isOneOff: boolean;
   customerName: string;
+  customerPhone: string;
+  customerEmail: string;
+  customerAddress: string;
   name: string;
   roomType: RoomType;
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number | null;
+}
+
+export interface ContactInput {
+  name: string;
+  phone: string;
+  email: string;
+  address: string;
 }
 
 export interface Facet {
@@ -77,12 +89,29 @@ export const api = {
   listCustomers: (query = "") => invoke<Customer[]>("list_customers", { query }),
   saveCustomer: (customer: CustomerInput) => invoke<Customer>("save_customer", { customer }),
   deleteCustomer: (id: number) => invoke<void>("delete_customer", { id }),
+  detachCustomerProjects: (customerId: number) =>
+    invoke<number>("detach_customer_projects", { customerId }),
   listProjects: (query = "", sort = "recent") => invoke<Project[]>("list_projects", { query, sort }),
-  createProject: (customerId: number, name: string, roomType: RoomType) =>
-    invoke<Project>("create_project", { customerId, name, roomType }),
+  /** Give either `customerId` (saved customer) or `contact` (one-off job). */
+  createProject: (
+    who: { customerId: number } | { contact: ContactInput },
+    name: string,
+    roomType: RoomType,
+  ) =>
+    invoke<Project>("create_project", {
+      customerId: "customerId" in who ? who.customerId : null,
+      contact: "contact" in who ? who.contact : null,
+      name,
+      roomType,
+    }),
   openProject: (id: number) => invoke<Project>("open_project", { id }),
   renameProject: (id: number, name: string) => invoke<Project>("rename_project", { id, name }),
   deleteProject: (id: number) => invoke<void>("delete_project", { id }),
+  /** customerId = null turns the project into a one-off job that keeps the customer's details. */
+  reassignProject: (projectId: number, customerId: number | null) =>
+    invoke<Project>("reassign_project", { projectId, customerId }),
+  saveProjectAsCustomer: (projectId: number) =>
+    invoke<Customer>("save_project_as_customer", { projectId }),
   catalogueFacets: () => invoke<Facet[]>("catalogue_facets"),
   listProducts: (retailer: string, category: string | null, query: string) =>
     invoke<Product[]>("list_products", { retailer, category, query }),

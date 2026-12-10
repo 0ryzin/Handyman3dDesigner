@@ -8,6 +8,7 @@ import { CustomersScreen } from "./screens/Customers";
 import { CatalogueScreen } from "./screens/CatalogueScreen";
 import { AboutScreen } from "./screens/About";
 import { ProjectScreen } from "./screens/ProjectScreen";
+import { ToastProvider } from "./components/Toast";
 
 type View = "projects" | "customers" | "catalogue" | "about";
 
@@ -47,7 +48,7 @@ export default function App() {
   }, []);
 
   return (
-    <>
+    <ToastProvider>
       {info && (
         <div className="shell">
           <nav className="rail">
@@ -81,6 +82,6 @@ export default function App() {
         </div>
       )}
       {splash !== "gone" && <Splash leaving={splash === "leaving"} error={bootError} />}
-    </>
+    </ToastProvider>
   );
 }

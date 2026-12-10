@@ -146,8 +146,8 @@ mod tests {
     use super::*;
 
     fn seeded() -> Connection {
-        let c = Connection::open_in_memory().expect("open");
-        crate::db::init(&c).expect("init");
+        let mut c = Connection::open_in_memory().expect("open");
+        crate::db::init(&mut c).expect("init");
         seed_if_empty(&c).expect("seed");
         c
     }
