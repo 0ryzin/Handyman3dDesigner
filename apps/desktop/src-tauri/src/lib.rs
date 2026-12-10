@@ -8,6 +8,7 @@ mod design;
 mod engine;
 mod extract;
 mod images;
+mod products;
 mod import;
 mod retailers;
 mod taxonomy;
@@ -532,6 +533,16 @@ fn design_redo(db: State<'_, Db>, project_id: i64) -> Result<design::DesignView,
 }
 
 #[tauri::command]
+fn product_defaults() -> Vec<products::ProductConfig> {
+    products::defaults()
+}
+
+#[tauri::command]
+fn product_preview(config: products::ProductConfig) -> Result<design::SceneView, String> {
+    design::product_preview(&config)
+}
+
+#[tauri::command]
 fn opening_types() -> Vec<serde_json::Value> {
     design::opening_defaults()
 }
@@ -606,6 +617,8 @@ pub fn run() {
             design_door,
             design_redo,
             opening_types,
+            product_defaults,
+            product_preview,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Handyman 3D Designer");

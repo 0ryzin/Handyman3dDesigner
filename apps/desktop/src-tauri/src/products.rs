@@ -1,0 +1,872 @@
+//! Generic, configurable products built from their real parts.
+//!
+//! A product is a [`ProductConfig`] (what it is and how it is set up: sizes, door style, colours,
+//! doors, drawers, handles, shelves, plinth, worktop). [`generate`] turns it into parts — sides,
+//! base, back, shelves, doors with shaker frames, drawer fronts, handles, plinth, worktop, appliance
+//! fronts — each a box or a short cylinder in the product's own frame:
+//!
+//! * x runs along the width from the product's left side (0) to its right side (`width`),
+//! * y is height above the floor,
+//! * z runs from the back (0, against the wall) to the front.
+//!
+//! The same generator serves any retailer's product with compatible construction: a catalogue
+//! product only supplies its real dimensions (and, later, a link to it).
+
+use serde::{Deserialize, Serialize};
+
+/// Standard UK kitchen sizes (mm).
+pub const PLINTH: f64 = 150.0;
+pub const BASE_CARCASS_H: f64 = 720.0;
+pub const BASE_DEPTH: f64 = 575.0;
+pub const WORKTOP_T: f64 = 38.0;
+pub const WORKTOP_D: f64 = 600.0;
+pub const WALL_DEPTH: f64 = 320.0;
+pub const WALL_H: f64 = 720.0;
+pub const WALL_BOTTOM: f64 = 1450.0;
+pub const TALL_CARCASS_H: f64 = 1970.0;
+const PANEL: f64 = 18.0;
+const BACK: f64 = 8.0;
+const DOOR_T: f64 = 18.0;
+const GAP: f64 = 3.0;
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct ProductConfig {
+    /// "baseCabinet", "wallCabinet", "tallCabinet", "drawerCabinet", "sinkCabinet", "ovenCabinet",
+    /// "worktop", "hob", "fridge".
+    pub kind: String,
+    pub width_mm: i64,
+    /// Overall height of the product (for base units: carcass + plinth, not the worktop).
+    pub height_mm: i64,
+    pub depth_mm: i64,
+    /// "shaker" or "slab".
+    #[serde(default = "shaker")]
+    pub door_style: String,
+    /// Finish key of the doors and drawer fronts (e.g. "front.sage").
+    #[serde(default)]
+    pub front: String,
+    /// Finish key of the cabinet body.
+    #[serde(default = "carcass_white")]
+    pub carcass: String,
+    #[serde(default)]
+    pub doors: u32,
+    #[serde(default)]
+    pub drawers: u32,
+    /// "bar", "knob", "cup" or "none".
+    #[serde(default = "bar")]
+    pub handle: String,
+    /// Finish key of the handles.
+    #[serde(default = "steel")]
+    pub handle_finish: String,
+    #[serde(default)]
+    pub shelves: u32,
+    #[serde(default)]
+    pub plinth: bool,
+    /// A worktop on top (base units).
+    #[serde(default)]
+    pub worktop: bool,
+    #[serde(default)]
+    pub worktop_finish: String,
+    /// Height of the product's underside above the floor (wall units, hobs).
+    #[serde(default)]
+    pub elevation_mm: i64,
+    /// Appliance finish (fridge body, oven, hob).
+    #[serde(default)]
+    pub appliance_finish: String,
+}
+
+fn shaker() -> String {
+    "shaker".into()
+}
+fn carcass_white() -> String {
+    "carcass.white".into()
+}
+fn bar() -> String {
+    "bar".into()
+}
+fn steel() -> String {
+    "metal.brushed-steel".into()
+}
+
+/// One generated part.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Part {
+    pub name: String,
+    pub material: String,
+    pub shape: Shape,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum Shape {
+    /// Axis-aligned box from `min` to `max` (product frame, mm).
+    Box { min: [f64; 3], max: [f64; 3] },
+    /// Upright cylinder: centre of its base, radius, height.
+    Cylinder { base: [f64; 3], radius: f64, height: f64 },
+}
+
+fn bx(name: &str, material: &str, min: [f64; 3], max: [f64; 3]) -> Part {
+    Part {
+        name: name.into(),
+        material: material.into(),
+        shape: Shape::Box { min, max },
+    }
+}
+
+/// What a product is called in the library and in messages.
+pub fn kind_name(kind: &str) -> &'static str {
+    match kind {
+        "baseCabinet" => "Base cabinet",
+        "wallCabinet" => "Wall cabinet",
+        "tallCabinet" => "Tall cabinet",
+        "drawerCabinet" => "Drawer cabinet",
+        "sinkCabinet" => "Sink cabinet",
+        "ovenCabinet" => "Oven housing with built-in oven",
+        "worktop" => "Worktop",
+        "hob" => "Hob",
+        "fridge" => "Fridge freezer",
+        _ => "Product",
+    }
+}
+
+/// Which height band a product occupies, for clash checks: base units and wall units may overlap
+/// in plan; a hob sits on a worktop.
+pub fn band(c: &ProductConfig) -> (f64, f64) {
+    let bottom = c.elevation_mm.max(0) as f64;
+    let top = bottom
+        + c.height_mm as f64
+        + if c.worktop && c.kind != "worktop" {
+            WORKTOP_T
+        } else {
+            0.0
+        };
+    (bottom, top)
+}
+
+/// Footprint depth including a worktop's overhang.
+pub fn footprint_depth(c: &ProductConfig) -> f64 {
+    let d = c.depth_mm as f64;
+    if c.worktop && c.kind != "worktop" {
+        d.max(WORKTOP_D)
+    } else {
+        d
+    }
+}
+
+/// Plain-English check of a configuration.
+pub fn validate(c: &ProductConfig) -> Result<(), String> {
+    let name = kind_name(&c.kind);
+    if name == "Product" {
+        return Err("Please choose a product type.".into());
+    }
+    let (w, h, d) = (c.width_mm, c.height_mm, c.depth_mm);
+    let range = |label: &str, v: i64, lo: i64, hi: i64| -> Result<(), String> {
+        if v < lo || v > hi {
+            Err(format!(
+                "The {label} of a {} should be between {lo} mm and {hi} mm.",
+                name.to_lowercase()
+            ))
+        } else {
+            Ok(())
+        }
+    };
+    match c.kind.as_str() {
+        "worktop" => {
+            range("length", w, 100, 4100)?;
+            range("depth", d, 200, 1200)?;
+            range("thickness", h, 12, 100)?;
+        }
+        "hob" => {
+            range("width", w, 280, 1000)?;
+            range("depth", d, 400, 600)?;
+        }
+        "fridge" => {
+            range("width", w, 450, 1000)?;
+            range("height", h, 800, 2100)?;
+            range("depth", d, 500, 800)?;
+        }
+        _ => {
+            range("width", w, 150, 1200)?;
+            range("height", h, 200, 2400)?;
+            range("depth", d, 200, 700)?;
+        }
+    }
+    if c.drawers > 6 {
+        return Err("Up to six drawers can be shown.".into());
+    }
+    if c.doors > 2 {
+        return Err("Cabinets have up to two doors.".into());
+    }
+    if c.shelves > 8 {
+        return Err("Up to eight shelves can be shown.".into());
+    }
+    Ok(())
+}
+
+/// Sensible starting configurations for the library (sizes are common UK sizes).
+pub fn defaults() -> Vec<ProductConfig> {
+    let base = |kind: &str, w: i64, doors: u32, drawers: u32, shelves: u32| ProductConfig {
+        kind: kind.into(),
+        width_mm: w,
+        height_mm: (BASE_CARCASS_H + PLINTH) as i64,
+        depth_mm: BASE_DEPTH as i64,
+        door_style: shaker(),
+        front: String::new(),
+        carcass: carcass_white(),
+        doors,
+        drawers,
+        handle: bar(),
+        handle_finish: steel(),
+        shelves,
+        plinth: true,
+        worktop: true,
+        worktop_finish: "worktop.oak".into(),
+        elevation_mm: 0,
+        appliance_finish: String::new(),
+    };
+    let mut wall = base("wallCabinet", 600, 2, 0, 1);
+    wall.height_mm = WALL_H as i64;
+    wall.depth_mm = WALL_DEPTH as i64;
+    wall.plinth = false;
+    wall.worktop = false;
+    wall.elevation_mm = WALL_BOTTOM as i64;
+    let mut tall = base("tallCabinet", 600, 2, 0, 4);
+    tall.height_mm = (TALL_CARCASS_H + PLINTH) as i64;
+    tall.worktop = false;
+    let mut oven = base("ovenCabinet", 600, 0, 1, 0);
+    oven.appliance_finish = "appliance.black-glass".into();
+    let mut worktop = base("worktop", 1800, 0, 0, 0);
+    worktop.height_mm = WORKTOP_T as i64;
+    worktop.depth_mm = WORKTOP_D as i64;
+    worktop.plinth = false;
+    worktop.worktop = false;
+    worktop.elevation_mm = (BASE_CARCASS_H + PLINTH) as i64;
+    let mut hob = base("hob", 600, 0, 0, 0);
+    hob.height_mm = 50;
+    hob.depth_mm = 520;
+    hob.plinth = false;
+    hob.worktop = false;
+    hob.elevation_mm = (BASE_CARCASS_H + PLINTH + WORKTOP_T) as i64;
+    hob.appliance_finish = "appliance.black-glass".into();
+    let mut fridge = base("fridge", 600, 0, 0, 0);
+    fridge.height_mm = 1850;
+    fridge.depth_mm = 650;
+    fridge.plinth = false;
+    fridge.worktop = false;
+    fridge.handle = "bar".into();
+    fridge.appliance_finish = "appliance.steel".into();
+    vec![
+        base("baseCabinet", 600, 1, 0, 1),
+        wall,
+        tall,
+        base("drawerCabinet", 600, 0, 3, 0),
+        base("sinkCabinet", 1000, 2, 0, 0),
+        worktop,
+        hob,
+        oven,
+        fridge,
+    ]
+}
+
+/// A door or drawer front with its handle, filling `[x0, x1] × [y0, y1]` on the face at `z`.
+#[allow(clippy::too_many_arguments)]
+fn front(
+    out: &mut Vec<Part>,
+    c: &ProductConfig,
+    name: &str,
+    x0: f64,
+    x1: f64,
+    y0: f64,
+    y1: f64,
+    z: f64,
+    handle_at: HandleAt,
+) {
+    let mat = if c.front.is_empty() {
+        "front.white-matt"
+    } else {
+        c.front.as_str()
+    };
+    let (x0, x1, y0, y1) = (x0 + GAP / 2.0, x1 - GAP / 2.0, y0 + GAP / 2.0, y1 - GAP / 2.0);
+    if x1 - x0 < 20.0 || y1 - y0 < 20.0 {
+        return;
+    }
+    out.push(bx(name, mat, [x0, y0, z], [x1, y1, z + DOOR_T]));
+    // Shaker: a frame standing 4 mm proud round a flat centre panel.
+    let rail = 70.0_f64.min((x1 - x0) / 4.0).min((y1 - y0) / 4.0);
+    if c.door_style == "shaker" && rail > 25.0 {
+        let zf = z + DOOR_T;
+        let zb = zf + 4.0;
+        out.push(bx(&format!("{name}-stile-l"), mat, [x0, y0, zf], [x0 + rail, y1, zb]));
+        out.push(bx(&format!("{name}-stile-r"), mat, [x1 - rail, y0, zf], [x1, y1, zb]));
+        out.push(bx(
+            &format!("{name}-rail-b"),
+            mat,
+            [x0 + rail, y0, zf],
+            [x1 - rail, y0 + rail, zb],
+        ));
+        out.push(bx(
+            &format!("{name}-rail-t"),
+            mat,
+            [x0 + rail, y1 - rail, zf],
+            [x1 - rail, y1, zb],
+        ));
+    }
+    let face = z + DOOR_T + if c.door_style == "shaker" { 4.0 } else { 0.0 };
+    handle(out, c, name, x0, x1, y0, y1, face, handle_at);
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum HandleAt {
+    /// Upright, near the left edge (door hinged on the right).
+    Left,
+    /// Upright, near the right edge.
+    Right,
+    /// Across the top of a drawer front.
+    Top,
+    /// Upright near the right edge, low (wall units open from the bottom).
+    LowRight,
+    /// Upright near the left edge, low.
+    LowLeft,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn handle(
+    out: &mut Vec<Part>,
+    c: &ProductConfig,
+    name: &str,
+    x0: f64,
+    x1: f64,
+    y0: f64,
+    y1: f64,
+    face: f64,
+    at: HandleAt,
+) {
+    let mat = c.handle_finish.as_str();
+    let inset = 45.0;
+    let (cx, cy, upright) = match at {
+        HandleAt::Left => (x0 + inset, y1 - 140.0, true),
+        HandleAt::Right => (x1 - inset, y1 - 140.0, true),
+        HandleAt::LowRight => (x1 - inset, y0 + 140.0, true),
+        HandleAt::LowLeft => (x0 + inset, y0 + 140.0, true),
+        HandleAt::Top => ((x0 + x1) / 2.0, y1 - 45.0_f64.min((y1 - y0) / 2.0), false),
+    };
+    match c.handle.as_str() {
+        "none" => {}
+        "knob" => out.push(Part {
+            name: format!("{name}-knob"),
+            material: mat.into(),
+            shape: Shape::Box {
+                min: [cx - 13.0, cy - 13.0, face],
+                max: [cx + 13.0, cy + 13.0, face + 28.0],
+            },
+        }),
+        "cup" => {
+            let half = 48.0;
+            out.push(bx(
+                &format!("{name}-cup"),
+                mat,
+                [cx - if upright { 8.0 } else { half }, cy - if upright { half } else { 8.0 }, face],
+                [cx + if upright { 8.0 } else { half }, cy + if upright { half } else { 8.0 }, face + 14.0],
+            ));
+        }
+        _ => {
+            // A 160 mm bar on two posts.
+            let len = 160.0_f64.min(if upright { y1 - y0 - 40.0 } else { x1 - x0 - 40.0 });
+            if len < 40.0 {
+                return;
+            }
+            let (a, b) = if upright {
+                ([cx - 6.0, cy - len / 2.0, face + 22.0], [cx + 6.0, cy + len / 2.0, face + 34.0])
+            } else {
+                ([cx - len / 2.0, cy - 6.0, face + 22.0], [cx + len / 2.0, cy + 6.0, face + 34.0])
+            };
+            out.push(bx(&format!("{name}-bar"), mat, a, b));
+            let posts = if upright {
+                [[cx, cy - len / 2.0 + 14.0], [cx, cy + len / 2.0 - 14.0]]
+            } else {
+                [[cx - len / 2.0 + 14.0, cy], [cx + len / 2.0 - 14.0, cy]]
+            };
+            for (i, p) in posts.iter().enumerate() {
+                out.push(bx(
+                    &format!("{name}-post{i}"),
+                    mat,
+                    [p[0] - 5.0, p[1] - 5.0, face],
+                    [p[0] + 5.0, p[1] + 5.0, face + 22.0],
+                ));
+            }
+        }
+    }
+}
+
+/// Carcass: sides, base, top, back and shelves of a cabinet whose body spans `[y0, y1]`.
+fn carcass(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64, y1: f64, shelves: u32) {
+    let m = c.carcass.as_str();
+    out.push(bx("side-left", m, [0.0, y0, 0.0], [PANEL, y1, d]));
+    out.push(bx("side-right", m, [w - PANEL, y0, 0.0], [w, y1, d]));
+    out.push(bx("base", m, [PANEL, y0, BACK], [w - PANEL, y0 + PANEL, d]));
+    out.push(bx("top", m, [PANEL, y1 - PANEL, BACK], [w - PANEL, y1, d]));
+    out.push(bx("back", m, [PANEL, y0, 0.0], [w - PANEL, y1, BACK]));
+    let inner = y1 - y0 - 2.0 * PANEL;
+    for i in 0..shelves {
+        let y = y0 + PANEL + inner * (i + 1) as f64 / (shelves + 1) as f64;
+        out.push(bx(
+            &format!("shelf{i}"),
+            m,
+            [PANEL + 1.0, y - PANEL / 2.0, BACK + 2.0],
+            [w - PANEL - 1.0, y + PANEL / 2.0, d - 30.0],
+        ));
+    }
+}
+
+fn plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64) {
+    if !c.plinth {
+        return;
+    }
+    let m = if c.front.is_empty() {
+        "front.white-matt"
+    } else {
+        c.front.as_str()
+    };
+    // Kickboard set back 50 mm from the front; legs behind it.
+    out.push(bx("plinth", m, [0.0, 0.0, d - 66.0], [w, PLINTH - 2.0, d - 50.0]));
+    for (i, (x, z)) in [(60.0, 60.0), (w - 60.0, 60.0), (60.0, d - 110.0), (w - 60.0, d - 110.0)]
+        .iter()
+        .enumerate()
+    {
+        out.push(Part {
+            name: format!("leg{i}"),
+            material: "metal.black".into(),
+            shape: Shape::Cylinder {
+                base: [*x, 0.0, *z],
+                radius: 18.0,
+                height: PLINTH,
+            },
+        });
+    }
+}
+
+fn worktop(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64) {
+    if !c.worktop {
+        return;
+    }
+    let m = if c.worktop_finish.is_empty() {
+        "worktop.oak"
+    } else {
+        c.worktop_finish.as_str()
+    };
+    out.push(bx("worktop", m, [0.0, top, 0.0], [w, top + WORKTOP_T, WORKTOP_D]));
+}
+
+/// Builds the parts of a product.
+pub fn generate(c: &ProductConfig) -> Vec<Part> {
+    let w = c.width_mm as f64;
+    let h = c.height_mm as f64;
+    let d = c.depth_mm as f64;
+    let e = c.elevation_mm.max(0) as f64;
+    let mut out = Vec::new();
+    let fronts_z = d;
+    match c.kind.as_str() {
+        "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "tallCabinet" => {
+            let y0 = if c.plinth { PLINTH } else { 0.0 };
+            let y1 = h;
+            let shelves = if c.kind == "baseCabinet" || c.kind == "tallCabinet" {
+                c.shelves
+            } else {
+                0
+            };
+            carcass(&mut out, c, w, d - DOOR_T, y0, y1, shelves);
+            plinth(&mut out, c, w, d);
+            let fz = fronts_z - DOOR_T;
+            let mut y = y1;
+            // Drawers from the top down (an oven housing has one drawer under the oven).
+            let drawers = if c.kind == "drawerCabinet" {
+                c.drawers.max(1)
+            } else {
+                c.drawers
+            };
+            if c.kind == "ovenCabinet" {
+                // Built-in single oven: control strip, glass door with a bar handle, drawer below.
+                let a = if c.appliance_finish.is_empty() {
+                    "appliance.black-glass"
+                } else {
+                    c.appliance_finish.as_str()
+                };
+                let oven_top = y1 - 10.0;
+                let oven_bottom = oven_top - 596.0;
+                out.push(bx("oven-controls", a, [GAP, oven_top - 90.0, fz], [w - GAP, oven_top, fz + 22.0]));
+                out.push(bx("oven-door", a, [GAP, oven_bottom, fz], [w - GAP, oven_top - 92.0, fz + 24.0]));
+                out.push(bx(
+                    "oven-window",
+                    "appliance.oven-glass",
+                    [70.0, oven_bottom + 90.0, fz + 24.0],
+                    [w - 70.0, oven_top - 190.0, fz + 25.0],
+                ));
+                out.push(bx(
+                    "oven-handle",
+                    "metal.brushed-steel",
+                    [80.0, oven_top - 140.0, fz + 46.0],
+                    [w - 80.0, oven_top - 124.0, fz + 58.0],
+                ));
+                for (i, x) in [80.0, w - 80.0].iter().enumerate() {
+                    out.push(bx(
+                        &format!("oven-handle-post{i}"),
+                        "metal.brushed-steel",
+                        [x - 6.0, oven_top - 138.0, fz + 24.0],
+                        [x + 6.0, oven_top - 126.0, fz + 46.0],
+                    ));
+                }
+                for i in 0..4 {
+                    let x = w / 2.0 - 120.0 + i as f64 * 80.0;
+                    out.push(Part {
+                        name: format!("oven-knob{i}"),
+                        material: "metal.brushed-steel".into(),
+                        shape: Shape::Box {
+                            min: [x - 14.0, oven_top - 60.0, fz + 22.0],
+                            max: [x + 14.0, oven_top - 32.0, fz + 40.0],
+                        },
+                    });
+                }
+                if oven_bottom - y0 > 80.0 {
+                    front(&mut out, c, "drawer0", 0.0, w, y0, oven_bottom - 2.0, fz, HandleAt::Top);
+                }
+            } else {
+                let body = y1 - y0;
+                if drawers > 0 {
+                    // A drawer cabinet shares its height; a cabinet with doors has one shallow drawer on top.
+                    let total = if c.kind == "drawerCabinet" || c.doors == 0 {
+                        body
+                    } else {
+                        150.0 * drawers as f64
+                    };
+                    // The top drawer is shallower than the rest.
+                    let weights: Vec<f64> = (0..drawers)
+                        .map(|i| if i == 0 && drawers > 1 { 0.7 } else { 1.0 })
+                        .collect();
+                    let sum: f64 = weights.iter().sum();
+                    for (i, wt) in weights.iter().enumerate() {
+                        let dh = total * wt / sum;
+                        front(&mut out, c, &format!("drawer{i}"), 0.0, w, y - dh, y, fz, HandleAt::Top);
+                        y -= dh;
+                    }
+                }
+                let doors = if c.kind == "sinkCabinet" {
+                    c.doors.max(1)
+                } else {
+                    c.doors
+                };
+                if doors > 0 && y - y0 > 60.0 {
+                    let tall = c.kind == "tallCabinet" && y - y0 > 1400.0;
+                    // Tall cabinets get an upper and lower door on each side.
+                    let splits: Vec<(f64, f64)> = if tall {
+                        let mid = y0 + (y - y0) * 0.38;
+                        vec![(y0, mid), (mid, y)]
+                    } else {
+                        vec![(y0, y)]
+                    };
+                    for (k, (a, b)) in splits.iter().enumerate() {
+                        if doors == 1 {
+                            front(&mut out, c, &format!("door{k}"), 0.0, w, *a, *b, fz, HandleAt::Left);
+                        } else {
+                            front(&mut out, c, &format!("door{k}-l"), 0.0, w / 2.0, *a, *b, fz, HandleAt::Right);
+                            front(&mut out, c, &format!("door{k}-r"), w / 2.0, w, *a, *b, fz, HandleAt::Left);
+                        }
+                    }
+                }
+            }
+            if c.kind != "tallCabinet" {
+                worktop(&mut out, c, w, y1);
+            }
+            if c.kind == "sinkCabinet" && c.worktop {
+                // Inset stainless sink with a tap behind it.
+                let top = y1 + WORKTOP_T;
+                let bw = (w - 200.0).clamp(300.0, 800.0);
+                let x0 = (w - bw) / 2.0;
+                out.push(bx("sink-rim", "metal.brushed-steel", [x0, top, 90.0], [x0 + bw, top + 3.0, 520.0]));
+                out.push(bx("sink-bowl", "sink.bowl", [x0 + 30.0, top + 3.0, 120.0], [x0 + bw - 30.0, top + 3.5, 490.0]));
+                out.push(Part {
+                    name: "tap".into(),
+                    material: "metal.chrome".into(),
+                    shape: Shape::Cylinder {
+                        base: [w / 2.0, top, 55.0],
+                        radius: 16.0,
+                        height: 280.0,
+                    },
+                });
+                out.push(bx("tap-spout", "metal.chrome", [w / 2.0 - 10.0, top + 255.0, 55.0], [w / 2.0 + 10.0, top + 275.0, 230.0]));
+            }
+        }
+        "wallCabinet" => {
+            let (y0, y1) = (e, e + h);
+            carcass(&mut out, c, w, d - DOOR_T, y0, y1, c.shelves);
+            let fz = d - DOOR_T;
+            let doors = c.doors.max(1);
+            if doors == 1 {
+                front(&mut out, c, "door0", 0.0, w, y0, y1, fz, HandleAt::LowLeft);
+            } else {
+                front(&mut out, c, "door0-l", 0.0, w / 2.0, y0, y1, fz, HandleAt::LowRight);
+                front(&mut out, c, "door0-r", w / 2.0, w, y0, y1, fz, HandleAt::LowLeft);
+            }
+        }
+        "worktop" => {
+            let m = if c.worktop_finish.is_empty() {
+                "worktop.oak"
+            } else {
+                c.worktop_finish.as_str()
+            };
+            out.push(bx("worktop", m, [0.0, e, 0.0], [w, e + h, d]));
+        }
+        "hob" => {
+            let a = if c.appliance_finish.is_empty() {
+                "appliance.black-glass"
+            } else {
+                c.appliance_finish.as_str()
+            };
+            out.push(bx("hob-glass", a, [0.0, e, 0.0], [w, e + 6.0, d]));
+            // Four zones (or two on a narrow hob), drawn as slightly raised rings.
+            let zones: Vec<(f64, f64, f64)> = if w < 450.0 {
+                vec![(w / 2.0, d * 0.3, 85.0), (w / 2.0, d * 0.72, 100.0)]
+            } else {
+                vec![
+                    (w * 0.28, d * 0.3, 85.0),
+                    (w * 0.72, d * 0.3, 100.0),
+                    (w * 0.28, d * 0.72, 100.0),
+                    (w * 0.72, d * 0.72, 85.0),
+                ]
+            };
+            for (i, (x, z, r)) in zones.iter().enumerate() {
+                out.push(Part {
+                    name: format!("zone{i}"),
+                    material: "appliance.hob-ring".into(),
+                    shape: Shape::Cylinder {
+                        base: [*x, e + 6.0, *z],
+                        radius: *r,
+                        height: 0.8,
+                    },
+                });
+            }
+        }
+        "fridge" => {
+            let a = if c.appliance_finish.is_empty() {
+                "appliance.steel"
+            } else {
+                c.appliance_finish.as_str()
+            };
+            out.push(bx("body", a, [0.0, 0.0, 0.0], [w, h, d - 40.0]));
+            let split = h * 0.42;
+            out.push(bx("freezer-door", a, [2.0, 10.0, d - 40.0], [w - 2.0, split - 3.0, d]));
+            out.push(bx("fridge-door", a, [2.0, split + 3.0, d - 40.0], [w - 2.0, h - 2.0, d]));
+            let hx = w - 50.0;
+            out.push(bx("fridge-handle", "metal.brushed-steel", [hx - 8.0, split + 60.0, d + 22.0], [hx + 8.0, split + 460.0, d + 34.0]));
+            out.push(bx("freezer-handle", "metal.brushed-steel", [hx - 8.0, split - 360.0, d + 22.0], [hx + 8.0, split - 60.0, d + 34.0]));
+            for (i, (y0, y1)) in [(split + 80.0, split + 440.0), (split - 340.0, split - 80.0)]
+                .iter()
+                .enumerate()
+            {
+                for (j, y) in [y0 + 10.0, y1 - 10.0].iter().enumerate() {
+                    out.push(bx(
+                        &format!("handle-post{i}{j}"),
+                        "metal.brushed-steel",
+                        [hx - 6.0, y - 6.0, d],
+                        [hx + 6.0, y + 6.0, d + 22.0],
+                    ));
+                }
+            }
+        }
+        _ => {}
+    }
+    out
+}
+
+/// Named colours for product materials (sRGB hex, roughness, metalness). Finish keys from the
+/// room's finish library are used for textured fronts and worktops in 3D; these are the base values.
+pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
+    match key {
+        "front.white-matt" => ("White matt", [0xF1, 0xF0, 0xEC], 0.6, 0.0),
+        "front.white-gloss" => ("White gloss", [0xF6, 0xF6, 0xF4], 0.12, 0.0),
+        "front.cashmere" => ("Cashmere", [0xD8, 0xCD, 0xBC], 0.55, 0.0),
+        "front.sage" => ("Sage green", [0x8E, 0x9F, 0x87], 0.55, 0.0),
+        "front.navy" => ("Navy", [0x2B, 0x3A, 0x55], 0.5, 0.0),
+        "front.graphite" => ("Graphite", [0x4A, 0x4D, 0x52], 0.5, 0.0),
+        "front.oak" => ("Oak effect", [0xB8, 0x8F, 0x62], 0.55, 0.0),
+        "carcass.white" => ("White carcass", [0xF2, 0xF2, 0xEF], 0.6, 0.0),
+        "carcass.oak" => ("Oak carcass", [0xB8, 0x8F, 0x62], 0.6, 0.0),
+        "worktop.oak" => ("Solid oak", [0xB0, 0x83, 0x54], 0.5, 0.0),
+        "worktop.white-quartz" => ("White quartz", [0xEE, 0xEC, 0xE8], 0.2, 0.0),
+        "worktop.black-granite" => ("Black granite", [0x2A, 0x2A, 0x2C], 0.25, 0.0),
+        "worktop.grey-concrete" => ("Concrete effect", [0x9B, 0x99, 0x95], 0.7, 0.0),
+        "metal.brushed-steel" => ("Brushed steel", [0xB4, 0xB7, 0xBA], 0.35, 0.9),
+        "metal.chrome" => ("Chrome", [0xDA, 0xDD, 0xE0], 0.1, 1.0),
+        "metal.black" => ("Black metal", [0x1E, 0x1E, 0x1E], 0.4, 0.6),
+        "metal.brass" => ("Brushed brass", [0xB0, 0x8D, 0x57], 0.35, 0.9),
+        "appliance.black-glass" => ("Black glass", [0x16, 0x17, 0x19], 0.08, 0.0),
+        "appliance.oven-glass" => ("Oven glass", [0x08, 0x09, 0x0A], 0.05, 0.0),
+        "appliance.steel" => ("Stainless steel", [0xC6, 0xC8, 0xCA], 0.3, 0.8),
+        "appliance.white" => ("White", [0xF4, 0xF4, 0xF2], 0.3, 0.0),
+        "appliance.black" => ("Black", [0x22, 0x23, 0x25], 0.3, 0.1),
+        "appliance.hob-ring" => ("Hob zone", [0x3A, 0x3B, 0x3E], 0.3, 0.0),
+        "sink.bowl" => ("Sink bowl", [0x8E, 0x92, 0x96], 0.3, 0.8),
+        _ => ("Unknown finish", [0xC8, 0xC8, 0xC8], 0.6, 0.0),
+    }
+}
+
+/// Mesh of one part in the product frame (mm): positions, normals, UVs in metres, indices.
+pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<u32>) {
+    let mut pos = Vec::new();
+    let mut nor = Vec::new();
+    let mut uv = Vec::new();
+    let mut idx = Vec::new();
+    match &p.shape {
+        Shape::Box { min, max } => {
+            let (a, b) = (*min, *max);
+            // Six faces: normal, and the two in-face axes for UVs.
+            let faces: [([f64; 3], [[f64; 3]; 4]); 6] = [
+                ([1.0, 0.0, 0.0], [[b[0], a[1], b[2]], [b[0], a[1], a[2]], [b[0], b[1], a[2]], [b[0], b[1], b[2]]]),
+                ([-1.0, 0.0, 0.0], [[a[0], a[1], a[2]], [a[0], a[1], b[2]], [a[0], b[1], b[2]], [a[0], b[1], a[2]]]),
+                ([0.0, 1.0, 0.0], [[a[0], b[1], b[2]], [b[0], b[1], b[2]], [b[0], b[1], a[2]], [a[0], b[1], a[2]]]),
+                ([0.0, -1.0, 0.0], [[a[0], a[1], a[2]], [b[0], a[1], a[2]], [b[0], a[1], b[2]], [a[0], a[1], b[2]]]),
+                ([0.0, 0.0, 1.0], [[a[0], a[1], b[2]], [b[0], a[1], b[2]], [b[0], b[1], b[2]], [a[0], b[1], b[2]]]),
+                ([0.0, 0.0, -1.0], [[b[0], a[1], a[2]], [a[0], a[1], a[2]], [a[0], b[1], a[2]], [b[0], b[1], a[2]]]),
+            ];
+            for (n, q) in faces {
+                let base = pos.len() as u32;
+                for v in q {
+                    pos.push(v);
+                    nor.push(n);
+                    // Project onto the face's plane: metres of real surface.
+                    let (s, t) = if n[0] != 0.0 {
+                        (v[2], v[1])
+                    } else if n[1] != 0.0 {
+                        (v[0], v[2])
+                    } else {
+                        (v[0], v[1])
+                    };
+                    uv.push([s / 1000.0, t / 1000.0]);
+                }
+                idx.extend([base, base + 1, base + 2, base, base + 2, base + 3]);
+            }
+        }
+        Shape::Cylinder {
+            base,
+            radius,
+            height,
+        } => {
+            let n = 24;
+            let [cx, cy, cz] = *base;
+            // Side.
+            for i in 0..=n {
+                let a = i as f64 / n as f64 * std::f64::consts::TAU;
+                let (s, c) = a.sin_cos();
+                for y in [cy, cy + height] {
+                    pos.push([cx + c * radius, y, cz + s * radius]);
+                    nor.push([c, 0.0, s]);
+                    uv.push([a * radius / 1000.0, (y - cy) / 1000.0]);
+                }
+            }
+            for i in 0..n as u32 {
+                let k = i * 2;
+                idx.extend([k, k + 1, k + 3, k, k + 3, k + 2]);
+            }
+            // Top cap.
+            let centre = pos.len() as u32;
+            pos.push([cx, cy + height, cz]);
+            nor.push([0.0, 1.0, 0.0]);
+            uv.push([0.0, 0.0]);
+            for i in 0..=n {
+                let a = i as f64 / n as f64 * std::f64::consts::TAU;
+                let (s, c) = a.sin_cos();
+                pos.push([cx + c * radius, cy + height, cz + s * radius]);
+                nor.push([0.0, 1.0, 0.0]);
+                uv.push([c * radius / 1000.0, s * radius / 1000.0]);
+            }
+            for i in 0..n as u32 {
+                idx.extend([centre, centre + 2 + i, centre + 1 + i]);
+            }
+        }
+    }
+    (pos, nor, uv, idx)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn names(c: &ProductConfig) -> Vec<String> {
+        generate(c).into_iter().map(|p| p.name).collect()
+    }
+
+    #[test]
+    fn every_default_product_is_valid_and_built_from_parts() {
+        for c in defaults() {
+            validate(&c).unwrap_or_else(|e| panic!("{}: {e}", c.kind));
+            let parts = generate(&c);
+            assert!(parts.len() >= 3, "{} has only {} parts", c.kind, parts.len());
+            for p in &parts {
+                if let Shape::Box { min, max } = p.shape {
+                    for k in 0..3 {
+                        assert!(max[k] > min[k], "{} {} is inside out", c.kind, p.name);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_base_cabinet_has_a_carcass_door_handle_plinth_and_worktop() {
+        let c = defaults().into_iter().find(|c| c.kind == "baseCabinet").expect("base");
+        let n = names(&c);
+        for want in ["side-left", "side-right", "base", "back", "shelf0", "door0", "door0-bar", "plinth", "worktop"] {
+            assert!(n.iter().any(|x| x == want), "missing {want}: {n:?}");
+        }
+        // Shaker doors have a frame; slab doors don't.
+        assert!(n.iter().any(|x| x == "door0-stile-l"));
+        let mut slab = c.clone();
+        slab.door_style = "slab".into();
+        slab.handle = "knob".into();
+        let n = names(&slab);
+        assert!(!n.iter().any(|x| x.contains("stile")));
+        assert!(n.iter().any(|x| x == "door0-knob"));
+    }
+
+    #[test]
+    fn drawers_doors_and_shelves_follow_the_settings() {
+        let mut c = defaults().into_iter().find(|c| c.kind == "drawerCabinet").expect("drawers");
+        c.drawers = 4;
+        assert_eq!(names(&c).iter().filter(|x| x.starts_with("drawer") && !x.contains('-')).count(), 4);
+        let mut b = defaults().into_iter().find(|c| c.kind == "baseCabinet").expect("base");
+        b.doors = 2;
+        b.shelves = 2;
+        b.drawers = 1;
+        let n = names(&b);
+        assert!(n.contains(&"door0-l".to_string()) && n.contains(&"door0-r".to_string()));
+        assert!(n.contains(&"shelf1".to_string()));
+        assert!(n.contains(&"drawer0".to_string()));
+    }
+
+    #[test]
+    fn heights_and_bands_match_uk_kitchens() {
+        let base = defaults().into_iter().find(|c| c.kind == "baseCabinet").expect("base");
+        assert_eq!(band(&base), (0.0, PLINTH + BASE_CARCASS_H + WORKTOP_T));
+        assert_eq!(footprint_depth(&base), WORKTOP_D);
+        let wall = defaults().into_iter().find(|c| c.kind == "wallCabinet").expect("wall");
+        assert_eq!(band(&wall), (WALL_BOTTOM, WALL_BOTTOM + WALL_H));
+    }
+
+    #[test]
+    fn silly_sizes_are_refused_in_plain_english() {
+        let mut c = defaults().remove(0);
+        c.width_mm = 5000;
+        let e = validate(&c).expect_err("too wide");
+        assert!(e.contains("width of a base cabinet"), "{e}");
+    }
+
+    #[test]
+    fn meshes_have_matching_attributes() {
+        for c in defaults() {
+            for p in generate(&c) {
+                let (pos, nor, uv, idx) = part_mesh(&p);
+                assert_eq!(pos.len(), nor.len());
+                assert_eq!(pos.len(), uv.len());
+                assert!(idx.iter().all(|&i| (i as usize) < pos.len()));
+            }
+        }
+    }
+}

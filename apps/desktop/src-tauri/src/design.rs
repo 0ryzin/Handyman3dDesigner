@@ -126,6 +126,21 @@ fn inward() -> String {
     "in".into()
 }
 
+/// A product placed in the room. Position is the centre of its footprint in plan (mm, y up);
+/// `rotation_deg` turns its width direction anticlockwise from +x. Its front faces the direction
+/// 90° clockwise from its width direction (so at 0° it stands against the back wall, facing wall A).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PlacedItem {
+    /// "P1", "P2"… Empty when adding.
+    #[serde(default)]
+    pub id: String,
+    pub config: crate::products::ProductConfig,
+    pub x_mm: f64,
+    pub y_mm: f64,
+    pub rotation_deg: f64,
+}
+
 /// One change to the design.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(tag = "edit", rename_all = "camelCase", rename_all_fields = "camelCase")]
@@ -140,6 +155,11 @@ pub enum Edit {
     RemoveOpening { label: String },
     /// target: "walls", "floor" or "wall:<index>".
     SetFinish { target: String, key: String },
+    /// Places a product (empty id: the next free one is given).
+    AddItem { item: PlacedItem },
+    /// Moves, turns or reconfigures a placed product (matched by id).
+    UpdateItem { item: PlacedItem },
+    RemoveItem { id: String },
 }
 
 impl Edit {
@@ -153,6 +173,15 @@ impl Edit {
             Edit::RemoveOpening { label } => format!("removing {label}"),
             Edit::SetFinish { target, .. } if target == "floor" => "changing the floor".into(),
             Edit::SetFinish { .. } => "changing the wall colour".into(),
+            Edit::AddItem { item } => format!(
+                "adding the {}",
+                crate::products::kind_name(&item.config.kind).to_lowercase()
+            ),
+            Edit::UpdateItem { item } => format!(
+                "changes to the {}",
+                crate::products::kind_name(&item.config.kind).to_lowercase()
+            ),
+            Edit::RemoveItem { .. } => "removing a product".into(),
         }
     }
 }
@@ -180,6 +209,7 @@ struct State {
     wall_finish: Option<String>,
     wall_overrides: BTreeMap<usize, String>,
     floor_finish: Option<String>,
+    items: Vec<PlacedItem>,
 }
 
 fn next_label(openings: &[OpeningSpec], kind: &str) -> String {
@@ -228,6 +258,14 @@ fn apply_edit(s: &mut State, e: &Edit) {
             }
         }
         Edit::RemoveOpening { label } => s.openings.retain(|o| &o.label != label),
+        Edit::AddItem { item } | Edit::UpdateItem { item } => {
+            if let Some(x) = s.items.iter_mut().find(|x| x.id == item.id) {
+                *x = item.clone();
+            } else {
+                s.items.push(item.clone());
+            }
+        }
+        Edit::RemoveItem { id } => s.items.retain(|x| &x.id != id),
         Edit::SetFinish { target, key } => match target.as_str() {
             "walls" => {
                 s.wall_finish = Some(key.clone());
@@ -620,6 +658,246 @@ fn room_problem(b: &Built) -> Option<String> {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Placed products: where they stand and whether they fit
+
+struct ItemFrame {
+    c: [f64; 2],
+    a: [f64; 2],
+    f: [f64; 2],
+    w: f64,
+    d: f64,
+}
+
+fn item_frame(it: &PlacedItem) -> ItemFrame {
+    let r = it.rotation_deg.to_radians();
+    ItemFrame {
+        c: [it.x_mm, it.y_mm],
+        a: [r.cos(), r.sin()],
+        f: [r.sin(), -r.cos()],
+        w: it.config.width_mm as f64,
+        d: crate::products::footprint_depth(&it.config),
+    }
+}
+
+impl ItemFrame {
+    /// Product frame (x along the width, z from back to front) → plan millimetres.
+    fn plan(&self, lx: f64, lz: f64) -> [f64; 2] {
+        let (u, v) = (lx - self.w / 2.0, lz - self.d / 2.0);
+        [
+            self.c[0] + self.a[0] * u + self.f[0] * v,
+            self.c[1] + self.a[1] * u + self.f[1] * v,
+        ]
+    }
+    /// Footprint corners, shrunk by `inset` mm so touching neighbours don't count as overlapping.
+    fn corners(&self, inset: f64) -> [[f64; 2]; 4] {
+        let (x0, x1, z0, z1) = (inset, self.w - inset, inset, self.d - inset);
+        [
+            self.plan(x0, z0),
+            self.plan(x1, z0),
+            self.plan(x1, z1),
+            self.plan(x0, z1),
+        ]
+    }
+}
+
+fn point_in_polygon(p: [f64; 2], poly: &[[f64; 2]]) -> bool {
+    let mut inside = false;
+    let n = poly.len();
+    for i in 0..n {
+        let (a, b) = (poly[i], poly[(i + 1) % n]);
+        if (a[1] > p[1]) != (b[1] > p[1]) {
+            let x = a[0] + (p[1] - a[1]) / (b[1] - a[1]) * (b[0] - a[0]);
+            if p[0] < x {
+                inside = !inside;
+            }
+        }
+    }
+    inside
+}
+
+/// Separating-axis test for two convex quadrilaterals.
+fn quads_overlap(p: &[[f64; 2]; 4], q: &[[f64; 2]; 4]) -> bool {
+    for poly in [p, q] {
+        for i in 0..4 {
+            let (a, b) = (poly[i], poly[(i + 1) % 4]);
+            let axis = [b[1] - a[1], a[0] - b[0]];
+            let proj = |pts: &[[f64; 2]; 4]| {
+                let v: Vec<f64> = pts.iter().map(|c| c[0] * axis[0] + c[1] * axis[1]).collect();
+                (
+                    v.iter().cloned().fold(f64::MAX, f64::min),
+                    v.iter().cloned().fold(f64::MIN, f64::max),
+                )
+            };
+            let (a0, a1) = proj(p);
+            let (b0, b1) = proj(q);
+            if a1 <= b0 || b1 <= a0 {
+                return false;
+            }
+        }
+    }
+    true
+}
+
+/// Why a placed product can't stand where it is, in plain English, or None if it fits.
+fn item_problem(state: &State, b: &Built, item: &PlacedItem) -> Option<String> {
+    let name = crate::products::kind_name(&item.config.kind).to_lowercase();
+    let room_poly = b.solution.points();
+    let fr = item_frame(item);
+    let quad = fr.corners(1.0);
+    let outside = quad.iter().any(|c| !point_in_polygon(*c, &room_poly))
+        || room_poly.iter().any(|c| point_in_polygon(*c, &quad));
+    if outside {
+        return Some(format!(
+            "The {name} doesn't fit there: it would go through a wall. Move it into the room."
+        ));
+    }
+    let (lo, hi) = crate::products::band(&item.config);
+    for other in state.items.iter().filter(|o| o.id != item.id) {
+        let (olo, ohi) = crate::products::band(&other.config);
+        if hi - olo <= 1.0 || ohi - lo <= 1.0 {
+            continue;
+        }
+        if quads_overlap(&quad, &item_frame(other).corners(1.0)) {
+            return Some(format!(
+                "The {name} would overlap the {} ({}). Move it to a free space.",
+                crate::products::kind_name(&other.config.kind).to_lowercase(),
+                other.id
+            ));
+        }
+    }
+    // Doors that open into the room need their swing clear; windows shouldn't be covered by tall
+    // or wall-mounted units.
+    let Some(g) = &b.geometry else {
+        return None;
+    };
+    for o in &state.openings {
+        let Some(wf) = g.walls.get(o.wall) else {
+            continue;
+        };
+        let room = b.project.room(b.room)?;
+        let Some(eo) = b
+            .opening_ids
+            .iter()
+            .find(|(l, _)| *l == o.label)
+            .and_then(|(_, id)| room.openings.iter().find(|x| x.id.0 == *id))
+        else {
+            continue;
+        };
+        let (s0, s1) = h3d_openings::span(eo, wf.length);
+        let inward = [-wf.w[0], -wf.w[1]];
+        let at = |u: f64, depth: f64| {
+            [
+                wf.origin[0] + wf.u[0] * u + inward[0] * depth,
+                wf.origin[1] + wf.u[1] * u + inward[1] * depth,
+            ]
+        };
+        let is_door = matches!(o.kind.as_str(), "door" | "doubleDoor");
+        let is_window = matches!(o.kind.as_str(), "window" | "fixedWindow");
+        if is_door && o.swing != "out" && lo < o.height_mm as f64 {
+            let reach = if o.kind == "doubleDoor" {
+                (s1 - s0) / 2.0
+            } else {
+                s1 - s0
+            };
+            let zone = [at(s0, 0.0), at(s1, 0.0), at(s1, reach), at(s0, reach)];
+            if quads_overlap(&quad, &zone) {
+                return Some(format!(
+                    "The {name} would stop door {} from opening. Move it out of the door's way.",
+                    o.label
+                ));
+            }
+        }
+        if is_window {
+            let (wlo, whi) = (o.sill_mm as f64, (o.sill_mm + o.height_mm) as f64);
+            let covered = hi.min(whi) - lo.max(wlo);
+            let zone = [at(s0, 0.0), at(s1, 0.0), at(s1, 60.0), at(s0, 60.0)];
+            if covered > 150.0 && quads_overlap(&quad, &zone) {
+                return Some(format!(
+                    "The {name} would cover window {}. Move it along the wall.",
+                    o.label
+                ));
+            }
+        }
+    }
+    None
+}
+
+fn next_item_id(items: &[PlacedItem]) -> String {
+    (1..)
+        .map(|n| format!("P{n}"))
+        .find(|l| !items.iter().any(|o| &o.id == l))
+        .unwrap_or_default()
+}
+
+/// The meshes of one placed product, in scene metres, added to a scene being built.
+fn add_item_meshes(
+    materials: &mut Vec<MaterialView>,
+    meshes: &mut Vec<MeshView>,
+    item: &PlacedItem,
+) {
+    let fr = item_frame(item);
+    for part in crate::products::generate(&item.config) {
+        let mat = match materials.iter().position(|m| m.key == part.material) {
+            Some(i) => i as u32,
+            None => {
+                let (name, rgb, roughness, metalness) = crate::products::material(&part.material);
+                materials.push(MaterialView {
+                    key: part.material.clone(),
+                    name: name.into(),
+                    color: h3d_scene::srgb_to_linear(rgb),
+                    roughness,
+                    metalness,
+                    transmission: 0.0,
+                });
+                (materials.len() - 1) as u32
+            }
+        };
+        let (pos, nor, uv, idx) = crate::products::part_mesh(&part);
+        let mut positions = Vec::with_capacity(pos.len() * 3);
+        let mut normals = Vec::with_capacity(nor.len() * 3);
+        for (p, n) in pos.iter().zip(&nor) {
+            let q = fr.plan(p[0], p[2]);
+            positions.extend([
+                (q[0] / 1000.0) as f32,
+                (p[1] / 1000.0) as f32,
+                (-q[1] / 1000.0) as f32,
+            ]);
+            let dx = fr.a[0] * n[0] + fr.f[0] * n[2];
+            let dy = fr.a[1] * n[0] + fr.f[1] * n[2];
+            normals.extend([dx as f32, n[1] as f32, -dy as f32]);
+        }
+        meshes.push(MeshView {
+            id: format!("item:{}:{}", item.id, part.name),
+            material: mat,
+            positions,
+            normals,
+            uvs: uv.iter().flatten().map(|v| *v as f32).collect(),
+            indices: idx,
+        });
+    }
+}
+
+/// A product on its own (centred on the origin, unturned) for previews and for dragging.
+pub fn product_preview(config: &crate::products::ProductConfig) -> Result<SceneView, String> {
+    crate::products::validate(config)?;
+    let mut materials = Vec::new();
+    let mut meshes = Vec::new();
+    let item = PlacedItem {
+        id: "preview".into(),
+        config: config.clone(),
+        x_mm: 0.0,
+        y_mm: 0.0,
+        rotation_deg: 0.0,
+    };
+    add_item_meshes(&mut materials, &mut meshes, &item);
+    Ok(SceneView {
+        materials,
+        meshes,
+        camera: None,
+    })
+}
+
+// ---------------------------------------------------------------------------------------------
 // What the interface receives
 
 #[derive(Serialize, Debug, Clone)]
@@ -712,10 +990,24 @@ pub struct SceneView {
     pub camera: Option<[[f32; 3]; 2]>,
 }
 
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ItemView {
+    #[serde(flatten)]
+    pub item: PlacedItem,
+    pub name: String,
+    /// Footprint depth including any worktop overhang (mm).
+    pub depth_mm: f64,
+    /// Footprint corners in plan (mm): back-left, back-right, front-right, front-left.
+    pub corners: [[f64; 2]; 4],
+    pub problem: Option<String>,
+}
+
 #[derive(Serialize, Debug, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct DesignView {
     pub room: Option<RoomView>,
+    pub items: Vec<ItemView>,
     pub scene: Option<SceneView>,
     /// "Undo creating the room" etc.; None when there is nothing to undo.
     pub undo: Option<String>,
@@ -862,7 +1154,7 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
     })
 }
 
-fn scene_view(b: &Built) -> Option<SceneView> {
+fn scene_view(state: &State, b: &Built) -> Option<SceneView> {
     let g = b.geometry.as_ref()?;
     let room = b.project.room(b.room)?;
     let s = h3d_scene::build_scene(room, g);
@@ -872,7 +1164,7 @@ fn scene_view(b: &Built) -> Option<SceneView> {
         .find(|c| c.name == "perspective")
         .or_else(|| s.cameras.first())
         .map(|c| [c.position, c.target]);
-    Some(SceneView {
+    let mut view = SceneView {
         materials: s
             .materials
             .iter()
@@ -898,7 +1190,11 @@ fn scene_view(b: &Built) -> Option<SceneView> {
             })
             .collect(),
         camera,
-    })
+    };
+    for item in &state.items {
+        add_item_meshes(&mut view.materials, &mut view.meshes, item);
+    }
+    Some(view)
 }
 
 fn state_of(doc: &DesignDoc) -> State {
@@ -911,11 +1207,26 @@ fn view_of(doc: &DesignDoc, saved_at: i64) -> Result<DesignView, String> {
     let state = state_of(doc);
     let built = build(&state)?;
     let (room, scene) = match &built {
-        Some(b) => (room_view(&state, b), scene_view(b)),
+        Some(b) => (room_view(&state, b), scene_view(&state, b)),
         None => (None, None),
     };
+    let items = state
+        .items
+        .iter()
+        .map(|it| {
+            let fr = item_frame(it);
+            ItemView {
+                item: it.clone(),
+                name: crate::products::kind_name(&it.config.kind).into(),
+                depth_mm: fr.d,
+                corners: fr.corners(0.0),
+                problem: built.as_ref().and_then(|b| item_problem(&state, b, it)),
+            }
+        })
+        .collect();
     Ok(DesignView {
         room,
+        items,
         scene,
         // The room's creation can't be undone from inside the designer ("Start again" replaces it).
         undo: if doc.edits.len() > 1 {
@@ -1085,6 +1396,24 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
         }
         _ => {}
     }
+    match &mut edit {
+        Edit::AddItem { item } => {
+            crate::products::validate(&item.config)?;
+            item.id = next_item_id(&before.items);
+        }
+        Edit::UpdateItem { item } => {
+            crate::products::validate(&item.config)?;
+            if !before.items.iter().any(|x| x.id == item.id) {
+                return Err("That product could not be found.".into());
+            }
+        }
+        Edit::RemoveItem { id } => {
+            if !before.items.iter().any(|x| &x.id == id) {
+                return Err("That product could not be found.".into());
+            }
+        }
+        _ => {}
+    }
     if before.recipe.is_none() && !matches!(edit, Edit::CreateRoom { .. }) {
         return Err("Create the room first.".into());
     }
@@ -1093,6 +1422,12 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
     let b = build(&after)?.ok_or("No room.")?;
     if let Some(p) = room_problem(&b) {
         return Err(p);
+    }
+    // A product being placed or moved must fit where it is put.
+    if let Edit::AddItem { item } | Edit::UpdateItem { item } = &edit {
+        if let Some(p) = item_problem(&after, &b, item) {
+            return Err(p);
+        }
     }
     // A door or window being added or changed must fit where it is put.
     if let Edit::SetOpening { opening } = &edit {
@@ -1395,6 +1730,113 @@ mod tests {
         assert!((t.room.expect("room").openings[0].from_right_mm.expect("r") - 200.0).abs() < 0.5);
         let saved = get(&c, p).expect("get").room.expect("room");
         assert!((saved.openings[0].from_right_mm.expect("r") - right).abs() < 0.5, "unchanged");
+    }
+
+    fn product(kind: &str) -> crate::products::ProductConfig {
+        crate::products::defaults()
+            .into_iter()
+            .find(|c| c.kind == kind)
+            .expect("default")
+    }
+
+    /// A product standing against the back wall (wall C) of a 4000 x 3000 room, `x` from the left.
+    fn against_back(kind: &str, x: f64) -> PlacedItem {
+        let config = product(kind);
+        let d = crate::products::footprint_depth(&config);
+        PlacedItem {
+            id: String::new(),
+            x_mm: x + config.width_mm as f64 / 2.0,
+            y_mm: 3000.0 - d / 2.0,
+            rotation_deg: 0.0,
+            config,
+        }
+    }
+
+    #[test]
+    fn products_are_placed_checked_and_undone_like_any_other_edit() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        let v = apply(
+            &c,
+            p,
+            Edit::AddItem {
+                item: against_back("baseCabinet", 0.0),
+            },
+        )
+        .expect("base cabinet in the corner");
+        assert_eq!(v.items.len(), 1);
+        assert_eq!(v.items[0].item.id, "P1");
+        assert!(v.items[0].problem.is_none());
+        let scene = v.scene.expect("scene");
+        assert!(scene.meshes.iter().any(|m| m.id == "item:P1:door0"));
+        assert!(scene.materials.iter().any(|m| m.key == "worktop.oak"));
+        // Next to it is fine; on top of it is not.
+        apply(&c, p, Edit::AddItem { item: against_back("baseCabinet", 600.0) }).expect("next to it");
+        let e = apply(&c, p, Edit::AddItem { item: against_back("drawerCabinet", 300.0) })
+            .expect_err("overlap");
+        assert!(e.contains("overlap"), "{e}");
+        // A wall cabinet above the base units is fine (different height).
+        apply(&c, p, Edit::AddItem { item: against_back("wallCabinet", 0.0) }).expect("wall unit");
+        // Through the wall is refused.
+        let mut out = against_back("baseCabinet", 2000.0);
+        out.y_mm += 200.0;
+        let e = apply(&c, p, Edit::AddItem { item: out }).expect_err("through wall");
+        assert!(e.contains("wall"), "{e}");
+        // Moving one is a single undo step.
+        let mut moved = get(&c, p).expect("get").items[0].item.clone();
+        moved.x_mm += 1500.0;
+        let v = apply(&c, p, Edit::UpdateItem { item: moved }).expect("move");
+        assert_eq!(v.undo.as_deref(), Some("changes to the base cabinet"));
+        let v = undo(&c, p).expect("undo");
+        assert!((v.items[0].item.x_mm - 300.0).abs() < 0.5);
+        let v = apply(&c, p, Edit::RemoveItem { id: "P2".into() }).expect("remove");
+        assert_eq!(v.items.len(), 2);
+    }
+
+    #[test]
+    fn products_may_not_block_a_door_or_cover_a_window() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        // A door on the back wall, 300 mm from the right-hand corner as seen from inside.
+        let mut d = door(2);
+        d.from = "right".into();
+        d.distance_mm = 300;
+        apply(&c, p, Edit::SetOpening { opening: d }).expect("door");
+        // Wall C runs right to left; its right-hand corner (seen from inside) is at x = 4000.
+        let e = apply(&c, p, Edit::AddItem { item: against_back("baseCabinet", 3000.0) })
+            .expect_err("blocks the door");
+        assert!(e.contains("door D1"), "{e}");
+        apply(&c, p, Edit::AddItem { item: against_back("baseCabinet", 0.0) }).expect("clear of it");
+        let mut w = door(0);
+        w.kind = "window".into();
+        w.width_mm = 1200;
+        w.height_mm = 1050;
+        w.sill_mm = 900;
+        apply(&c, p, Edit::SetOpening { opening: w }).expect("window on wall A");
+        // A tall cabinet against wall A in front of the window.
+        let config = product("tallCabinet");
+        let d = crate::products::footprint_depth(&config);
+        let tall = PlacedItem {
+            id: String::new(),
+            x_mm: 2000.0,
+            y_mm: d / 2.0,
+            rotation_deg: 180.0,
+            config,
+        };
+        let e = apply(&c, p, Edit::AddItem { item: tall }).expect_err("covers window");
+        assert!(e.contains("window W1"), "{e}");
+    }
+
+    #[test]
+    fn a_product_preview_is_built_round_the_origin() {
+        let v = product_preview(&product("fridge")).expect("preview");
+        assert!(!v.meshes.is_empty());
+        let xs: Vec<f32> = v.meshes.iter().flat_map(|m| m.positions.chunks(3).map(|p| p[0])).collect();
+        let (lo, hi) = xs.iter().fold((f32::MAX, f32::MIN), |(a, b), x| (a.min(*x), b.max(*x)));
+        assert!((lo + hi).abs() < 0.01, "centred: {lo} {hi}");
+        let mut bad = product("fridge");
+        bad.width_mm = 10;
+        assert!(product_preview(&bad).is_err());
     }
 
     /// Prints real engine output for sample rooms so the interface can be checked in a browser
