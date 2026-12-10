@@ -1,11 +1,15 @@
 //! Handyman 3D Designer desktop host (Tauri 2).
 
 mod basket;
+mod candidates;
 mod catalogue;
 mod db;
 mod engine;
+mod extract;
 mod images;
 mod import;
+mod retailers;
+mod taxonomy;
 mod util;
 
 use rusqlite::Connection;
@@ -14,7 +18,7 @@ use std::sync::Mutex;
 use tauri::{Manager, State};
 
 /// Label shown in the app and used for release naming.
-const BUILD_LABEL: &str = "Development build 3";
+const BUILD_LABEL: &str = "Development build 4";
 
 /// Database file name inside the data folder.
 const DB_FILE: &str = "handyman3d.sqlite";
@@ -226,46 +230,82 @@ fn import_preview(path: String) -> Result<import::Preview, String> {
     import::preview(std::path::Path::new(&path))
 }
 
+/// Reads a spreadsheet into review rows. Nothing is saved.
 #[tauri::command]
-fn import_run(
+fn import_candidates(
     app: tauri::AppHandle,
     db: State<'_, Db>,
     path: String,
     options: import::ImportOptions,
-    dry_run: bool,
-) -> Result<import::Report, String> {
+) -> Result<extract::Extracted, String> {
     with_db(&db, |c| {
-        import::run_import(
-            c,
+        let list = retailers::list(c)?;
+        import::file_candidates(
+            &list,
             std::path::Path::new(&path),
             &options,
             &images::images_dir(&data_dir(&app)),
-            dry_run,
         )
     })
 }
 
-/// Saves an empty spreadsheet template where the owner chooses. Returns the saved path.
+/// Rows from pasted web addresses (one per line).
 #[tauri::command]
-async fn save_import_template(app: tauri::AppHandle) -> Result<Option<String>, String> {
+fn extract_urls(db: State<'_, Db>, text: String, hint: String) -> Result<extract::Extracted, String> {
+    with_db(&db, |c| Ok(extract::from_urls(&retailers::list(c)?, &text, &hint)))
+}
+
+/// Rows from pasted page text (pages separated by a line of dashes).
+#[tauri::command]
+fn extract_pages(db: State<'_, Db>, text: String, hint: String) -> Result<extract::Extracted, String> {
+    with_db(&db, |c| Ok(extract::from_pages(&retailers::list(c)?, &text, &hint)))
+}
+
+/// Re-checks every review row (problems, duplicates, variants) after edits.
+#[tauri::command]
+fn check_candidates(
+    db: State<'_, Db>,
+    candidates: Vec<candidates::Candidate>,
+) -> Result<Vec<candidates::Candidate>, String> {
+    with_db(&db, |c| candidates::check(c, candidates))
+}
+
+/// Saves the chosen review rows together.
+#[tauri::command]
+fn commit_candidates(
+    db: State<'_, Db>,
+    candidates: Vec<candidates::Candidate>,
+    mode: candidates::DupMode,
+) -> Result<candidates::CommitReport, String> {
+    with_db(&db, |c| candidates::commit(c, candidates, mode))
+}
+
+/// Saves the master spreadsheet template (`csv` or `xlsx`) where the owner chooses.
+#[tauri::command]
+async fn save_master_template(app: tauri::AppHandle, format: String) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
+    let xlsx = format == "xlsx";
     let picked = app
         .dialog()
         .file()
-        .set_title("Save the product spreadsheet template")
-        .set_file_name("Handyman3D product template.csv")
-        .add_filter("CSV spreadsheet", &["csv"])
+        .set_title("Save the master product spreadsheet")
+        .set_file_name(if xlsx { "Handyman3D master product spreadsheet.xlsx" } else { "Handyman3D master product spreadsheet.csv" })
+        .add_filter(if xlsx { "Excel workbook" } else { "CSV spreadsheet" }, if xlsx { &["xlsx"] } else { &["csv"] })
         .blocking_save_file();
     let Some(file) = picked else { return Ok(None) };
     let path = file.into_path().map_err(|e| e.to_string())?;
-    import::write_template(&path)?;
+    if xlsx {
+        import::write_template_xlsx(&path)?;
+    } else {
+        import::write_template_csv(&path)?;
+    }
     Ok(Some(path.display().to_string()))
 }
 
 #[tauri::command]
 async fn save_import_report(
     app: tauri::AppHandle,
-    report: import::Report,
+    issues: Vec<candidates::RowIssue>,
 ) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
     let picked = app
@@ -277,8 +317,79 @@ async fn save_import_report(
         .blocking_save_file();
     let Some(file) = picked else { return Ok(None) };
     let path = file.into_path().map_err(|e| e.to_string())?;
-    import::write_error_report(&path, &report)?;
+    import::write_error_report(&path, &issues)?;
     Ok(Some(path.display().to_string()))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct RoomInfo {
+    id: &'static str,
+    label: &'static str,
+    categories: Vec<&'static str>,
+}
+
+/// The rooms and the categories suggested under each.
+#[tauri::command]
+fn taxonomy() -> Vec<RoomInfo> {
+    taxonomy::ROOMS
+        .iter()
+        .map(|(id, label)| RoomInfo {
+            id,
+            label,
+            categories: taxonomy::CATEGORIES
+                .iter()
+                .find(|(r, _)| r == id)
+                .map(|(_, c)| c.to_vec())
+                .unwrap_or_default(),
+        })
+        .collect()
+}
+
+#[tauri::command]
+fn list_retailers(db: State<'_, Db>) -> Result<Vec<retailers::Retailer>, String> {
+    with_db(&db, retailers::list)
+}
+
+#[tauri::command]
+fn save_retailer(
+    db: State<'_, Db>,
+    name: String,
+    hosts: String,
+    aliases: String,
+    kind: String,
+) -> Result<retailers::Retailer, String> {
+    with_db(&db, |c| retailers::save(c, &name, &hosts, &aliases, &kind))
+}
+
+#[tauri::command]
+fn delete_retailer(db: State<'_, Db>, name: String) -> Result<(), String> {
+    with_db(&db, |c| retailers::delete(c, &name))
+}
+
+/// Marks products as checked today, optionally with a corrected price (one product only).
+#[tauri::command]
+fn confirm_products(
+    db: State<'_, Db>,
+    ids: Vec<i64>,
+    new_price: Option<String>,
+) -> Result<Vec<catalogue::Product>, String> {
+    with_db(&db, |c| catalogue::confirm_products(c, &ids, new_price.as_deref()))
+}
+
+#[tauri::command]
+fn price_history(db: State<'_, Db>, product_id: i64) -> Result<Vec<catalogue::PricePoint>, String> {
+    with_db(&db, |c| catalogue::price_history(c, product_id))
+}
+
+#[tauri::command]
+fn recheck_list(db: State<'_, Db>) -> Result<Vec<catalogue::Product>, String> {
+    with_db(&db, |c| catalogue::recheck_list(c, catalogue::RECHECK_DAYS))
+}
+
+#[tauri::command]
+fn catalogue_duplicates(db: State<'_, Db>) -> Result<Vec<catalogue::DupGroup>, String> {
+    with_db(&db, catalogue::catalogue_duplicates)
 }
 
 #[tauri::command]
@@ -409,9 +520,21 @@ pub fn run() {
             open_url,
             pick_import_file,
             import_preview,
-            import_run,
-            save_import_template,
+            import_candidates,
+            extract_urls,
+            extract_pages,
+            check_candidates,
+            commit_candidates,
+            save_master_template,
             save_import_report,
+            taxonomy,
+            list_retailers,
+            save_retailer,
+            delete_retailer,
+            confirm_products,
+            price_history,
+            recheck_list,
+            catalogue_duplicates,
             get_basket,
             add_to_basket,
             set_basket_quantity,

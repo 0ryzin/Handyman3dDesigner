@@ -1,37 +1,90 @@
-//! Importing products from CSV or XLSX files the owner prepared. Nothing is fetched from the web:
-//! a photo column may only hold the name or path of a picture file on this computer.
+//! Spreadsheet import (CSV or XLSX). A file never goes straight into the catalogue: it becomes
+//! candidates in the review table, where problems, duplicates and variants are shown and rows
+//! can be corrected or unticked before the chosen ones are saved together.
+//! A photo column may only name a picture file on this computer; web addresses are never fetched.
 
-use crate::catalogue::{self, ProductInput};
+use crate::candidates::{Candidate, RowIssue};
+use crate::extract::Extracted;
 use crate::images;
+use crate::retailers::{self, Retailer};
+use crate::taxonomy;
 use crate::util;
-use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 /// (key, label, header names that map to it automatically)
 pub const FIELDS: &[(&str, &str, &[&str])] = &[
-    ("retailer", "Retailer", &["retailer", "shop", "store", "supplier", "brand"]),
+    ("retailer", "Retailer or source", &["retailer", "shop", "store", "supplier", "brand", "manufacturer"]),
+    ("name", "Product name", &["name", "productname", "product", "title"]),
+    ("code", "Product code", &["code", "productcode", "sku", "itemcode", "articlenumber", "article", "partnumber", "ref", "reference", "productcodesku"]),
     ("category", "Category", &["category", "type", "range", "department"]),
-    ("name", "Product name", &["name", "productname", "product", "title", "description short"]),
-    ("code", "Product code", &["code", "productcode", "sku", "itemcode", "articlenumber", "article", "partnumber", "ref", "reference"]),
+    ("room", "Room type", &["room", "rooms", "roomtype", "roomtypes", "suitableroom"]),
     ("description", "Description", &["description", "details", "longdescription", "notes"]),
     ("width", "Width", &["width", "w", "widthmm"]),
     ("height", "Height", &["height", "h", "heightmm"]),
     ("depth", "Depth", &["depth", "d", "depthmm", "length"]),
-    ("price", "Price (£)", &["price", "pricegbp", "cost", "unitprice", "rrp", "pricepounds"]),
-    ("image", "Photo file", &["image", "photo", "picture", "imagefile", "photofile", "imagepath"]),
-    ("url", "Product link", &["url", "link", "producturl", "productlink", "weblink", "website"]),
+    ("unit", "Measurement units", &["unit", "units", "measurementunits", "measurementunit", "dimensionunit"]),
+    ("material", "Material", &["material"]),
     ("colour", "Colour", &["colour", "color"]),
-    ("finish", "Finish", &["finish", "material"]),
-    ("verified", "Last verified", &["lastverified", "verified", "verifieddate", "pricedate", "dateverified", "checked"]),
-    ("rooms", "Room types", &["rooms", "roomtypes", "room", "roomtype"]),
+    ("finish", "Finish", &["finish"]),
+    ("price", "Price (£)", &["price", "pricegbp", "cost", "unitprice", "rrp", "pricepounds"]),
+    ("currency", "Currency", &["currency"]),
+    ("url", "Product link", &["url", "link", "producturl", "productlink", "weblink", "website"]),
+    ("image", "Photo file", &["image", "photo", "picture", "imagefile", "photofile", "imagepath", "imageurl", "imagereference", "imageurlorlocalimagereference"]),
     ("model", "3D model reference", &["model", "modelref", "modelfile", "3dmodel", "3dmodelreference", "modelreference"]),
+    ("source", "Source", &["source", "datasource"]),
+    ("verified", "Last verified date", &["lastverified", "verified", "verifieddate", "pricedate", "dateverified", "checked", "lastverifieddate"]),
+    ("verification", "Verified or needs checking", &["verification", "verificationstatus", "status"]),
+    ("licence", "Data usage / licence", &["licence", "license", "datalicence", "datausagepermissionsorlicence", "datausagepermissions", "permissions", "usagerights"]),
 ];
 
-pub const TEMPLATE_HEADERS: [&str; 16] = [
-    "Retailer", "Category", "Name", "Code", "Description", "Width", "Height", "Depth", "Price", "Photo file",
-    "Product link", "Colour", "Finish", "Last verified", "Room types", "3D model reference",
+/// Header, and a correctly formatted example, for the master template. The example is clearly
+/// not a real product and is skipped on import.
+pub const TEMPLATE: &[(&str, &str, &str)] = &[
+    ("retailer", "Retailer", "IKEA"),
+    ("name", "Product name", "EXAMPLE – NOT A REAL PRODUCT: oak effect shelf"),
+    ("code", "Product code", "EXAMPLE-000"),
+    ("category", "Category", "Shelving and storage"),
+    ("room", "Room type", "bedroom"),
+    ("description", "Description", "Example only. Delete this row."),
+    ("width", "Width", "800"),
+    ("height", "Height", "30"),
+    ("depth", "Depth", "200"),
+    ("unit", "Measurement units", "mm"),
+    ("material", "Material", "Particleboard"),
+    ("colour", "Colour", "Oak effect"),
+    ("finish", "Finish", "Matt"),
+    ("price", "Price", "12.99"),
+    ("currency", "Currency", "GBP"),
+    ("url", "Product URL", "https://example.com/this-is-not-a-real-link"),
+    ("image", "Image URL or local image reference", "example-shelf.jpg"),
+    ("model", "3D model reference", ""),
+    ("source", "Source", "Retailer product page, checked by hand"),
+    ("verified", "Last verified date", "2026-12-01"),
+    ("verification", "Verification", "Needs checking"),
+    ("licence", "Data usage permissions or licence", "Personal use, details typed by hand"),
+];
+
+pub const EXAMPLE_MARKER: &str = "not a real product";
+
+const INSTRUCTIONS: &[&str] = &[
+    "Handyman 3D Designer: master product spreadsheet",
+    "",
+    "Fill in one product per row on the Products sheet. The first row is an EXAMPLE, clearly marked as not a real product; delete it or leave it (it is skipped on import).",
+    "Required: Retailer (or source), Product name, Product code and Price. Everything else is optional, but the more you fill in, the better the catalogue works.",
+    "Retailer: B&Q, Howdens, IKEA, Wickes, or any supplier added under Suppliers in the app.",
+    "Room type: kitchen, bathroom, bedroom, utility, flooring or general. Separate several with commas. Leave empty if it suits any room.",
+    "Category: free text; see the Rooms and categories sheet for the usual names.",
+    "Width, Height, Depth: numbers. Measurement units: mm, cm or m (default mm). A size such as 60cm also works.",
+    "Price: pounds, e.g. 129.99. Currency: GBP (other currencies are not supported yet).",
+    "Product URL: the retailer's own page, starting with https://. The app opens it in your browser and never downloads anything from it.",
+    "Image URL or local image reference: the NAME of a picture file saved in the same folder as this spreadsheet. Web addresses are NOT downloaded; they are only noted.",
+    "Only use photographs you took, have a licence for, or have permission to use. Photos you name here are recorded as your own.",
+    "Source and Data usage permissions or licence: say where the details came from and on what terms. Anything you write is kept with the product.",
+    "Last verified date: the day you checked the price on the retailer's page (2026-12-01 or 01/12/2026).",
+    "Verification: write Verified only if you checked this row against the retailer's page yourself. Otherwise write Needs checking (the default).",
+    "Products already in the catalogue (same retailer and code) can be skipped or updated at the review step; empty cells never erase stored details.",
 ];
 
 #[derive(Serialize, Debug)]
@@ -62,33 +115,10 @@ pub struct ImportOptions {
     /// `mm`, `cm` or `m` for sizes without a unit.
     #[serde(default = "default_unit")]
     pub unit: String,
-    #[serde(default)]
-    pub update_existing: bool,
 }
 
 fn default_unit() -> String {
     "mm".into()
-}
-
-#[derive(Serialize, Deserialize, Debug, Clone, PartialEq)]
-#[serde(rename_all = "camelCase")]
-pub struct RowIssue {
-    /// Row number as shown in a spreadsheet (header is row 1).
-    pub row: usize,
-    pub message: String,
-}
-
-#[derive(Serialize, Deserialize, Debug, Default, PartialEq)]
-#[serde(rename_all = "camelCase", default)]
-pub struct Report {
-    pub created: usize,
-    pub updated: usize,
-    pub skipped_existing: usize,
-    pub photos_added: usize,
-    /// Rows that were not imported.
-    pub errors: Vec<RowIssue>,
-    /// Rows that were imported but had a problem (for example a photo that could not be found).
-    pub warnings: Vec<RowIssue>,
 }
 
 #[derive(Debug)]
@@ -114,15 +144,8 @@ fn read_csv(path: &Path) -> Result<Table, String> {
     let text = String::from_utf8_lossy(&bytes);
     let text = text.trim_start_matches('\u{feff}');
     let first = text.lines().next().unwrap_or("");
-    let delim = [b',', b';', b'\t']
-        .into_iter()
-        .max_by_key(|d| first.bytes().filter(|b| b == d).count())
-        .unwrap_or(b',');
-    let mut rdr = csv::ReaderBuilder::new()
-        .delimiter(delim)
-        .has_headers(false)
-        .flexible(true)
-        .from_reader(text.as_bytes());
+    let delim = [b',', b';', b'\t'].into_iter().max_by_key(|d| first.bytes().filter(|b| b == d).count()).unwrap_or(b',');
+    let mut rdr = csv::ReaderBuilder::new().delimiter(delim).has_headers(false).flexible(true).from_reader(text.as_bytes());
     let mut all: Vec<Vec<String>> = Vec::new();
     for rec in rdr.records() {
         let rec = rec.map_err(|e| format!("The file could not be read as CSV: {e}"))?;
@@ -134,8 +157,10 @@ fn read_csv(path: &Path) -> Result<Table, String> {
 fn read_xlsx(path: &Path) -> Result<Table, String> {
     use calamine::{open_workbook_auto, Data, Reader};
     let mut wb = open_workbook_auto(path).map_err(|_| "That spreadsheet could not be opened. Is it a valid .xlsx file?".to_string())?;
-    let name = wb.sheet_names().first().cloned().ok_or("The spreadsheet has no sheets.")?;
-    let range = wb.worksheet_range(&name).map_err(|_| "The first sheet could not be read.".to_string())?;
+    let names = wb.sheet_names();
+    // The sheet called Products if there is one, otherwise the first.
+    let name = names.iter().find(|n| n.eq_ignore_ascii_case("products")).or(names.first()).cloned().ok_or("The spreadsheet has no sheets.")?;
+    let range = wb.worksheet_range(&name).map_err(|_| "The sheet could not be read.".to_string())?;
     let all: Vec<Vec<String>> = range
         .rows()
         .map(|r| {
@@ -180,15 +205,9 @@ pub fn suggest_mapping(headers: &[String]) -> HashMap<String, Option<usize>> {
     let normed: Vec<String> = headers.iter().map(|h| norm(h)).collect();
     let mut used = vec![false; headers.len()];
     let mut out = HashMap::new();
-    // Exact header matches first (in field order), so "description" is not stolen by "name".
+    // Exact header matches, in field order, so "description" is not taken by "name".
     for (key, _, names) in FIELDS {
-        let mut found = None;
-        for (i, h) in normed.iter().enumerate() {
-            if !used[i] && names.iter().any(|n| norm(n) == *h) {
-                found = Some(i);
-                break;
-            }
-        }
+        let found = normed.iter().enumerate().find(|(i, h)| !used[*i] && names.iter().any(|n| norm(n) == **h)).map(|(i, _)| i);
         if let Some(i) = found {
             used[i] = true;
         }
@@ -204,28 +223,15 @@ pub fn preview(path: &Path) -> Result<Preview, String> {
         sample_rows: t.rows.iter().take(5).cloned().collect(),
         row_count: t.rows.len(),
         headers: t.headers,
-        fields: FIELDS
-            .iter()
-            .map(|(k, l, _)| FieldInfo { key: k, label: l, required: matches!(*k, "name" | "code" | "price") })
-            .collect(),
+        fields: FIELDS.iter().map(|(k, l, _)| FieldInfo { key: k, label: l, required: matches!(*k, "name" | "code" | "price") }).collect(),
     })
 }
 
 fn get(row: &[String], mapping: &HashMap<String, Option<usize>>, key: &str) -> String {
-    mapping
-        .get(key)
-        .copied()
-        .flatten()
-        .and_then(|i| row.get(i))
-        .cloned()
-        .unwrap_or_default()
+    mapping.get(key).copied().flatten().and_then(|i| row.get(i)).cloned().unwrap_or_default()
 }
 
 fn resolve_photo(raw: &str, base: &Path) -> Result<PathBuf, String> {
-    let lower = raw.to_lowercase();
-    if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("www.") {
-        return Err("Photos can't be downloaded from web addresses. Save the picture to this computer and put its file name here.".into());
-    }
     let p = PathBuf::from(raw);
     let full = if p.is_absolute() { p } else { base.join(p) };
     if full.is_file() {
@@ -235,14 +241,22 @@ fn resolve_photo(raw: &str, base: &Path) -> Result<PathBuf, String> {
     }
 }
 
-/// Imports (or, with `dry_run`, only checks) the file. A dry run changes nothing.
-pub fn run_import(
-    c: &Connection,
-    path: &Path,
-    opts: &ImportOptions,
-    images_dir: &Path,
-    dry_run: bool,
-) -> Result<Report, String> {
+fn room_ids(cell: &str, notes: &mut Vec<String>) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for part in cell.split([',', ';', '/', '|']).map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty()) {
+        let id = taxonomy::ROOMS.iter().find(|(id, label)| *id == part || label.to_lowercase() == part).map(|(id, _)| id.to_string());
+        match id {
+            Some(id) if !out.contains(&id) => out.push(id),
+            Some(_) => {}
+            None => notes.push(format!("The room “{part}” is not one of kitchen, bathroom, bedroom, utility, flooring or general; it was left out.")),
+        }
+    }
+    out
+}
+
+/// Reads the spreadsheet into review-table rows. Nothing is saved; photos named in the file are
+/// copied (shrunk) into the app's photo folder.
+pub fn file_candidates(list: &[Retailer], path: &Path, opts: &ImportOptions, images_dir: &Path) -> Result<Extracted, String> {
     let table = read_table(path)?;
     for key in ["name", "code", "price"] {
         if opts.mapping.get(key).copied().flatten().is_none() {
@@ -250,195 +264,169 @@ pub fn run_import(
             return Err(format!("Please choose which column holds the “{label}”."));
         }
     }
-    let has_retailer_col = opts.mapping.get("retailer").copied().flatten().is_some();
     let default_retailer = if opts.default_retailer.trim().is_empty() {
         None
     } else {
-        Some(
-            catalogue::canonical_retailer(&opts.default_retailer)
-                .ok_or("The retailer you chose is not one of B&Q, Howdens, IKEA or Wickes.")?,
-        )
+        Some(retailers::resolve(list, &opts.default_retailer).ok_or("That supplier is not known. Add it under Suppliers first.")?)
     };
+    let has_retailer_col = opts.mapping.get("retailer").copied().flatten().is_some();
     if !has_retailer_col && default_retailer.is_none() {
-        return Err("Please choose a retailer for these products, or map a retailer column.".into());
+        return Err("Please choose a supplier for these products, or map a retailer column.".into());
     }
     let base = path.parent().unwrap_or(Path::new("."));
-    let tx = c.unchecked_transaction().map_err(|e| e.to_string())?;
-    let mut report = Report::default();
+    let file_name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    let mut out = Extracted::default();
     for (n, row) in table.rows.iter().enumerate() {
         let rownum = n + 2;
-        let fail = |report: &mut Report, m: String| report.errors.push(RowIssue { row: rownum, message: m });
+        if row.iter().any(|c| c.to_lowercase().contains(EXAMPLE_MARKER)) {
+            out.ignored.push(format!("Row {rownum} is the marked example row and was skipped."));
+            continue;
+        }
         let g = |k: &str| get(row, &opts.mapping, k);
-        let retailer_cell = g("retailer");
-        let retailer = if retailer_cell.trim().is_empty() {
-            match default_retailer {
-                Some(r) => r.to_string(),
-                None => {
-                    fail(&mut report, "This row has no retailer.".into());
-                    continue;
-                }
-            }
-        } else {
-            match catalogue::canonical_retailer(&retailer_cell) {
-                Some(r) => r.to_string(),
-                None => {
-                    fail(&mut report, format!("“{retailer_cell}” is not one of B&Q, Howdens, IKEA or Wickes."));
-                    continue;
-                }
+        let mut c = Candidate { row: Some(rownum), raw: row.join(" | ").chars().take(300).collect(), ..Candidate::default() };
+        let i = &mut c.input;
+        let r = g("retailer");
+        i.retailer = if r.trim().is_empty() { default_retailer.clone().unwrap_or_default() } else { retailers::resolve(list, &r).unwrap_or(r.trim().to_string()) };
+        i.name = g("name");
+        i.code = g("code");
+        i.category = g("category");
+        i.description = g("description");
+        i.material = g("material");
+        i.colour = g("colour");
+        i.finish = g("finish");
+        i.price = g("price");
+        i.product_url = g("url");
+        i.model_ref = g("model");
+        i.last_verified = g("verified");
+        i.source = "spreadsheet".into();
+        let cur = g("currency");
+        i.currency = match cur.trim() {
+            "" | "£" => "GBP".into(),
+            other => other.to_uppercase(),
+        };
+        i.verification = if g("verification").trim().to_lowercase().starts_with("verif") { "verified".into() } else { "needs_checking".into() };
+        let mut notes = Vec::new();
+        i.room_types = room_ids(&g("room"), &mut notes);
+        let unit_cell = g("unit");
+        let unit = match unit_cell.trim().to_lowercase().as_str() {
+            "mm" | "cm" | "m" => unit_cell.trim().to_lowercase(),
+            "" => opts.unit.clone(),
+            other => {
+                notes.push(format!("The unit “{other}” is not mm, cm or m; used {}.", opts.unit));
+                opts.unit.clone()
             }
         };
-        let mut input = ProductInput {
-            retailer: retailer.clone(),
-            category: g("category"),
-            name: g("name"),
-            code: g("code"),
-            description: g("description"),
-            price: g("price"),
-            product_url: g("url"),
-            colour: g("colour"),
-            finish: g("finish"),
-            last_verified: g("verified"),
-            model_ref: g("model"),
-            room_types: g("rooms")
-                .split([',', ';', '/', '|'])
-                .map(|s| s.trim().to_string())
-                .filter(|s| !s.is_empty())
-                .collect(),
-            ..ProductInput::default()
-        };
-        let mut dims = [0i64; 3];
-        let mut bad_dim = None;
-        for (i, key) in ["width", "height", "depth"].iter().enumerate() {
-            match util::parse_dimension_mm(&g(key), &opts.unit) {
-                Ok(v) => dims[i] = v,
-                Err(e) => bad_dim = Some(format!("{}: {e}", FIELDS.iter().find(|f| f.0 == *key).map(|f| f.1).unwrap_or(key))),
+        for (key, label) in [("width", "Width"), ("height", "Height"), ("depth", "Depth")] {
+            match util::parse_dimension_mm(&g(key), &unit) {
+                Ok(v) => match key {
+                    "width" => i.width_mm = v,
+                    "height" => i.height_mm = v,
+                    _ => i.depth_mm = v,
+                },
+                Err(e) => notes.push(format!("{label}: {e} It was left empty.")),
             }
         }
-        if let Some(e) = bad_dim {
-            fail(&mut report, e);
-            continue;
+        // Where the details came from, kept with the product.
+        let mut note_parts = vec![format!("File: {file_name}")];
+        let (src, lic) = (g("source"), g("licence"));
+        if !src.trim().is_empty() {
+            note_parts.push(format!("Source: {}", src.trim()));
         }
-        input.width_mm = dims[0];
-        input.height_mm = dims[1];
-        input.depth_mm = dims[2];
-        if input.code.trim().is_empty() {
-            fail(&mut report, "This row has no product code.".into());
-            continue;
+        if !lic.trim().is_empty() {
+            note_parts.push(format!("Licence: {}", lic.trim()));
         }
-        let existing = match catalogue::find_by_code(c, &retailer, &input.code) {
-            Ok(e) => e,
-            Err(e) => {
-                fail(&mut report, e);
-                continue;
-            }
-        };
-        if let Some(old) = &existing {
-            if !opts.update_existing {
-                report.skipped_existing += 1;
-                continue;
-            }
-            // Keep what is already stored wherever the file has nothing for that cell.
-            let keep = |new: &mut String, old: &str| {
-                if new.trim().is_empty() {
-                    *new = old.to_string();
-                }
-            };
-            keep(&mut input.category, &old.category);
-            keep(&mut input.description, &old.description);
-            keep(&mut input.product_url, &old.product_url);
-            keep(&mut input.colour, &old.colour);
-            keep(&mut input.finish, &old.finish);
-            keep(&mut input.last_verified, &old.last_verified);
-            keep(&mut input.model_ref, &old.model_ref);
-            if input.price.trim().is_empty() {
-                input.price = util::pence_plain(old.price_pence);
-            }
-            if input.room_types.is_empty() {
-                input.room_types = old.room_types.clone();
-            }
-            if dims == [0, 0, 0] {
-                input.width_mm = old.width_mm;
-                input.height_mm = old.height_mm;
-                input.depth_mm = old.depth_mm;
-            }
-            input.image_file = old.image_file.clone();
-            input.id = Some(old.id);
-        }
-        let photo_cell = g("image");
-        let mut photo_added = false;
-        if !photo_cell.trim().is_empty() {
-            match resolve_photo(photo_cell.trim(), base) {
-                Ok(p) => {
-                    if dry_run {
-                        photo_added = true;
-                    } else {
-                        match images::import_image(&p, images_dir) {
-                            Ok(name) => {
-                                input.image_file = name;
-                                photo_added = true;
-                            }
-                            Err(e) => report.warnings.push(RowIssue { row: rownum, message: e }),
-                        }
+        let photo = g("image");
+        let photo = photo.trim();
+        if !photo.is_empty() {
+            let lower = photo.to_lowercase();
+            if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("www.") {
+                notes.push("Photos can't be downloaded from web addresses. The address was kept in the source note; save the picture to this computer and name the file instead.".into());
+                note_parts.push(format!("Image reference: {photo}"));
+            } else {
+                match resolve_photo(photo, base).and_then(|p| images::import_image(&p, images_dir)) {
+                    Ok(name) => {
+                        c.input.image_file = name;
+                        c.input.image_rights = "own".into();
+                        notes.push("The photo is recorded as your own. Change it if it is licensed.".into());
                     }
+                    Err(e) => notes.push(e),
                 }
-                Err(e) => report.warnings.push(RowIssue { row: rownum, message: e }),
             }
         }
-        match catalogue::save_product(c, &input, "import") {
-            Ok(_) => {
-                if existing.is_some() {
-                    report.updated += 1;
-                } else {
-                    report.created += 1;
-                }
-                if photo_added {
-                    report.photos_added += 1;
-                }
-            }
-            Err(e) => {
-                // A photo stored for a row that then failed is cleaned up later by remove_unused.
-                fail(&mut report, e);
-            }
+        c.input.source_note = note_parts.join(". ");
+        c.notes = notes;
+        for (key, field) in [("name", "name"), ("code", "code"), ("price", "price"), ("category", "category"), ("colour", "colour"), ("material", "material"), ("finish", "finish"), ("url", "productUrl"), ("width", "width"), ("height", "height"), ("depth", "depth"), ("room", "roomTypes"), ("retailer", "retailer")] {
+            let v = if key == "retailer" { c.input.retailer.clone() } else { g(key) };
+            c.set(field, if v.trim().is_empty() { "missing" } else { "found" });
         }
+        out.candidates.push(c);
     }
-    if dry_run {
-        tx.rollback().map_err(|e| e.to_string())?;
-    } else {
-        tx.commit().map_err(|e| e.to_string())?;
-    }
-    Ok(report)
+    Ok(out)
 }
 
 fn csv_line(fields: &[&str]) -> String {
     fields
         .iter()
-        .map(|f| {
-            if f.contains([',', '"', '\n', '\r']) {
-                format!("\"{}\"", f.replace('"', "\"\""))
-            } else {
-                f.to_string()
-            }
-        })
+        .map(|f| if f.contains([',', '"', '\n', '\r']) { format!("\"{}\"", f.replace('"', "\"\"")) } else { f.to_string() })
         .collect::<Vec<_>>()
         .join(",")
 }
 
-/// An empty template: only the header row. No example products are included.
-pub fn write_template(path: &Path) -> Result<(), String> {
-    let body = format!("\u{feff}{}\r\n", csv_line(&TEMPLATE_HEADERS));
+/// The master template as CSV: the header row and one clearly marked example row.
+pub fn write_template_csv(path: &Path) -> Result<(), String> {
+    let headers: Vec<&str> = TEMPLATE.iter().map(|t| t.1).collect();
+    let example: Vec<&str> = TEMPLATE.iter().map(|t| t.2).collect();
+    let body = format!("\u{feff}{}\r\n{}\r\n", csv_line(&headers), csv_line(&example));
     std::fs::write(path, body).map_err(|e| format!("The template could not be saved: {e}"))
 }
 
-/// Saves the rows that could not be imported, with the reason, so they can be fixed and re-imported.
-pub fn write_error_report(path: &Path, report: &Report) -> Result<(), String> {
-    let mut body = String::from("\u{feff}");
-    body.push_str(&csv_line(&["Row", "Result", "Problem"]));
-    body.push_str("\r\n");
-    for (list, label) in [(&report.errors, "Not imported"), (&report.warnings, "Imported with a problem")] {
-        for i in list {
-            body.push_str(&csv_line(&[&i.row.to_string(), label, &i.message]));
-            body.push_str("\r\n");
+/// The master template as a workbook: Products (header and example), Instructions, and the
+/// rooms and categories the app suggests.
+pub fn write_template_xlsx(path: &Path) -> Result<(), String> {
+    use rust_xlsxwriter::Workbook;
+    let x = |e: rust_xlsxwriter::XlsxError| format!("The template could not be created: {e}");
+    let mut wb = Workbook::new();
+    {
+        let ws = wb.add_worksheet();
+        ws.set_name("Products").map_err(x)?;
+        for (c, (_, header, example)) in TEMPLATE.iter().enumerate() {
+            let col = c as u16;
+            ws.write_string(0, col, *header).map_err(x)?;
+            ws.write_string(1, col, *example).map_err(x)?;
+            ws.set_column_width(col, 22).map_err(x)?;
         }
+    }
+    {
+        let ws = wb.add_worksheet();
+        ws.set_name("Instructions").map_err(x)?;
+        ws.set_column_width(0, 130).map_err(x)?;
+        for (r, line) in INSTRUCTIONS.iter().enumerate() {
+            ws.write_string(r as u32, 0, *line).map_err(x)?;
+        }
+    }
+    {
+        let ws = wb.add_worksheet();
+        ws.set_name("Rooms and categories").map_err(x)?;
+        ws.set_column_width(0, 20).map_err(x)?;
+        ws.set_column_width(1, 40).map_err(x)?;
+        ws.write_string(0, 0, "Room type").map_err(x)?;
+        ws.write_string(0, 1, "Usual categories").map_err(x)?;
+        for (r, (id, cats)) in taxonomy::CATEGORIES.iter().enumerate() {
+            ws.write_string(r as u32 + 1, 0, *id).map_err(x)?;
+            ws.write_string(r as u32 + 1, 1, cats.join(", ")).map_err(x)?;
+        }
+    }
+    wb.save(path).map_err(x)
+}
+
+/// Saves rows that could not be imported, with the reason, so they can be fixed and re-imported.
+pub fn write_error_report(path: &Path, issues: &[RowIssue]) -> Result<(), String> {
+    let mut body = String::from("\u{feff}");
+    body.push_str(&csv_line(&["Row", "Problem"]));
+    body.push_str("\r\n");
+    for i in issues {
+        body.push_str(&csv_line(&[&i.row.to_string(), &i.message]));
+        body.push_str("\r\n");
     }
     std::fs::write(path, body).map_err(|e| format!("The report could not be saved: {e}"))
 }
@@ -446,6 +434,7 @@ pub fn write_error_report(path: &Path, report: &Report) -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::candidates::{check, commit, DupMode};
     use crate::catalogue::{count_products, list_products, test_conn, ProductQuery};
 
     fn tmpdir(tag: &str) -> PathBuf {
@@ -456,171 +445,143 @@ mod tests {
     }
 
     fn opts(m: &HashMap<String, Option<usize>>) -> ImportOptions {
-        ImportOptions { mapping: m.clone(), default_retailer: String::new(), unit: "mm".into(), update_existing: false }
+        ImportOptions { mapping: m.clone(), default_retailer: String::new(), unit: "mm".into() }
     }
 
     fn png(path: &Path) {
-        let img = image::RgbaImage::from_pixel(20, 20, image::Rgba([10, 120, 60, 255]));
-        img.save(path).expect("png");
+        image::RgbaImage::from_pixel(20, 20, image::Rgba([10, 120, 60, 255])).save(path).expect("png");
     }
 
-    const CSV: &str = "Retailer,SKU,Name,Price,Width,Colour,Last verified,Photo file,Link\n\
-        Howdens,H-1,Test base unit,\"1,234.50\",60 cm,White,05/12/2026,pic.png,https://www.example.co.uk/a\n\
-        Wickes,W-1,Test tap,19.99,,Chrome,,missing.png,\n\
-        Screwfix,S-1,Bad shop,5,,,,,\n\
-        IKEA,I-1,Bad price,12.345,,,,,\n\
-        IKEA,,No code,5,,,,,\n\
-        IKEA,I-2,Bad link,5,,,,,http://insecure.example.com\n\
-        IKEA,I-3,Web photo,5,,,,https://x.com/p.jpg,\n";
+    // TEST FIXTURE rows: invented, not real products.
+    const CSV: &str = "Retailer,SKU,Name,Price,Width,Colour,Last verified,Photo file,Link,Room\n\
+        Howdens,H-1,TEST FIXTURE base unit,\"1,234.50\",60 cm,White,05/12/2026,pic.png,https://www.example.co.uk/a,Kitchen\n\
+        Wickes,W-1,TEST FIXTURE tap,19.99,,Chrome,,missing.png,,garage\n\
+        Screwfix,S-1,TEST FIXTURE bad shop,5,,,,,,\n\
+        IKEA,I-1,TEST FIXTURE bad price,12.345,,,,,,\n\
+        IKEA,,TEST FIXTURE no code,5,,,,,,\n\
+        IKEA,I-3,TEST FIXTURE web photo,5,,,,https://x.com/p.jpg,,\n";
 
     #[test]
-    fn mapping_is_guessed_from_headers() {
+    fn mapping_is_guessed_from_headers_including_the_template_headers() {
         let h: Vec<String> = ["Shop", "Item Code", "Product Name", "Description", "Price (GBP)", "Colour", "Photo", "URL"].iter().map(|s| s.to_string()).collect();
         let m = suggest_mapping(&h);
-        assert_eq!(m["retailer"], Some(0));
-        assert_eq!(m["code"], Some(1));
-        assert_eq!(m["name"], Some(2));
-        assert_eq!(m["description"], Some(3));
-        assert_eq!(m["price"], Some(4));
-        assert_eq!(m["colour"], Some(5));
-        assert_eq!(m["image"], Some(6));
-        assert_eq!(m["url"], Some(7));
-        assert_eq!(m["width"], None);
+        assert_eq!((m["retailer"], m["code"], m["name"], m["description"], m["price"]), (Some(0), Some(1), Some(2), Some(3), Some(4)));
+        assert_eq!((m["colour"], m["image"], m["url"], m["width"]), (Some(5), Some(6), Some(7), None));
+        let t: Vec<String> = TEMPLATE.iter().map(|t| t.1.to_string()).collect();
+        let m = suggest_mapping(&t);
+        for (key, _, _) in FIELDS {
+            assert!(m[*key].is_some(), "template column for {key} is not recognised");
+        }
     }
 
     #[test]
-    fn csv_import_reports_each_problem_and_imports_the_good_rows() {
+    fn a_file_becomes_review_rows_then_good_rows_are_saved() {
         let dir = tmpdir("a");
         png(&dir.join("pic.png"));
         let f = dir.join("p.csv");
         std::fs::write(&f, CSV).expect("write");
         let c = test_conn();
+        let list = retailers::list(&c).expect("l");
         let pv = preview(&f).expect("preview");
-        assert_eq!(pv.row_count, 7);
-        assert_eq!(pv.mapping["code"], Some(1));
-        let o = opts(&pv.mapping);
+        assert_eq!(pv.row_count, 6);
         let imgs = dir.join("images");
+        let e = file_candidates(&list, &f, &opts(&pv.mapping), &imgs).expect("candidates");
+        assert_eq!(e.candidates.len(), 6);
+        assert_eq!(count_products(&c).expect("n"), 0, "reading a file saves nothing");
+        let first = &e.candidates[0];
+        assert_eq!((first.input.price.as_str(), first.input.width_mm, first.input.last_verified.as_str()), ("1,234.50", 600, "05/12/2026"));
+        assert_eq!(first.input.room_types, vec!["kitchen"]);
+        assert_eq!((first.input.source.as_str(), first.input.image_rights.as_str()), ("spreadsheet", "own"));
+        assert!(first.input.source_note.contains("File: p.csv"));
+        assert!(imgs.join(&first.input.image_file).exists());
+        assert!(e.candidates[1].notes.iter().any(|n| n.contains("missing.png")));
+        assert!(e.candidates[1].notes.iter().any(|n| n.contains("garage")));
+        assert!(e.candidates[5].notes.iter().any(|n| n.contains("can't be downloaded")));
+        assert!(e.candidates[5].input.source_note.contains("https://x.com/p.jpg"), "the address is noted, not fetched");
+        assert!(e.candidates[5].input.image_file.is_empty());
 
-        let dry = run_import(&c, &f, &o, &imgs, true).expect("dry");
-        assert_eq!((dry.created, dry.errors.len()), (3, 4), "{dry:?}");
-        assert_eq!(count_products(&c).expect("n"), 0, "a dry run changes nothing");
-        assert!(!imgs.exists(), "and stores no photos");
-
-        let r = run_import(&c, &f, &o, &imgs, false).expect("import");
-        assert_eq!((r.created, r.updated, r.photos_added), (3, 0, 1), "{r:?}");
-        let rows: Vec<usize> = r.errors.iter().map(|e| e.row).collect();
-        assert_eq!(rows, vec![4, 5, 6, 7], "{:?}", r.errors);
-        assert!(r.errors[0].message.contains("Screwfix"));
-        assert!(r.errors[1].message.contains("decimal places"));
-        assert!(r.errors[2].message.contains("product code"));
-        assert!(r.errors[3].message.contains("https://"), "{:?}", r.errors[3]);
-        assert_eq!(r.warnings.len(), 2, "{:?}", r.warnings);
-        assert!(r.warnings[0].message.contains("missing.png"));
-        assert!(r.warnings[1].message.contains("can't be downloaded"));
-
-        let p = catalogue::find_by_code(&c, "Howdens", "H-1").expect("find").expect("exists");
-        assert_eq!(p.price_pence, 123_450);
-        assert_eq!(p.width_mm, 600, "60 cm");
-        assert_eq!(p.last_verified, "2026-12-05");
-        assert_eq!(p.source, "import");
-        assert!(catalogue::valid_image_name(&p.image_file));
-        assert!(imgs.join(&p.image_file).exists());
-        assert!(catalogue::find_by_code(&c, "Wickes", "W-1").expect("w").is_some_and(|p| p.image_file.is_empty()), "missing photo: product still imported");
+        let checked = check(&c, e.candidates).expect("check");
+        let bad: Vec<usize> = checked.iter().filter(|k| !k.errors.is_empty()).filter_map(|k| k.row).collect();
+        assert_eq!(bad, vec![4, 5, 6], "{:?}", checked.iter().map(|k| &k.errors).collect::<Vec<_>>());
+        assert!(checked[2].errors[0].contains("not a known supplier"));
+        assert!(checked[3].errors[0].contains("decimal places"));
+        assert!(checked[4].errors[0].contains("product code"));
+        let good: Vec<Candidate> = checked.into_iter().filter(|k| k.errors.is_empty()).collect();
+        let r = commit(&c, good, DupMode::Skip).expect("commit");
+        assert_eq!((r.created, r.failed.len()), (3, 0));
+        let ps = list_products(&c, &ProductQuery::default()).expect("l");
+        assert_eq!(ps.len(), 3);
+        let h = ps.iter().find(|p| p.code == "H-1").expect("H-1");
+        assert_eq!((h.price_pence, h.width_mm, h.last_verified.as_str(), h.verification.as_str()), (123_450, 600, "2026-12-05", "needs_checking"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn web_photo_addresses_are_never_followed() {
+    fn the_template_round_trips_and_its_example_is_never_imported() {
         let dir = tmpdir("b");
-        let f = dir.join("p.csv");
-        std::fs::write(&f, "Retailer,Code,Name,Price,Photo\nIKEA,I-3,Web photo,5,https://x.com/p.jpg\n").expect("w");
         let c = test_conn();
-        let m = preview(&f).expect("pv").mapping;
-        let r = run_import(&c, &f, &opts(&m), &dir.join("i"), false).expect("run");
-        assert_eq!(r.created, 1);
-        assert!(r.warnings[0].message.contains("can't be downloaded"));
-        assert!(!dir.join("i").exists());
+        let list = retailers::list(&c).expect("l");
+        for (file, write) in [("t.csv", write_template_csv as fn(&Path) -> Result<(), String>), ("t.xlsx", write_template_xlsx as fn(&Path) -> Result<(), String>)] {
+            let f = dir.join(file);
+            write(&f).expect("write template");
+            let pv = preview(&f).expect("preview");
+            assert_eq!(pv.row_count, 1, "{file}: the header plus the single example row");
+            assert_eq!(pv.headers.len(), TEMPLATE.len());
+            let e = file_candidates(&list, &f, &opts(&pv.mapping), &dir).expect("candidates");
+            assert!(e.candidates.is_empty(), "{file}: the example row must be skipped");
+            assert_eq!(e.ignored.len(), 1);
+        }
+        // A real row in the template's own layout is read in full.
+        let f = dir.join("filled.csv");
+        let headers: Vec<&str> = TEMPLATE.iter().map(|t| t.1).collect();
+        let mut row: Vec<String> = TEMPLATE.iter().map(|t| t.2.to_string()).collect();
+        row[1] = "TEST FIXTURE filled row".into();
+        row[2] = "TF-1".into();
+        row[16] = "".into();
+        row[15] = "https://www.example.co.uk/test-fixture".into();
+        std::fs::write(&f, format!("{}\n{}\n", csv_line(&headers), csv_line(&row.iter().map(String::as_str).collect::<Vec<_>>()))).expect("w");
+        let pv = preview(&f).expect("pv");
+        let e = file_candidates(&list, &f, &opts(&pv.mapping), &dir).expect("cands");
+        let i = &e.candidates[0].input;
+        assert_eq!((i.retailer.as_str(), i.price.as_str(), i.material.as_str(), i.currency.as_str()), ("IKEA", "12.99", "Particleboard", "GBP"));
+        assert_eq!((i.width_mm, i.height_mm, i.depth_mm), (800, 30, 200));
+        assert!(i.source_note.contains("Retailer product page") && i.source_note.contains("Licence: Personal use"));
+        assert_eq!(i.verification, "needs_checking");
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn existing_products_are_skipped_or_updated_without_losing_data() {
+    fn required_columns_and_supplier_must_be_chosen_and_other_formats_work() {
         let dir = tmpdir("c");
-        let c = test_conn();
-        let mut first = catalogue::sample_input("IKEA", "X1");
-        first.colour = "Birch".into();
-        first.description = "Keep me".into();
-        catalogue::save_product(&c, &first, "manual").expect("seed");
-        let f = dir.join("u.csv");
-        std::fs::write(&f, "Code,Name,Price,Colour\nX1,New name,20.00,\n").expect("w");
-        let m = preview(&f).expect("pv").mapping;
-        let mut o = opts(&m);
-        o.default_retailer = "ikea".into();
-        let r = run_import(&c, &f, &o, &dir, false).expect("skip");
-        assert_eq!((r.created, r.updated, r.skipped_existing), (0, 0, 1));
-        o.update_existing = true;
-        let r = run_import(&c, &f, &o, &dir, false).expect("update");
-        assert_eq!((r.created, r.updated), (0, 1));
-        let p = catalogue::find_by_code(&c, "IKEA", "X1").expect("f").expect("e");
-        assert_eq!((p.name.as_str(), p.price_pence), ("New name", 2000));
-        assert_eq!((p.colour.as_str(), p.description.as_str()), ("Birch", "Keep me"), "empty cells keep stored values");
-        assert_eq!(count_products(&c).expect("n"), 1);
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn required_columns_and_retailer_must_be_chosen() {
-        let dir = tmpdir("d");
         let f = dir.join("r.csv");
-        std::fs::write(&f, "Name,Code,Price\nA,1,5\n").expect("w");
+        std::fs::write(&f, "Name;Code;Price;Width;Unit;Status\nTEST FIXTURE A;1;5,50;60;cm;Verified\n").expect("w");
         let c = test_conn();
+        let list = retailers::list(&c).expect("l");
         let mut m = preview(&f).expect("pv").mapping;
-        let e = run_import(&c, &f, &opts(&m), &dir, false).expect_err("no retailer");
-        assert!(e.contains("retailer"), "{e}");
-        m.insert("price".into(), None);
+        assert!(file_candidates(&list, &f, &opts(&m), &dir).unwrap_err().contains("supplier"));
         let mut o = opts(&m);
-        o.default_retailer = "Wickes".into();
-        let e = run_import(&c, &f, &o, &dir, false).expect_err("no price");
-        assert!(e.contains("Price"), "{e}");
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
-    fn semicolon_files_bom_and_bad_extensions() {
-        let dir = tmpdir("e");
-        let f = dir.join("s.csv");
-        std::fs::write(&f, "\u{feff}Retailer;Code;Name;Price\nWickes;1;Thing;5,50\n").expect("w");
-        let c = test_conn();
-        let m = preview(&f).expect("pv").mapping;
-        let r = run_import(&c, &f, &opts(&m), &dir, false).expect("run");
-        assert_eq!(r.created, 1, "{r:?}");
-        assert_eq!(list_products(&c, &ProductQuery::default()).expect("l")[0].price_pence, 550);
+        o.default_retailer = "wickes".into();
+        let e = file_candidates(&list, &f, &o, &dir).expect("semicolons and a decimal comma");
+        let i = &e.candidates[0].input;
+        assert_eq!((i.retailer.as_str(), i.price.as_str(), i.width_mm, i.verification.as_str()), ("Wickes", "5,50", 600, "verified"));
+        assert_eq!(check(&c, e.candidates).expect("check")[0].errors.len(), 0);
+        o.default_retailer = "nowhere".into();
+        assert!(file_candidates(&list, &f, &o, &dir).is_err());
+        m.insert("price".into(), None);
+        let mut o2 = opts(&m);
+        o2.default_retailer = "wickes".into();
+        assert!(file_candidates(&list, &f, &o2, &dir).unwrap_err().contains("Price"));
         assert!(read_table(&dir.join("x.pdf")).is_err());
-        std::fs::write(dir.join("empty.csv"), "").expect("w");
-        assert!(read_table(&dir.join("empty.csv")).is_err());
         std::fs::write(dir.join("hdr.csv"), "Name,Code\n").expect("w");
         assert!(read_table(&dir.join("hdr.csv")).unwrap_err().contains("no products"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
-    fn template_has_headers_only_and_maps_to_everything() {
-        let dir = tmpdir("f");
-        let t = dir.join("t.csv");
-        write_template(&t).expect("template");
-        let text = std::fs::read_to_string(&t).expect("read");
-        assert_eq!(text.lines().count(), 1, "no invented example products");
-        let headers: Vec<String> = TEMPLATE_HEADERS.iter().map(|s| s.to_string()).collect();
-        let m = suggest_mapping(&headers);
-        for (key, _, _) in FIELDS {
-            assert!(m[*key].is_some(), "template column for {key} is not recognised");
-        }
-        let rep = Report {
-            errors: vec![RowIssue { row: 3, message: "Bad, \"quoted\" thing".into() }],
-            ..Report::default()
-        };
+    fn problem_lists_are_saved_as_spreadsheets() {
+        let dir = tmpdir("d");
         let e = dir.join("e.csv");
-        write_error_report(&e, &rep).expect("report");
+        write_error_report(&e, &[RowIssue { row: 3, message: "Bad, \"quoted\" thing".into() }]).expect("report");
         assert!(std::fs::read_to_string(&e).expect("r").contains("\"Bad, \"\"quoted\"\" thing\""));
         let _ = std::fs::remove_dir_all(&dir);
     }

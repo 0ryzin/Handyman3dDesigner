@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 3;
+pub const LATEST_SCHEMA: i32 = 4;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -148,8 +148,49 @@ CREATE TABLE basket_items (
 CREATE INDEX idx_basket_project ON basket_items(project_id);
 ";
 
+
+/// Schema 4: the assisted catalogue. Suppliers become data (so sources beyond the first four can
+/// be added), products gain a verification state, material, photo rights and a source note, and
+/// every price change is kept in a dated history. Existing manual entries that carry a checked
+/// date count as verified; photos the owner already chose count as their own.
+const V4: &str = "
+CREATE TABLE retailers (
+    name TEXT PRIMARY KEY COLLATE NOCASE,
+    hosts TEXT NOT NULL DEFAULT '',
+    aliases TEXT NOT NULL DEFAULT '',
+    kind TEXT NOT NULL DEFAULT 'retailer',
+    builtin INTEGER NOT NULL DEFAULT 0
+);
+INSERT INTO retailers (name, hosts, aliases, kind, builtin) VALUES
+    ('B&Q', 'diy.com', 'bq,bandq,bnq', 'retailer', 1),
+    ('Howdens', 'howdens.com', 'howdensjoinery', 'retailer', 1),
+    ('IKEA', 'ikea.com', '', 'retailer', 1),
+    ('Wickes', 'wickes.co.uk', '', 'retailer', 1);
+ALTER TABLE products ADD COLUMN material TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN verification TEXT NOT NULL DEFAULT 'needs_checking';
+ALTER TABLE products ADD COLUMN image_rights TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN source_note TEXT NOT NULL DEFAULT '';
+UPDATE products SET verification = 'verified' WHERE last_verified <> '';
+UPDATE products SET image_rights = 'own' WHERE image_file <> '';
+UPDATE products SET source = 'spreadsheet' WHERE source = 'import';
+UPDATE products SET room_types = REPLACE(room_types, 'other', 'general');
+CREATE TABLE price_history (
+    id INTEGER PRIMARY KEY,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    price_pence INTEGER NOT NULL,
+    recorded_on TEXT NOT NULL,
+    note TEXT NOT NULL DEFAULT ''
+);
+CREATE INDEX idx_price_history_product ON price_history(product_id, recorded_on);
+INSERT INTO price_history (product_id, price_pence, recorded_on, note)
+    SELECT id, price_pence,
+           CASE WHEN last_verified <> '' THEN last_verified ELSE date(created_at, 'unixepoch') END,
+           'Carried over from an earlier version'
+    FROM products;
+";
+
 /// Ordered, append-only list of schema steps.
-pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3)];
+pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";
@@ -889,6 +930,16 @@ mod tests {
             .collect::<Result<_, _>>()
             .expect("rows");
         assert_eq!(kept, vec![("Migration test product".to_string(), 12345, "2026-11-01".to_string(), "GBP".to_string())]);
+        let (verification, history): (String, i64) = c
+            .query_row(
+                "SELECT verification, (SELECT COUNT(*) FROM price_history) FROM products",
+                [],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .expect("v4 columns");
+        assert_eq!((verification.as_str(), history), ("verified", 1));
+        let suppliers: i64 = c.query_row("SELECT COUNT(*) FROM retailers", [], |r| r.get(0)).expect("retailers");
+        assert_eq!(suppliers, 4);
         // Foreign keys are enforced again afterwards.
         assert!(c.execute("INSERT INTO projects (customer_id,name,room_type,created_at,updated_at) VALUES (999,'x','other',1,1)", []).is_err());
         // The backup is the untouched old database.
@@ -919,10 +970,11 @@ mod tests {
             MIGRATIONS[0],
             MIGRATIONS[1],
             MIGRATIONS[2],
-            (4, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
+            MIGRATIONS[3],
+            (5, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
         ];
         let err = migrate(&mut c, &broken).expect_err("must fail");
-        assert!(err.contains("version 4"), "{err}");
+        assert!(err.contains("version 5"), "{err}");
         assert_eq!(user_version(&c).expect("v"), 1, "still version 1");
         assert_eq!(stats(&c).expect("s").2, 3, "all projects still there");
         assert!(

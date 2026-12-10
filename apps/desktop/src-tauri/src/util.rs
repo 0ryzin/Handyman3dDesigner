@@ -160,6 +160,45 @@ pub fn excel_serial_to_iso(serial: f64) -> String {
     format!("{y:04}-{m:02}-{d:02}")
 }
 
+/// Today's date (UTC) as `YYYY-MM-DD`.
+pub fn today_iso() -> String {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    excel_serial_to_iso((secs / 86_400) as f64 + 25_569.0)
+}
+
+/// Days since 1970-01-01 for a `YYYY-MM-DD` date.
+pub fn iso_to_days(s: &str) -> Option<i64> {
+    let p: Vec<i64> = s.split('-').filter_map(|x| x.parse().ok()).collect();
+    if p.len() != 3 {
+        return None;
+    }
+    let (mut y, m, d) = (p[0], p[1], p[2]);
+    if !(1..=12).contains(&m) || !(1..=31).contains(&d) {
+        return None;
+    }
+    if m <= 2 {
+        y -= 1;
+    }
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let doy = (153 * (if m > 2 { m - 3 } else { m + 9 }) + 2) / 5 + d - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    Some(era * 146_097 + doe - 719_468)
+}
+
+/// A comparable form of a product link: lower-case host without `www.`, path without a trailing
+/// slash, no query string or fragment. Empty when the link is empty.
+pub fn url_key(url: &str) -> String {
+    let u = url.trim().to_lowercase();
+    let rest = u.strip_prefix("https://").or_else(|| u.strip_prefix("http://")).unwrap_or(&u);
+    let rest = rest.split(['?', '#']).next().unwrap_or("");
+    let rest = rest.strip_prefix("www.").unwrap_or(rest);
+    rest.trim_end_matches('/').to_string()
+}
+
 /// Checks a product link: it must be an https address with a host. Nothing is ever fetched.
 pub fn check_https_url(url: &str) -> Result<String, String> {
     let u = url.trim();
@@ -242,6 +281,18 @@ mod tests {
         assert_eq!(excel_serial_to_iso(46_000.0), "2025-12-09");
         assert_eq!(excel_serial_to_iso(25_569.0), "1970-01-01");
         assert_eq!(excel_serial_to_iso(45_292.5), "2024-01-01");
+    }
+
+    #[test]
+    fn day_numbers_and_link_keys() {
+        assert_eq!(iso_to_days("1970-01-01"), Some(0));
+        assert_eq!(iso_to_days("2000-03-01"), Some(11_017));
+        assert_eq!(iso_to_days("2026-12-10").map(|d| d - iso_to_days("2026-12-01").unwrap_or(0)), Some(9));
+        assert_eq!(iso_to_days("nope"), None);
+        assert!(iso_to_days(&today_iso()).unwrap_or(0) > 20_000);
+        assert_eq!(url_key("https://www.Example.co.uk/p/Thing/?a=1#x"), "example.co.uk/p/thing");
+        assert_eq!(url_key("http://example.co.uk/p/thing"), "example.co.uk/p/thing");
+        assert_eq!(url_key(""), "");
     }
 
     #[test]

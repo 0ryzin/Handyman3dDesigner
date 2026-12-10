@@ -51,7 +51,7 @@ function Assert-Equal($label, $what, $actual, $expected) {
 $fresh = Join-Path $tmp "h3d-fresh"
 Remove-Item $fresh -Recurse -ErrorAction SilentlyContinue
 $r = Invoke-App "fresh" $fresh
-Assert-Equal "fresh" "schemaVersion" $r.schemaVersion 3
+Assert-Equal "fresh" "schemaVersion" $r.schemaVersion 4
 Assert-Equal "fresh" "customerCount" $r.customerCount 0
 Assert-Equal "fresh" "backupFiles" $r.backupFiles 0
 Assert-Equal "fresh" "productCount" $r.productCount $ExpectedProducts
@@ -62,7 +62,7 @@ Remove-Item $old -Recurse -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $old | Out-Null
 Copy-Item $Fixture (Join-Path $old "handyman3d.sqlite")
 $r = Invoke-App "migrate-dev1" $old
-Assert-Equal "migrate-dev1" "schemaVersion" $r.schemaVersion 3
+Assert-Equal "migrate-dev1" "schemaVersion" $r.schemaVersion 4
 Assert-Equal "migrate-dev1" "customerCount" $r.customerCount 2
 Assert-Equal "migrate-dev1" "projectCount" $r.projectCount 3
 Assert-Equal "migrate-dev1" "productCount" $r.productCount $ExpectedProducts
@@ -73,7 +73,7 @@ Write-Host "  ok  backup has the same size as the original database: $($backup.N
 
 # 3. Opening the migrated database again must not migrate or back up again.
 $r = Invoke-App "reopen" $old
-Assert-Equal "reopen" "schemaVersion" $r.schemaVersion 3
+Assert-Equal "reopen" "schemaVersion" $r.schemaVersion 4
 Assert-Equal "reopen" "projectCount" $r.projectCount 3
 Assert-Equal "reopen" "backupFiles" $r.backupFiles 1
 
