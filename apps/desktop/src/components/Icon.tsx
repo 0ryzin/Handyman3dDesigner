@@ -21,6 +21,14 @@ const paths: Record<string, string> = {
   link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
   cart: "M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01",
   box: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
+  undo: "M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3",
+  redo: "M15 14l5-5-5-5M20 9H10a6 6 0 0 0 0 12h3",
+  check: "M5 12l4 4 10-10",
+  fit: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  top: "M12 3v10M8 9l4 4 4-4M4 17l8 4 8-4-8-4z",
+  turnLeft: "M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4",
+  turnRight: "M20 12a8 8 0 1 1-2.3-5.7M20 4v4h-4",
+  design: "M3 9l9-6 9 6v11H3zM9 20v-6h6v6",
 };
 
 export function Icon({ name, size = 20, stroke = 1.8 }: { name: string; size?: number; stroke?: number }) {

@@ -1281,4 +1281,33 @@ mod tests {
         assert!(scene.materials.iter().any(|m| m.key == "floor.grey-vinyl"));
         assert!(scene.camera.is_some());
     }
+
+    /// Prints real engine output for sample rooms so the interface can be checked in a browser
+    /// against true geometry. Run by CI with `--ignored --nocapture`; not part of the normal tests.
+    #[test]
+    #[ignore]
+    fn print_design_fixtures() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        let mut d = door(0);
+        d.from = "right".into();
+        d.distance_mm = 400;
+        apply(&c, p, Edit::SetOpening { opening: d }).expect("door");
+        let mut w = door(2);
+        w.kind = "window".into();
+        w.width_mm = 1200;
+        w.height_mm = 1050;
+        w.sill_mm = 900;
+        let v = apply(&c, p, Edit::SetOpening { opening: w }).expect("window");
+        println!("H3D-FIXTURE rect {}", serde_json::to_string(&v).expect("json"));
+        let mut r = rect(1, 1);
+        r.outline = Outline::LShape {
+            width_mm: 5000,
+            depth_mm: 4000,
+            cut_width_mm: 2000,
+            cut_depth_mm: 1500,
+        };
+        let v = apply(&c, p, Edit::CreateRoom { recipe: r }).expect("l");
+        println!("H3D-FIXTURE lshape {}", serde_json::to_string(&v).expect("json"));
+    }
 }

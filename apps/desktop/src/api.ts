@@ -323,3 +323,72 @@ export function ago(seconds: number | null): string {
   if (d < 86400 * 7) { const n = Math.floor(d / 86400); return `${n} day${n === 1 ? "" : "s"} ago`; }
   return new Date(seconds * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
+
+// ---- Room design (see src-tauri/src/design.rs)
+
+export type Outline =
+  | { kind: "rectangle"; widthMm: number; depthMm: number }
+  | { kind: "square"; sideMm: number }
+  | { kind: "angledCorner"; widthMm: number; depthMm: number; cutBackMm: number; cutSideMm: number }
+  | { kind: "lShape"; widthMm: number; depthMm: number; cutWidthMm: number; cutDepthMm: number }
+  | { kind: "recess"; widthMm: number; depthMm: number; featureWidthMm: number; featureDepthMm: number; offsetMm: number }
+  | { kind: "chimneyBreast"; widthMm: number; depthMm: number; featureWidthMm: number; featureDepthMm: number; offsetMm: number }
+  | { kind: "walls"; walls: WallEntry[] };
+
+export interface WallEntry { lengthMm: number; cornerDeg: number; cornerMeasured: boolean }
+
+export interface RoomRecipe {
+  name: string;
+  roomType: string;
+  outline: Outline;
+  ceilingMm: number;
+  wallThicknessMm: number;
+}
+
+export interface OpeningSpec {
+  label: string;
+  kind: "door" | "doubleDoor" | "window" | "fixedWindow" | "opening";
+  wall: number;
+  from: "centre" | "left" | "right";
+  distanceMm: number;
+  widthMm: number;
+  heightMm: number;
+  sillMm: number;
+  hinge: "left" | "right";
+  swing: "in" | "out";
+}
+
+export type Edit =
+  | { edit: "createRoom"; recipe: RoomRecipe }
+  | { edit: "setOutline"; outline: Outline }
+  | { edit: "setCeiling"; mm: number }
+  | { edit: "setOpening"; opening: OpeningSpec }
+  | { edit: "removeOpening"; label: string }
+  | { edit: "setFinish"; target: string; key: string };
+
+export interface WallView {
+  index: number; label: string; id: number; lengthMm: number; thicknessMm: number;
+  start: [number, number]; end: [number, number]; outward: [number, number]; finish: string;
+}
+export interface OpeningView extends OpeningSpec {
+  id: number | null; name: string; span: [number, number] | null; problem: string | null;
+}
+export interface RoomView {
+  name: string; recipe: RoomRecipe; walls: WallView[]; corners: [number, number][]; openings: OpeningView[];
+  areaM2: number; perimeterMm: number; ceilingMm: number; floorFinish: string; wallFinish: string;
+  status: "ok" | "unsure" | "problem"; notes: string[]; problem: string | null;
+}
+export interface MaterialView { key: string; name: string; color: [number, number, number]; roughness: number; metalness: number; transmission: number }
+export interface MeshView { id: string; material: number; positions: number[]; normals: number[]; indices: number[] }
+export interface SceneView { materials: MaterialView[]; meshes: MeshView[]; camera: [[number, number, number], [number, number, number]] | null }
+export interface DesignView { room: RoomView | null; scene: SceneView | null; undo: string | null; redo: string | null; savedAt: number }
+export interface OpeningType { kind: OpeningSpec["kind"]; name: string; widthMm: number; heightMm: number; sillMm: number }
+
+export const designApi = {
+  get: (projectId: number) => invoke<DesignView>("design_get", { projectId }),
+  preview: (recipe: RoomRecipe) => invoke<RoomView>("design_preview", { recipe }),
+  apply: (projectId: number, edit: Edit) => invoke<DesignView>("design_apply", { projectId, edit }),
+  undo: (projectId: number) => invoke<DesignView>("design_undo", { projectId }),
+  redo: (projectId: number) => invoke<DesignView>("design_redo", { projectId }),
+  openingTypes: () => invoke<OpeningType[]>("opening_types"),
+};

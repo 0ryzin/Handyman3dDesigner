@@ -1,0 +1,324 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { designApi, DesignView, Edit, errorText, OpeningSpec, OpeningView, Outline, Project, RoomView } from "../api";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { Icon } from "../components/Icon";
+import { useToast } from "../components/Toast";
+import { FLOORS, findLayout, WALL_COLOURS } from "./layouts";
+import { OpeningForm } from "./OpeningForm";
+import { PlanPreview } from "./PlanPreview";
+import { RoomWizard } from "./RoomWizard";
+import { LengthInput, mmText } from "./units";
+import { Picked, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
+
+function savedText(at: number): string {
+  if (!at) return "";
+  const d = new Date(at * 1000);
+  const secs = (Date.now() - d.getTime()) / 1000;
+  if (secs < 60) return "Saved just now";
+  return `Saved at ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+type Dialog =
+  | { kind: "opening"; existing?: OpeningSpec; wall?: number; type?: OpeningSpec["kind"] }
+  | { kind: "remove"; opening: OpeningView }
+  | { kind: "restart" }
+  | null;
+
+/** The room designer for one project: guided creation first, then the 3D room with its side panel. */
+export function DesignWorkspace({ project }: { project: Project }) {
+  const [view, setView] = useState<DesignView | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [stage, setStage] = useState<"design" | "openings" | "restart">("design");
+  const [selected, setSelected] = useState<Picked>(null);
+  const [wallMode, setWallMode] = useState<WallMode>("auto");
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const [busy, setBusy] = useState(false);
+  const [resetKey, setResetKey] = useState(0);
+  const [, tick] = useState(0);
+  const vp = useRef<ViewportHandle>(null);
+  const toast = useToast();
+
+  useEffect(() => {
+    designApi.get(project.id).then(setView).catch((e) => setLoadError(errorText(e)));
+  }, [project.id]);
+  useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 30_000); return () => clearInterval(t); }, []);
+
+  const run = useCallback(async (f: () => Promise<DesignView>, done?: string) => {
+    setBusy(true);
+    try {
+      const v = await f();
+      setView(v);
+      if (done) toast(done);
+      return true;
+    } catch (e) {
+      toast(errorText(e), "error");
+      setResetKey((k) => k + 1); // put the typed value back
+      return false;
+    } finally { setBusy(false); }
+  }, [toast]);
+  const apply = useCallback((edit: Edit, done?: string) => run(() => designApi.apply(project.id, edit), done), [run, project.id]);
+  const undo = useCallback(() => view?.undo && run(() => designApi.undo(project.id), `Undid ${view.undo}`), [run, view, project.id]);
+  const redo = useCallback(() => view?.redo && run(() => designApi.redo(project.id), `Redid ${view.redo}`), [run, view, project.id]);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      const typing = (e.target as HTMLElement)?.closest?.("input, textarea, select");
+      if (typing || !(e.ctrlKey || e.metaKey)) return;
+      const key = e.key.toLowerCase();
+      if (key === "z" && !e.shiftKey) { e.preventDefault(); void undo(); }
+      if (key === "y" || (key === "z" && e.shiftKey)) { e.preventDefault(); void redo(); }
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [undo, redo]);
+
+  if (loadError) return <div className="pad"><p className="problem">{loadError}</p></div>;
+  if (!view) return <div className="pad muted">Opening the room…</div>;
+
+  if (!view.room || stage === "restart") {
+    return (
+      <RoomWizard project={project}
+        onCancel={stage === "restart" ? () => setStage("design") : undefined}
+        onCreated={(v) => { setView(v); setSelected(null); setStage("openings"); }} />
+    );
+  }
+  const room = view.room;
+
+  if (stage === "openings") {
+    return (
+      <div className="wizard">
+        <div className="wizard-head">
+          <h2>Add the doors and windows</h2>
+          <p className="muted">Add them now, or carry on and add them later. Click a wall on the plan to put a door or window on it.</p>
+        </div>
+        <div className="wizard-body">
+          <div className="wizard-form">
+            <OpeningList room={room} onEdit={(o) => setDialog({ kind: "opening", existing: o })} onRemove={(o) => setDialog({ kind: "remove", opening: o })} />
+            <div className="wbw-actions">
+              <button className="btn" onClick={() => setDialog({ kind: "opening", type: "door" })}><Icon name="plus" size={15} /> Add a door</button>
+              <button className="btn" onClick={() => setDialog({ kind: "opening", type: "window" })}><Icon name="plus" size={15} /> Add a window</button>
+            </div>
+          </div>
+          <div className="wizard-preview">
+            <PlanPreview room={room} height={340} onWallClick={(i) => setDialog({ kind: "opening", wall: i, type: "door" })} />
+          </div>
+        </div>
+        <div className="wizard-foot">
+          <span className="spacer" />
+          <button className="btn primary" onClick={() => setStage("design")}>
+            {room.openings.length ? "Continue to the 3D room" : "Skip for now and see the 3D room"} <Icon name="open" size={16} />
+          </button>
+        </div>
+        {dialogs()}
+      </div>
+    );
+  }
+
+  function dialogs() {
+    if (!dialog || !view?.room) return null;
+    if (dialog.kind === "opening") {
+      return (
+        <OpeningForm projectId={project.id} room={view.room} existing={dialog.existing} wall={dialog.wall} kind={dialog.type}
+          onClose={() => setDialog(null)}
+          onSaved={(v) => {
+            setView(v);
+            setDialog(null);
+            toast(dialog.existing ? `Saved ${dialog.existing.label}` : "Added");
+          }} />
+      );
+    }
+    if (dialog.kind === "remove") {
+      const o = dialog.opening;
+      return (
+        <ConfirmDialog title={`Remove ${o.label}?`} confirmLabel="Remove" danger
+          onCancel={() => setDialog(null)}
+          onConfirm={async () => {
+            setDialog(null);
+            if (await apply({ edit: "removeOpening", label: o.label }, `Removed ${o.label}. You can undo this.`)) setSelected(null);
+          }}>
+          <p>{o.name} {o.label} on wall {room.walls[o.wall]?.label ?? "?"} will be removed.</p>
+          <p className="muted small">You can bring it back with Undo.</p>
+        </ConfirmDialog>
+      );
+    }
+    return (
+      <ConfirmDialog title="Start again with a different shape?" confirmLabel="Start again"
+        onCancel={() => setDialog(null)}
+        onConfirm={() => { setDialog(null); setStage("restart"); }}>
+        <p>You'll describe the room again from the beginning. Doors, windows and colours are not kept.</p>
+        <p className="muted small">If you change your mind afterwards, Undo brings the current room back.</p>
+      </ConfirmDialog>
+    );
+  }
+
+  const sel = selected;
+  const selWall = sel?.kind === "wall" ? room.walls[sel.index] : null;
+  const selOpening = sel?.kind === "opening" ? room.openings.find((o) => o.label === sel.label) ?? null : null;
+
+  return (
+    <div className="designer">
+      <div className="d-toolbar">
+        <button className="tbtn" onClick={() => void undo()} disabled={!view.undo || busy} title={view.undo ? `Undo ${view.undo} (Ctrl+Z)` : "Nothing to undo"}>
+          <Icon name="undo" size={18} /><span>Undo</span>
+        </button>
+        <button className="tbtn" onClick={() => void redo()} disabled={!view.redo || busy} title={view.redo ? `Redo ${view.redo} (Ctrl+Y)` : "Nothing to redo"}>
+          <Icon name="redo" size={18} /><span>Redo</span>
+        </button>
+        <span className="saved" title="Every change is saved automatically"><Icon name="check" size={14} /> {savedText(view.savedAt)}</span>
+        <span className="tsep" />
+        <button className="tbtn" onClick={() => vp.current?.fit()} title="Show the whole room"><Icon name="fit" size={18} /><span>Whole room</span></button>
+        <button className="tbtn" onClick={() => vp.current?.top()} title="Look straight down from above"><Icon name="top" size={18} /><span>From above</span></button>
+        <button className="tbtn" onClick={() => vp.current?.turn(-1)} title="Walk round the room to the left"><Icon name="turnLeft" size={18} /><span>Turn</span></button>
+        <button className="tbtn" onClick={() => vp.current?.turn(1)} title="Walk round the room to the right"><Icon name="turnRight" size={18} /><span>Turn</span></button>
+        <span className="tsep" />
+        <div className="seg sm" role="radiogroup" aria-label="Walls">
+          {([["auto", "Walls cut away", "Walls between you and the room fade so you can see in"], ["up", "All walls", "Show every wall"], ["see-through", "See-through", "Make every wall see-through"]] as const).map(([id, label, tip]) => (
+            <button key={id} role="radio" aria-checked={wallMode === id} className={wallMode === id ? "on" : ""} title={tip} onClick={() => setWallMode(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <div className="d-body">
+        <aside className="d-panel">
+          {(selWall || selOpening) && (
+            <section className="d-card sel-card">
+              <button className="icon-btn close-sel" onClick={() => setSelected(null)} aria-label="Close"><Icon name="close" size={16} /></button>
+              {selWall && (
+                <>
+                  <h3>Wall {selWall.label}</h3>
+                  <p className="muted">{mmText(selWall.lengthMm)} long</p>
+                  <div className="wbw-actions">
+                    <button className="btn sm" onClick={() => setDialog({ kind: "opening", wall: selWall.index, type: "door" })}><Icon name="plus" size={14} /> Door on this wall</button>
+                    <button className="btn sm" onClick={() => setDialog({ kind: "opening", wall: selWall.index, type: "window" })}><Icon name="plus" size={14} /> Window on this wall</button>
+                  </div>
+                  <p className="small muted">Colour of this wall only</p>
+                  <Swatches items={WALL_COLOURS} value={selWall.finish} onPick={(k) => apply({ edit: "setFinish", target: `wall:${selWall.index}`, key: k })} />
+                </>
+              )}
+              {selOpening && (
+                <>
+                  <h3>{selOpening.label} · {selOpening.name}</h3>
+                  <p className="muted small">On wall {room.walls[selOpening.wall]?.label} · {mmText(selOpening.widthMm)} wide × {mmText(selOpening.heightMm)} high</p>
+                  {selOpening.problem && <p className="problem">{selOpening.problem}</p>}
+                  <div className="wbw-actions">
+                    <button className="btn sm" onClick={() => setDialog({ kind: "opening", existing: selOpening })}><Icon name="edit" size={14} /> Change</button>
+                    <button className="btn sm danger" onClick={() => setDialog({ kind: "remove", opening: selOpening })}><Icon name="trash" size={14} /> Remove</button>
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          <section className="d-card">
+            <h3>Room size</h3>
+            <SizeFields key={`size-${resetKey}`} outline={room.recipe.outline} room={room} onChange={(o) => apply({ edit: "setOutline", outline: o })} />
+            <LengthInput key={`ceil-${resetKey}`} label="Ceiling height" value={room.ceilingMm} onCommit={(v) => v && v !== room.ceilingMm && apply({ edit: "setCeiling", mm: v })} />
+            <p className="muted small">Floor area {room.areaM2.toFixed(2)} m²</p>
+            {room.notes.map((n, i) => <p key={i} className="notice small">{n}</p>)}
+            <button className="link small" onClick={() => setDialog({ kind: "restart" })}>Start again with a different shape…</button>
+          </section>
+
+          <section className="d-card">
+            <h3>Doors and windows</h3>
+            <OpeningList room={room} selected={selOpening?.label} onSelect={(o) => setSelected({ kind: "opening", label: o.label })}
+              onEdit={(o) => setDialog({ kind: "opening", existing: o })} onRemove={(o) => setDialog({ kind: "remove", opening: o })} />
+            <div className="wbw-actions">
+              <button className="btn sm" onClick={() => setDialog({ kind: "opening", type: "door" })}><Icon name="plus" size={14} /> Door</button>
+              <button className="btn sm" onClick={() => setDialog({ kind: "opening", type: "window" })}><Icon name="plus" size={14} /> Window</button>
+            </div>
+          </section>
+
+          <section className="d-card">
+            <h3>Colours</h3>
+            <p className="small muted">Walls</p>
+            <Swatches items={WALL_COLOURS} value={room.wallFinish} onPick={(k) => apply({ edit: "setFinish", target: "walls", key: k })} />
+            <p className="small muted">Floor</p>
+            <Swatches items={FLOORS} value={room.floorFinish} onPick={(k) => apply({ edit: "setFinish", target: "floor", key: k })} />
+          </section>
+
+          <section className="d-card">
+            <h3>Plan</h3>
+            <PlanPreview room={room} height={180} showLengths={false}
+              selectedWall={selWall?.index ?? null} selectedOpening={selOpening?.label ?? null}
+              onWallClick={(i) => setSelected({ kind: "wall", index: i })} />
+            <p className="muted small">Click a wall here or in the 3D view to select it. The full plan editor comes in the next build.</p>
+          </section>
+        </aside>
+        <section className="d-view">
+          {view.scene ? (
+            <Viewport3D ref={vp} scene={view.scene} room={room} wallMode={wallMode} selected={selected} onPick={setSelected} />
+          ) : (
+            <div className="pad"><p className="problem">{room.problem ?? "The room can't be drawn yet."}</p></div>
+          )}
+          <div className="d-hint muted small">Drag to look around · right-drag to slide · scroll to zoom · click a wall, door or window to select it</div>
+        </section>
+      </div>
+      {dialogs()}
+    </div>
+  );
+}
+
+function Swatches({ items, value, onPick }: { items: { key: string; name: string; swatch: string }[]; value: string; onPick: (k: string) => void }) {
+  return (
+    <div className="swatches">
+      {items.map((s) => (
+        <button key={s.key} className={`swatch ${value === s.key ? "on" : ""}`} title={s.name} aria-label={s.name} aria-pressed={value === s.key}
+          style={{ background: s.swatch }} onClick={() => value !== s.key && onPick(s.key)} />
+      ))}
+    </div>
+  );
+}
+
+function OpeningList({ room, selected, onSelect, onEdit, onRemove }: {
+  room: RoomView; selected?: string; onSelect?: (o: OpeningView) => void; onEdit: (o: OpeningView) => void; onRemove: (o: OpeningView) => void;
+}) {
+  if (room.openings.length === 0) return <p className="muted small">None yet.</p>;
+  return (
+    <ul className="olist">
+      {room.openings.map((o) => (
+        <li key={o.label} className={`${selected === o.label ? "on" : ""} ${o.problem ? "bad" : ""}`}>
+          <button className="link olabel" onClick={() => (onSelect ? onSelect(o) : onEdit(o))}>
+            <strong>{o.label}</strong> {o.name}
+            <span className="muted small"> · wall {room.walls[o.wall]?.label ?? "?"} · {mmText(o.widthMm)}</span>
+          </button>
+          {o.problem && <span className="problem small">{o.problem}</span>}
+          <span className="spacer" />
+          <button className="icon-btn" onClick={() => onEdit(o)} title="Change" aria-label={`Change ${o.label}`}><Icon name="edit" size={15} /></button>
+          <button className="icon-btn" onClick={() => onRemove(o)} title="Remove" aria-label={`Remove ${o.label}`}><Icon name="trash" size={15} /></button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** The room's measurements as the user entered them, editable in the same words. */
+function SizeFields({ outline, room, onChange }: { outline: Outline; room: RoomView; onChange: (o: Outline) => void }) {
+  if (outline.kind === "walls") {
+    return (
+      <div className="wbw-rows">
+        {outline.walls.map((w, i) => (
+          <div className="wbw-row" key={i}>
+            <span className="wbw-letter">{room.walls[i]?.label ?? i + 1}</span>
+            <LengthInput value={w.lengthMm} width={90} onCommit={(v) => {
+              if (!v || v === w.lengthMm) return;
+              onChange({ kind: "walls", walls: outline.walls.map((x, j) => (j === i ? { ...x, lengthMm: v } : x)) });
+            }} />
+            <span className="muted small">{w.cornerDeg === 90 ? "square corner" : `${w.cornerDeg}° corner`}</span>
+          </div>
+        ))}
+      </div>
+    );
+  }
+  const layout = findLayout(outline.kind);
+  if (!layout) return null;
+  const values = outline as unknown as Record<string, number>;
+  return (
+    <>
+      {layout.fields.map((f) => (
+        <LengthInput key={f.key} label={f.label} value={values[f.key]} onCommit={(v) => {
+          if (!v || v === values[f.key]) return;
+          onChange({ ...outline, [f.key]: v } as Outline);
+        }} />
+      ))}
+    </>
+  );
+}

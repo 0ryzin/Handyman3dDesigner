@@ -5,6 +5,7 @@ import { useToast } from "../components/Toast";
 import { CatalogueBrowser } from "../components/CatalogueBrowser";
 import { Icon } from "../components/Icon";
 import { BasketPanel } from "../components/BasketPanel";
+import { DesignWorkspace } from "../design/DesignWorkspace";
 
 export function ProjectScreen({ project, onBack, onChanged, onDeleted }: {
   project: Project; onBack: () => void; onChanged: (p: Project) => void; onDeleted: () => void;
@@ -14,7 +15,7 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted }: {
   const [error, setError] = useState<string | null>(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [tab, setTab] = useState<"room" | "basket">("room");
+  const [tab, setTab] = useState<"design" | "products" | "basket">("design");
   const [basketVersion, setBasketVersion] = useState(0);
   const [basketCount, setBasketCount] = useState(0);
   const toast = useToast();
@@ -77,35 +78,30 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted }: {
           <p className="muted small">{project.isOneOff ? "This was a one-off job, so its contact details are deleted with it." : `${project.customerName} is not deleted and stays in your customers.`}</p>
         </ConfirmDialog>
       )}
-      <div className="ws-body">
-        <aside className="ws-left">
-          <h2 className="panel-title">Products</h2>
-          <CatalogueBrowser project={project} compact onBasketChanged={() => setBasketVersion((v) => v + 1)} />
-        </aside>
-        <section className="ws-centre">
-          <div className="ws-tabs" role="tablist">
-            <button role="tab" aria-selected={tab === "room"} className={tab === "room" ? "on" : ""} onClick={() => setTab("room")}>Room</button>
-            <button role="tab" aria-selected={tab === "basket"} className={tab === "basket" ? "on" : ""} onClick={() => setTab("basket")}>
-              <Icon name="cart" size={16} /> Basket{basketCount > 0 && <span className="badge">{basketCount}</span>}
-            </button>
+      <div className="ws-tabs" role="tablist">
+        <button role="tab" aria-selected={tab === "design"} className={tab === "design" ? "on" : ""} onClick={() => setTab("design")}>
+          <Icon name="design" size={16} /> Room design
+        </button>
+        <button role="tab" aria-selected={tab === "products"} className={tab === "products" ? "on" : ""} onClick={() => setTab("products")}>
+          <Icon name="catalogue" size={16} /> Products
+        </button>
+        <button role="tab" aria-selected={tab === "basket"} className={tab === "basket" ? "on" : ""} onClick={() => setTab("basket")}>
+          <Icon name="cart" size={16} /> Basket{basketCount > 0 && <span className="badge">{basketCount}</span>}
+        </button>
+      </div>
+      <div className="ws-main">
+        {tab === "design" && <DesignWorkspace project={project} />}
+        {tab === "products" && (
+          <div className="ws-scroll">
+            <p className="muted small pad">Placing products in the 3D room comes in the next builds. For now you can add products to this project's basket.</p>
+            <CatalogueBrowser project={project} onBasketChanged={() => setBasketVersion((v) => v + 1)} />
           </div>
-          {tab === "basket" ? (
-            <BasketPanel project={project} version={basketVersion} onChanged={setBasketCount} onBrowse={() => setTab("room")} />
-          ) : (
-            <div className="coming">
-              <Icon name="box" size={44} />
-              <h2>Room design is not in this build yet</h2>
-              <p className="muted">This build covers projects, customers, the product catalogue and each project's basket. The next builds add:</p>
-              <ul>
-                <li>Creating the room from exact measurements or a template</li>
-                <li>Doors and windows</li>
-                <li>The 3D room and the 2D floor plan</li>
-                <li>Placing products in the room and the live total</li>
-              </ul>
-              {basketCount > 0 && <button className="btn" onClick={() => setTab("basket")}>View the basket ({basketCount})</button>}
-            </div>
-          )}
-        </section>
+        )}
+        {tab === "basket" && (
+          <div className="ws-scroll">
+            <BasketPanel project={project} version={basketVersion} onChanged={setBasketCount} onBrowse={() => setTab("products")} />
+          </div>
+        )}
       </div>
     </div>
   );
