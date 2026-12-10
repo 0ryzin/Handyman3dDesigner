@@ -315,3 +315,50 @@ fn labels_count_up() {
     assert_eq!(next_label(&room, OpeningKind::DoubleDoor), "D2");
     assert_eq!(next_label(&room, OpeningKind::FixedWindow), "W1");
 }
+
+#[test]
+fn door_leaves_are_panelled_on_both_faces_and_swing_with_the_leaf() {
+    let mut o = door(OpeningKind::SingleDoor);
+    let parts = components(&o, &host());
+    for side in ["room", "far"] {
+        for piece in [
+            "stile-hinge",
+            "stile-latch",
+            "rail-bottom",
+            "rail-middle",
+            "rail-top",
+        ] {
+            let name = format!("leaf-{piece}-{side}");
+            assert!(parts.iter().any(|p| p.name == name), "missing {name}");
+        }
+    }
+    // Opened, the panels turn with the leaf: their yaw matches the leaf's.
+    o.leaf_open_degrees = 90;
+    let parts = components(&o, &host());
+    let leaf_yaw = parts.iter().find(|p| p.name == "leaf").map(|p| p.yaw);
+    for p in parts.iter().filter(|p| p.name.starts_with("leaf-stile")) {
+        assert_eq!(Some(p.yaw), leaf_yaw, "{}", p.name);
+    }
+}
+
+#[test]
+fn casement_windows_have_an_opening_sash_with_its_handle_in_front() {
+    let o = new_opening(
+        OpeningId(2),
+        "W1".into(),
+        OpeningKind::CasementWindow,
+        WallId(7),
+    );
+    let parts = components(&o, &host());
+    for name in ["sash-right", "sash-left", "sash-head", "sash-bottom"] {
+        assert!(parts.iter().any(|p| p.name == name), "missing {name}");
+    }
+    let (_, sash_hi) = bounds(&parts, "sash-right");
+    let (sash_lo, _) = bounds(&parts, "sash-right");
+    let (_, handle_hi) = bounds(&parts, "handle");
+    assert!(
+        handle_hi[2] <= sash_lo[2] + 1e-9,
+        "handle stands in front of the sash"
+    );
+    assert!(sash_hi[2] > sash_lo[2]);
+}

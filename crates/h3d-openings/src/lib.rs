@@ -399,6 +399,17 @@ const M_BOARD: &str = "wood.window-board";
 /// Largest door opening angle offered (degrees).
 pub const MAX_LEAF_ANGLE: i32 = 120;
 
+/// Width of a door's stiles and its top and middle rails (mm).
+pub const STILE: f64 = 110.0;
+/// Height of a door's bottom rail (mm).
+pub const BOTTOM_RAIL: f64 = 200.0;
+/// How far a door's stiles and rails stand proud of its panels (mm).
+pub const PANEL_RELIEF: f64 = 6.0;
+/// Width of an opening window sash's frame (mm).
+pub const SASH: f64 = 48.0;
+/// How far an opening sash stands proud of the window frame on the room side (mm).
+pub const SASH_PROUD: f64 = 12.0;
+
 /// Parametric parts for an opening hosted on a wall.
 pub fn components(o: &Opening, host: &HostWall) -> Vec<Part> {
     components_within(o, host, 0.0, host.length)
@@ -491,6 +502,34 @@ pub fn components_within(o: &Opening, host: &HostWall, from: f64, to: f64) -> Ve
                         yaw: leaf.yaw,
                     });
                 }
+                // Stiles and rails on both faces, so the leaf reads as a panelled door.
+                if width > 2.0 * STILE + 60.0 && leaf_h > BOTTOM_RAIL + 3.0 * STILE + 200.0 {
+                    let face = leaf.size[2].signum();
+                    let inner = width - 2.0 * STILE;
+                    let rails = [
+                        ("stile-hinge", 0.0, 0.0, STILE, leaf_h),
+                        ("stile-latch", width - STILE, 0.0, STILE, leaf_h),
+                        ("rail-bottom", STILE, 0.0, inner, BOTTOM_RAIL),
+                        ("rail-middle", STILE, leaf_h * 0.42, inner, STILE),
+                        ("rail-top", STILE, leaf_h - STILE, inner, STILE),
+                    ];
+                    for (side, z0, z1) in [
+                        ("room", -PANEL_RELIEF * face, 0.0),
+                        ("far", leaf.size[2], leaf.size[2] + PANEL_RELIEF * face),
+                    ] {
+                        let (za, zb) = if z0 < z1 { (z0, z1) } else { (z1, z0) };
+                        for (piece, x, y, w, h) in rails {
+                            out.push(Part {
+                                name: format!("{name}-{piece}-{side}"),
+                                role: PartRole::Leaf,
+                                material: M_LEAF.into(),
+                                size: [w, h, zb - za],
+                                origin: leaf.to_wall([x, y, za]),
+                                yaw: leaf.yaw,
+                            });
+                        }
+                    }
+                }
                 out
             };
             if o.kind == OpeningKind::SingleDoor {
@@ -564,12 +603,37 @@ pub fn components_within(o: &Opening, host: &HostWall, from: f64, to: f64) -> Ve
                     [mid + fw / 2.0, sill + fw, gw],
                     [e - fw, top - fw, gw + GLASS],
                 ));
+                // The opening sash: a frame round the left-hand light, standing
+                // proud of the outer frame on the room side.
+                let (a, b) = (mid + fw / 2.0, e - fw);
+                let (lo, hi) = (sill + fw, top - fw);
+                let (z0, z1) = (w0 - SASH_PROUD, w0 + 15.0);
+                let sash = b - a > 2.0 * SASH + 20.0 && hi - lo > 2.0 * SASH + 20.0;
+                if sash {
+                    for (name, min, max) in [
+                        ("sash-right", [a, lo, z0], [a + SASH, hi, z1]),
+                        ("sash-left", [b - SASH, lo, z0], [b, hi, z1]),
+                        (
+                            "sash-head",
+                            [a + SASH, hi - SASH, z0],
+                            [b - SASH, hi, z1],
+                        ),
+                        (
+                            "sash-bottom",
+                            [a + SASH, lo, z0],
+                            [b - SASH, lo + SASH, z1],
+                        ),
+                    ] {
+                        parts.push(Part::boxed(name, PartRole::WindowFrame, M_WINDOW, min, max));
+                    }
+                }
+                let hw = if sash { z0 } else { w0 };
                 parts.push(Part::boxed(
                     "handle",
                     PartRole::Handle,
                     M_HANDLE,
-                    [mid + fw / 2.0 + 10.0, (sill + top) / 2.0 - 60.0, w0 - 30.0],
-                    [mid + fw / 2.0 + 30.0, (sill + top) / 2.0 + 60.0, w0],
+                    [a + 10.0, (sill + top) / 2.0 - 60.0, hw - 30.0],
+                    [a + 30.0, (sill + top) / 2.0 + 60.0, hw],
                 ));
             } else {
                 parts.push(Part::boxed(
