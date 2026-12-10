@@ -555,6 +555,11 @@ fn capture_candidate(
 }
 
 #[tauri::command]
+fn get_product(db: State<'_, Db>, id: i64) -> Result<catalogue::Product, String> {
+    with_db(&db, |c| catalogue::get_product(c, id))
+}
+
+#[tauri::command]
 fn catalogue_compat(db: State<'_, Db>, product_id: i64) -> Result<products::Compatibility, String> {
     with_db(&db, |c| Ok(products::from_catalogue(&catalogue::get_product(c, product_id)?)))
 }
@@ -685,6 +690,7 @@ pub fn run() {
             product_preview,
             shop_open,
             capture_candidate,
+            get_product,
             catalogue_compat,
             catalogue_compat_all,
             retailer_links,

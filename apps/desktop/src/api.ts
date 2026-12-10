@@ -282,6 +282,7 @@ export const api = {
   recheckList: () => invoke<Product[]>("recheck_list"),
   shopOpen: (url: string) => invoke<void>("shop_open", { url }),
   captureCandidate: (captured: Captured) => invoke<Candidate>("capture_candidate", { captured }),
+  getProduct: (id: number) => invoke<Product>("get_product", { id }),
   catalogueCompat: (productId: number) => invoke<Compatibility>("catalogue_compat", { productId }),
   catalogueCompatAll: () => invoke<[number, Compatibility["status"], string][]>("catalogue_compat_all"),
   retailerLinks: () => invoke<CategoryLink[]>("retailer_links"),
