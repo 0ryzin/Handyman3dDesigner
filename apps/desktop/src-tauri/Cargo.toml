@@ -26,6 +26,8 @@ serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }
 csv = "1"
 calamine = "0.26"
+# calamine 0.26 does not compile against zip 2.5 or newer, so keep zip below that.
+zip = ">=2.1, <2.5"
 base64 = "0.22"
 sha2 = "0.10"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
