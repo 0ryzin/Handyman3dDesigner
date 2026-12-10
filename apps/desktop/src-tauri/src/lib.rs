@@ -42,17 +42,17 @@ fn app_info(app: tauri::AppHandle) -> AppInfo {
 
 #[tauri::command]
 fn list_customers(db: State<'_, Db>, query: String) -> Result<Vec<db::Customer>, String> {
-    db::list_customers(&lock(&db)?, &query)
+    db::list_customers(&*lock(&db)?, &query)
 }
 
 #[tauri::command]
 fn save_customer(db: State<'_, Db>, customer: db::CustomerInput) -> Result<db::Customer, String> {
-    db::save_customer(&lock(&db)?, &customer)
+    db::save_customer(&*lock(&db)?, &customer)
 }
 
 #[tauri::command]
 fn delete_customer(db: State<'_, Db>, id: i64) -> Result<(), String> {
-    db::delete_customer(&lock(&db)?, id)
+    db::delete_customer(&*lock(&db)?, id)
 }
 
 #[tauri::command]
@@ -61,7 +61,7 @@ fn list_projects(
     query: String,
     sort: String,
 ) -> Result<Vec<db::Project>, String> {
-    db::list_projects(&lock(&db)?, &query, &sort)
+    db::list_projects(&*lock(&db)?, &query, &sort)
 }
 
 #[tauri::command]
@@ -71,27 +71,27 @@ fn create_project(
     name: String,
     room_type: String,
 ) -> Result<db::Project, String> {
-    db::create_project(&lock(&db)?, customer_id, &name, &room_type)
+    db::create_project(&*lock(&db)?, customer_id, &name, &room_type)
 }
 
 #[tauri::command]
 fn open_project(db: State<'_, Db>, id: i64) -> Result<db::Project, String> {
-    db::open_project(&lock(&db)?, id)
+    db::open_project(&*lock(&db)?, id)
 }
 
 #[tauri::command]
 fn rename_project(db: State<'_, Db>, id: i64, name: String) -> Result<db::Project, String> {
-    db::rename_project(&lock(&db)?, id, &name)
+    db::rename_project(&*lock(&db)?, id, &name)
 }
 
 #[tauri::command]
 fn delete_project(db: State<'_, Db>, id: i64) -> Result<(), String> {
-    db::delete_project(&lock(&db)?, id)
+    db::delete_project(&*lock(&db)?, id)
 }
 
 #[tauri::command]
 fn catalogue_facets(db: State<'_, Db>) -> Result<Vec<catalogue::Facet>, String> {
-    catalogue::facets(&lock(&db)?)
+    catalogue::facets(&*lock(&db)?)
 }
 
 #[tauri::command]
@@ -101,7 +101,7 @@ fn list_products(
     category: Option<String>,
     query: String,
 ) -> Result<Vec<catalogue::Product>, String> {
-    catalogue::list_products(&lock(&db)?, &retailer, category.as_deref(), &query)
+    catalogue::list_products(&*lock(&db)?, &retailer, category.as_deref(), &query)
 }
 
 fn data_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
