@@ -698,6 +698,8 @@ pub struct MeshView {
     pub material: u32,
     pub positions: Vec<f32>,
     pub normals: Vec<f32>,
+    /// Texture coordinates in metres of real surface (so a 600 mm tile is 0.6 long).
+    pub uvs: Vec<f32>,
     pub indices: Vec<u32>,
 }
 
@@ -891,6 +893,7 @@ fn scene_view(b: &Built) -> Option<SceneView> {
                 material: m.material,
                 positions: m.positions.iter().flatten().copied().collect(),
                 normals: m.normals.iter().flatten().copied().collect(),
+                uvs: m.uvs.iter().flatten().copied().collect(),
                 indices: m.indices.clone(),
             })
             .collect(),

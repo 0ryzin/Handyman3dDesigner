@@ -3,10 +3,17 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { finishMaterial } from "./finishes";
 import { RoomView, SceneView } from "../api";
 
 export type WallMode = "auto" | "up" | "see-through";
 export type NavMode = "turn" | "slide";
+/** Standard suits ordinary laptops; High adds soft shading in corners and sharper shadows. */
+export type Quality = "standard" | "high";
 /** A door/window being dragged: along its wall (distance from the right-hand corner) or up/down (windows). */
 export type OpeningDrag = { kind: "along"; fromRightMm: number } | { kind: "height"; sillMm: number };
 type Look = "full" | "cut" | "ghost";
@@ -45,8 +52,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
   selected: Picked;
   onPick: (p: Picked) => void;
   navMode: NavMode;
+  quality: Quality;
   onDragOpening: (label: string, change: OpeningDrag, done: boolean) => void;
-}>(function Viewport3D({ scene, room, wallMode, selected, onPick, navMode, onDragOpening }, ref) {
+}>(function Viewport3D({ scene, room, wallMode, selected, onPick, navMode, quality, onDragOpening }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const handles = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLDivElement>(null);
@@ -64,6 +72,11 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     sun: THREE.DirectionalLight;
     /** False until the camera has been placed for the first room shown in this renderer. */
     fitted: boolean;
+    /** Skirting boards and soft floor shading along the walls (rebuilt with the room). */
+    extras: THREE.Group;
+    lamp: THREE.PointLight;
+    composer: EffectComposer | null;
+    gtao: GTAOPass | null;
     dispose: () => void;
   } | null>(null);
   const props = useRef({ room, wallMode, selected, onPick, onDragOpening });
@@ -128,6 +141,11 @@ export const Viewport3D = forwardRef<ViewportHandle, {
 
     const group = new THREE.Group();
     world.add(group);
+    const extras = new THREE.Group();
+    world.add(extras);
+    // A warm ceiling light inside the room, so walls get gentle variation instead of flat colour.
+    const lamp = new THREE.PointLight("#ffe9cf", 6, 0, 2);
+    world.add(lamp);
 
     let frame = 0;
     let anim: { from: [THREE.Vector3, THREE.Vector3]; to: [THREE.Vector3, THREE.Vector3]; t0: number } | null = null;
@@ -142,7 +160,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       }
       const moving = controls.update();
       applyWallVisibility();
-      renderer.render(world, camera);
+      const cc = ctx.current;
+      if (cc?.composer) cc.composer.render();
+      else renderer.render(world, camera);
       placeHandles();
       if (anim || moving) frame = requestAnimationFrame(loop);
     };
@@ -350,6 +370,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const w = el.clientWidth || 1;
       const h = el.clientHeight || 1;
       renderer.setSize(w, h, false);
+      ctx.current?.composer?.setSize(w, h);
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       render();
@@ -358,7 +379,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     ro.observe(el);
 
     ctx.current = {
-      renderer, camera, controls, world, group, items: [], caps: new Map(), render, animate, sun, fitted: false,
+      renderer, camera, controls, world, group, items: [], caps: new Map(), render, animate, sun, fitted: false, extras, lamp, composer: null, gtao: null,
       dispose: () => {
         cancelAnimationFrame(frame);
         ro.disconnect();
@@ -383,6 +404,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     if (!c) return;
     for (const it of c.items) { it.mesh.geometry.dispose(); it.material.dispose(); }
     c.group.clear();
+    const aniso = Math.min(8, c.renderer.capabilities.getMaxAnisotropy());
     const wallIndexById = new Map(room.walls.map((w) => [w.id, w.index]));
     const openingById = new Map(room.openings.filter((o) => o.id != null).map((o) => [o.id as number, o]));
     const items: Item[] = [];
@@ -403,9 +425,12 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(m.positions, 3));
       g.setAttribute("normal", new THREE.Float32BufferAttribute(m.normals, 3));
+      if (m.uvs && m.uvs.length) g.setAttribute("uv", new THREE.Float32BufferAttribute(m.uvs, 2));
       g.setIndex(m.indices);
       g.computeBoundingSphere();
-      const mat = new THREE.MeshStandardMaterial({
+      // Floors and wall finishes from the library get drawn textures; everything else uses the engine's colours.
+      const lib = def && !glass && m.uvs?.length ? finishMaterial(def.key, aniso) : null;
+      const mat = lib ?? new THREE.MeshStandardMaterial({
         color: def ? new THREE.Color().setRGB(def.color[0], def.color[1], def.color[2], THREE.LinearSRGBColorSpace) : new THREE.Color("#cccccc"),
         roughness: def?.roughness ?? 0.8,
         metalness: def?.metalness ?? 0,
@@ -458,6 +483,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       c.caps.set(w.index, capMesh);
     }
 
+    buildExtras(c.extras, room);
+
     // Light and shadow sized to the room.
     const box = new THREE.Box3().setFromObject(c.group);
     const size = box.getSize(new THREE.Vector3());
@@ -468,6 +495,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const sc = c.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 0.1; sc.far = r * 8 + 20;
     sc.updateProjectionMatrix();
+    c.lamp.position.set(centre.x, Math.max(size.y, 2.4) - 0.25, centre.z);
+    c.lamp.intensity = 2.2 * Math.max(1, (size.x * size.z) / 12);
 
     if (!c.fitted) {
       c.fitted = true;
@@ -490,6 +519,38 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     };
     c.controls.touches = { ONE: navMode === "slide" ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   }, [navMode]);
+
+  // Graphics quality: High renders through a composer with soft corner shading (GTAO) and sharper shadows.
+  useEffect(() => {
+    const c = ctx.current;
+    if (!c) return;
+    const high = quality === "high";
+    c.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25));
+    c.sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
+    c.sun.shadow.map?.dispose();
+    c.sun.shadow.map = null;
+    c.composer?.dispose();
+    c.composer = null;
+    c.gtao = null;
+    const el = host.current;
+    const w = el?.clientWidth || 1;
+    const h = el?.clientHeight || 1;
+    c.renderer.setSize(w, h, false);
+    if (high) {
+      const composer = new EffectComposer(c.renderer);
+      composer.addPass(new RenderPass(c.world, c.camera));
+      const gtao = new GTAOPass(c.world, c.camera, w, h);
+      gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1.1, samples: 12 });
+      gtao.blendIntensity = 0.9;
+      composer.addPass(gtao);
+      composer.addPass(new OutputPass());
+      composer.setPixelRatio(c.renderer.getPixelRatio());
+      composer.setSize(w, h);
+      c.composer = composer;
+      c.gtao = gtao;
+    }
+    c.render();
+  }, [quality]);
 
   // Selection or wall mode changed: just redraw.
   useEffect(() => { ctx.current?.render(); }, [selected, wallMode]);
@@ -540,6 +601,88 @@ export const Viewport3D = forwardRef<ViewportHandle, {
 });
 
 const BLACK = new THREE.Color(0, 0, 0);
+
+const SKIRTING_H = 0.12;
+const SKIRTING_D = 0.018;
+let shadeTexture: THREE.Texture | null = null;
+/** A soft dark-to-clear gradient used for the shading where floor meets wall. */
+function floorShade(): THREE.Texture {
+  if (shadeTexture) return shadeTexture;
+  const c = document.createElement("canvas");
+  c.width = 4;
+  c.height = 64;
+  const g = c.getContext("2d") as CanvasRenderingContext2D;
+  const grad = g.createLinearGradient(0, 0, 0, 64);
+  grad.addColorStop(0, "rgba(0,0,0,0.38)");
+  grad.addColorStop(0.35, "rgba(0,0,0,0.14)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 4, 64);
+  shadeTexture = new THREE.CanvasTexture(c);
+  // Dark edge at v = 0, which ends up against the wall once the strip is laid on the floor.
+  shadeTexture.flipY = false;
+  return shadeTexture;
+}
+
+/**
+ * Skirting boards along every wall (broken at doorways) and a soft shadow on the floor where it meets
+ * the walls. Both are presentation only: they follow the room and are rebuilt with it.
+ */
+function buildExtras(extras: THREE.Group, room: RoomView) {
+  for (const o of extras.children) {
+    const m = o as THREE.Mesh;
+    m.geometry?.dispose();
+    (m.material as THREE.Material)?.dispose();
+  }
+  extras.clear();
+  const skirtMat = new THREE.MeshStandardMaterial({ color: "#F7F6F2", roughness: 0.45 });
+  const shadeMat = new THREE.MeshBasicMaterial({ map: floorShade(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const skirts: THREE.BufferGeometry[] = [];
+  const shades: THREE.BufferGeometry[] = [];
+  for (const w of room.walls) {
+    const len = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]);
+    if (len < 50) continue;
+    const u = new THREE.Vector2((w.end[0] - w.start[0]) / len, (w.end[1] - w.start[1]) / len);
+    const inward = new THREE.Vector2(-w.outward[0], -w.outward[1]);
+    const angle = Math.atan2(u.y, u.x);
+    // Doorways (with their architraves) interrupt the skirting.
+    const gaps = room.openings
+      .filter((o) => o.wall === w.index && o.span && (o.kind === "door" || o.kind === "doubleDoor" || o.kind === "opening"))
+      .map((o) => [(o.span as [number, number])[0] - 70, (o.span as [number, number])[1] + 70] as [number, number])
+      .sort((a, b) => a[0] - b[0]);
+    const pieces: [number, number][] = [];
+    let from = 0;
+    for (const [a, b] of gaps) { if (a > from) pieces.push([from, a]); from = Math.max(from, b); }
+    if (from < len) pieces.push([from, len]);
+    for (const [a, b] of pieces) {
+      const l = (b - a) / 1000;
+      if (l < 0.02) continue;
+      const mid = (a + b) / 2;
+      const px = (w.start[0] + u.x * mid) / 1000 + (inward.x * SKIRTING_D) / 2;
+      const py = (w.start[1] + u.y * mid) / 1000 + (inward.y * SKIRTING_D) / 2;
+      const g = new THREE.BoxGeometry(l, SKIRTING_H, SKIRTING_D);
+      g.rotateY(angle);
+      g.translate(px, SKIRTING_H / 2, -py);
+      skirts.push(g);
+    }
+    // Floor shading: a strip 250 mm wide along the inside face of the wall.
+    const sw = 0.25;
+    const sg = new THREE.PlaneGeometry(len / 1000, sw);
+    sg.rotateX(-Math.PI / 2);
+    sg.rotateY(angle);
+    const mx = (w.start[0] + u.x * (len / 2)) / 1000 + (inward.x * sw) / 2;
+    const my = (w.start[1] + u.y * (len / 2)) / 1000 + (inward.y * sw) / 2;
+    sg.translate(mx, 0.002, -my);
+    shades.push(sg);
+  }
+  if (skirts.length) {
+    const skirt = new THREE.Mesh(mergeGeometries(skirts), skirtMat);
+    skirt.castShadow = false;
+    skirt.receiveShadow = true;
+    extras.add(skirt);
+  }
+  if (shades.length) extras.add(new THREE.Mesh(mergeGeometries(shades), shadeMat));
+}
 
 /** A three-quarter view from the front-left (the wall A side), high enough to see into the room. */
 function fitView(box: THREE.Box3): [THREE.Vector3, THREE.Vector3] {

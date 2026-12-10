@@ -3,12 +3,13 @@ import { designApi, DesignView, Edit, errorText, OpeningSpec, OpeningView, Outli
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
-import { FLOORS, findLayout, WALL_COLOURS } from "./layouts";
+import { findLayout } from "./layouts";
+import { FinishPicker } from "./FinishPicker";
 import { OpeningForm } from "./OpeningForm";
 import { PlanPreview } from "./PlanPreview";
 import { RoomWizard } from "./RoomWizard";
 import { LengthInput, mmText } from "./units";
-import { NavMode, OpeningDrag, Picked, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
+import { NavMode, OpeningDrag, Picked, Quality, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
 import { OpeningPanel } from "./OpeningPanel";
 
 function savedText(at: number): string {
@@ -33,6 +34,10 @@ export function DesignWorkspace({ project }: { project: Project }) {
   const [selected, setSelected] = useState<Picked>(null);
   const [wallMode, setWallMode] = useState<WallMode>("auto");
   const [navMode, setNavMode] = useState<NavMode>("turn");
+  const [quality, setQualityState] = useState<Quality>(() => {
+    try { return localStorage.getItem("h3d.quality") === "high" ? "high" : "standard"; } catch { return "standard"; }
+  });
+  const setQuality = (q: Quality) => { setQualityState(q); try { localStorage.setItem("h3d.quality", q); } catch { /* not kept */ } };
   const drag = useRef<{ busy: boolean; next: { spec: OpeningSpec; done: boolean } | null; base: OpeningSpec | null }>({ busy: false, next: null, base: null });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [busy, setBusy] = useState(false);
@@ -225,6 +230,10 @@ export function DesignWorkspace({ project }: { project: Project }) {
           <button role="radio" aria-checked={navMode === "slide"} className={navMode === "slide" ? "on" : ""} onClick={() => setNavMode("slide")} title="Dragging slides the view sideways (handy on a laptop trackpad)">Drag slides</button>
         </div>
         <span className="tsep" />
+        <div className="seg sm" role="radiogroup" aria-label="Picture quality">
+          <button role="radio" aria-checked={quality === "standard"} className={quality === "standard" ? "on" : ""} onClick={() => setQuality("standard")} title="Smooth on any laptop">Standard</button>
+          <button role="radio" aria-checked={quality === "high"} className={quality === "high" ? "on" : ""} onClick={() => setQuality("high")} title="Softer shading and sharper shadows. Use it if the room still moves smoothly.">High quality</button>
+        </div>
         <div className="seg sm" role="radiogroup" aria-label="Walls">
           {([["auto", "Walls cut away", "Walls between you and the room fade so you can see in"], ["up", "All walls", "Show every wall"], ["see-through", "See-through", "Make every wall see-through"]] as const).map(([id, label, tip]) => (
             <button key={id} role="radio" aria-checked={wallMode === id} className={wallMode === id ? "on" : ""} title={tip} onClick={() => setWallMode(id)}>{label}</button>
@@ -248,8 +257,9 @@ export function DesignWorkspace({ project }: { project: Project }) {
                     <button className="btn sm" onClick={() => setDialog({ kind: "opening", wall: selWall.index, type: "door" })}><Icon name="plus" size={14} /> Door on this wall</button>
                     <button className="btn sm" onClick={() => setDialog({ kind: "opening", wall: selWall.index, type: "window" })}><Icon name="plus" size={14} /> Window on this wall</button>
                   </div>
-                  <p className="small muted">Colour of this wall only</p>
-                  <Swatches items={WALL_COLOURS} value={selWall.finish} onPick={(k) => apply({ edit: "setFinish", target: `wall:${selWall.index}`, key: k })} />
+                  <p className="small muted">Finish of this wall only</p>
+                  <FinishPicker surface="wall" roomType={project.roomType} value={selWall.finish}
+                    onPick={(k) => apply({ edit: "setFinish", target: `wall:${selWall.index}`, key: k }, `Wall ${selWall.label} changed`)} />
                 </>
               )}
             </section>
@@ -275,11 +285,15 @@ export function DesignWorkspace({ project }: { project: Project }) {
           </section>
 
           <section className="d-card">
-            <h3>Colours</h3>
-            <p className="small muted">Walls</p>
-            <Swatches items={WALL_COLOURS} value={room.wallFinish} onPick={(k) => apply({ edit: "setFinish", target: "walls", key: k })} />
-            <p className="small muted">Floor</p>
-            <Swatches items={FLOORS} value={room.floorFinish} onPick={(k) => apply({ edit: "setFinish", target: "floor", key: k })} />
+            <h3>Floor</h3>
+            <FinishPicker surface="floor" roomType={project.roomType} value={room.floorFinish}
+              onPick={(k) => apply({ edit: "setFinish", target: "floor", key: k }, "Floor changed")} />
+          </section>
+          <section className="d-card">
+            <h3>Walls</h3>
+            <p className="muted small">For every wall. To change one wall, click it in the 3D room.</p>
+            <FinishPicker surface="wall" roomType={project.roomType} value={room.wallFinish}
+              onPick={(k) => apply({ edit: "setFinish", target: "walls", key: k }, "Walls changed")} />
           </section>
 
           <section className="d-card">
@@ -293,7 +307,7 @@ export function DesignWorkspace({ project }: { project: Project }) {
         <section className="d-view">
           {view.scene ? (
             <Viewport3D ref={vp} scene={view.scene} room={room} wallMode={wallMode} selected={selected} onPick={setSelected}
-              navMode={navMode} onDragOpening={onDragOpening} />
+              navMode={navMode} quality={quality} onDragOpening={onDragOpening} />
           ) : (
             <div className="pad"><p className="problem">{room.problem ?? "The room can't be drawn yet."}</p></div>
           )}
@@ -304,17 +318,6 @@ export function DesignWorkspace({ project }: { project: Project }) {
         </section>
       </div>
       {dialogs()}
-    </div>
-  );
-}
-
-function Swatches({ items, value, onPick }: { items: { key: string; name: string; swatch: string }[]; value: string; onPick: (k: string) => void }) {
-  return (
-    <div className="swatches">
-      {items.map((s) => (
-        <button key={s.key} className={`swatch ${value === s.key ? "on" : ""}`} title={s.name} aria-label={s.name} aria-pressed={value === s.key}
-          style={{ background: s.swatch }} onClick={() => value !== s.key && onPick(s.key)} />
-      ))}
     </div>
   );
 }

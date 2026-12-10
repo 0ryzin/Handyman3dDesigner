@@ -481,3 +481,14 @@ dd { margin: 0; }
 .field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .door-open { display: flex; align-items: center; gap: 8px; }
 .door-open input[type=range] { flex: 1; accent-color: var(--green); }
+
+/* Finish picker */
+.finish-picker { display: flex; flex-direction: column; gap: 6px; }
+.fp-groups { display: flex; flex-wrap: wrap; gap: 4px; }
+.fp-groups button { border: 1px solid #DCE2EA; background: #fff; border-radius: 99px; padding: 3px 9px; font-size: 11.5px; font-weight: 600; color: var(--muted); }
+.fp-groups button.on { background: var(--slate); border-color: var(--slate); color: #fff; }
+.fp-items { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.fp-item { display: flex; flex-direction: column; gap: 3px; align-items: stretch; border: 2px solid transparent; background: none; padding: 2px; border-radius: 9px; cursor: pointer; font-size: 11px; line-height: 1.2; color: var(--ink); text-align: left; }
+.fp-item img { width: 100%; aspect-ratio: 1; border-radius: 6px; box-shadow: 0 0 0 1px #D6DCE4; display: block; }
+.fp-item.on { border-color: var(--green); }
+.fp-item:hover img { box-shadow: 0 0 0 2px var(--green-hi); }

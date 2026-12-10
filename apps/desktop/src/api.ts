@@ -380,7 +380,7 @@ export interface RoomView {
   status: "ok" | "unsure" | "problem"; notes: string[]; problem: string | null;
 }
 export interface MaterialView { key: string; name: string; color: [number, number, number]; roughness: number; metalness: number; transmission: number }
-export interface MeshView { id: string; material: number; positions: number[]; normals: number[]; indices: number[] }
+export interface MeshView { id: string; material: number; positions: number[]; normals: number[]; uvs: number[]; indices: number[] }
 export interface SceneView { materials: MaterialView[]; meshes: MeshView[]; camera: [[number, number, number], [number, number, number]] | null }
 export interface DesignView { room: RoomView | null; scene: SceneView | null; undo: string | null; redo: string | null; savedAt: number }
 export interface OpeningType { kind: OpeningSpec["kind"]; name: string; widthMm: number; heightMm: number; sillMm: number }
