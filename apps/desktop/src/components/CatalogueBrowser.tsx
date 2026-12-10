@@ -29,7 +29,7 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
   project?: Project; compact?: boolean; onBasketChanged?: () => void;
 }) {
   const [facets, setFacets] = useState<Facet[] | null>(null);
-  const [view, setView] = useState<"browse" | "recheck" | "dups" | "suppliers">("browse");
+  const [tab, setTab] = useState<"browse" | "recheck" | "dups" | "suppliers">("browse");
   const [room, setRoom] = useState<string | null>(project && project.roomType !== "other" ? project.roomType : null);
   const [verification, setVerification] = useState<string | null>(null);
   const { suppliers } = useSuppliers();
@@ -104,16 +104,16 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
         <>
           {!compact && (
             <div className="view-tabs">
-              <button className={view === "browse" ? "on" : ""} onClick={() => setView("browse")}>Browse</button>
-              <button className={view === "recheck" ? "on" : ""} onClick={() => setView("recheck")}>Re-check list{recheckCount > 0 && <span className="count">{recheckCount}</span>}</button>
-              <button className={view === "dups" ? "on" : ""} onClick={() => setView("dups")}>Possible duplicates</button>
-              <button className={view === "suppliers" ? "on" : ""} onClick={() => setView("suppliers")}>Suppliers</button>
+              <button className={tab === "browse" ? "on" : ""} onClick={() => setTab("browse")}>Browse</button>
+              <button className={tab === "recheck" ? "on" : ""} onClick={() => setTab("recheck")}>Re-check list{recheckCount > 0 && <span className="count">{recheckCount}</span>}</button>
+              <button className={tab === "dups" ? "on" : ""} onClick={() => setTab("dups")}>Possible duplicates</button>
+              <button className={tab === "suppliers" ? "on" : ""} onClick={() => setTab("suppliers")}>Suppliers</button>
             </div>
           )}
-          {view === "recheck" && <RecheckList onChanged={reload} onOpen={(p) => setDialog({ kind: "detail", product: p })} />}
-          {view === "dups" && <DuplicatesView onOpen={(p) => setDialog({ kind: "detail", product: p })} />}
-          {view === "suppliers" && <SuppliersView />}
-          {view === "browse" && (<>
+          {tab === "recheck" && <RecheckList onChanged={reload} onOpen={(p) => setDialog({ kind: "detail", product: p })} />}
+          {tab === "dups" && <DuplicatesView onOpen={(p) => setDialog({ kind: "detail", product: p })} />}
+          {tab === "suppliers" && <SuppliersView />}
+          {tab === "browse" && (<>
           <div className="retailer-tabs" role="tablist" aria-label="Room">
             <button role="tab" aria-selected={room === null} className={room === null ? "on" : ""} onClick={() => { setRoom(null); setCategory(null); }}>All rooms</button>
             {rooms.map((r) => (
