@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 4;
+pub const LATEST_SCHEMA: i32 = 5;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -190,7 +190,16 @@ INSERT INTO price_history (product_id, price_pence, recorded_on, note)
 ";
 
 /// Ordered, append-only list of schema steps.
-pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4)];
+/// V5: each project's room design (the list of edits; see `design.rs`).
+const V5: &str = "
+CREATE TABLE project_designs (
+    project_id INTEGER PRIMARY KEY REFERENCES projects(id) ON DELETE CASCADE,
+    doc TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+";
+
+pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";
@@ -971,10 +980,11 @@ mod tests {
             MIGRATIONS[1],
             MIGRATIONS[2],
             MIGRATIONS[3],
-            (5, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
+            MIGRATIONS[4],
+            (6, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
         ];
         let err = migrate(&mut c, &broken).expect_err("must fail");
-        assert!(err.contains("version 5"), "{err}");
+        assert!(err.contains("version 6"), "{err}");
         assert_eq!(user_version(&c).expect("v"), 1, "still version 1");
         assert_eq!(stats(&c).expect("s").2, 3, "all projects still there");
         assert!(

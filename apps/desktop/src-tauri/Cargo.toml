@@ -40,3 +40,5 @@ h3d-room-model = { path = "../../../crates/h3d-room-model" }
 h3d-room-solver = { path = "../../../crates/h3d-room-solver" }
 h3d-room-authoring = { path = "../../../crates/h3d-room-authoring" }
 h3d-geometry = { path = "../../../crates/h3d-geometry" }
+h3d-openings = { path = "../../../crates/h3d-openings" }
+h3d-scene = { path = "../../../crates/h3d-scene" }

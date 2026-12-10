@@ -1,0 +1,1284 @@
+//! A project's room design.
+//!
+//! The design is stored as the list of edits the user made (create the room, change its size, add a
+//! door, change a finish…). Opening a project replays the list onto the Rust room engine, so the
+//! engine's room model is the only model; undo moves the last edit to a redo list and replays.
+//! The 2D plan and the 3D view both send these edits, so they share one history, and the history
+//! survives closing the app. Every edit is checked before it is kept: if the engine says the room
+//! or an opening is impossible, the edit is refused with a plain-English reason and nothing changes.
+
+use h3d_geometry::{build_room, RoomGeometry};
+use h3d_room_authoring::{create_room, wall_label, BasicShape, RoomSpec};
+use h3d_room_model::{
+    Command, Corner, Dimension, DimensionRole, DimensionSource, DimensionTarget, DimensionValue,
+    FinishTarget, Finishes, HingeSide, Opening, OpeningKind, PositionFrom, Project, Room,
+    RoomId, RoomType, Swing, TemplateInfo, Wall, WallAlignment, WallConstruction,
+};
+use h3d_room_solver::{solve_room, RoomSolution, SolveOptions, SolveStatus};
+use h3d_units::{Angle, Length, MeasureMethod};
+use rusqlite::{params, Connection, OptionalExtension};
+use serde::{Deserialize, Serialize};
+use std::collections::BTreeMap;
+
+fn es(e: impl std::fmt::Display) -> String {
+    e.to_string()
+}
+
+const MAX_MM: i64 = 50_000;
+const DOC_VERSION: u32 = 1;
+
+// ---------------------------------------------------------------------------------------------
+// What the user entered
+
+/// The room's outline, as the user described it.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase")]
+pub enum Outline {
+    Rectangle {
+        width_mm: i64,
+        depth_mm: i64,
+    },
+    Square {
+        side_mm: i64,
+    },
+    AngledCorner {
+        width_mm: i64,
+        depth_mm: i64,
+        cut_back_mm: i64,
+        cut_side_mm: i64,
+    },
+    LShape {
+        width_mm: i64,
+        depth_mm: i64,
+        cut_width_mm: i64,
+        cut_depth_mm: i64,
+    },
+    Recess {
+        width_mm: i64,
+        depth_mm: i64,
+        feature_width_mm: i64,
+        feature_depth_mm: i64,
+        offset_mm: i64,
+    },
+    ChimneyBreast {
+        width_mm: i64,
+        depth_mm: i64,
+        feature_width_mm: i64,
+        feature_depth_mm: i64,
+        offset_mm: i64,
+    },
+    /// Measured wall by wall, going round the room.
+    Walls { walls: Vec<WallEntry> },
+}
+
+/// One wall of a wall-by-wall room, and the corner at its far end.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct WallEntry {
+    pub length_mm: i64,
+    /// Inside angle of the corner where this wall ends (90 = square, 270 = corner pointing into the room).
+    pub corner_deg: f64,
+    /// True if the user typed or chose the angle; false if it is the square default.
+    #[serde(default)]
+    pub corner_measured: bool,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct RoomRecipe {
+    pub name: String,
+    pub room_type: String,
+    pub outline: Outline,
+    pub ceiling_mm: i64,
+    pub wall_thickness_mm: i64,
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct OpeningSpec {
+    /// "D1", "W2"… Empty when adding: the next free label is given.
+    #[serde(default)]
+    pub label: String,
+    /// "door", "doubleDoor", "window", "fixedWindow", "opening".
+    pub kind: String,
+    /// Wall index in the room (0 = wall A).
+    pub wall: usize,
+    /// "centre", "left" (from the left-hand corner, seen from inside) or "right".
+    pub from: String,
+    #[serde(default)]
+    pub distance_mm: i64,
+    pub width_mm: i64,
+    pub height_mm: i64,
+    #[serde(default)]
+    pub sill_mm: i64,
+    /// "left" or "right".
+    #[serde(default = "left")]
+    pub hinge: String,
+    /// "in" or "out".
+    #[serde(default = "inward")]
+    pub swing: String,
+}
+
+fn left() -> String {
+    "left".into()
+}
+fn inward() -> String {
+    "in".into()
+}
+
+/// One change to the design.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(tag = "edit", rename_all = "camelCase", rename_all_fields = "camelCase")]
+pub enum Edit {
+    /// Creates the room (or starts again with a new one).
+    CreateRoom { recipe: RoomRecipe },
+    /// Changes the room's measurements, keeping doors, windows and finishes.
+    SetOutline { outline: Outline },
+    SetCeiling { mm: i64 },
+    /// Adds a door/window (empty label) or changes one (matching label).
+    SetOpening { opening: OpeningSpec },
+    RemoveOpening { label: String },
+    /// target: "walls", "floor" or "wall:<index>".
+    SetFinish { target: String, key: String },
+}
+
+impl Edit {
+    /// What Undo / Redo will say.
+    fn describe(&self) -> String {
+        match self {
+            Edit::CreateRoom { .. } => "creating the room".into(),
+            Edit::SetOutline { .. } => "changing the room size".into(),
+            Edit::SetCeiling { .. } => "changing the ceiling height".into(),
+            Edit::SetOpening { opening } => format!("changes to {}", opening.label),
+            Edit::RemoveOpening { label } => format!("removing {label}"),
+            Edit::SetFinish { target, .. } if target == "floor" => "changing the floor".into(),
+            Edit::SetFinish { .. } => "changing the wall colour".into(),
+        }
+    }
+}
+
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]
+pub struct DesignDoc {
+    pub version: u32,
+    pub edits: Vec<Edit>,
+    pub undone: Vec<Edit>,
+}
+
+// ---------------------------------------------------------------------------------------------
+// Replaying edits
+
+/// The design after replaying the edits, before it is given to the engine.
+#[derive(Clone, Debug, Default)]
+struct State {
+    recipe: Option<RoomRecipe>,
+    openings: Vec<OpeningSpec>,
+    wall_finish: Option<String>,
+    wall_overrides: BTreeMap<usize, String>,
+    floor_finish: Option<String>,
+}
+
+fn next_label(openings: &[OpeningSpec], kind: &str) -> String {
+    let prefix = match kind {
+        "door" | "doubleDoor" => "D",
+        "window" | "fixedWindow" => "W",
+        _ => "O",
+    };
+    (1..)
+        .map(|n| format!("{prefix}{n}"))
+        .find(|l| !openings.iter().any(|o| &o.label == l))
+        .unwrap_or_default()
+}
+
+fn replay(edits: &[Edit]) -> State {
+    let mut s = State::default();
+    for e in edits {
+        apply_edit(&mut s, e);
+    }
+    s
+}
+
+fn apply_edit(s: &mut State, e: &Edit) {
+    match e {
+        Edit::CreateRoom { recipe } => {
+            *s = State {
+                recipe: Some(recipe.clone()),
+                ..State::default()
+            };
+        }
+        Edit::SetOutline { outline } => {
+            if let Some(r) = s.recipe.as_mut() {
+                r.outline = outline.clone();
+            }
+        }
+        Edit::SetCeiling { mm } => {
+            if let Some(r) = s.recipe.as_mut() {
+                r.ceiling_mm = *mm;
+            }
+        }
+        Edit::SetOpening { opening } => {
+            if let Some(o) = s.openings.iter_mut().find(|o| o.label == opening.label) {
+                *o = opening.clone();
+            } else {
+                s.openings.push(opening.clone());
+            }
+        }
+        Edit::RemoveOpening { label } => s.openings.retain(|o| &o.label != label),
+        Edit::SetFinish { target, key } => match target.as_str() {
+            "walls" => {
+                s.wall_finish = Some(key.clone());
+                s.wall_overrides.clear();
+            }
+            "floor" => s.floor_finish = Some(key.clone()),
+            t => {
+                if let Some(i) = t.strip_prefix("wall:").and_then(|i| i.parse().ok()) {
+                    s.wall_overrides.insert(i, key.clone());
+                }
+            }
+        },
+    }
+}
+
+fn room_type(s: &str) -> RoomType {
+    match s {
+        "kitchen" => RoomType::Kitchen,
+        "bathroom" => RoomType::Bathroom,
+        "bedroom" => RoomType::Bedroom,
+        "utility" => RoomType::UtilityRoom,
+        "living" => RoomType::LivingRoom,
+        _ => RoomType::Other,
+    }
+}
+
+fn mm(v: i64) -> Length {
+    Length::from_mm(v)
+}
+
+fn check_mm(name: &str, v: i64) -> Result<(), String> {
+    if v <= 0 {
+        Err(format!("Please enter the {name}."))
+    } else if v > MAX_MM {
+        Err(format!(
+            "The {name} looks too big ({v} mm). Sizes are in millimetres: 4 metres is 4000."
+        ))
+    } else {
+        Ok(())
+    }
+}
+
+fn basic_shape(o: &Outline) -> Result<Option<BasicShape>, String> {
+    use Outline as O;
+    let shape = match *o {
+        O::Rectangle { width_mm, depth_mm } => {
+            check_mm("width", width_mm)?;
+            check_mm("length", depth_mm)?;
+            BasicShape::Rectangle {
+                width: mm(width_mm),
+                depth: mm(depth_mm),
+            }
+        }
+        O::Square { side_mm } => {
+            check_mm("wall length", side_mm)?;
+            BasicShape::Square { side: mm(side_mm) }
+        }
+        O::AngledCorner {
+            width_mm,
+            depth_mm,
+            cut_back_mm,
+            cut_side_mm,
+        } => BasicShape::ChamferedRectangle {
+            width: mm(width_mm),
+            depth: mm(depth_mm),
+            chamfer_along_back: mm(cut_back_mm),
+            chamfer_along_side: mm(cut_side_mm),
+        },
+        O::LShape {
+            width_mm,
+            depth_mm,
+            cut_width_mm,
+            cut_depth_mm,
+        } => BasicShape::LShape {
+            width: mm(width_mm),
+            depth: mm(depth_mm),
+            cut_width: mm(cut_width_mm),
+            cut_depth: mm(cut_depth_mm),
+        },
+        O::Recess {
+            width_mm,
+            depth_mm,
+            feature_width_mm,
+            feature_depth_mm,
+            offset_mm,
+        } => BasicShape::RectangleWithRecess {
+            width: mm(width_mm),
+            depth: mm(depth_mm),
+            feature_width: mm(feature_width_mm),
+            feature_depth: mm(feature_depth_mm),
+            offset_from_left: mm(offset_mm),
+        },
+        O::ChimneyBreast {
+            width_mm,
+            depth_mm,
+            feature_width_mm,
+            feature_depth_mm,
+            offset_mm,
+        } => BasicShape::RectangleWithProjection {
+            width: mm(width_mm),
+            depth: mm(depth_mm),
+            feature_width: mm(feature_width_mm),
+            feature_depth: mm(feature_depth_mm),
+            offset_from_left: mm(offset_mm),
+        },
+        O::Walls { .. } => return Ok(None),
+    };
+    Ok(Some(shape))
+}
+
+/// A room measured wall by wall: every wall length drives the shape; each corner is either a
+/// measured angle or assumed square, so the solver can say "corner 3 may not be square" if the
+/// walls don't close up.
+fn walls_room(
+    project: &mut Project,
+    recipe: &RoomRecipe,
+    walls_in: &[WallEntry],
+) -> Result<Command, String> {
+    let n = walls_in.len();
+    if n < 3 {
+        return Err("A room needs at least three walls.".into());
+    }
+    if n > 40 {
+        return Err("That's a lot of walls. Please use at most 40.".into());
+    }
+    for (i, w) in walls_in.iter().enumerate() {
+        let name = format!("length of wall {}", wall_label(i));
+        check_mm(&name, w.length_mm)?;
+        if w.length_mm < 100 {
+            return Err(format!(
+                "Wall {} is very short ({} mm). Walls must be at least 100 mm.",
+                wall_label(i),
+                w.length_mm
+            ));
+        }
+        if !(10.0..=350.0).contains(&w.corner_deg) {
+            return Err(format!(
+                "The corner after wall {} should be between 10° and 350°.",
+                wall_label(i)
+            ));
+        }
+    }
+    let level = project.ground().id;
+    let corners: Vec<Corner> = (0..n)
+        .map(|i| Corner {
+            id: project.ids.corner(),
+            label: (i + 1).to_string(),
+        })
+        .collect();
+    let walls: Vec<Wall> = (0..n)
+        .map(|i| Wall {
+            id: project.ids.wall(),
+            label: wall_label(i),
+            start: corners[i].id,
+            end: corners[(i + 1) % n].id,
+            thickness: mm(recipe.wall_thickness_mm),
+            alignment: WallAlignment::Interior,
+            construction: WallConstruction::Solid,
+        })
+        .collect();
+    let mut dimensions = Vec::new();
+    let mut params = BTreeMap::new();
+    for (i, w) in walls_in.iter().enumerate() {
+        params.insert(format!("wall {}", wall_label(i)), mm(w.length_mm));
+        dimensions.push(Dimension {
+            id: project.ids.dimension(),
+            target: DimensionTarget::WallLength(walls[i].id),
+            value: DimensionValue::Length(mm(w.length_mm)),
+            role: DimensionRole::Driving,
+            source: DimensionSource::User,
+            method: MeasureMethod::Tape,
+        });
+    }
+    for (i, w) in walls_in.iter().enumerate() {
+        let corner = corners[(i + 1) % n].id;
+        let (source, method) = if w.corner_measured {
+            (DimensionSource::User, MeasureMethod::Tape)
+        } else {
+            (DimensionSource::TemplateAssumption, MeasureMethod::Nominal)
+        };
+        dimensions.push(Dimension {
+            id: project.ids.dimension(),
+            target: DimensionTarget::InteriorAngle(corner),
+            value: DimensionValue::Angle(Angle::from_degrees_f64(w.corner_deg)),
+            role: DimensionRole::Driving,
+            source,
+            method,
+        });
+    }
+    let room = Room {
+        id: project.ids.room(),
+        name: recipe.name.clone(),
+        room_type: room_type(&recipe.room_type),
+        corners: corners.iter().map(|c| c.id).collect(),
+        walls: walls.iter().map(|w| w.id).collect(),
+        ceiling_height: mm(recipe.ceiling_mm),
+        dimensions,
+        openings: Vec::new(),
+        finishes: Finishes::default(),
+        template: Some(TemplateInfo {
+            kind: "guided.walls".into(),
+            params,
+        }),
+    };
+    Ok(Command::AddRoom {
+        level,
+        corners,
+        walls,
+        room: Box::new(room),
+    })
+}
+
+fn opening_kind(k: &str) -> Result<OpeningKind, String> {
+    Ok(match k {
+        "door" => OpeningKind::SingleDoor,
+        "doubleDoor" => OpeningKind::DoubleDoor,
+        "window" => OpeningKind::CasementWindow,
+        "fixedWindow" => OpeningKind::FixedWindow,
+        "opening" => OpeningKind::SquareOpening,
+        _ => return Err("Please choose a door or window type.".into()),
+    })
+}
+
+fn kind_key(k: OpeningKind) -> &'static str {
+    match k {
+        OpeningKind::SingleDoor => "door",
+        OpeningKind::DoubleDoor => "doubleDoor",
+        OpeningKind::CasementWindow => "window",
+        OpeningKind::FixedWindow => "fixedWindow",
+        OpeningKind::SquareOpening => "opening",
+    }
+}
+
+/// The engine's room built from the state, with its solution and geometry.
+struct Built {
+    project: Project,
+    room: RoomId,
+    solution: RoomSolution,
+    geometry: Option<RoomGeometry>,
+    geometry_error: Option<String>,
+    /// Engine opening ID for each opening label that is on an existing wall.
+    opening_ids: Vec<(String, u64)>,
+    /// Openings whose wall no longer exists (after the room was changed).
+    orphans: Vec<String>,
+}
+
+fn build(state: &State) -> Result<Option<Built>, String> {
+    let Some(recipe) = state.recipe.as_ref() else {
+        return Ok(None);
+    };
+    if !(1500..=10_000).contains(&recipe.ceiling_mm) {
+        return Err("The ceiling height should be between 1500 mm and 10000 mm.".into());
+    }
+    let mut project = Project::new("design");
+    let level = project.ground().id;
+    let cmd = match basic_shape(&recipe.outline)? {
+        Some(shape) => {
+            let mut spec = RoomSpec::new(recipe.name.clone(), room_type(&recipe.room_type), shape);
+            spec.ceiling_height = mm(recipe.ceiling_mm);
+            spec.wall_thickness = mm(recipe.wall_thickness_mm);
+            create_room(&mut project, level, &spec).map_err(es)?
+        }
+        None => match &recipe.outline {
+            Outline::Walls { walls } => walls_room(&mut project, recipe, walls)?,
+            _ => return Err("Unknown room shape.".into()),
+        },
+    };
+    let Command::AddRoom { room, .. } = &cmd else {
+        return Err("Unexpected room command.".into());
+    };
+    let room_id = room.id;
+    cmd.apply(&mut project).map_err(|e| format!("{e:?}"))?;
+
+    let wall_ids: Vec<_> = project.room(room_id).map(|r| r.walls.clone()).unwrap_or_default();
+    let mut opening_ids = Vec::new();
+    let mut orphans = Vec::new();
+    for spec in &state.openings {
+        let Some(&wall) = wall_ids.get(spec.wall) else {
+            orphans.push(spec.label.clone());
+            continue;
+        };
+        let id = project.ids.opening();
+        let opening = Opening {
+            id,
+            label: spec.label.clone(),
+            kind: opening_kind(&spec.kind)?,
+            wall,
+            position_from: match spec.from.as_str() {
+                "left" => PositionFrom::LeftCorner,
+                "right" => PositionFrom::RightCorner,
+                _ => PositionFrom::Centred,
+            },
+            distance: mm(spec.distance_mm.max(0)),
+            width: mm(spec.width_mm),
+            height: mm(spec.height_mm),
+            sill_height: mm(spec.sill_mm.max(0)),
+            frame_width: h3d_openings::defaults(opening_kind(&spec.kind)?).frame_width,
+            hinge: if spec.hinge == "right" {
+                HingeSide::Right
+            } else {
+                HingeSide::Left
+            },
+            swing: if spec.swing == "out" {
+                Swing::Outward
+            } else {
+                Swing::Inward
+            },
+            leaf_open_degrees: 0,
+        };
+        Command::SetOpening {
+            room: room_id,
+            opening,
+        }
+        .apply(&mut project)
+        .map_err(|e| format!("{e:?}"))?;
+        opening_ids.push((spec.label.clone(), id.0));
+    }
+    let mut finishes = Vec::new();
+    if let Some(k) = &state.wall_finish {
+        finishes.push((FinishTarget::AllWalls, k.clone()));
+    }
+    if let Some(k) = &state.floor_finish {
+        finishes.push((FinishTarget::Floor, k.clone()));
+    }
+    for (i, k) in &state.wall_overrides {
+        if let Some(&w) = wall_ids.get(*i) {
+            finishes.push((FinishTarget::Wall(w), k.clone()));
+        }
+    }
+    for (target, key) in finishes {
+        Command::SetFinish {
+            room: room_id,
+            target,
+            material: Some(key),
+        }
+        .apply(&mut project)
+        .map_err(|e| format!("{e:?}"))?;
+    }
+
+    let room = project.room(room_id).ok_or("The room is missing.")?;
+    let solution = solve_room(
+        project.ground(),
+        room,
+        SolveOptions {
+            unit: project.units,
+        },
+    )
+    .map_err(|e| format!("{e:?}"))?;
+    let (geometry, geometry_error) = match solution.status {
+        SolveStatus::Conflict | SolveStatus::Invalid => (None, None),
+        _ => match build_room(project.ground(), room, &solution, project.units) {
+            Ok(g) => (Some(g), None),
+            Err(e) => (None, Some(e.to_string())),
+        },
+    };
+    Ok(Some(Built {
+        project,
+        room: room_id,
+        solution,
+        geometry,
+        geometry_error,
+        opening_ids,
+        orphans,
+    }))
+}
+
+/// The first reason the room as a whole can't be used, if any.
+fn room_problem(b: &Built) -> Option<String> {
+    match b.solution.status {
+        SolveStatus::Conflict | SolveStatus::Invalid => {
+            let mut msg = b
+                .solution
+                .issues
+                .first()
+                .map(|i| i.message.clone())
+                .unwrap_or_else(|| "Those measurements don't make a room.".into());
+            if let Some(s) = b.solution.issues.first().and_then(|i| i.suggestions.first()) {
+                msg.push(' ');
+                msg.push_str(&s.message);
+            }
+            Some(msg)
+        }
+        _ => b.geometry_error.clone(),
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// What the interface receives
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct WallView {
+    pub index: usize,
+    pub label: String,
+    pub id: u64,
+    pub length_mm: f64,
+    pub thickness_mm: f64,
+    /// Interior face start and end, plan millimetres (y up).
+    pub start: [f64; 2],
+    pub end: [f64; 2],
+    /// Unit vector from the interior face towards the outside.
+    pub outward: [f64; 2],
+    pub finish: String,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct OpeningView {
+    #[serde(flatten)]
+    pub spec: OpeningSpec,
+    pub id: Option<u64>,
+    pub name: String,
+    /// Where it sits along its wall, measured from the wall's start corner (mm).
+    pub span: Option<[f64; 2]>,
+    /// Plain-English problem if it can't be built where it is.
+    pub problem: Option<String>,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct RoomView {
+    pub name: String,
+    pub recipe: RoomRecipe,
+    pub walls: Vec<WallView>,
+    pub corners: Vec<[f64; 2]>,
+    pub openings: Vec<OpeningView>,
+    pub area_m2: f64,
+    pub perimeter_mm: f64,
+    pub ceiling_mm: i64,
+    pub floor_finish: String,
+    pub wall_finish: String,
+    /// "ok", "unsure" (shape not fully fixed by the measurements) or "problem".
+    pub status: String,
+    /// Plain-English notes about the measurements (not errors).
+    pub notes: Vec<String>,
+    /// Plain-English reason the room can't be built, if any.
+    pub problem: Option<String>,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct MaterialView {
+    pub key: String,
+    pub name: String,
+    /// Linear RGB 0–1.
+    pub color: [f32; 3],
+    pub roughness: f32,
+    pub metalness: f32,
+    pub transmission: f32,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct MeshView {
+    pub id: String,
+    pub material: u32,
+    pub positions: Vec<f32>,
+    pub normals: Vec<f32>,
+    pub indices: Vec<u32>,
+}
+
+#[derive(Serialize, Debug, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct SceneView {
+    pub materials: Vec<MaterialView>,
+    pub meshes: Vec<MeshView>,
+    /// Suggested starting camera: [position, target] in metres.
+    pub camera: Option<[[f32; 3]; 2]>,
+}
+
+#[derive(Serialize, Debug, Clone, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct DesignView {
+    pub room: Option<RoomView>,
+    pub scene: Option<SceneView>,
+    /// "Undo creating the room" etc.; None when there is nothing to undo.
+    pub undo: Option<String>,
+    pub redo: Option<String>,
+    pub saved_at: i64,
+}
+
+fn room_view(state: &State, b: &Built) -> Option<RoomView> {
+    let recipe = state.recipe.clone()?;
+    let room = b.project.room(b.room)?;
+    let geom = b.geometry.as_ref();
+    let walls: Vec<WallView> = match geom {
+        Some(g) => g
+            .walls
+            .iter()
+            .enumerate()
+            .map(|(i, f)| WallView {
+                index: i,
+                label: wall_label(i),
+                id: f.wall.0,
+                length_mm: f.length,
+                thickness_mm: f.thickness,
+                start: f.origin,
+                end: [
+                    f.origin[0] + f.u[0] * f.length,
+                    f.origin[1] + f.u[1] * f.length,
+                ],
+                outward: f.w,
+                finish: room.wall_finish(f.wall).to_string(),
+            })
+            .collect(),
+        None => {
+            let p = b.solution.points();
+            (0..p.len())
+                .map(|i| WallView {
+                    index: i,
+                    label: wall_label(i),
+                    id: room.walls[i].0,
+                    length_mm: b.solution.wall_length(i).mm_f64(),
+                    thickness_mm: recipe.wall_thickness_mm as f64,
+                    start: p[i],
+                    end: p[(i + 1) % p.len()],
+                    outward: [0.0, 0.0],
+                    finish: room.wall_finish(room.walls[i]).to_string(),
+                })
+                .collect()
+        }
+    };
+    let openings = state
+        .openings
+        .iter()
+        .map(|spec| {
+            let id = b
+                .opening_ids
+                .iter()
+                .find(|(l, _)| *l == spec.label)
+                .map(|(_, id)| *id);
+            let engine = id.and_then(|id| room.openings.iter().find(|o| o.id.0 == id));
+            let span = engine.and_then(|o| {
+                walls
+                    .get(spec.wall)
+                    .map(|w| h3d_openings::span(o, w.length_mm))
+                    .map(|(s, e)| [s, e])
+            });
+            let problem = if b.orphans.contains(&spec.label) {
+                Some(format!(
+                    "{} was on a wall that is no longer there. Move it to another wall or remove it.",
+                    spec.label
+                ))
+            } else {
+                geom.and_then(|g| {
+                    g.opening_problems
+                        .iter()
+                        .find(|p| Some(p.opening.0) == id)
+                        .and_then(|p| p.issues.first())
+                        .map(|i| i.message.clone())
+                })
+            };
+            OpeningView {
+                spec: spec.clone(),
+                id,
+                name: engine
+                    .map(|o| o.kind.display_name().to_string())
+                    .unwrap_or_else(|| spec.kind.clone()),
+                span,
+                problem,
+            }
+        })
+        .collect();
+    let (status, problem) = match room_problem(b) {
+        Some(p) => ("problem", Some(p)),
+        None => match b.solution.status {
+            SolveStatus::UnderDefined { .. } => ("unsure", None),
+            _ => ("ok", None),
+        },
+    };
+    let notes = b
+        .solution
+        .issues
+        .iter()
+        .filter(|_| problem.is_none())
+        .map(|i| i.message.clone())
+        .collect();
+    Some(RoomView {
+        name: recipe.name.clone(),
+        walls,
+        corners: b.solution.points(),
+        openings,
+        area_m2: b.solution.floor_area_mm2() / 1_000_000.0,
+        perimeter_mm: b.solution.perimeter().mm_f64(),
+        ceiling_mm: recipe.ceiling_mm,
+        floor_finish: room.finishes.floor.clone(),
+        wall_finish: room.finishes.walls.clone(),
+        status: status.into(),
+        notes,
+        problem,
+        recipe,
+    })
+}
+
+fn scene_view(b: &Built) -> Option<SceneView> {
+    let g = b.geometry.as_ref()?;
+    let room = b.project.room(b.room)?;
+    let s = h3d_scene::build_scene(room, g);
+    let camera = s
+        .cameras
+        .iter()
+        .find(|c| c.name == "perspective")
+        .or_else(|| s.cameras.first())
+        .map(|c| [c.position, c.target]);
+    Some(SceneView {
+        materials: s
+            .materials
+            .iter()
+            .map(|m| MaterialView {
+                key: m.key.clone(),
+                name: m.name.clone(),
+                color: m.base_color,
+                roughness: m.roughness,
+                metalness: m.metalness,
+                transmission: m.transmission,
+            })
+            .collect(),
+        meshes: s
+            .meshes
+            .iter()
+            .map(|m| MeshView {
+                id: m.id.clone(),
+                material: m.material,
+                positions: m.positions.iter().flatten().copied().collect(),
+                normals: m.normals.iter().flatten().copied().collect(),
+                indices: m.indices.clone(),
+            })
+            .collect(),
+        camera,
+    })
+}
+
+fn view_of(doc: &DesignDoc, saved_at: i64) -> Result<DesignView, String> {
+    let state = replay(&doc.edits);
+    let built = build(&state)?;
+    let (room, scene) = match &built {
+        Some(b) => (room_view(&state, b), scene_view(b)),
+        None => (None, None),
+    };
+    Ok(DesignView {
+        room,
+        scene,
+        // The room's creation can't be undone from inside the designer ("Start again" replaces it).
+        undo: if doc.edits.len() > 1 {
+            doc.edits.last().map(Edit::describe)
+        } else {
+            None
+        },
+        redo: doc.undone.last().map(Edit::describe),
+        saved_at,
+    })
+}
+
+// ---------------------------------------------------------------------------------------------
+// Storage
+
+pub fn load(c: &Connection, project: i64) -> Result<(DesignDoc, i64), String> {
+    let row: Option<(String, i64)> = c
+        .query_row(
+            "SELECT doc, updated_at FROM project_designs WHERE project_id = ?1",
+            params![project],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .optional()
+        .map_err(es)?;
+    match row {
+        None => Ok((DesignDoc::default(), 0)),
+        Some((json, at)) => {
+            let doc: DesignDoc = serde_json::from_str(&json).map_err(|_| {
+                "This project's room design could not be read. It may have been made by a newer version of the app."
+                    .to_string()
+            })?;
+            if doc.version > DOC_VERSION {
+                return Err("This room design was made by a newer version of the app. Please update the app.".into());
+            }
+            Ok((doc, at))
+        }
+    }
+}
+
+fn store(c: &Connection, project: i64, doc: &DesignDoc) -> Result<i64, String> {
+    let exists: bool = c
+        .query_row(
+            "SELECT 1 FROM projects WHERE id = ?1",
+            params![project],
+            |_| Ok(true),
+        )
+        .optional()
+        .map_err(es)?
+        .unwrap_or(false);
+    if !exists {
+        return Err("That project could not be found.".into());
+    }
+    let at = crate::db::now();
+    let mut doc = doc.clone();
+    doc.version = DOC_VERSION;
+    let json = serde_json::to_string(&doc).map_err(es)?;
+    let tx = c.unchecked_transaction().map_err(es)?;
+    tx.execute(
+        "INSERT INTO project_designs (project_id, doc, updated_at) VALUES (?1, ?2, ?3)
+         ON CONFLICT(project_id) DO UPDATE SET doc = excluded.doc, updated_at = excluded.updated_at",
+        params![project, json, at],
+    )
+    .map_err(es)?;
+    tx.execute(
+        "UPDATE projects SET updated_at = ?1 WHERE id = ?2",
+        params![at, project],
+    )
+    .map_err(es)?;
+    tx.commit().map_err(es)?;
+    Ok(at)
+}
+
+// ---------------------------------------------------------------------------------------------
+// Operations used by the commands
+
+pub fn get(c: &Connection, project: i64) -> Result<DesignView, String> {
+    let (doc, at) = load(c, project)?;
+    view_of(&doc, at)
+}
+
+/// Checks a room before it is created (for the live preview in the room wizard). Nothing is saved.
+pub fn preview(recipe: &RoomRecipe) -> Result<RoomView, String> {
+    let state = replay(&[Edit::CreateRoom {
+        recipe: recipe.clone(),
+    }]);
+    let b = build(&state)?.ok_or("No room.")?;
+    room_view(&state, &b).ok_or_else(|| "No room.".into())
+}
+
+fn validate_opening(spec: &OpeningSpec) -> Result<(), String> {
+    opening_kind(&spec.kind)?;
+    check_mm("width", spec.width_mm)?;
+    check_mm("height", spec.height_mm)?;
+    if spec.distance_mm < 0 || spec.distance_mm > MAX_MM {
+        return Err("Please enter the distance from the corner in millimetres.".into());
+    }
+    Ok(())
+}
+
+/// Applies one edit if the result is possible; saves and returns the new view.
+pub fn apply(c: &Connection, project: i64, edit: Edit) -> Result<DesignView, String> {
+    let (mut doc, _) = load(c, project)?;
+    let before = replay(&doc.edits);
+    let mut edit = edit;
+    match &mut edit {
+        Edit::CreateRoom { recipe } => {
+            if recipe.name.trim().is_empty() {
+                recipe.name = "Room".into();
+            }
+            if recipe.wall_thickness_mm <= 0 {
+                recipe.wall_thickness_mm = 100;
+            }
+        }
+        Edit::SetOpening { opening } => {
+            validate_opening(opening)?;
+            if opening.label.is_empty() {
+                opening.label = next_label(&before.openings, &opening.kind);
+            } else if !before.openings.iter().any(|o| o.label == opening.label) {
+                return Err(format!("{} could not be found.", opening.label));
+            }
+            let walls = match before.recipe.as_ref().map(|r| &r.outline) {
+                Some(_) => build(&before)?.map(|b| b.solution.corners.len()).unwrap_or(0),
+                None => 0,
+            };
+            if opening.wall >= walls {
+                return Err("Please choose a wall for it.".into());
+            }
+        }
+        _ => {}
+    }
+    if before.recipe.is_none() && !matches!(edit, Edit::CreateRoom { .. }) {
+        return Err("Create the room first.".into());
+    }
+    let mut after = before.clone();
+    apply_edit(&mut after, &edit);
+    let b = build(&after)?.ok_or("No room.")?;
+    if let Some(p) = room_problem(&b) {
+        return Err(p);
+    }
+    // A door or window being added or changed must fit where it is put.
+    if let Edit::SetOpening { opening } = &edit {
+        let id = b
+            .opening_ids
+            .iter()
+            .find(|(l, _)| *l == opening.label)
+            .map(|(_, id)| *id);
+        if let Some(g) = &b.geometry {
+            if let Some(p) = g.opening_problems.iter().find(|p| Some(p.opening.0) == id) {
+                if let Some(i) = p
+                    .issues
+                    .iter()
+                    .find(|i| i.severity == h3d_openings::OpeningSeverity::Error)
+                {
+                    return Err(i.message.clone());
+                }
+            }
+        }
+    }
+    doc.edits.push(edit);
+    doc.undone.clear();
+    let at = store(c, project, &doc)?;
+    view_of(&doc, at)
+}
+
+pub fn undo(c: &Connection, project: i64) -> Result<DesignView, String> {
+    let (mut doc, _) = load(c, project)?;
+    if doc.edits.len() <= 1 {
+        return Err("There is nothing to undo.".into());
+    }
+    if let Some(e) = doc.edits.pop() {
+        doc.undone.push(e);
+    }
+    let at = store(c, project, &doc)?;
+    view_of(&doc, at)
+}
+
+pub fn redo(c: &Connection, project: i64) -> Result<DesignView, String> {
+    let (mut doc, _) = load(c, project)?;
+    let Some(e) = doc.undone.pop() else {
+        return Err("There is nothing to redo.".into());
+    };
+    doc.edits.push(e);
+    let at = store(c, project, &doc)?;
+    view_of(&doc, at)
+}
+
+/// The engine's own name for a door or window kind (used by the interface's pickers).
+pub fn opening_defaults() -> Vec<serde_json::Value> {
+    [
+        OpeningKind::SingleDoor,
+        OpeningKind::DoubleDoor,
+        OpeningKind::CasementWindow,
+        OpeningKind::FixedWindow,
+        OpeningKind::SquareOpening,
+    ]
+    .iter()
+    .map(|&k| {
+        let d = h3d_openings::defaults(k);
+        serde_json::json!({
+            "kind": kind_key(k),
+            "name": k.display_name(),
+            "widthMm": d.width.round_mm(),
+            "heightMm": d.height.round_mm(),
+            "sillMm": d.sill_height.round_mm(),
+        })
+    })
+    .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn setup() -> (Connection, i64) {
+        let c = crate::catalogue::test_conn();
+        let contact = crate::db::ContactInput {
+            name: "Test customer".into(),
+            ..Default::default()
+        };
+        let p = crate::db::create_project(&c, None, Some(&contact), "Kitchen", "kitchen")
+            .expect("project");
+        (c, p.id)
+    }
+
+    fn rect(w: i64, d: i64) -> RoomRecipe {
+        RoomRecipe {
+            name: "Kitchen".into(),
+            room_type: "kitchen".into(),
+            outline: Outline::Rectangle {
+                width_mm: w,
+                depth_mm: d,
+            },
+            ceiling_mm: 2400,
+            wall_thickness_mm: 100,
+        }
+    }
+
+    fn door(wall: usize) -> OpeningSpec {
+        OpeningSpec {
+            label: String::new(),
+            kind: "door".into(),
+            wall,
+            from: "centre".into(),
+            distance_mm: 0,
+            width_mm: 838,
+            height_mm: 2040,
+            sill_mm: 0,
+            hinge: "left".into(),
+            swing: "in".into(),
+        }
+    }
+
+    #[test]
+    fn a_new_project_has_no_room_and_a_rectangle_can_be_created() {
+        let (c, p) = setup();
+        let v = get(&c, p).expect("get");
+        assert!(v.room.is_none() && v.scene.is_none());
+        let v = apply(
+            &c,
+            p,
+            Edit::CreateRoom {
+                recipe: rect(4000, 3000),
+            },
+        )
+        .expect("create");
+        let r = v.room.expect("room");
+        assert_eq!(r.walls.len(), 4);
+        assert!((r.area_m2 - 12.0).abs() < 0.001, "{}", r.area_m2);
+        assert_eq!(r.status, "ok");
+        assert!(!v.scene.expect("scene").meshes.is_empty());
+        assert!(v.undo.is_none(), "creating the room is not undone from inside");
+        assert!(v.saved_at > 0);
+    }
+
+    #[test]
+    fn doors_undo_redo_and_survive_reopening() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        let v = apply(&c, p, Edit::SetOpening { opening: door(0) }).expect("door");
+        let r = v.room.expect("room");
+        assert_eq!(r.openings.len(), 1);
+        assert_eq!(r.openings[0].spec.label, "D1");
+        let span = r.openings[0].span.expect("span");
+        assert!((span[0] - (4000.0 - 838.0) / 2.0).abs() < 0.5, "{span:?}");
+        assert_eq!(v.undo.as_deref(), Some("changes to D1"));
+        let v = undo(&c, p).expect("undo");
+        assert_eq!(v.room.expect("room").openings.len(), 0);
+        assert!(v.redo.is_some());
+        let v = redo(&c, p).expect("redo");
+        assert_eq!(v.room.expect("room").openings.len(), 1);
+        // Reopening reads the same design back.
+        let again = get(&c, p).expect("reopen");
+        assert_eq!(again.room.expect("room").openings[0].spec.label, "D1");
+        // A new edit clears redo.
+        undo(&c, p).expect("undo");
+        let v = apply(&c, p, Edit::SetCeiling { mm: 2500 }).expect("ceiling");
+        assert!(v.redo.is_none());
+    }
+
+    #[test]
+    fn impossible_edits_are_refused_in_plain_english_and_nothing_changes() {
+        let (c, p) = setup();
+        let e = apply(&c, p, Edit::CreateRoom { recipe: rect(0, 3000) }).expect_err("no width");
+        assert!(e.contains("width"), "{e}");
+        let e = apply(&c, p, Edit::CreateRoom { recipe: rect(400_000, 3000) }).expect_err("huge");
+        assert!(e.contains("millimetres"), "{e}");
+        assert!(get(&c, p).expect("get").room.is_none(), "nothing saved");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(2000, 3000) }).expect("create");
+        let mut wide = door(0);
+        wide.width_mm = 2500;
+        let e = apply(&c, p, Edit::SetOpening { opening: wide }).expect_err("too wide");
+        assert!(!e.is_empty());
+        assert_eq!(get(&c, p).expect("get").room.expect("room").openings.len(), 0);
+        let e = apply(&c, p, Edit::SetOpening { opening: door(9) }).expect_err("no wall");
+        assert!(e.contains("wall"), "{e}");
+    }
+
+    #[test]
+    fn shrinking_the_room_keeps_a_door_that_no_longer_fits_and_says_so() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        let mut d = door(0);
+        d.from = "right".into();
+        d.distance_mm = 3000;
+        apply(&c, p, Edit::SetOpening { opening: d }).expect("door");
+        let v = apply(
+            &c,
+            p,
+            Edit::SetOutline {
+                outline: Outline::Rectangle {
+                    width_mm: 3000,
+                    depth_mm: 3000,
+                },
+            },
+        )
+        .expect("shrink");
+        let r = v.room.expect("room");
+        assert_eq!(r.openings.len(), 1, "the door is not silently dropped");
+        assert!(r.openings[0].problem.is_some(), "and its problem is shown");
+        undo(&c, p).expect("undo puts it back");
+        let r = get(&c, p).expect("get").room.expect("room");
+        assert!(r.openings[0].problem.is_none());
+    }
+
+    fn wall(length_mm: i64, corner_deg: f64) -> WallEntry {
+        WallEntry {
+            length_mm,
+            corner_deg,
+            corner_measured: corner_deg != 90.0,
+        }
+    }
+
+    #[test]
+    fn a_room_measured_wall_by_wall_is_built() {
+        // An L-shaped room: 4000 x 3000 with a 1000 x 1000 corner taken out at the back right.
+        let walls = vec![
+            wall(4000, 90.0),
+            wall(2000, 90.0),
+            wall(1000, 270.0),
+            wall(1000, 90.0),
+            wall(3000, 90.0),
+            wall(3000, 90.0),
+        ];
+        let mut r = rect(1, 1);
+        r.outline = Outline::Walls { walls };
+        let v = preview(&r).expect("preview");
+        assert_eq!(v.status, "ok", "{:?} {:?}", v.problem, v.notes);
+        assert!((v.area_m2 - 11.0).abs() < 0.01, "{}", v.area_m2);
+        assert_eq!(v.walls.len(), 6);
+    }
+
+    #[test]
+    fn walls_that_dont_close_are_explained() {
+        let walls = vec![
+            wall(4000, 90.0),
+            wall(3000, 90.0),
+            wall(3500, 90.0),
+            wall(3000, 90.0),
+        ];
+        let mut r = rect(1, 1);
+        r.outline = Outline::Walls { walls };
+        let v = preview(&r).expect("preview");
+        assert_eq!(v.status, "problem");
+        let p = v.problem.expect("problem");
+        assert!(p.len() > 20, "{p}");
+        let (c, pid) = setup();
+        let e = apply(&c, pid, Edit::CreateRoom { recipe: r }).expect_err("refused");
+        assert_eq!(e, p);
+    }
+
+    #[test]
+    fn finishes_are_applied_and_the_ready_made_layouts_build() {
+        let (c, p) = setup();
+        let mut r = rect(1, 1);
+        r.outline = Outline::LShape {
+            width_mm: 5000,
+            depth_mm: 4000,
+            cut_width_mm: 2000,
+            cut_depth_mm: 1500,
+        };
+        apply(&c, p, Edit::CreateRoom { recipe: r }).expect("l-shape");
+        let v = apply(
+            &c,
+            p,
+            Edit::SetFinish {
+                target: "floor".into(),
+                key: "floor.grey-vinyl".into(),
+            },
+        )
+        .expect("floor");
+        let room = v.room.expect("room");
+        assert_eq!(room.floor_finish, "floor.grey-vinyl");
+        assert_eq!(room.walls.len(), 6);
+        let scene = v.scene.expect("scene");
+        assert!(scene.materials.iter().any(|m| m.key == "floor.grey-vinyl"));
+        assert!(scene.camera.is_some());
+    }
+}

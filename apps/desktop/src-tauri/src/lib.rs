@@ -4,6 +4,7 @@ mod basket;
 mod candidates;
 mod catalogue;
 mod db;
+mod design;
 mod engine;
 mod extract;
 mod images;
@@ -18,7 +19,7 @@ use std::sync::Mutex;
 use tauri::{Manager, State};
 
 /// Label shown in the app and used for release naming.
-const BUILD_LABEL: &str = "Development build 4";
+const BUILD_LABEL: &str = "Development build 5";
 
 /// Database file name inside the data folder.
 const DB_FILE: &str = "handyman3d.sqlite";
@@ -480,6 +481,42 @@ fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
     Ok(())
 }
 
+// ---- Room design
+
+#[tauri::command]
+fn design_get(db: State<'_, Db>, project_id: i64) -> Result<design::DesignView, String> {
+    with_db(&db, |c| design::get(c, project_id))
+}
+
+#[tauri::command]
+fn design_preview(recipe: design::RoomRecipe) -> Result<design::RoomView, String> {
+    design::preview(&recipe)
+}
+
+#[tauri::command]
+fn design_apply(
+    db: State<'_, Db>,
+    project_id: i64,
+    edit: design::Edit,
+) -> Result<design::DesignView, String> {
+    with_db(&db, |c| design::apply(c, project_id, edit))
+}
+
+#[tauri::command]
+fn design_undo(db: State<'_, Db>, project_id: i64) -> Result<design::DesignView, String> {
+    with_db(&db, |c| design::undo(c, project_id))
+}
+
+#[tauri::command]
+fn design_redo(db: State<'_, Db>, project_id: i64) -> Result<design::DesignView, String> {
+    with_db(&db, |c| design::redo(c, project_id))
+}
+
+#[tauri::command]
+fn opening_types() -> Vec<serde_json::Value> {
+    design::opening_defaults()
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -542,6 +579,12 @@ pub fn run() {
             refresh_basket_price,
             clear_basket,
             basket_count,
+            design_get,
+            design_preview,
+            design_apply,
+            design_undo,
+            design_redo,
+            opening_types,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Handyman 3D Designer");
