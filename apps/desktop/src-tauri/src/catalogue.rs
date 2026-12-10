@@ -48,6 +48,10 @@ pub struct Product {
     pub image_url: String,
     /// Availability as the retailer's page stated it when added (not kept up to date).
     pub availability: String,
+    /// Product details used to build it in the room (from Shop), if any.
+    pub spec: Option<crate::shop::ProductSpec>,
+    /// The Shop entry this product came from, if any.
+    pub shop_key: String,
     /// Plain-words reminders, e.g. "No size entered".
     pub flags: Vec<String>,
     /// Days since the price was last checked, if it has a date.
@@ -120,7 +124,7 @@ pub struct PricePoint {
     pub note: String,
 }
 
-const COLS: &str = "id, retailer, category, name, code, description, width_mm, height_mm, depth_mm, price_pence, currency, image_file, product_url, colour, finish, last_verified, model_ref, room_types, source, created_at, updated_at, material, verification, image_rights, source_note, image_url, availability";
+const COLS: &str = "id, retailer, category, name, code, description, width_mm, height_mm, depth_mm, price_pence, currency, image_file, product_url, colour, finish, last_verified, model_ref, room_types, source, created_at, updated_at, material, verification, image_rights, source_note, image_url, availability, spec, shop_key";
 
 fn product_row(r: &Row<'_>) -> rusqlite::Result<Product> {
     let rooms: String = r.get(17)?;
@@ -152,6 +156,15 @@ fn product_row(r: &Row<'_>) -> rusqlite::Result<Product> {
         source_note: r.get(24)?,
         image_url: r.get(25)?,
         availability: r.get(26)?,
+        spec: {
+            let raw: String = r.get(27)?;
+            if raw.is_empty() {
+                None
+            } else {
+                serde_json::from_str(&raw).ok()
+            }
+        },
+        shop_key: r.get(28)?,
         flags: Vec::new(),
         price_age_days: None,
         recheck_due: false,
@@ -180,6 +193,53 @@ fn finish_product(p: &mut Product) {
     if p.price_pence < 50 || p.price_pence > 2_000_000 {
         p.flags.push("Unusual price, please check".into());
     }
+}
+
+/// An empty product (used to check Shop products before they are saved).
+pub fn blank_product() -> Product {
+    Product {
+        id: 0,
+        retailer: String::new(),
+        category: String::new(),
+        name: String::new(),
+        code: String::new(),
+        description: String::new(),
+        width_mm: 0,
+        height_mm: 0,
+        depth_mm: 0,
+        price_pence: 0,
+        currency: "GBP".into(),
+        image_file: String::new(),
+        product_url: String::new(),
+        colour: String::new(),
+        finish: String::new(),
+        last_verified: String::new(),
+        model_ref: String::new(),
+        room_types: Vec::new(),
+        source: "shop".into(),
+        created_at: 0,
+        updated_at: 0,
+        material: String::new(),
+        verification: "needs_checking".into(),
+        image_rights: String::new(),
+        source_note: String::new(),
+        image_url: String::new(),
+        availability: String::new(),
+        spec: None,
+        shop_key: String::new(),
+        flags: Vec::new(),
+        price_age_days: None,
+        recheck_due: false,
+    }
+}
+
+/// Stores a product's details and the Shop entry it came from (only the Shop does this, so the
+/// product form and importers never touch them).
+pub fn set_spec(c: &Connection, id: i64, spec: &crate::shop::ProductSpec, shop_key: &str) -> Result<(), String> {
+    let json = serde_json::to_string(spec).map_err(|e| e.to_string())?;
+    c.execute("UPDATE products SET spec = ?1, shop_key = ?2 WHERE id = ?3", rusqlite::params![json, shop_key, id])
+        .map_err(|e| format!("Could not save the product details: {e}"))?;
+    Ok(())
 }
 
 /// A product file name is exactly what `images::import_image` produces. Anything else is rejected

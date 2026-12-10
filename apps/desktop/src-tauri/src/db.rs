@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 6;
+pub const LATEST_SCHEMA: i32 = 7;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -237,7 +237,24 @@ INSERT INTO retailer_links (retailer, room, category, url, added_by, added_on) V
     ('Wickes', 'kitchen', 'Tall cabinets', 'https://www.wickes.co.uk/Products/Kitchens/Kitchen-Cabinets/c/1060008', 'builtin', '2026-12-10');
 ";
 
-pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6)];
+/// V7: the built-in product catalogue (Shop). A catalogue product can carry its product details
+/// (mounting, doors, drawers, basin and so on, each marked verified, uncertain or missing) and the
+/// Shop entry it came from. Pictures and prices read later from a product's own page are kept
+/// separately, so the shipped details are never overwritten.
+const V7: &str = "
+ALTER TABLE products ADD COLUMN spec TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN shop_key TEXT NOT NULL DEFAULT '';
+CREATE TABLE shop_refresh (
+    key TEXT PRIMARY KEY,
+    image_url TEXT NOT NULL DEFAULT '',
+    price_pence INTEGER NOT NULL DEFAULT 0,
+    availability TEXT NOT NULL DEFAULT '',
+    checked_at INTEGER NOT NULL DEFAULT 0,
+    problem TEXT NOT NULL DEFAULT ''
+);
+";
+
+pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";
@@ -1020,10 +1037,11 @@ mod tests {
             MIGRATIONS[3],
             MIGRATIONS[4],
             MIGRATIONS[5],
-            (7, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
+            MIGRATIONS[6],
+            (8, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
         ];
         let err = migrate(&mut c, &broken).expect_err("must fail");
-        assert!(err.contains("version 7"), "{err}");
+        assert!(err.contains("version 8"), "{err}");
         assert_eq!(user_version(&c).expect("v"), 1, "still version 1");
         assert_eq!(stats(&c).expect("s").2, 3, "all projects still there");
         assert!(

@@ -35,6 +35,8 @@ sha2 = "0.10"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-opener = "2"
+# Reads one retailer product page when the user asks (picture and current price).
+ureq = "2"
 h3d-units = { path = "../../../crates/h3d-units" }
 h3d-room-model = { path = "../../../crates/h3d-room-model" }
 h3d-room-solver = { path = "../../../crates/h3d-room-solver" }

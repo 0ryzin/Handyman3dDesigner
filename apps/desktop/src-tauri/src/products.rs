@@ -26,7 +26,7 @@ pub const WALL_BOTTOM: f64 = 1450.0;
 pub const TALL_CARCASS_H: f64 = 1970.0;
 const PANEL: f64 = 18.0;
 const BACK: f64 = 8.0;
-const DOOR_T: f64 = 18.0;
+pub(crate) const DOOR_T: f64 = 18.0;
 const GAP: f64 = 3.0;
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -77,6 +77,20 @@ pub struct ProductConfig {
     /// placed item still says what to buy even if the catalogue entry is later removed.
     #[serde(default)]
     pub source: Option<SourceRef>,
+    /// "floor" or "wall" (vanity units, toilets, basins).
+    #[serde(default)]
+    pub mounting: String,
+    /// Vanity unit basin: "inset" (the basin is the top), "countertop" (a bowl on a flat top) or "none".
+    #[serde(default)]
+    pub basin: String,
+    /// Type within a kind: toilet "closeCoupled", "backToWall" or "wallHung"; basin "pedestal" or
+    /// "wallHung"; bath "straight" or "freestanding"; shower tray "rectangle" or "quadrant";
+    /// chest of drawers "twoColumns".
+    #[serde(default)]
+    pub style: String,
+    /// Colour of ceramic or acrylic parts (e.g. "sanitary.white").
+    #[serde(default)]
+    pub sanitary: String,
 }
 
 /// Which real product a placed item stands for.
@@ -117,10 +131,22 @@ fn kind_for(category: &str, name: &str) -> Option<&'static str> {
         "Hobs" => Some("hob"),
         "Ovens" => Some("ovenCabinet"),
         "Fridges and freezers" => Some("fridge"),
+        "Vanity units" => Some("vanityUnit"),
+        "Toilets" => Some("toilet"),
+        "Basins" => Some("basin"),
+        "Baths" => Some("bath"),
+        "Shower trays" => Some("showerTray"),
+        "Wardrobes" => Some("wardrobe"),
+        "Chests of drawers" => Some("chestOfDrawers"),
+        "Bedside tables" => Some("bedsideTable"),
         _ => None,
     };
     if k.is_some() {
         return k;
+    }
+    // A current category that isn't one of the above can't be shown yet.
+    if crate::taxonomy::CATEGORIES.iter().any(|(_, cats)| cats.contains(&category)) {
+        return None;
     }
     // Older catalogue entries ("Kitchen cabinets", "Appliances") and uncategorised ones: by name.
     match crate::taxonomy::guess(name).map(|(_, c)| c) {
@@ -172,7 +198,15 @@ fn appliance_for(colour: &str, name: &str) -> String {
 /// How a catalogue product can go in the room. Uses only the product's own details; anything
 /// assumed is said in `notes`, and the user can change it before placing.
 pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
-    let Some(kind) = kind_for(&p.category, &p.name) else {
+    let spec = p.spec.as_ref().filter(|s| !s.kind.is_empty());
+    let kind = match spec {
+        Some(s) => match defaults().iter().find(|c| c.kind == s.kind) {
+            Some(c) => Some(c.kind.clone()),
+            None => None,
+        },
+        None => kind_for(&p.category, &p.name).map(String::from),
+    };
+    let Some(kind) = kind else {
         return Compatibility {
             status: "catalogue-only".into(),
             message: "Catalogue only for now: this kind of product can't be shown in the room yet.".into(),
@@ -180,27 +214,38 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     };
+    let kind = kind.as_str();
     let (w, h, d) = (p.width_mm, p.height_mm, p.depth_mm);
     let needs = if kind == "worktop" { w == 0 || d == 0 } else { w == 0 || h == 0 || d == 0 };
     if needs {
+        let missing: Vec<&str> = [("width", w), ("height", h), ("depth", d)]
+            .iter()
+            .filter(|(_, v)| *v == 0)
+            .map(|(n, _)| *n)
+            .collect();
         return Compatibility {
             status: "needs-sizes".into(),
-            message: "Needs its sizes (width, height and depth) before it can go in the room.".into(),
+            message: format!("Needs its {} before it can go in the room.", missing.join(" and ")),
             config: None,
             notes: Vec::new(),
         };
     }
     let mut c = defaults().into_iter().find(|c| c.kind == kind).expect("every kind has a default");
-    let mut notes = Vec::new();
+    let mut notes: Vec<String> = Vec::new();
     c.width_mm = w;
     c.depth_mm = d;
     let base_like = matches!(kind, "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet");
+    let with_worktop = spec.is_some_and(|s| s.includes_worktop);
     match kind {
         "worktop" => {
             c.height_mm = if h > 0 { h } else { WORKTOP_T as i64 };
             if h == 0 {
                 notes.push("No thickness was given, so it's shown 38 mm thick.".into());
             }
+        }
+        _ if with_worktop => {
+            c.height_mm = h - WORKTOP_T as i64;
+            notes.push(format!("The {h} mm height includes the worktop that comes with it."));
         }
         _ if base_like && (650..=800).contains(&h) => {
             c.height_mm = h + PLINTH as i64;
@@ -216,35 +261,102 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         }
         _ => c.height_mm = h,
     }
-    if base_like {
+    if base_like && !with_worktop {
         notes.push("A worktop is shown on top so the room looks finished; it isn't part of this product.".into());
     }
-    let name = p.name.to_lowercase();
-    if name.contains("shaker") {
-        c.door_style = "shaker".into();
-    } else if ["slab", "flat", "handleless", "gloss"].iter().any(|x| name.contains(x)) {
-        c.door_style = "slab".into();
-    }
-    if matches!(kind, "baseCabinet" | "wallCabinet" | "tallCabinet" | "sinkCabinet") {
-        c.doors = if w > 600 { 2 } else { 1 };
-    }
-    if kind == "baseCabinet" && name.contains("drawer") {
-        c.drawers = 1;
-    }
-    let front = front_for(&p.colour, &p.name);
-    if matches!(kind, "fridge" | "hob") {
-        c.appliance_finish = appliance_for(&p.colour, &p.name);
+    if let Some(s) = spec {
+        // The product's own details.
+        if !s.mounting.is_empty() {
+            c.mounting = s.mounting.clone();
+        }
+        if !s.basin.is_empty() {
+            c.basin = s.basin.clone();
+        }
+        if !s.style.is_empty() {
+            c.style = s.style.clone();
+        }
+        if !s.door_style.is_empty() {
+            c.door_style = s.door_style.clone();
+        }
+        if !s.handle.is_empty() {
+            c.handle = s.handle.clone();
+        }
+        if !s.sanitary.is_empty() {
+            c.sanitary = s.sanitary.clone();
+        }
+        if s.doors > 0 || s.drawers > 0 {
+            c.doors = s.doors;
+            c.drawers = s.drawers;
+        }
+        if !s.front.is_empty() {
+            c.front = s.front.clone();
+        }
+        let words = |f: &str| match f {
+            "doors" => "the number of doors",
+            "drawers" => "the number of drawers",
+            "handle" => "the handles",
+            "mounting" => "whether it stands on the floor or hangs on the wall",
+            "basin" => "the basin",
+            _ => "",
+        };
+        let unsure: Vec<&str> = s
+            .status
+            .iter()
+            .filter(|(_, v)| v.as_str() == "uncertain")
+            .map(|(k, _)| words(k))
+            .filter(|w| !w.is_empty())
+            .collect();
+        if !unsure.is_empty() {
+            notes.push(format!(
+                "The retailer's page didn't make {} clear, so check the picture and change it if needed.",
+                unsure.join(" or ")
+            ));
+        }
     } else {
-        if kind == "ovenCabinet" {
-            let a = appliance_for(&p.colour, &p.name);
-            if !a.is_empty() {
-                c.appliance_finish = a;
+        let name = p.name.to_lowercase();
+        if name.contains("shaker") {
+            c.door_style = "shaker".into();
+        } else if ["slab", "flat", "handleless", "gloss"].iter().any(|x| name.contains(x)) {
+            c.door_style = "slab".into();
+        }
+        if matches!(kind, "baseCabinet" | "wallCabinet" | "tallCabinet" | "sinkCabinet" | "vanityUnit" | "wardrobe") {
+            c.doors = if w > 600 { 2 } else { 1 };
+        }
+        if kind == "baseCabinet" && name.contains("drawer") {
+            c.drawers = 1;
+        }
+        if name.contains("wall hung") || name.contains("wall-hung") || name.contains("wall mounted") {
+            c.mounting = "wall".into();
+        }
+        let front = front_for(&p.colour, &p.name);
+        if matches!(kind, "fridge" | "hob") {
+            c.appliance_finish = appliance_for(&p.colour, &p.name);
+        } else if !matches!(kind, "toilet" | "basin" | "bath" | "showerTray") {
+            if kind == "ovenCabinet" {
+                let a = appliance_for(&p.colour, &p.name);
+                if !a.is_empty() {
+                    c.appliance_finish = a;
+                }
+            }
+            c.front = front;
+            if c.front.is_empty() {
+                notes.push("Choose the colour that's closest to the real product.".into());
             }
         }
-        c.front = front;
-        if c.front.is_empty() {
-            notes.push("Choose the colour that's closest to the real product.".into());
+    }
+    // Heights above the floor for things that hang on the wall.
+    match kind {
+        "vanityUnit" if c.mounting == "wall" => {
+            c.elevation_mm = (crate::furniture::VANITY_TOP as i64 - c.height_mm).max(0);
+            notes.push("Hung so its top is about 850 mm above the floor; change it if needed.".into());
         }
+        "vanityUnit" => c.elevation_mm = 0,
+        "basin" if c.style == "wallHung" || c.style == "semiPedestal" => {
+            c.elevation_mm = (850 - c.height_mm).max(0);
+        }
+        "basin" => c.elevation_mm = 0,
+        "toilet" if c.style == "wallHung" => c.elevation_mm = crate::furniture::WC_HUNG_BOTTOM as i64,
+        _ => {}
     }
     c.source = Some(SourceRef {
         catalogue_id: p.id,
@@ -254,8 +366,7 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         url: p.product_url.clone(),
         image_url: p.image_url.clone(),
     });
-    let fits = validate(&c);
-    if let Err(e) = fits {
+    if let Err(e) = validate(&c) {
         return Compatibility {
             status: "needs-sizes".into(),
             message: format!("Its sizes need checking before it can go in the room: {e}"),
@@ -298,9 +409,12 @@ pub enum Shape {
     Box { min: [f64; 3], max: [f64; 3] },
     /// Upright cylinder: centre of its base, radius, height.
     Cylinder { base: [f64; 3], radius: f64, height: f64 },
+    /// Upright prism: a plan outline (x, z) between heights `y0` and `y1`. The bottom outline is
+    /// scaled by `taper` about its centre (1 = straight sides, below 1 = narrower at the bottom).
+    Extrude { outline: Vec<[f64; 2]>, y0: f64, y1: f64, taper: f64 },
 }
 
-fn bx(name: &str, material: &str, min: [f64; 3], max: [f64; 3]) -> Part {
+pub(crate) fn bx(name: &str, material: &str, min: [f64; 3], max: [f64; 3]) -> Part {
     Part {
         name: name.into(),
         material: material.into(),
@@ -320,6 +434,14 @@ pub fn kind_name(kind: &str) -> &'static str {
         "worktop" => "Worktop",
         "hob" => "Hob",
         "fridge" => "Fridge freezer",
+        "vanityUnit" => "Vanity unit",
+        "toilet" => "Toilet",
+        "basin" => "Basin",
+        "bath" => "Bath",
+        "showerTray" => "Shower tray",
+        "wardrobe" => "Wardrobe",
+        "chestOfDrawers" => "Chest of drawers",
+        "bedsideTable" => "Bedside table",
         _ => "Product",
     }
 }
@@ -380,6 +502,41 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("height", h, 800, 2100)?;
             range("depth", d, 500, 800)?;
         }
+        "vanityUnit" => {
+            range("width", w, 300, 1800)?;
+            range("height", h, 300, 1100)?;
+            range("depth", d, 200, 650)?;
+        }
+        "toilet" => {
+            range("width", w, 300, 700)?;
+            range("height", h, 300, 1100)?;
+            range("depth", d, 400, 900)?;
+        }
+        "basin" => {
+            range("width", w, 300, 1300)?;
+            range("height", h, 80, 1000)?;
+            range("depth", d, 200, 650)?;
+        }
+        "bath" => {
+            range("length", w, 1000, 2200)?;
+            range("height", h, 350, 800)?;
+            range("width", d, 550, 1200)?;
+        }
+        "showerTray" => {
+            range("width", w, 600, 2000)?;
+            range("height", h, 15, 200)?;
+            range("depth", d, 600, 1200)?;
+        }
+        "wardrobe" => {
+            range("width", w, 300, 3000)?;
+            range("height", h, 800, 2600)?;
+            range("depth", d, 300, 800)?;
+        }
+        "chestOfDrawers" | "bedsideTable" => {
+            range("width", w, 250, 2000)?;
+            range("height", h, 250, 1600)?;
+            range("depth", d, 250, 700)?;
+        }
         _ => {
             range("width", w, 150, 1200)?;
             range("height", h, 200, 2400)?;
@@ -389,7 +546,11 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
     if c.drawers > 6 {
         return Err("Up to six drawers can be shown.".into());
     }
-    if c.doors > 2 {
+    if c.kind == "wardrobe" {
+        if c.doors > 4 {
+            return Err("Wardrobes are shown with up to four doors.".into());
+        }
+    } else if c.doors > 2 {
         return Err("Cabinets have up to two doors.".into());
     }
     if c.shelves > 8 {
@@ -419,6 +580,10 @@ pub fn defaults() -> Vec<ProductConfig> {
         elevation_mm: 0,
         appliance_finish: String::new(),
         source: None,
+        mounting: String::new(),
+        basin: String::new(),
+        style: String::new(),
+        sanitary: String::new(),
     };
     let mut wall = base("wallCabinet", 600, 2, 0, 1);
     wall.height_mm = WALL_H as i64;
@@ -451,6 +616,43 @@ pub fn defaults() -> Vec<ProductConfig> {
     fridge.worktop = false;
     fridge.handle = "bar".into();
     fridge.appliance_finish = "appliance.steel".into();
+    let plain = |kind: &str, w: i64, h: i64, d: i64| {
+        let mut c = base(kind, w, 0, 0, 0);
+        c.height_mm = h;
+        c.depth_mm = d;
+        c.plinth = false;
+        c.worktop = false;
+        c.worktop_finish = String::new();
+        c
+    };
+    let mut vanity = plain("vanityUnit", 600, 820, 450);
+    vanity.doors = 2;
+    vanity.mounting = "floor".into();
+    vanity.basin = "inset".into();
+    vanity.door_style = "slab".into();
+    vanity.sanitary = "sanitary.white".into();
+    let mut wc = plain("toilet", 360, 800, 650);
+    wc.style = "closeCoupled".into();
+    wc.mounting = "floor".into();
+    wc.sanitary = "sanitary.white".into();
+    let mut basin = plain("basin", 550, 850, 450);
+    basin.style = "pedestal".into();
+    basin.sanitary = "sanitary.white".into();
+    let mut bath = plain("bath", 1700, 550, 700);
+    bath.style = "straight".into();
+    bath.sanitary = "sanitary.white".into();
+    let mut tray = plain("showerTray", 900, 40, 900);
+    tray.style = "rectangle".into();
+    tray.sanitary = "sanitary.white".into();
+    let mut wardrobe = plain("wardrobe", 1000, 2000, 580);
+    wardrobe.doors = 2;
+    wardrobe.door_style = "slab".into();
+    let mut chest = plain("chestOfDrawers", 800, 800, 450);
+    chest.drawers = 4;
+    chest.door_style = "slab".into();
+    let mut bedside = plain("bedsideTable", 450, 550, 400);
+    bedside.drawers = 2;
+    bedside.door_style = "slab".into();
     vec![
         base("baseCabinet", 600, 1, 0, 1),
         wall,
@@ -461,12 +663,20 @@ pub fn defaults() -> Vec<ProductConfig> {
         hob,
         oven,
         fridge,
+        vanity,
+        wc,
+        basin,
+        bath,
+        tray,
+        wardrobe,
+        chest,
+        bedside,
     ]
 }
 
 /// A door or drawer front with its handle, filling `[x0, x1] × [y0, y1]` on the face at `z`.
 #[allow(clippy::too_many_arguments)]
-fn front(
+pub(crate) fn front(
     out: &mut Vec<Part>,
     c: &ProductConfig,
     name: &str,
@@ -512,7 +722,7 @@ fn front(
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
-enum HandleAt {
+pub(crate) enum HandleAt {
     /// Upright, near the left edge (door hinged on the right).
     Left,
     /// Upright, near the right edge.
@@ -595,7 +805,7 @@ fn handle(
 }
 
 /// Carcass: sides, base, top, back and shelves of a cabinet whose body spans `[y0, y1]`.
-fn carcass(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64, y1: f64, shelves: u32) {
+pub(crate) fn carcass(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64, y1: f64, shelves: u32) {
     let m = c.carcass.as_str();
     out.push(bx("side-left", m, [0.0, y0, 0.0], [PANEL, y1, d]));
     out.push(bx("side-right", m, [w - PANEL, y0, 0.0], [w, y1, d]));
@@ -655,6 +865,9 @@ fn worktop(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64) {
 
 /// Builds the parts of a product.
 pub fn generate(c: &ProductConfig) -> Vec<Part> {
+    if let Some(parts) = crate::furniture::generate(c) {
+        return parts;
+    }
     let w = c.width_mm as f64;
     let h = c.height_mm as f64;
     let d = c.depth_mm as f64;
@@ -901,6 +1114,16 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "appliance.black" => ("Black", [0x22, 0x23, 0x25], 0.3, 0.1),
         "appliance.hob-ring" => ("Hob zone", [0x3A, 0x3B, 0x3E], 0.3, 0.0),
         "sink.bowl" => ("Sink bowl", [0x8E, 0x92, 0x96], 0.3, 0.8),
+        "sanitary.white" => ("White ceramic", [0xF7, 0xF7, 0xF5], 0.15, 0.0),
+        "sanitary.ivory" => ("Ivory ceramic", [0xF0, 0xEA, 0xD9], 0.15, 0.0),
+        "sanitary.matt-black" => ("Matt black", [0x26, 0x26, 0x28], 0.55, 0.0),
+        "sanitary.matt-grey" => ("Matt grey", [0x8C, 0x8D, 0x8E], 0.55, 0.0),
+        "sanitary.seat" => ("Toilet seat", [0xF3, 0xF3, 0xF1], 0.3, 0.0),
+        "sanitary.bowl" => ("Basin bowl", [0xDF, 0xE1, 0xE2], 0.12, 0.0),
+        "front.grey-gloss" => ("Grey gloss", [0x9A, 0x9C, 0x9E], 0.15, 0.0),
+        "front.walnut" => ("Walnut effect", [0x6F, 0x4E, 0x37], 0.55, 0.0),
+        "front.black" => ("Black", [0x24, 0x25, 0x27], 0.5, 0.0),
+        "front.dust-grey" => ("Dust grey", [0xA9, 0xA8, 0xA3], 0.6, 0.0),
         _ => ("Unknown finish", [0xC8, 0xC8, 0xC8], 0.6, 0.0),
     }
 }
@@ -978,8 +1201,91 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
                 idx.extend([centre, centre + 2 + i, centre + 1 + i]);
             }
         }
+        Shape::Extrude { outline, y0, y1, taper } => {
+            extrude_mesh(outline, *y0, *y1, *taper, &mut pos, &mut nor, &mut uv, &mut idx);
+        }
     }
     (pos, nor, uv, idx)
+}
+
+type V3 = [f64; 3];
+
+fn sub(a: V3, b: V3) -> V3 {
+    [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
+}
+
+fn cross(a: V3, b: V3) -> V3 {
+    [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+}
+
+fn norm(a: V3) -> V3 {
+    let l = (a[0] * a[0] + a[1] * a[1] + a[2] * a[2]).sqrt();
+    if l < 1e-9 {
+        [0.0, 1.0, 0.0]
+    } else {
+        [a[0] / l, a[1] / l, a[2] / l]
+    }
+}
+
+/// A flat-shaded quad or triangle facing `outward` (winding fixed so it faces that way).
+fn face(points: &[V3], outward: V3, uvs: &[[f64; 2]], pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let mut n = norm(cross(sub(points[1], points[0]), sub(points[2], points[0])));
+    let flip = n[0] * outward[0] + n[1] * outward[1] + n[2] * outward[2] < 0.0;
+    if flip {
+        n = [-n[0], -n[1], -n[2]];
+    }
+    let base = pos.len() as u32;
+    for (p, t) in points.iter().zip(uvs) {
+        pos.push(*p);
+        nor.push(n);
+        uv.push(*t);
+    }
+    for k in 1..points.len() as u32 - 1 {
+        if flip {
+            idx.extend([base, base + k + 1, base + k]);
+        } else {
+            idx.extend([base, base + k, base + k + 1]);
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn extrude_mesh(outline: &[[f64; 2]], y0: f64, y1: f64, taper: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let n = outline.len();
+    if n < 3 || y1 <= y0 {
+        return;
+    }
+    let cx = outline.iter().map(|p| p[0]).sum::<f64>() / n as f64;
+    let cz = outline.iter().map(|p| p[1]).sum::<f64>() / n as f64;
+    let top: Vec<V3> = outline.iter().map(|p| [p[0], y1, p[1]]).collect();
+    let bot: Vec<V3> = outline
+        .iter()
+        .map(|p| [cx + (p[0] - cx) * taper, y0, cz + (p[1] - cz) * taper])
+        .collect();
+    let mut run = 0.0;
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let mid = [(top[i][0] + top[j][0]) / 2.0, 0.0, (top[i][2] + top[j][2]) / 2.0];
+        let out = [mid[0] - cx, 0.0, mid[2] - cz];
+        let len = ((top[j][0] - top[i][0]).powi(2) + (top[j][2] - top[i][2]).powi(2)).sqrt();
+        if len < 1e-6 {
+            continue;
+        }
+        let (s0, s1) = (run / 1000.0, (run + len) / 1000.0);
+        run += len;
+        let (t0, t1) = (0.0, (y1 - y0) / 1000.0);
+        face(&[bot[i], bot[j], top[j], top[i]], out, &[[s0, t0], [s1, t0], [s1, t1], [s0, t1]], pos, nor, uv, idx);
+    }
+    // Caps as fans from the centre (outlines here are star-shaped about their centre).
+    for (ring, y, up) in [(&top, y1, 1.0), (&bot, y0, -1.0)] {
+        let c = [if up > 0.0 { cx } else { cx }, y, cz];
+        for i in 0..n {
+            let j = (i + 1) % n;
+            let pts = [c, ring[i], ring[j]];
+            let t: Vec<[f64; 2]> = pts.iter().map(|p| [p[0] / 1000.0, p[2] / 1000.0]).collect();
+            face(&pts, [0.0, up, 0.0], &t, pos, nor, uv, idx);
+        }
+    }
 }
 
 #[cfg(test)]

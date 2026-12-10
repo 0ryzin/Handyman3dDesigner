@@ -8,6 +8,7 @@ mod db;
 mod design;
 mod engine;
 mod extract;
+mod furniture;
 mod images;
 mod products;
 mod import;
@@ -537,8 +538,32 @@ fn design_redo(db: State<'_, Db>, project_id: i64) -> Result<design::DesignView,
 // ---- Shop window and retailer catalogue
 
 #[tauri::command]
-fn shop_open(app: tauri::AppHandle, url: String) -> Result<(), String> {
-    shop::open(&app, &url)
+fn shop_list(db: State<'_, Db>) -> Result<Vec<shop::ShopEntry>, String> {
+    with_db(&db, shop::list)
+}
+
+#[tauri::command]
+fn shop_get(db: State<'_, Db>, key: String) -> Result<shop::ShopEntry, String> {
+    with_db(&db, |c| shop::get(c, &key))
+}
+
+/// Adds a Shop product to My Catalogue (or finds the catalogue product it already became).
+#[tauri::command]
+fn shop_add(db: State<'_, Db>, key: String) -> Result<catalogue::Product, String> {
+    with_db(&db, |c| shop::add_to_catalogue(c, &key))
+}
+
+/// Reads one Shop product's own page for its picture and current price (only when asked).
+#[tauri::command]
+async fn shop_read(db: State<'_, Db>, key: String) -> Result<shop::ShopEntry, String> {
+    let (retailer, url) = shop::page_of(&key)?;
+    let read = tauri::async_runtime::spawn_blocking(move || shop::fetch(&retailer, &url))
+        .await
+        .map_err(|e| e.to_string())?;
+    with_db(&db, |c| {
+        shop::record(c, &key, &read)?;
+        shop::get(c, &key)
+    })
 }
 
 /// The product on a page the user chose in the Shop window, ready to check (with duplicates found).
@@ -688,7 +713,10 @@ pub fn run() {
             opening_types,
             product_defaults,
             product_preview,
-            shop_open,
+            shop_list,
+            shop_get,
+            shop_add,
+            shop_read,
             capture_candidate,
             get_product,
             catalogue_compat,

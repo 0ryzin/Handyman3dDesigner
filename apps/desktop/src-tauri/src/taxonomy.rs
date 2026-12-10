@@ -91,6 +91,11 @@ pub const CATEGORIES: [(&str, &[&str]); 6] = [
     ),
 ];
 
+/// Whether `category` is one of the app's categories for `room`.
+pub fn is_category(room: &str, category: &str) -> bool {
+    CATEGORIES.iter().any(|(r, cats)| *r == room && cats.contains(&category))
+}
+
 pub fn is_room(id: &str) -> bool {
     ROOMS.iter().any(|(r, _)| *r == id)
 }
