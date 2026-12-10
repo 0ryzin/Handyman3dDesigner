@@ -755,7 +755,7 @@ mod tests {
             (Box::new(|i| i.product_url = "http://x.com/a".into()), "https://"),
             (Box::new(|i| i.last_verified = "31/02/2026".into()), "valid date"),
             (Box::new(|i| i.width_mm = -1), "width"),
-            (Box::new(|i| i.room_types = vec!["garage".into()]), "room type"),
+            (Box::new(|i| i.room_types = vec!["garage".into()]), "not a room"),
             (Box::new(|i| i.image_file = "../../secret.jpg".into()), "photo reference"),
             (Box::new(|i| i.image_file = "0123456789abcdef.jpg".into()), "whose photo"),
             (Box::new(|i| i.source = "web-crawl".into()), "known source"),
