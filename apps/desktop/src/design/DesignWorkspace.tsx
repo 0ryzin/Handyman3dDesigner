@@ -8,7 +8,8 @@ import { OpeningForm } from "./OpeningForm";
 import { PlanPreview } from "./PlanPreview";
 import { RoomWizard } from "./RoomWizard";
 import { LengthInput, mmText } from "./units";
-import { Picked, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
+import { NavMode, OpeningDrag, Picked, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
+import { OpeningPanel } from "./OpeningPanel";
 
 function savedText(at: number): string {
   if (!at) return "";
@@ -31,6 +32,8 @@ export function DesignWorkspace({ project }: { project: Project }) {
   const [stage, setStage] = useState<"design" | "openings" | "restart">("design");
   const [selected, setSelected] = useState<Picked>(null);
   const [wallMode, setWallMode] = useState<WallMode>("auto");
+  const [navMode, setNavMode] = useState<NavMode>("turn");
+  const drag = useRef<{ busy: boolean; next: { spec: OpeningSpec; done: boolean } | null; base: OpeningSpec | null }>({ busy: false, next: null, base: null });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [busy, setBusy] = useState(false);
   const [resetKey, setResetKey] = useState(0);
@@ -59,6 +62,50 @@ export function DesignWorkspace({ project }: { project: Project }) {
   const apply = useCallback((edit: Edit, done?: string) => run(() => designApi.apply(project.id, edit), done), [run, project.id]);
   const undo = useCallback(() => view?.undo && run(() => designApi.undo(project.id), `Undid ${view.undo}`), [run, view, project.id]);
   const redo = useCallback(() => view?.redo && run(() => designApi.redo(project.id), `Redid ${view.redo}`), [run, view, project.id]);
+
+  /**
+   * A door/window is being dragged in 3D. While dragging, each position is shown with a preview that
+   * isn't saved (at most one request at a time; the latest position wins). Letting go saves it as one
+   * undo step.
+   */
+  const onDragOpening = useCallback((label: string, change: OpeningDrag, done: boolean) => {
+    const d = drag.current;
+    const room = view?.room;
+    if (!d.base || d.base.label !== label) {
+      const o = room?.openings.find((x) => x.label === label);
+      if (!o) return;
+      d.base = { label: o.label, kind: o.kind, wall: o.wall, from: o.from, distanceMm: o.distanceMm, widthMm: o.widthMm, heightMm: o.heightMm, sillMm: o.sillMm, hinge: o.hinge, swing: o.swing };
+    }
+    const base = d.base;
+    const len = room?.walls[base.wall]?.lengthMm ?? 0;
+    let spec: OpeningSpec;
+    if (change.kind === "along") {
+      spec = base.from === "left"
+        ? { ...base, distanceMm: Math.round(len - change.fromRightMm - base.widthMm) }
+        : { ...base, from: "right", distanceMm: change.fromRightMm };
+    } else {
+      spec = { ...base, sillMm: change.sillMm };
+    }
+    d.next = { spec, done };
+    const pump = async () => {
+      if (d.busy || !d.next) return;
+      const job = d.next;
+      d.next = null;
+      d.busy = true;
+      try {
+        const edit: Edit = { edit: "setOpening", opening: job.spec };
+        const v = job.done ? await designApi.apply(project.id, edit) : await designApi.tryEdit(project.id, edit);
+        setView(v);
+      } catch (e) {
+        if (job.done) { toast(errorText(e), "error"); designApi.get(project.id).then(setView).catch(() => undefined); }
+      } finally {
+        d.busy = false;
+        if (job.done) d.base = null;
+        void pump();
+      }
+    };
+    void pump();
+  }, [view, project.id, toast]);
 
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -121,9 +168,12 @@ export function DesignWorkspace({ project }: { project: Project }) {
         <OpeningForm projectId={project.id} room={view.room} existing={dialog.existing} wall={dialog.wall} kind={dialog.type}
           onClose={() => setDialog(null)}
           onSaved={(v) => {
+            const before = new Set(view?.room?.openings.map((o) => o.label) ?? []);
             setView(v);
             setDialog(null);
-            toast(dialog.existing ? `Saved ${dialog.existing.label}` : "Added");
+            const added = v.room?.openings.find((o) => !before.has(o.label));
+            if (added && stage === "design") setSelected({ kind: "opening", label: added.label });
+            toast(dialog.existing ? `Saved ${dialog.existing.label}` : added ? `Added ${added.label}. Drag it in the 3D room to move it.` : "Saved");
           }} />
       );
     }
@@ -170,6 +220,10 @@ export function DesignWorkspace({ project }: { project: Project }) {
         <button className="tbtn" onClick={() => vp.current?.top()} title="Look straight down from above"><Icon name="top" size={18} /><span>From above</span></button>
         <button className="tbtn" onClick={() => vp.current?.turn(-1)} title="Walk round the room to the left"><Icon name="turnLeft" size={18} /><span>Turn</span></button>
         <button className="tbtn" onClick={() => vp.current?.turn(1)} title="Walk round the room to the right"><Icon name="turnRight" size={18} /><span>Turn</span></button>
+        <div className="seg sm" role="radiogroup" aria-label="What dragging does">
+          <button role="radio" aria-checked={navMode === "turn"} className={navMode === "turn" ? "on" : ""} onClick={() => setNavMode("turn")} title="Dragging turns the view round the room">Drag turns</button>
+          <button role="radio" aria-checked={navMode === "slide"} className={navMode === "slide" ? "on" : ""} onClick={() => setNavMode("slide")} title="Dragging slides the view sideways (handy on a laptop trackpad)">Drag slides</button>
+        </div>
         <span className="tsep" />
         <div className="seg sm" role="radiogroup" aria-label="Walls">
           {([["auto", "Walls cut away", "Walls between you and the room fade so you can see in"], ["up", "All walls", "Show every wall"], ["see-through", "See-through", "Make every wall see-through"]] as const).map(([id, label, tip]) => (
@@ -179,7 +233,11 @@ export function DesignWorkspace({ project }: { project: Project }) {
       </div>
       <div className="d-body">
         <aside className="d-panel">
-          {(selWall || selOpening) && (
+          {selOpening && (
+            <OpeningPanel projectId={project.id} room={room} opening={selOpening} apply={apply} onView={setView}
+              onRemove={() => setDialog({ kind: "remove", opening: selOpening })} onClose={() => setSelected(null)} />
+          )}
+          {selWall && (
             <section className="d-card sel-card">
               <button className="icon-btn close-sel" onClick={() => setSelected(null)} aria-label="Close"><Icon name="close" size={16} /></button>
               {selWall && (
@@ -192,17 +250,6 @@ export function DesignWorkspace({ project }: { project: Project }) {
                   </div>
                   <p className="small muted">Colour of this wall only</p>
                   <Swatches items={WALL_COLOURS} value={selWall.finish} onPick={(k) => apply({ edit: "setFinish", target: `wall:${selWall.index}`, key: k })} />
-                </>
-              )}
-              {selOpening && (
-                <>
-                  <h3>{selOpening.label} · {selOpening.name}</h3>
-                  <p className="muted small">On wall {room.walls[selOpening.wall]?.label} · {mmText(selOpening.widthMm)} wide × {mmText(selOpening.heightMm)} high</p>
-                  {selOpening.problem && <p className="problem">{selOpening.problem}</p>}
-                  <div className="wbw-actions">
-                    <button className="btn sm" onClick={() => setDialog({ kind: "opening", existing: selOpening })}><Icon name="edit" size={14} /> Change</button>
-                    <button className="btn sm danger" onClick={() => setDialog({ kind: "remove", opening: selOpening })}><Icon name="trash" size={14} /> Remove</button>
-                  </div>
                 </>
               )}
             </section>
@@ -220,7 +267,7 @@ export function DesignWorkspace({ project }: { project: Project }) {
           <section className="d-card">
             <h3>Doors and windows</h3>
             <OpeningList room={room} selected={selOpening?.label} onSelect={(o) => setSelected({ kind: "opening", label: o.label })}
-              onEdit={(o) => setDialog({ kind: "opening", existing: o })} onRemove={(o) => setDialog({ kind: "remove", opening: o })} />
+              onEdit={(o) => setSelected({ kind: "opening", label: o.label })} onRemove={(o) => setDialog({ kind: "remove", opening: o })} />
             <div className="wbw-actions">
               <button className="btn sm" onClick={() => setDialog({ kind: "opening", type: "door" })}><Icon name="plus" size={14} /> Door</button>
               <button className="btn sm" onClick={() => setDialog({ kind: "opening", type: "window" })}><Icon name="plus" size={14} /> Window</button>
@@ -245,11 +292,15 @@ export function DesignWorkspace({ project }: { project: Project }) {
         </aside>
         <section className="d-view">
           {view.scene ? (
-            <Viewport3D ref={vp} scene={view.scene} room={room} wallMode={wallMode} selected={selected} onPick={setSelected} />
+            <Viewport3D ref={vp} scene={view.scene} room={room} wallMode={wallMode} selected={selected} onPick={setSelected}
+              navMode={navMode} onDragOpening={onDragOpening} />
           ) : (
             <div className="pad"><p className="problem">{room.problem ?? "The room can't be drawn yet."}</p></div>
           )}
-          <div className="d-hint muted small">Drag to look around · right-drag to slide · scroll to zoom · click a wall, door or window to select it</div>
+          <div className="d-hint muted small">
+            {navMode === "turn" ? "Drag to turn the view" : "Drag to slide the view"} · scroll or pinch to zoom · click a wall, door or window to select it
+            {selOpening ? " · drag the door or window (or its Move handle) to move it" : ""}
+          </div>
         </section>
       </div>
       {dialogs()}

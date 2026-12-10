@@ -466,3 +466,18 @@ dd { margin: 0; }
 .rp-frame { fill: #F6F1E7; stroke: #22314A; stroke-width: 1.6; }
 .opening-fields label.check, .opening-fields fieldset label.check { display: flex; flex-direction: row; align-items: center; gap: 8px; text-align: left; font-weight: 500; }
 .opening-fields fieldset legend { font-weight: 600; padding: 0 4px; }
+
+/* Moving doors and windows in 3D */
+.vp-handles { position: absolute; z-index: 3; transform: translate(-50%, -50%); display: flex; gap: 6px; pointer-events: none; }
+.vp-handle { pointer-events: auto; display: inline-flex; align-items: center; gap: 6px; background: var(--green); color: #fff; border: 2px solid #fff; border-radius: 99px; padding: 6px 12px; font-weight: 700; font-size: 12.5px; box-shadow: 0 4px 14px rgba(9,15,28,.25); cursor: grab; touch-action: none; user-select: none; }
+.vp-handle:active { cursor: grabbing; }
+.vp-readout { position: absolute; z-index: 3; top: 12px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 6px 14px; border-radius: 10px; font-weight: 600; font-size: 13px; pointer-events: none; }
+.viewport.dragging, .viewport.dragging canvas { cursor: grabbing; }
+.pos-readout { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; }
+.pos-readout > span:not(.pos-bar) { display: flex; flex-direction: column; font-size: 12px; }
+.pos-readout small { color: var(--muted); }
+.pos-bar { position: relative; height: 10px; background: #E1E6ED; border-radius: 5px; }
+.pos-bar span { position: absolute; top: 0; bottom: 0; background: var(--green); border-radius: 5px; }
+.field-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.door-open { display: flex; align-items: center; gap: 8px; }
+.door-open input[type=range] { flex: 1; accent-color: var(--green); }

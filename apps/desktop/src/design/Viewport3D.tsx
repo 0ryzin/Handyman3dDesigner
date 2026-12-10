@@ -6,6 +6,9 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoomView, SceneView } from "../api";
 
 export type WallMode = "auto" | "up" | "see-through";
+export type NavMode = "turn" | "slide";
+/** A door/window being dragged: along its wall (distance from the right-hand corner) or up/down (windows). */
+export type OpeningDrag = { kind: "along"; fromRightMm: number } | { kind: "height"; sillMm: number };
 type Look = "full" | "cut" | "ghost";
 export type Picked = { kind: "wall"; index: number } | { kind: "opening"; label: string } | null;
 
@@ -24,7 +27,7 @@ const CUT = 0.3;
 const CUT_PLANE = new THREE.Plane(new THREE.Vector3(0, -1, 0), CUT);
 const SEE_THROUGH = 0.16;
 
-interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; material: THREE.MeshStandardMaterial; glass: boolean; look: Look }
+interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; part: string; material: THREE.MeshStandardMaterial; glass: boolean; look: Look }
 
 /** Plan millimetres (y up) → scene metres (y up, plan y becomes −z). */
 const toScene = (p: [number, number], h = 0) => new THREE.Vector3(p[0] / 1000, h, -p[1] / 1000);
@@ -41,8 +44,12 @@ export const Viewport3D = forwardRef<ViewportHandle, {
   wallMode: WallMode;
   selected: Picked;
   onPick: (p: Picked) => void;
-}>(function Viewport3D({ scene, room, wallMode, selected, onPick }, ref) {
+  navMode: NavMode;
+  onDragOpening: (label: string, change: OpeningDrag, done: boolean) => void;
+}>(function Viewport3D({ scene, room, wallMode, selected, onPick, navMode, onDragOpening }, ref) {
   const host = useRef<HTMLDivElement>(null);
+  const handles = useRef<HTMLDivElement>(null);
+  const readout = useRef<HTMLDivElement>(null);
   const ctx = useRef<{
     renderer: THREE.WebGLRenderer;
     camera: THREE.PerspectiveCamera;
@@ -59,8 +66,12 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     fitted: boolean;
     dispose: () => void;
   } | null>(null);
-  const props = useRef({ room, wallMode, selected, onPick });
-  props.current = { room, wallMode, selected, onPick };
+  const props = useRef({ room, wallMode, selected, onPick, onDragOpening });
+  props.current = { room, wallMode, selected, onPick, onDragOpening };
+  const dragRef = useRef<null | {
+    label: string; mode: "along" | "height"; wall: number; s0: number; width: number; len: number;
+    u0: number; v0: number; sill0: number; height: number; ceiling: number; last: OpeningDrag | null;
+  }>(null);
 
   // ---- One-time set-up: renderer, camera, lights, controls, picking.
   useEffect(() => {
@@ -105,6 +116,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     world.add(ground);
 
     const camera = new THREE.PerspectiveCamera(45, 1, 0.05, 200);
+    const ray = new THREE.Raycaster();
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.12;
@@ -131,6 +143,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const moving = controls.update();
       applyWallVisibility();
       renderer.render(world, camera);
+      placeHandles();
       if (anim || moving) frame = requestAnimationFrame(loop);
     };
     const render = () => { if (!frame) frame = requestAnimationFrame(loop); };
@@ -155,8 +168,11 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         toCam.y = 0;
         if (toCam.dot(out) > 0.05) faded.add(i);
       });
+      const openDoors = new Set(r.openings.filter((o) => o.openDegrees > 0).map((o) => o.label));
       for (const it of c.items) {
-        const hidden = it.wall != null && faded.has(it.wall);
+        // The selected door/window, and the leaf of an open door, stay whole even when their wall is cut down.
+        const keep = it.opening != null && ((sel?.kind === "opening" && sel.label === it.opening) || (openDoors.has(it.opening) && it.part.startsWith("leaf")));
+        const hidden = it.wall != null && faded.has(it.wall) && !keep;
         const look: Look = !hidden ? "full" : mode === "see-through" ? "ghost" : "cut";
         const m = it.material;
         const isSel = sel != null && ((sel.kind === "wall" && it.wall === sel.index && it.opening == null) || (sel.kind === "opening" && it.opening === sel.label));
@@ -182,12 +198,133 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       });
     }
 
+    /** World position (scene metres) of the middle of a door/window, just inside the room. */
+    function openingCentre(label: string): THREE.Vector3 | null {
+      const r = props.current.room;
+      const o = r.openings.find((x) => x.label === label);
+      if (!o || !o.span) return null;
+      const w = r.walls[o.wall];
+      if (!w) return null;
+      const len = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]) || 1;
+      const u = (o.span[0] + o.span[1]) / 2;
+      const px = w.start[0] + ((w.end[0] - w.start[0]) / len) * u - w.outward[0] * 40;
+      const py = w.start[1] + ((w.end[1] - w.start[1]) / len) * u - w.outward[1] * 40;
+      const h = o.kind === "window" || o.kind === "fixedWindow" ? o.sillMm + o.heightMm / 2 : Math.min(1000, o.heightMm / 2);
+      return toScene([px, py], h / 1000);
+    }
+
+    /** Keeps the move handles next to the selected door or window. */
+    function placeHandles() {
+      const el = handles.current;
+      if (!el) return;
+      const sel = props.current.selected;
+      const c = sel?.kind === "opening" ? openingCentre(sel.label) : null;
+      if (!c) { el.style.display = "none"; return; }
+      const p = c.clone().project(camera);
+      if (p.z > 1) { el.style.display = "none"; return; }
+      const rect = renderer.domElement.getBoundingClientRect();
+      el.style.display = "flex";
+      el.style.left = `${((p.x + 1) / 2) * rect.width}px`;
+      el.style.top = `${((1 - p.y) / 2) * rect.height}px`;
+    }
+
+    /** Where the pointer meets the plane of a wall: (mm along the wall from its start corner, mm above the floor). */
+    function onWall(e: PointerEvent, wallIndex: number): [number, number] | null {
+      const w = props.current.room.walls[wallIndex];
+      if (!w) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const normal = new THREE.Vector3(w.outward[0], 0, -w.outward[1]).normalize();
+      const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(normal, toScene(w.start));
+      const hit = ray.ray.intersectPlane(plane, new THREE.Vector3());
+      if (!hit) return null;
+      const len = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]) || 1;
+      const px = hit.x * 1000 - w.start[0];
+      const py = -hit.z * 1000 - w.start[1];
+      return [(px * (w.end[0] - w.start[0]) + py * (w.end[1] - w.start[1])) / len, hit.y * 1000];
+    }
+
+    function startDrag(e: PointerEvent, label: string, mode: "along" | "height") {
+      const r = props.current.room;
+      const o = r.openings.find((x) => x.label === label);
+      if (!o || !o.span) return false;
+      const w = r.walls[o.wall];
+      const at = onWall(e, o.wall);
+      if (!w || !at) return false;
+      dragRef.current = {
+        label, mode, wall: o.wall, s0: o.span[0], width: o.span[1] - o.span[0], len: w.lengthMm,
+        u0: at[0], v0: at[1], sill0: o.sillMm, height: o.heightMm, ceiling: r.ceilingMm, last: null,
+      };
+      controls.enabled = false;
+      host.current?.classList.add("dragging");
+      window.addEventListener("pointermove", onDragMove);
+      window.addEventListener("pointerup", onDragEnd, { once: true });
+      return true;
+    }
+    function onDragMove(e: PointerEvent) {
+      const d = dragRef.current;
+      if (!d) return;
+      const at = onWall(e, d.wall);
+      if (!at) return;
+      let change: OpeningDrag;
+      let text: string;
+      if (d.mode === "along") {
+        const s = Math.round(Math.max(0, Math.min(d.len - d.width, d.s0 + at[0] - d.u0)));
+        change = { kind: "along", fromRightMm: s };
+        text = `${Math.round(d.len - s - d.width).toLocaleString("en-GB")} mm from the left corner · ${s.toLocaleString("en-GB")} mm from the right`;
+      } else {
+        const sill = Math.round(Math.max(0, Math.min(d.ceiling - d.height, d.sill0 + at[1] - d.v0)) / 5) * 5;
+        change = { kind: "height", sillMm: sill };
+        text = `${sill.toLocaleString("en-GB")} mm above the floor`;
+      }
+      d.last = change;
+      if (readout.current) {
+        readout.current.textContent = text;
+        readout.current.style.display = "block";
+      }
+      props.current.onDragOpening(d.label, change, false);
+    }
+    function onDragEnd() {
+      const d = dragRef.current;
+      window.removeEventListener("pointermove", onDragMove);
+      dragRef.current = null;
+      controls.enabled = true;
+      host.current?.classList.remove("dragging");
+      if (readout.current) readout.current.style.display = "none";
+      if (d?.last) props.current.onDragOpening(d.label, d.last, true);
+    }
+    // Pressing on the selected door/window itself starts moving it along its wall (before the camera sees the press).
+    const onCaptureDown = (e: PointerEvent) => {
+      const sel = props.current.selected;
+      const c = ctx.current;
+      if (e.button !== 0 || sel?.kind !== "opening" || !c) return;
+      if ((e.target as HTMLElement).closest?.("[data-handle]")) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const mine = c.items.filter((i) => i.opening === sel.label && i.look === "full").map((i) => i.mesh);
+      if (mine.length && ray.intersectObjects(mine, false).length && startDrag(e, sel.label, "along")) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    };
+    el.addEventListener("pointerdown", onCaptureDown, { capture: true });
+    const onHandleDown = (e: PointerEvent) => {
+      const t = (e.target as HTMLElement).closest("[data-handle]") as HTMLElement | null;
+      const sel = props.current.selected;
+      if (!t || sel?.kind !== "opening") return;
+      e.preventDefault();
+      e.stopPropagation();
+      startDrag(e, sel.label, t.dataset.handle === "height" ? "height" : "along");
+    };
+    handles.current?.addEventListener("pointerdown", onHandleDown);
+
     // Picking: a click (not a drag) selects the nearest wall, door or window that isn't faded.
-    const ray = new THREE.Raycaster();
     let down: { x: number; y: number } | null = null;
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
     const onUp = (e: PointerEvent) => {
-      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5 || e.button !== 0) { down = null; return; }
+      if (!down || dragRef.current || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 5 || e.button !== 0) { down = null; return; }
       down = null;
       const c = ctx.current;
       if (!c) return;
@@ -228,6 +365,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         controls.dispose();
         renderer.domElement.removeEventListener("pointerdown", onDown);
         renderer.domElement.removeEventListener("pointerup", onUp);
+        el.removeEventListener("pointerdown", onCaptureDown, { capture: true });
+        window.removeEventListener("pointermove", onDragMove);
         envTex.dispose();
         pmrem.dispose();
         renderer.dispose();
@@ -253,6 +392,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const parts = m.id.split(":");
       let wall: number | null = null;
       let opening: string | null = null;
+      const part = parts[2] === "part" ? parts.slice(3).join(":") : parts[2] ?? "";
       if (parts[0] === "wall") wall = wallIndexById.get(Number(parts[1])) ?? null;
       if (parts[0] === "opening") {
         const o = openingById.get(Number(parts[1]));
@@ -278,7 +418,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       mesh.castShadow = !glass;
       mesh.receiveShadow = true;
       c.group.add(mesh);
-      items.push({ mesh, wall, opening, material: mat, glass, look: "full" });
+      items.push({ mesh, wall, opening, part, material: mat, glass, look: "full" });
     }
     c.items = items;
 
@@ -339,6 +479,18 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     c.render();
   }, [scene, room]);
 
+  // Trackpad-friendly: in "slide" mode a plain one-finger/left drag moves the view sideways.
+  useEffect(() => {
+    const c = ctx.current;
+    if (!c) return;
+    c.controls.mouseButtons = {
+      LEFT: navMode === "slide" ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE,
+      MIDDLE: THREE.MOUSE.DOLLY,
+      RIGHT: navMode === "slide" ? THREE.MOUSE.ROTATE : THREE.MOUSE.PAN,
+    };
+    c.controls.touches = { ONE: navMode === "slide" ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
+  }, [navMode]);
+
   // Selection or wall mode changed: just redraw.
   useEffect(() => { ctx.current?.render(); }, [selected, wallMode]);
 
@@ -368,7 +520,23 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     },
   }), []);
 
-  return <div className="viewport" ref={host} />;
+  const selOpening = selected?.kind === "opening" ? room.openings.find((o) => o.label === selected.label) : null;
+  const isWindow = selOpening && (selOpening.kind === "window" || selOpening.kind === "fixedWindow");
+  return (
+    <div className="viewport" ref={host}>
+      <div className="vp-handles" ref={handles} style={{ display: "none" }}>
+        <button className="vp-handle" data-handle="along" title="Drag left or right to move it along the wall">
+          <span aria-hidden="true">◀ ▶</span> Move
+        </button>
+        {isWindow && (
+          <button className="vp-handle" data-handle="height" title="Drag up or down to change its height above the floor">
+            <span aria-hidden="true">▲ ▼</span> Height
+          </button>
+        )}
+      </div>
+      <div className="vp-readout" ref={readout} style={{ display: "none" }} />
+    </div>
+  );
 });
 
 const BLACK = new THREE.Color(0, 0, 0);
