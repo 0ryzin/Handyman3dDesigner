@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, errorText, Facet, money, Product, Project, RETAILERS, roomLabel, sizeText } from "../api";
+import { api, errorText, Facet, money, Product, Project, sizeText } from "../api";
+import { AddProductsDialog } from "./AddProductsDialog";
 import { AddToProjectDialog } from "./AddToProjectDialog";
-import { ImportDialog } from "./ImportDialog";
+import { useSuppliers, useTaxonomy } from "./hooks";
 import { Icon } from "./Icon";
+import { DuplicatesView, RecheckList, SuppliersView } from "./ManageViews";
 import { ProductDetail } from "./ProductDetail";
 import { ProductForm } from "./ProductForm";
 import { ProductImage } from "./ProductImage";
@@ -27,11 +29,16 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
   project?: Project; compact?: boolean; onBasketChanged?: () => void;
 }) {
   const [facets, setFacets] = useState<Facet[] | null>(null);
+  const [view, setView] = useState<"browse" | "recheck" | "dups" | "suppliers">("browse");
+  const [room, setRoom] = useState<string | null>(project && project.roomType !== "other" ? project.roomType : null);
+  const [verification, setVerification] = useState<string | null>(null);
+  const { suppliers } = useSuppliers();
+  const rooms = useTaxonomy();
   const [retailer, setRetailer] = useState<string | null>(null);
   const [category, setCategory] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("name");
-  const [onlyRoom, setOnlyRoom] = useState(true);
+  const [recheckCount, setRecheckCount] = useState(0);
   const [products, setProducts] = useState<Product[]>([]);
   const [dialog, setDialog] = useState<Dialog>(null);
   const [error, setError] = useState<string | null>(null);
@@ -39,20 +46,27 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
   const toast = useToast();
   const reload = useCallback(() => setVersion((v) => v + 1), []);
 
-  useEffect(() => { api.catalogueFacets().then(setFacets).catch((e) => setError(errorText(e))); }, [version]);
+  useEffect(() => {
+    api.catalogueFacets().then(setFacets).catch((e) => setError(errorText(e)));
+    api.recheckList().then((l) => setRecheckCount(l.length)).catch(() => undefined);
+  }, [version]);
 
-  const roomType = project && onlyRoom ? project.roomType : null;
   useEffect(() => {
     let alive = true;
-    api.listProducts({ retailer, category, query, sort, roomType })
+    api.listProducts({ retailer, category, query, sort, roomType: room, includeShared: true, verification })
       .then((p) => { if (alive) { setProducts(p); setError(null); } })
       .catch((e) => alive && setError(errorText(e)));
     return () => { alive = false; };
-  }, [retailer, category, query, sort, roomType, version]);
+  }, [retailer, category, query, sort, room, verification, version]);
 
+  const inRoom = (f: Facet) => room === null || f.room === room || f.room === "";
   const total = (facets ?? []).reduce((a, f) => a + f.count, 0);
-  const retailerCount = (r: string) => (facets ?? []).filter((f) => f.retailer === r).reduce((a, f) => a + f.count, 0);
-  const categories = Array.from(new Set((facets ?? []).filter((f) => !retailer || f.retailer === retailer).map((f) => f.category).filter(Boolean))).sort();
+  const roomCount = (id: string) => (facets ?? []).filter((f) => f.room === id).reduce((a, f) => a + f.count, 0);
+  const retailerCount = (r: string) => (facets ?? []).filter((f) => f.retailer === r && inRoom(f)).reduce((a, f) => a + f.count, 0);
+  const roomCats = rooms.find((r) => r.id === room)?.categories ?? [];
+  const seenCats = (facets ?? []).filter((f) => inRoom(f) && (!retailer || f.retailer === retailer)).map((f) => f.category).filter(Boolean);
+  const categories = Array.from(new Set([...(room ? roomCats : []), ...seenCats])).sort((a, b) => a.localeCompare(b));
+  const hasCat = (c: string) => (facets ?? []).some((f) => f.category === c && inRoom(f) && (!retailer || f.retailer === retailer));
 
   async function add(p: Product) {
     if (!project) { setDialog({ kind: "add", product: p }); return; }
@@ -68,8 +82,8 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
 
   const tools = (
     <div className="cat-actions">
-      <button className="btn sm primary" onClick={() => setDialog({ kind: "form" })}><Icon name="plus" size={15} /> Add product</button>
-      <button className="btn sm" onClick={() => setDialog({ kind: "import" })}><Icon name="upload" size={15} /> Import spreadsheet</button>
+      <button className="btn sm primary" onClick={() => setDialog({ kind: "import" })}><Icon name="upload" size={15} /> Add products…</button>
+      <button className="btn sm" onClick={() => setDialog({ kind: "form" })}><Icon name="plus" size={15} /> Add one by hand</button>
     </div>
   );
 
@@ -79,23 +93,32 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
         <div className="empty-state">
           <Icon name="box" size={compact ? 34 : 48} stroke={1.4} />
           <h2>Your catalogue is empty</h2>
-          <p className="muted">Add the products you actually use, from B&amp;Q, Howdens, IKEA and Wickes, with their real prices, sizes, photos and links. Nothing is filled in for you.</p>
+          <p className="muted">Add the products you actually use. Paste product links or the text of product pages, or load a spreadsheet, and check each product before it is added. Nothing is filled in for you.</p>
           <div className="empty-actions">
-            <button className="btn primary" onClick={() => setDialog({ kind: "import" })}><Icon name="upload" size={16} /> Import a spreadsheet</button>
+            <button className="btn primary" onClick={() => setDialog({ kind: "import" })}><Icon name="upload" size={16} /> Add products…</button>
             <button className="btn" onClick={() => setDialog({ kind: "form" })}><Icon name="plus" size={16} /> Add one product</button>
           </div>
-          <p className="muted small">New to importing? The import window has a blank spreadsheet template you can fill in.</p>
+          <p className="muted small">New to bulk entry? The Add products window has a blank spreadsheet template with instructions.</p>
         </div>
       ) : (
         <>
-          <div className="retailer-tabs" role="tablist">
-            <button role="tab" aria-selected={retailer === null} className={retailer === null ? "on" : ""} onClick={() => { setRetailer(null); setCategory(null); }}>
-              All<span className="count">{total}</span>
-            </button>
-            {RETAILERS.map((r) => (
-              <button key={r} role="tab" aria-selected={retailer === r} className={retailer === r ? "on" : ""}
-                onClick={() => { setRetailer(r); setCategory(null); }}>
-                {r}<span className="count">{retailerCount(r)}</span>
+          {!compact && (
+            <div className="view-tabs">
+              <button className={view === "browse" ? "on" : ""} onClick={() => setView("browse")}>Browse</button>
+              <button className={view === "recheck" ? "on" : ""} onClick={() => setView("recheck")}>Re-check list{recheckCount > 0 && <span className="count">{recheckCount}</span>}</button>
+              <button className={view === "dups" ? "on" : ""} onClick={() => setView("dups")}>Possible duplicates</button>
+              <button className={view === "suppliers" ? "on" : ""} onClick={() => setView("suppliers")}>Suppliers</button>
+            </div>
+          )}
+          {view === "recheck" && <RecheckList onChanged={reload} onOpen={(p) => setDialog({ kind: "detail", product: p })} />}
+          {view === "dups" && <DuplicatesView onOpen={(p) => setDialog({ kind: "detail", product: p })} />}
+          {view === "suppliers" && <SuppliersView />}
+          {view === "browse" && (<>
+          <div className="retailer-tabs" role="tablist" aria-label="Room">
+            <button role="tab" aria-selected={room === null} className={room === null ? "on" : ""} onClick={() => { setRoom(null); setCategory(null); }}>All rooms</button>
+            {rooms.map((r) => (
+              <button key={r.id} role="tab" aria-selected={room === r.id} className={room === r.id ? "on" : ""} onClick={() => { setRoom(r.id); setCategory(null); }}>
+                {r.label}<span className="count">{roomCount(r.id)}</span>
               </button>
             ))}
           </div>
@@ -110,17 +133,24 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
             {!compact && tools}
           </div>
           {compact && tools}
-          {project && (
-            <label className="check">
-              <input type="checkbox" checked={onlyRoom} onChange={(e) => setOnlyRoom(e.target.checked)} />
-              Only items for a {roomLabel(project.roomType).toLowerCase()}
-            </label>
-          )}
+          <div className="chips" aria-label="Supplier">
+            <button className={retailer === null ? "chip on" : "chip"} onClick={() => { setRetailer(null); setCategory(null); }}>All suppliers</button>
+            {suppliers.map((s) => (
+              <button key={s.name} className={retailer === s.name ? "chip on" : "chip"} onClick={() => { setRetailer(s.name); setCategory(null); }}>
+                {s.name}<span className="count">{retailerCount(s.name)}</span>
+              </button>
+            ))}
+            <select className="input sm" value={verification ?? ""} onChange={(e) => setVerification(e.target.value || null)} aria-label="Checked status">
+              <option value="">Verified and unchecked</option>
+              <option value="verified">Verified only</option>
+              <option value="needs_checking">Needs checking only</option>
+            </select>
+          </div>
           {categories.length > 0 && (
             <div className="chips">
               <button className={category === null ? "chip on" : "chip"} onClick={() => setCategory(null)}>All categories</button>
               {categories.map((c) => (
-                <button key={c} className={category === c ? "chip on" : "chip"} onClick={() => setCategory(c)}>{c}</button>
+                <button key={c} className={category === c ? "chip on" : "chip"} disabled={!hasCat(c) && category !== c} onClick={() => setCategory(c)}>{c}</button>
               ))}
             </div>
           )}
@@ -136,6 +166,7 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
                   <span className="pcard-size muted small">{sizeText(p)}</span>
                   <span className="pcard-code muted small">Code {p.code}</span>
                   <span className="price">{money(p.pricePence)}</span>
+                  <span className={`badge ${p.verification === "verified" ? "ok" : "warn"}`}>{p.verification === "verified" ? "Verified" : "Needs checking"}{p.recheckDue && p.verification === "verified" ? " · re-check price" : ""}</span>
                 </button>
                 <div className="pcard-actions">
                   <button className="btn sm primary" onClick={() => add(p)}>Add to Project</button>
@@ -147,10 +178,11 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
               </article>
             ))}
           </div>
+          </>)}
         </>
       )}
       {dialog?.kind === "detail" && (
-        <ProductDetail product={dialog.product} onClose={() => setDialog(null)}
+        <ProductDetail product={dialog.product} onClose={() => { setDialog(null); reload(); }}
           onAdd={() => { const p = dialog.product; setDialog(null); void add(p); }}
           onEdit={() => setDialog({ kind: "form", product: dialog.product })}
           onDeleted={() => { setDialog(null); reload(); }} />
@@ -160,7 +192,7 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
           onSaved={(p) => { toast(dialog.product ? `Saved ${p.name}` : `Added ${p.name}`); setDialog(null); reload(); }} />
       )}
       {dialog?.kind === "add" && <AddToProjectDialog product={dialog.product} onClose={() => setDialog(null)} />}
-      {dialog?.kind === "import" && <ImportDialog onClose={() => setDialog(null)} onImported={reload} />}
+      {dialog?.kind === "import" && <AddProductsDialog defaultSupplier={retailer ?? ""} onClose={() => setDialog(null)} onImported={reload} />}
     </div>
   );
 }

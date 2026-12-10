@@ -415,7 +415,7 @@ pub fn extract_page(list: &[Retailer], block: &str, hint: &str) -> Candidate {
                         'w' => d.width = Some((v, certain)),
                         'h' => d.height = Some((v, certain)),
                         'd' | 'l' => {
-                            if ch == 'l' && d.width.is_none() {
+                            if *ch == 'l' && d.width.is_none() {
                                 d.width = Some((v, certain));
                             } else {
                                 d.depth = Some((v, certain));

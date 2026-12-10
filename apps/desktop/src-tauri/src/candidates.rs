@@ -3,7 +3,7 @@
 //! checked for problems and duplicates, and only then saved, together.
 
 use crate::catalogue::{self, DupIndex, DupInfo, ProductInput};
-use crate::retailers::{self, Retailer};
+use crate::retailers;
 use rusqlite::Connection;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;

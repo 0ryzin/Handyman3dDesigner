@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { api, errorText, Product, ProductInput, RETAILERS, ROOM_TYPES, RoomType } from "../api";
+import { api, errorText, Product, ProductInput, RoomId } from "../api";
+import { useSuppliers, useTaxonomy } from "./hooks";
 import { Modal } from "./Modal";
 import { ProductImage } from "./ProductImage";
 
@@ -7,6 +8,7 @@ function blank(retailer: string): ProductInput {
   return {
     retailer, category: "", name: "", code: "", description: "", widthMm: 0, heightMm: 0, depthMm: 0, price: "",
     imageFile: "", productUrl: "", colour: "", finish: "", lastVerified: "", modelRef: "", roomTypes: [],
+    material: "", verification: "needs_checking", imageRights: "", source: "manual", sourceNote: "", currency: "GBP",
   };
 }
 
@@ -17,6 +19,8 @@ function fromProduct(p: Product): ProductInput {
     price: `${Math.floor(p.pricePence / 100)}.${String(p.pricePence % 100).padStart(2, "0")}`,
     imageFile: p.imageFile, productUrl: p.productUrl, colour: p.colour, finish: p.finish,
     lastVerified: p.lastVerified, modelRef: p.modelRef, roomTypes: p.roomTypes,
+    material: p.material, verification: p.verification, imageRights: p.imageRights, source: p.source,
+    sourceNote: p.sourceNote, currency: "GBP",
   };
 }
 
@@ -24,12 +28,15 @@ function fromProduct(p: Product): ProductInput {
 export function ProductForm({ product, defaultRetailer, onSaved, onClose }: {
   product?: Product; defaultRetailer?: string; onSaved: (p: Product) => void; onClose: () => void;
 }) {
+  const { suppliers } = useSuppliers();
+  const rooms = useTaxonomy();
   const [f, setF] = useState<ProductInput>(product ? fromProduct(product) : blank(defaultRetailer || ""));
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof ProductInput>(k: K, v: ProductInput[K]) => setF((x) => ({ ...x, [k]: v }));
+  const cats = Array.from(new Set(rooms.filter((r) => f.roomTypes.length === 0 || f.roomTypes.includes(r.id)).flatMap((r) => r.categories)));
   const num = (v: string) => Math.max(0, Math.round(Number(v) || 0));
-  const toggleRoom = (r: RoomType) =>
+  const toggleRoom = (r: RoomId) =>
     set("roomTypes", f.roomTypes.includes(r) ? f.roomTypes.filter((x) => x !== r) : [...f.roomTypes, r]);
 
   async function choosePhoto() {
@@ -58,11 +65,11 @@ export function ProductForm({ product, defaultRetailer, onSaved, onClose }: {
           <label>Retailer
             <select className="input" value={f.retailer} onChange={(e) => set("retailer", e.target.value)}>
               <option value="">Choose…</option>
-              {RETAILERS.map((r) => <option key={r}>{r}</option>)}
+              {suppliers.map((r) => <option key={r.name}>{r.name}</option>)}
             </select>
           </label>
           <label>Category
-            <input className="input" value={f.category} placeholder="e.g. Base units" onChange={(e) => set("category", e.target.value)} />
+            <input className="input" list="form-cats" value={f.category} placeholder="e.g. Worktops" onChange={(e) => set("category", e.target.value)} />
           </label>
         </div>
         <label>Product name
@@ -85,10 +92,27 @@ export function ProductForm({ product, defaultRetailer, onSaved, onClose }: {
           <input className="input" value={f.productUrl} placeholder="https://…" onChange={(e) => set("productUrl", e.target.value)} />
         </label>
         <div className="grid3">
+          <datalist id="form-cats">{cats.map((c) => <option key={c} value={c} />)}</datalist>
           <label>Colour<input className="input" value={f.colour} onChange={(e) => set("colour", e.target.value)} /></label>
           <label>Finish<input className="input" value={f.finish} onChange={(e) => set("finish", e.target.value)} /></label>
-          <label>Price last checked
+          <label>Price last checked on
             <input className="input" type="date" value={f.lastVerified} onChange={(e) => set("lastVerified", e.target.value)} />
+          </label>
+        </div>
+        <div className="grid3">
+          <label>Material<input className="input" value={f.material} onChange={(e) => set("material", e.target.value)} /></label>
+          <label>Information is
+            <select className="input" value={f.verification} onChange={(e) => set("verification", e.target.value)}>
+              <option value="needs_checking">Needs checking</option>
+              <option value="verified">Verified against the retailer's page</option>
+            </select>
+          </label>
+          <label>Photo is
+            <select className="input" value={f.imageRights} onChange={(e) => set("imageRights", e.target.value)} disabled={!f.imageFile}>
+              <option value="">Not set</option>
+              <option value="own">Our own photograph</option>
+              <option value="licensed">Used with permission</option>
+            </select>
           </label>
         </div>
         <label>Description
@@ -96,7 +120,7 @@ export function ProductForm({ product, defaultRetailer, onSaved, onClose }: {
         </label>
         <fieldset className="rooms">
           <legend>Suits these rooms <span className="muted small">(leave empty for any room)</span></legend>
-          {ROOM_TYPES.map((r) => (
+          {rooms.map((r) => (
             <label key={r.id} className="check">
               <input type="checkbox" checked={f.roomTypes.includes(r.id)} onChange={() => toggleRoom(r.id)} />{r.label}
             </label>

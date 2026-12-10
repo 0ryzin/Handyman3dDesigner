@@ -64,8 +64,23 @@ export interface ContactInput {
 export interface Facet {
   retailer: string;
   category: string;
+  /** a room id, or "" for products that suit any room */
+  room: string;
   count: number;
 }
+
+export type RoomId = "kitchen" | "bathroom" | "bedroom" | "utility" | "flooring" | "general";
+export interface RoomInfo { id: RoomId; label: string; categories: string[] }
+
+export interface Supplier {
+  name: string;
+  hosts: string[];
+  aliases: string[];
+  kind: "retailer" | "manufacturer" | "other";
+  builtin: boolean;
+}
+
+export interface PricePoint { pricePence: number; recordedOn: string; note: string }
 
 export interface Product {
   id: number;
@@ -85,10 +100,17 @@ export interface Product {
   finish: string;
   lastVerified: string;
   modelRef: string;
-  roomTypes: RoomType[];
+  roomTypes: RoomId[];
   source: string;
   createdAt: number;
   updatedAt: number;
+  material: string;
+  verification: "verified" | "needs_checking";
+  imageRights: "" | "own" | "licensed";
+  sourceNote: string;
+  flags: string[];
+  priceAgeDays: number | null;
+  recheckDue: boolean;
 }
 
 /** What the product form sends. `price` is text as typed (e.g. "129.99"). */
@@ -109,7 +131,13 @@ export interface ProductInput {
   finish: string;
   lastVerified: string;
   modelRef: string;
-  roomTypes: RoomType[];
+  roomTypes: RoomId[];
+  material: string;
+  verification: string;
+  imageRights: string;
+  source: string;
+  sourceNote: string;
+  currency: string;
 }
 
 export interface ProductQuery {
@@ -117,8 +145,25 @@ export interface ProductQuery {
   category: string | null;
   query: string;
   sort: string;
-  roomType: RoomType | null;
+  roomType: string | null;
+  includeShared: boolean;
+  verification: string | null;
 }
+
+export type FieldState = "found" | "guessed" | "missing";
+export interface DupInfo { kind: "same-code" | "same-link" | "variant"; productId: number | null; name: string; code: string; message: string }
+export interface Candidate {
+  key: number;
+  input: ProductInput;
+  fieldStatus: Record<string, FieldState>;
+  notes: string[];
+  errors: string[];
+  duplicate: DupInfo | null;
+  row: number | null;
+  raw: string;
+}
+export interface Extracted { candidates: Candidate[]; ignored: string[] }
+export interface CommitReport { created: number; updated: number; skippedExisting: number; failed: RowIssue[] }
 
 export interface BasketItem {
   id: number;
@@ -159,17 +204,8 @@ export interface ImportOptions {
   mapping: Record<string, number | null>;
   defaultRetailer: string;
   unit: "mm" | "cm" | "m";
-  updateExisting: boolean;
 }
 export interface RowIssue { row: number; message: string }
-export interface ImportReport {
-  created: number;
-  updated: number;
-  skippedExisting: number;
-  photosAdded: number;
-  errors: RowIssue[];
-  warnings: RowIssue[];
-}
 export interface PickedFile { path: string; name: string }
 
 export const api = {
@@ -211,10 +247,23 @@ export const api = {
   openUrl: (url: string) => invoke<void>("open_url", { url }),
   pickImportFile: () => invoke<PickedFile | null>("pick_import_file"),
   importPreview: (path: string) => invoke<ImportPreview>("import_preview", { path }),
-  importRun: (path: string, options: ImportOptions, dryRun: boolean) =>
-    invoke<ImportReport>("import_run", { path, options, dryRun }),
-  saveImportTemplate: () => invoke<string | null>("save_import_template"),
-  saveImportReport: (report: ImportReport) => invoke<string | null>("save_import_report", { report }),
+  importCandidates: (path: string, options: ImportOptions) => invoke<Extracted>("import_candidates", { path, options }),
+  extractUrls: (text: string, hint: string) => invoke<Extracted>("extract_urls", { text, hint }),
+  extractPages: (text: string, hint: string) => invoke<Extracted>("extract_pages", { text, hint }),
+  checkCandidates: (candidates: Candidate[]) => invoke<Candidate[]>("check_candidates", { candidates }),
+  commitCandidates: (candidates: Candidate[], mode: "skip" | "update") =>
+    invoke<CommitReport>("commit_candidates", { candidates, mode }),
+  saveMasterTemplate: (format: "csv" | "xlsx") => invoke<string | null>("save_master_template", { format }),
+  saveImportReport: (issues: RowIssue[]) => invoke<string | null>("save_import_report", { issues }),
+  taxonomy: () => invoke<RoomInfo[]>("taxonomy"),
+  listRetailers: () => invoke<Supplier[]>("list_retailers"),
+  saveRetailer: (name: string, hosts: string, aliases: string, kind: string) =>
+    invoke<Supplier>("save_retailer", { name, hosts, aliases, kind }),
+  deleteRetailer: (name: string) => invoke<void>("delete_retailer", { name }),
+  confirmProducts: (ids: number[], newPrice: string | null) => invoke<Product[]>("confirm_products", { ids, newPrice }),
+  priceHistory: (productId: number) => invoke<PricePoint[]>("price_history", { productId }),
+  recheckList: () => invoke<Product[]>("recheck_list"),
+  catalogueDuplicates: () => invoke<{ kind: string; products: Product[] }[]>("catalogue_duplicates"),
   getBasket: (projectId: number) => invoke<Basket>("get_basket", { projectId }),
   addToBasket: (projectId: number, productId: number, quantity: number) =>
     invoke<Basket>("add_to_basket", { projectId, productId, quantity }),
@@ -226,7 +275,6 @@ export const api = {
   basketCount: (projectId: number) => invoke<number>("basket_count", { projectId }),
 };
 
-export const RETAILERS = ["B&Q", "Howdens", "IKEA", "Wickes"] as const;
 
 export const ROOM_TYPES: { id: RoomType; label: string; hint: string }[] = [
   { id: "kitchen", label: "Kitchen", hint: "Units, worktops, sinks, appliances" },

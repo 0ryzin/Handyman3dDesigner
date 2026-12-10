@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { api, dateText, errorText, money, Product, roomLabel, sizeText } from "../api";
+import { useEffect, useState } from "react";
+import { api, dateText, errorText, money, PricePoint, Product, sizeText } from "../api";
+import { roomName, useTaxonomy } from "./hooks";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Modal } from "./Modal";
 import { ProductImage } from "./ProductImage";
@@ -11,33 +12,62 @@ export function ProductDetail({ product, onAdd, onEdit, onDeleted, onClose }: {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
+  const rooms = useTaxonomy();
+  const [p, setP] = useState(product);
+  const [history, setHistory] = useState<PricePoint[]>([]);
+  const [newPrice, setNewPrice] = useState("");
+  useEffect(() => { api.priceHistory(p.id).then(setHistory).catch(() => undefined); }, [p]);
+
+  async function confirmPrice(change: boolean) {
+    try {
+      const [u] = await api.confirmProducts([p.id], change ? newPrice : null);
+      if (u) setP(u);
+      setNewPrice("");
+      toast("Marked as checked today");
+      setError(null);
+    } catch (e) { setError(errorText(e)); }
+  }
 
   async function view() {
-    try { await api.openUrl(product.productUrl); } catch (e) { setError(errorText(e)); }
+    try { await api.openUrl(p.productUrl); } catch (e) { setError(errorText(e)); }
   }
   async function remove() {
-    try { await api.deleteProduct(product.id); toast(`Removed ${product.name} from the catalogue`); onDeleted(); }
+    try { await api.deleteProduct(p.id); toast(`Removed ${p.name} from the catalogue`); onDeleted(); }
     catch (e) { setError(errorText(e)); setConfirm(false); }
   }
   const rows: [string, string][] = [
-    ["Retailer", product.retailer], ["Product code", product.code], ["Category", product.category || "—"],
-    ["Size", sizeText(product)], ["Colour", product.colour || "—"], ["Finish", product.finish || "—"],
-    ["Suits", product.roomTypes.length ? product.roomTypes.map(roomLabel).join(", ") : "Any room"],
-    ["Price checked", dateText(product.lastVerified)],
+    ["Retailer", p.retailer], ["Product code", p.code], ["Category", p.category || "—"],
+    ["Size", sizeText(p)], ["Colour", p.colour || "—"], ["Finish", p.finish || "—"],
+    ["Material", p.material || "—"],
+    ["Suits", p.roomTypes.length ? p.roomTypes.map((r) => roomName(rooms, r)).join(", ") : "Any room"],
+    ["Price checked", dateText(p.lastVerified)],
   ];
   return (
-    <Modal title={product.name} onClose={onClose} wide>
+    <Modal title={p.name} onClose={onClose} wide>
       <div className="pdetail">
-        <ProductImage file={product.imageFile} size={64} className="big" />
+        <ProductImage file={p.imageFile} size={64} className="big" />
         <div className="pdetail-body">
-          <p className="big-price">{money(product.pricePence)}</p>
-          <p className="muted small">Price as entered on {dateText(product.lastVerified)}. Check the retailer's page for the current price.</p>
+          <p className="big-price">{money(p.pricePence)}</p>
+          <p className={`badge ${p.verification === "verified" ? "ok" : "warn"}`}>{p.verification === "verified" ? "Verified" : "Needs checking"}</p>
+          {p.flags.length > 0 && <p className="small warn-text">{p.flags.join(" · ")}</p>}
+          <p className="muted small">Price as entered on {dateText(p.lastVerified)}. Check the retailer's page for the current price.</p>
           <dl>{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          {product.description && <p className="desc">{product.description}</p>}
+          {p.description && <p className="desc">{p.description}</p>}
+          {p.sourceNote && <p className="muted small">{p.sourceNote}</p>}
+          <div className="recheck-row">
+            <button className="btn sm" onClick={() => confirmPrice(false)}>Price is still right — mark checked today</button>
+            <input className="input sm" style={{ width: 90 }} inputMode="decimal" placeholder="New £" value={newPrice} onChange={(e) => setNewPrice(e.target.value)} aria-label="New price" />
+            <button className="btn sm" disabled={!newPrice.trim()} onClick={() => confirmPrice(true)}>Update price</button>
+          </div>
+          {history.length > 0 && (
+            <details className="history"><summary>Price history ({history.length})</summary>
+              <ul>{history.map((h, i) => <li key={i}>{dateText(h.recordedOn)} — {money(h.pricePence)}{h.note ? <span className="muted small"> · {h.note}</span> : null}</li>)}</ul>
+            </details>
+          )}
           {error && <p className="error">{error}</p>}
           <div className="modal-foot left">
             <button className="btn primary" onClick={onAdd}>Add to Project</button>
-            <button className="btn" onClick={view} disabled={!product.productUrl} title={product.productUrl ? "Opens the retailer's page in your web browser" : "No web link saved for this product"}>View Product</button>
+            <button className="btn" onClick={view} disabled={!p.productUrl} title={p.productUrl ? "Opens the retailer's page in your web browser" : "No web link saved for this product"}>View Product</button>
             <span className="spacer" />
             <button className="btn sm" onClick={onEdit}>Edit</button>
             <button className="btn sm danger" onClick={() => setConfirm(true)}>Delete</button>
@@ -46,7 +76,7 @@ export function ProductDetail({ product, onAdd, onEdit, onDeleted, onClose }: {
       </div>
       {confirm && (
         <ConfirmDialog title="Remove this product?" confirmLabel="Remove product" danger onConfirm={remove} onCancel={() => setConfirm(false)}>
-          <p><strong>{product.name}</strong> will be removed from the catalogue.</p>
+          <p><strong>{p.name}</strong> will be removed from the catalogue.</p>
           <p className="muted small">Projects that already have it in their basket keep their copy, with the price and details saved at the time.</p>
         </ConfirmDialog>
       )}
