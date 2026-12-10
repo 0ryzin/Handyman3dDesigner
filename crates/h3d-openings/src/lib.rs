@@ -613,16 +613,8 @@ pub fn components_within(o: &Opening, host: &HostWall, from: f64, to: f64) -> Ve
                     for (name, min, max) in [
                         ("sash-right", [a, lo, z0], [a + SASH, hi, z1]),
                         ("sash-left", [b - SASH, lo, z0], [b, hi, z1]),
-                        (
-                            "sash-head",
-                            [a + SASH, hi - SASH, z0],
-                            [b - SASH, hi, z1],
-                        ),
-                        (
-                            "sash-bottom",
-                            [a + SASH, lo, z0],
-                            [b - SASH, lo + SASH, z1],
-                        ),
+                        ("sash-head", [a + SASH, hi - SASH, z0], [b - SASH, hi, z1]),
+                        ("sash-bottom", [a + SASH, lo, z0], [b - SASH, lo + SASH, z1]),
                     ] {
                         parts.push(Part::boxed(name, PartRole::WindowFrame, M_WINDOW, min, max));
                     }
