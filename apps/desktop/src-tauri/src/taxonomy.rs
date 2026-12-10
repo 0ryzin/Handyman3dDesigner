@@ -5,19 +5,90 @@
 pub const ROOMS: [(&str, &str); 6] = [
     ("kitchen", "Kitchen"),
     ("bathroom", "Bathroom"),
-    ("bedroom", "Bedroom"),
+    ("bedroom", "Bedroom and storage"),
     ("utility", "Utility room"),
-    ("flooring", "Flooring"),
-    ("general", "General materials"),
+    ("flooring", "Flooring and walls"),
+    ("general", "Doors and general"),
 ];
 
 pub const CATEGORIES: [(&str, &[&str]); 6] = [
-    ("kitchen", &["Kitchen cabinets", "Cabinet doors and panels", "Worktops", "Sinks", "Taps", "Handles", "Appliances", "Storage and accessories"]),
-    ("bathroom", &["Baths", "Showers", "Basins and vanity units", "Toilets", "Taps and mixers", "Bathroom furniture and storage", "Tiles and wall panels", "Accessories"]),
-    ("bedroom", &["Wardrobes", "Beds", "Chests and drawers", "Bedside tables", "Shelving and storage", "Handles and accessories"]),
-    ("utility", &["Units and cabinets", "Sinks and taps", "Appliances", "Storage and shelving", "Accessories"]),
-    ("flooring", &["Laminate", "Vinyl and LVT", "Engineered wood", "Carpet", "Tiles", "Underlay and accessories"]),
-    ("general", &["Doors and ironmongery", "Timber and sheet materials", "Paint and decorating", "Lighting and electrical fittings", "Fixings and adhesives", "Tools"]),
+    (
+        "kitchen",
+        &[
+            "Base cabinets",
+            "Wall cabinets",
+            "Tall cabinets",
+            "Drawer units",
+            "Sink units",
+            "Worktops",
+            "Cabinet doors and panels",
+            "Handles",
+            "Sinks and taps",
+            "Hobs",
+            "Ovens",
+            "Fridges and freezers",
+            "Splashbacks",
+            "Other appliances",
+        ],
+    ),
+    (
+        "bathroom",
+        &[
+            "Toilets",
+            "Basins",
+            "Vanity units",
+            "Baths",
+            "Shower enclosures",
+            "Shower trays",
+            "Taps",
+            "Bathroom cabinets",
+            "Wall panels",
+            "Tiles",
+            "Accessories",
+        ],
+    ),
+    (
+        "bedroom",
+        &[
+            "Wardrobes",
+            "Beds",
+            "Chests of drawers",
+            "Bedside tables",
+            "Shelving and storage",
+            "Handles and accessories",
+        ],
+    ),
+    (
+        "utility",
+        &["Units and cabinets", "Sinks and taps", "Appliances", "Storage and shelving"],
+    ),
+    (
+        "flooring",
+        &[
+            "Laminate",
+            "Vinyl",
+            "LVT",
+            "Ceramic tiles",
+            "Porcelain tiles",
+            "Carpet",
+            "Wood flooring",
+            "Wall panels",
+            "Splashbacks",
+            "Paint and finishes",
+            "Underlay and accessories",
+        ],
+    ),
+    (
+        "general",
+        &[
+            "Internal doors",
+            "Door handles and ironmongery",
+            "Timber and sheet materials",
+            "Lighting and electrical fittings",
+            "Fixings and adhesives",
+            "Tools",
+        ],
+    ),
 ];
 
 pub fn is_room(id: &str) -> bool {
@@ -32,46 +103,67 @@ pub fn room_ids() -> Vec<&'static str> {
 /// first match wins, so more specific phrases come first. These are guesses and are always
 /// shown to the user for confirmation.
 const KEYWORDS: &[(&str, &str, &str)] = &[
-    ("basin tap", "bathroom", "Taps and mixers"),
-    ("bath tap", "bathroom", "Taps and mixers"),
-    ("shower", "bathroom", "Showers"),
-    ("vanity", "bathroom", "Basins and vanity units"),
-    ("basin", "bathroom", "Basins and vanity units"),
+    ("basin tap", "bathroom", "Taps"),
+    ("bath tap", "bathroom", "Taps"),
+    ("shower tray", "bathroom", "Shower trays"),
+    ("shower enclosure", "bathroom", "Shower enclosures"),
+    ("shower", "bathroom", "Shower enclosures"),
+    ("vanity", "bathroom", "Vanity units"),
+    ("basin", "bathroom", "Basins"),
     ("toilet", "bathroom", "Toilets"),
     ("cistern", "bathroom", "Toilets"),
     (" wc ", "bathroom", "Toilets"),
     ("bath ", "bathroom", "Baths"),
+    ("bathroom cabinet", "bathroom", "Bathroom cabinets"),
+    ("mirror cabinet", "bathroom", "Bathroom cabinets"),
     ("worktop", "kitchen", "Worktops"),
-    ("kitchen tap", "kitchen", "Taps"),
-    ("kitchen sink", "kitchen", "Sinks"),
-    ("sink", "kitchen", "Sinks"),
-    ("mixer tap", "kitchen", "Taps"),
-    ("tap", "kitchen", "Taps"),
+    ("splashback", "kitchen", "Splashbacks"),
+    ("kitchen tap", "kitchen", "Sinks and taps"),
+    ("kitchen sink", "kitchen", "Sinks and taps"),
+    ("sink unit", "kitchen", "Sink units"),
+    ("sink base", "kitchen", "Sink units"),
+    ("sink", "kitchen", "Sinks and taps"),
+    ("mixer tap", "kitchen", "Sinks and taps"),
+    ("tap", "kitchen", "Sinks and taps"),
+    ("drawer unit", "kitchen", "Drawer units"),
+    ("drawer base", "kitchen", "Drawer units"),
+    ("pan drawer", "kitchen", "Drawer units"),
+    ("base unit", "kitchen", "Base cabinets"),
+    ("base cabinet", "kitchen", "Base cabinets"),
+    ("wall unit", "kitchen", "Wall cabinets"),
+    ("wall cabinet", "kitchen", "Wall cabinets"),
+    ("tall unit", "kitchen", "Tall cabinets"),
+    ("tall cabinet", "kitchen", "Tall cabinets"),
+    ("larder", "kitchen", "Tall cabinets"),
     ("handle", "kitchen", "Handles"),
     ("knob", "kitchen", "Handles"),
     ("cabinet door", "kitchen", "Cabinet doors and panels"),
-    ("door", "kitchen", "Cabinet doors and panels"),
+    ("drawer front", "kitchen", "Cabinet doors and panels"),
     ("end panel", "kitchen", "Cabinet doors and panels"),
-    ("dishwasher", "kitchen", "Appliances"),
-    ("oven", "kitchen", "Appliances"),
-    ("hob", "kitchen", "Appliances"),
-    ("extractor", "kitchen", "Appliances"),
-    ("fridge", "kitchen", "Appliances"),
-    ("freezer", "kitchen", "Appliances"),
-    ("base unit", "kitchen", "Kitchen cabinets"),
-    ("wall unit", "kitchen", "Kitchen cabinets"),
-    ("tall unit", "kitchen", "Kitchen cabinets"),
-    ("kitchen cabinet", "kitchen", "Kitchen cabinets"),
+    ("internal door", "general", "Internal doors"),
+    ("door", "kitchen", "Cabinet doors and panels"),
+    ("dishwasher", "kitchen", "Other appliances"),
+    ("oven", "kitchen", "Ovens"),
+    ("hob", "kitchen", "Hobs"),
+    ("extractor", "kitchen", "Other appliances"),
+    ("fridge", "kitchen", "Fridges and freezers"),
+    ("freezer", "kitchen", "Fridges and freezers"),
     ("wardrobe", "bedroom", "Wardrobes"),
     ("bedside", "bedroom", "Bedside tables"),
-    ("chest of drawers", "bedroom", "Chests and drawers"),
+    ("chest of drawers", "bedroom", "Chests of drawers"),
     ("bed frame", "bedroom", "Beds"),
+    ("wall panel", "flooring", "Wall panels"),
     ("laminate", "flooring", "Laminate"),
-    ("vinyl", "flooring", "Vinyl and LVT"),
-    ("lvt", "flooring", "Vinyl and LVT"),
-    ("engineered", "flooring", "Engineered wood"),
+    ("lvt", "flooring", "LVT"),
+    ("luxury vinyl", "flooring", "LVT"),
+    ("vinyl", "flooring", "Vinyl"),
+    ("porcelain", "flooring", "Porcelain tiles"),
+    ("ceramic", "flooring", "Ceramic tiles"),
+    ("engineered", "flooring", "Wood flooring"),
+    ("solid wood", "flooring", "Wood flooring"),
     ("carpet", "flooring", "Carpet"),
     ("underlay", "flooring", "Underlay and accessories"),
+    ("paint", "flooring", "Paint and finishes"),
     ("flooring", "flooring", ""),
 ];
 
@@ -115,11 +207,17 @@ mod tests {
             assert!(cat.is_empty() || cats.contains(cat), "{room}/{cat}");
         }
         assert_eq!(guess("Oak effect worktop 3m"), Some(("kitchen", "Worktops")));
-        assert_eq!(guess("Basin tap, chrome"), Some(("bathroom", "Taps and mixers")));
-        assert_eq!(guess("Chrome mixer tap"), Some(("kitchen", "Taps")));
+        assert_eq!(guess("Basin tap, chrome"), Some(("bathroom", "Taps")));
+        assert_eq!(guess("Chrome mixer tap"), Some(("kitchen", "Sinks and taps")));
         assert_eq!(guess("Plain white thing"), None);
         assert_eq!(guess("Recovered cover"), None, "no partial-word matches");
-        assert_eq!(guess("Tall unit"), Some(("kitchen", "Kitchen cabinets")));
-        assert_eq!(guess("Base units"), Some(("kitchen", "Kitchen cabinets")), "plurals match");
+        assert_eq!(guess("Tall unit"), Some(("kitchen", "Tall cabinets")));
+        assert_eq!(guess("Base units"), Some(("kitchen", "Base cabinets")), "plurals match");
+        assert_eq!(guess("Wickes Ohio Sage Wall Unit 600mm"), Some(("kitchen", "Wall cabinets")));
+        // A unit sold "with doors" is still a unit, not a door.
+        assert_eq!(
+            guess("Kitchen Kit Base Unit 1000mm W Shaker Cabinet Door Ultra Matt Cashmere"),
+            Some(("kitchen", "Base cabinets"))
+        );
     }
 }

@@ -12,7 +12,7 @@ use std::collections::HashMap;
 /// A verified price older than this many days is offered for re-checking.
 pub const RECHECK_DAYS: i64 = 30;
 
-pub const SOURCES: [&str; 6] = ["manual", "spreadsheet", "pasted-text", "pasted-url", "feed", "manufacturer"];
+pub const SOURCES: [&str; 7] = ["manual", "spreadsheet", "pasted-text", "pasted-url", "feed", "manufacturer", "shop"];
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -44,6 +44,10 @@ pub struct Product {
     /// `own` or `licensed` when there is a photo, otherwise empty.
     pub image_rights: String,
     pub source_note: String,
+    /// Web address of the retailer's picture (shown live from their site, never downloaded).
+    pub image_url: String,
+    /// Availability as the retailer's page stated it when added (not kept up to date).
+    pub availability: String,
     /// Plain-words reminders, e.g. "No size entered".
     pub flags: Vec<String>,
     /// Days since the price was last checked, if it has a date.
@@ -81,6 +85,9 @@ pub struct ProductInput {
     /// How the record got here; empty means "use the default for this action".
     pub source: String,
     pub source_note: String,
+    /// Web address of the retailer's picture (https only; shown live, never downloaded).
+    pub image_url: String,
+    pub availability: String,
 }
 
 #[derive(Deserialize, Debug, Default)]
@@ -113,7 +120,7 @@ pub struct PricePoint {
     pub note: String,
 }
 
-const COLS: &str = "id, retailer, category, name, code, description, width_mm, height_mm, depth_mm, price_pence, currency, image_file, product_url, colour, finish, last_verified, model_ref, room_types, source, created_at, updated_at, material, verification, image_rights, source_note";
+const COLS: &str = "id, retailer, category, name, code, description, width_mm, height_mm, depth_mm, price_pence, currency, image_file, product_url, colour, finish, last_verified, model_ref, room_types, source, created_at, updated_at, material, verification, image_rights, source_note, image_url, availability";
 
 fn product_row(r: &Row<'_>) -> rusqlite::Result<Product> {
     let rooms: String = r.get(17)?;
@@ -143,6 +150,8 @@ fn product_row(r: &Row<'_>) -> rusqlite::Result<Product> {
         verification: r.get(22)?,
         image_rights: r.get(23)?,
         source_note: r.get(24)?,
+        image_url: r.get(25)?,
+        availability: r.get(26)?,
         flags: Vec::new(),
         price_age_days: None,
         recheck_due: false,
@@ -158,6 +167,9 @@ fn finish_product(p: &mut Product) {
     p.recheck_due = p.verification != "verified" || p.price_age_days.is_none_or(|a| a > RECHECK_DAYS);
     if p.width_mm == 0 && p.height_mm == 0 && p.depth_mm == 0 {
         p.flags.push("No size entered".into());
+    }
+    if p.price_pence == 0 {
+        p.flags.push("No price".into());
     }
     if p.product_url.is_empty() {
         p.flags.push("No product link".into());
@@ -193,6 +205,8 @@ struct Clean {
     model_ref: String,
     room_types: Vec<String>,
     source_note: String,
+    image_url: String,
+    availability: String,
 }
 
 fn limited(label: &str, value: &str, max: usize) -> Result<String, String> {
@@ -260,7 +274,13 @@ fn validate(list: &[Retailer], i: &ProductInput) -> Result<Clean, String> {
         name,
         code,
         description: limited("The description", &i.description, 2000)?,
-        price_pence: util::parse_money(&i.price)?,
+        // A product added from a retailer's page that showed no price (e.g. trade-only) is kept
+        // without one, and flagged; everywhere else a price is required.
+        price_pence: if i.price.trim().is_empty() && i.source == "shop" {
+            0
+        } else {
+            util::parse_money(&i.price)?
+        },
         product_url: util::check_https_url(&i.product_url)?,
         colour: limited("The colour", &i.colour, 60)?,
         finish: limited("The finish", &i.finish, 60)?,
@@ -269,6 +289,8 @@ fn validate(list: &[Retailer], i: &ProductInput) -> Result<Clean, String> {
         model_ref: limited("The 3D model reference", &i.model_ref, 300)?,
         room_types: rooms,
         source_note: limited("The source note", &i.source_note, 300)?,
+        image_url: util::check_https_url(&i.image_url).map_err(|_| "The picture address must start with https://".to_string())?,
+        availability: limited("The availability", &i.availability, 120)?,
     })
 }
 
@@ -336,11 +358,12 @@ pub fn save_product_with(c: &Connection, list: &[Retailer], input: &ProductInput
                 "UPDATE products SET retailer=?1, category=?2, name=?3, code=?4, description=?5, width_mm=?6, height_mm=?7,
                     depth_mm=?8, price_pence=?9, currency='GBP', image_file=?10, product_url=?11, colour=?12, finish=?13,
                     last_verified=?14, model_ref=?15, room_types=?16, updated_at=?17, material=?18, verification=?19,
-                    image_rights=?20, source_note=?21 WHERE id=?22",
+                    image_rights=?20, source_note=?21, image_url=?23, availability=?24 WHERE id=?22",
                 params![
                     v.retailer, v.category, v.name, v.code, v.description, input.width_mm, input.height_mm,
                     input.depth_mm, v.price_pence, input.image_file, v.product_url, v.colour, v.finish,
-                    last_verified, v.model_ref, rooms, t, v.material, verification, rights, v.source_note, id
+                    last_verified, v.model_ref, rooms, t, v.material, verification, rights, v.source_note, id,
+                    v.image_url, v.availability
                 ],
             )
             .map_err(|e| describe_unique(e, &v.retailer, &v.code))?;
@@ -353,12 +376,13 @@ pub fn save_product_with(c: &Connection, list: &[Retailer], input: &ProductInput
             c.execute(
                 "INSERT INTO products (retailer, category, name, code, description, width_mm, height_mm, depth_mm, price_pence,
                     currency, image_file, product_url, colour, finish, last_verified, model_ref, room_types, source, created_at,
-                    updated_at, material, verification, image_rights, source_note)
-                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,'GBP',?10,?11,?12,?13,?14,?15,?16,?17,?18,?18,?19,?20,?21,?22)",
+                    updated_at, material, verification, image_rights, source_note, image_url, availability)
+                 VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,'GBP',?10,?11,?12,?13,?14,?15,?16,?17,?18,?18,?19,?20,?21,?22,?23,?24)",
                 params![
                     v.retailer, v.category, v.name, v.code, v.description, input.width_mm, input.height_mm,
                     input.depth_mm, v.price_pence, input.image_file, v.product_url, v.colour, v.finish,
-                    last_verified, v.model_ref, rooms, source, t, v.material, verification, rights, v.source_note
+                    last_verified, v.model_ref, rooms, source, t, v.material, verification, rights, v.source_note,
+                    v.image_url, v.availability
                 ],
             )
             .map_err(|e| describe_unique(e, &v.retailer, &v.code))?;

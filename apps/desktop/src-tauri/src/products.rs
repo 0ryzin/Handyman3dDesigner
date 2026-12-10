@@ -73,6 +73,202 @@ pub struct ProductConfig {
     /// Appliance finish (fridge body, oven, hob).
     #[serde(default)]
     pub appliance_finish: String,
+    /// The catalogue product this represents, if any, with a copy of what identifies it, so the
+    /// placed item still says what to buy even if the catalogue entry is later removed.
+    #[serde(default)]
+    pub source: Option<SourceRef>,
+}
+
+/// Which real product a placed item stands for.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+#[serde(rename_all = "camelCase", default)]
+pub struct SourceRef {
+    pub catalogue_id: i64,
+    pub name: String,
+    pub retailer: String,
+    pub code: String,
+    pub url: String,
+    pub image_url: String,
+}
+
+/// Whether a catalogue product can be put in the room, and how.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct Compatibility {
+    /// "generated" (shown at its real size by the product generator), "needs-sizes" or "catalogue-only".
+    pub status: String,
+    /// Plain words for the user.
+    pub message: String,
+    /// The generator settings to start from (when it can be placed).
+    pub config: Option<ProductConfig>,
+    /// What was assumed, in plain words (e.g. "shown on 150 mm legs").
+    pub notes: Vec<String>,
+}
+
+/// Which generator suits a catalogue product, from its category or (for older categories) its name.
+fn kind_for(category: &str, name: &str) -> Option<&'static str> {
+    let k = match category {
+        "Base cabinets" => Some("baseCabinet"),
+        "Wall cabinets" => Some("wallCabinet"),
+        "Tall cabinets" => Some("tallCabinet"),
+        "Drawer units" => Some("drawerCabinet"),
+        "Sink units" => Some("sinkCabinet"),
+        "Worktops" => Some("worktop"),
+        "Hobs" => Some("hob"),
+        "Ovens" => Some("ovenCabinet"),
+        "Fridges and freezers" => Some("fridge"),
+        _ => None,
+    };
+    if k.is_some() {
+        return k;
+    }
+    // Older catalogue entries ("Kitchen cabinets", "Appliances") and uncategorised ones: by name.
+    match crate::taxonomy::guess(name).map(|(_, c)| c) {
+        Some(c) if c != category => kind_for(c, ""),
+        _ => None,
+    }
+}
+
+/// Nearest front colour for a retailer colour name, or empty (the user chooses).
+fn front_for(colour: &str, name: &str) -> String {
+    let t = format!("{colour} {name}").to_lowercase();
+    let has = |w: &str| t.contains(w);
+    if has("navy") || has("blue") {
+        "front.navy"
+    } else if has("sage") || has("green") {
+        "front.sage"
+    } else if has("graphite") || has("anthracite") || has("grey") || has("gray") || has("black") {
+        "front.graphite"
+    } else if has("cashmere") || has("cream") || has("ivory") || has("beige") || has("stone") {
+        "front.cashmere"
+    } else if has("oak") || has("walnut") || has("wood") {
+        "front.oak"
+    } else if has("white") && has("gloss") {
+        "front.white-gloss"
+    } else if has("white") {
+        "front.white-matt"
+    } else {
+        ""
+    }
+    .into()
+}
+
+fn appliance_for(colour: &str, name: &str) -> String {
+    let t = format!("{colour} {name}").to_lowercase();
+    if t.contains("stainless") || t.contains("steel") || t.contains("silver") || t.contains("inox") {
+        "appliance.steel"
+    } else if t.contains("white") {
+        "appliance.white"
+    } else if t.contains("glass") {
+        "appliance.black-glass"
+    } else if t.contains("black") {
+        "appliance.black"
+    } else {
+        ""
+    }
+    .into()
+}
+
+/// How a catalogue product can go in the room. Uses only the product's own details; anything
+/// assumed is said in `notes`, and the user can change it before placing.
+pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
+    let Some(kind) = kind_for(&p.category, &p.name) else {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "Catalogue only for now: this kind of product can't be shown in the room yet.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    };
+    let (w, h, d) = (p.width_mm, p.height_mm, p.depth_mm);
+    let needs = if kind == "worktop" { w == 0 || d == 0 } else { w == 0 || h == 0 || d == 0 };
+    if needs {
+        return Compatibility {
+            status: "needs-sizes".into(),
+            message: "Needs its sizes (width, height and depth) before it can go in the room.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
+    let mut c = defaults().into_iter().find(|c| c.kind == kind).expect("every kind has a default");
+    let mut notes = Vec::new();
+    c.width_mm = w;
+    c.depth_mm = d;
+    let base_like = matches!(kind, "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet");
+    match kind {
+        "worktop" => {
+            c.height_mm = if h > 0 { h } else { WORKTOP_T as i64 };
+            if h == 0 {
+                notes.push("No thickness was given, so it's shown 38 mm thick.".into());
+            }
+        }
+        _ if base_like && (650..=800).contains(&h) => {
+            c.height_mm = h + PLINTH as i64;
+            notes.push(format!(
+                "The retailer's height ({h} mm) is the cabinet itself, so it's shown standing on 150 mm legs."
+            ));
+        }
+        "tallCabinet" if (1700..=2000).contains(&h) => {
+            c.height_mm = h + PLINTH as i64;
+            notes.push(format!(
+                "The retailer's height ({h} mm) is the cabinet itself, so it's shown standing on 150 mm legs."
+            ));
+        }
+        _ => c.height_mm = h,
+    }
+    if base_like {
+        notes.push("A worktop is shown on top so the room looks finished; it isn't part of this product.".into());
+    }
+    let name = p.name.to_lowercase();
+    if name.contains("shaker") {
+        c.door_style = "shaker".into();
+    } else if ["slab", "flat", "handleless", "gloss"].iter().any(|x| name.contains(x)) {
+        c.door_style = "slab".into();
+    }
+    if matches!(kind, "baseCabinet" | "wallCabinet" | "tallCabinet" | "sinkCabinet") {
+        c.doors = if w > 600 { 2 } else { 1 };
+    }
+    if kind == "baseCabinet" && name.contains("drawer") {
+        c.drawers = 1;
+    }
+    let front = front_for(&p.colour, &p.name);
+    if matches!(kind, "fridge" | "hob") {
+        c.appliance_finish = appliance_for(&p.colour, &p.name);
+    } else {
+        if kind == "ovenCabinet" {
+            let a = appliance_for(&p.colour, &p.name);
+            if !a.is_empty() {
+                c.appliance_finish = a;
+            }
+        }
+        c.front = front;
+        if c.front.is_empty() {
+            notes.push("Choose the colour that's closest to the real product.".into());
+        }
+    }
+    c.source = Some(SourceRef {
+        catalogue_id: p.id,
+        name: p.name.clone(),
+        retailer: p.retailer.clone(),
+        code: p.code.clone(),
+        url: p.product_url.clone(),
+        image_url: p.image_url.clone(),
+    });
+    let fits = validate(&c);
+    if let Err(e) = fits {
+        return Compatibility {
+            status: "needs-sizes".into(),
+            message: format!("Its sizes need checking before it can go in the room: {e}"),
+            config: None,
+            notes,
+        };
+    }
+    Compatibility {
+        status: "generated".into(),
+        message: "Can go in the room, shown at its real size.".into(),
+        config: Some(c),
+        notes,
+    }
 }
 
 fn shaker() -> String {
@@ -222,6 +418,7 @@ pub fn defaults() -> Vec<ProductConfig> {
         worktop_finish: "worktop.oak".into(),
         elevation_mm: 0,
         appliance_finish: String::new(),
+        source: None,
     };
     let mut wall = base("wallCabinet", 600, 2, 0, 1);
     wall.height_mm = WALL_H as i64;
@@ -869,5 +1066,53 @@ mod tests {
                 assert!(idx.iter().all(|&i| (i as usize) < pos.len()));
             }
         }
+    }
+
+    /// Owner-supplied reference values for real products (2026-12-10). Used only as test data;
+    /// they are not put in anyone's catalogue.
+    fn owner_example(name: &str, category: &str, colour: &str, w: i64, h: i64, d: i64) -> crate::catalogue::Product {
+        let c = crate::catalogue::test_conn();
+        let mut input = crate::catalogue::sample_input("B&Q", "OWNER-EXAMPLE");
+        input.name = name.into();
+        input.category = category.into();
+        input.colour = colour.into();
+        input.width_mm = w;
+        input.height_mm = h;
+        input.depth_mm = d;
+        crate::catalogue::save_product(&c, &input, "manual").expect("save")
+    }
+
+    #[test]
+    fn owner_examples_become_generator_settings_at_their_real_sizes() {
+        // BQ-01 JD Greta sink base unit, 1000 x 825 x 463, white.
+        let p = owner_example("JD Greta Kitchen Base Sink Unit 1000mm Cabinet with Doors", "", "White", 1000, 825, 463);
+        let k = from_catalogue(&p);
+        assert_eq!(k.status, "generated", "{}", k.message);
+        let c = k.config.expect("config");
+        assert_eq!((c.kind.as_str(), c.width_mm, c.height_mm, c.depth_mm), ("sinkCabinet", 1000, 825, 463));
+        assert_eq!((c.front.as_str(), c.doors), ("front.white-matt", 2));
+        assert_eq!(c.source.as_ref().map(|s| s.code.as_str()), Some("OWNER-EXAMPLE"));
+        // BQ-02 Kitchen Kit shaker base unit, 1000 x 870 x 570, Ultra Matt Cashmere.
+        let k = from_catalogue(&owner_example("Kitchen Kit Base Unit 1000mm W Shaker Cabinet Door Ultra Matt Cashmere", "", "Ultra Matt Cashmere", 1000, 870, 570));
+        let c = k.config.expect("config");
+        assert_eq!((c.kind.as_str(), c.height_mm, c.door_style.as_str(), c.front.as_str()), ("baseCabinet", 870, "shaker", "front.cashmere"));
+        // HD-01 Howdens ready-assembled base cabinet: 720 high is the carcass, shown on legs.
+        let k = from_catalogue(&owner_example("White 720mm x 1000mm x 575mm Ready Assembled Base Cabinet", "Base cabinets", "White", 1000, 720, 575));
+        let c = k.config.expect("config");
+        assert_eq!(c.height_mm, 720 + PLINTH as i64);
+        assert!(k.notes.iter().any(|n| n.contains("150 mm legs")));
+        // IK-01 KNOXHULT base cabinet with doors and drawer, 1200 x 910 x 610.
+        let k = from_catalogue(&owner_example("KNOXHULT base cabinet with doors and drawer", "Base cabinets", "White", 1200, 910, 610));
+        let c = k.config.expect("config");
+        assert_eq!((c.width_mm, c.height_mm, c.drawers, c.doors), (1200, 910, 1, 2));
+    }
+
+    #[test]
+    fn products_without_sizes_or_of_other_kinds_say_so() {
+        let k = from_catalogue(&owner_example("Natural Oak Base Cabinet", "Base cabinets", "", 1000, 0, 575));
+        assert_eq!(k.status, "needs-sizes");
+        assert!(k.config.is_none());
+        let k = from_catalogue(&owner_example("Chrome basin mixer tap", "Taps", "", 50, 150, 120));
+        assert_eq!(k.status, "catalogue-only");
     }
 }

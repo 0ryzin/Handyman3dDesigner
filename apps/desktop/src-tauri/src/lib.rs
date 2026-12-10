@@ -2,6 +2,7 @@
 
 mod basket;
 mod candidates;
+mod capture;
 mod catalogue;
 mod db;
 mod design;
@@ -11,6 +12,7 @@ mod images;
 mod products;
 mod import;
 mod retailers;
+mod shop;
 mod taxonomy;
 mod util;
 
@@ -532,6 +534,68 @@ fn design_redo(db: State<'_, Db>, project_id: i64) -> Result<design::DesignView,
     with_db(&db, |c| design::redo(c, project_id))
 }
 
+// ---- Shop window and retailer catalogue
+
+#[tauri::command]
+fn shop_open(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    shop::open(&app, &url)
+}
+
+/// The product on a page the user chose in the Shop window, ready to check (with duplicates found).
+#[tauri::command]
+fn capture_candidate(
+    db: State<'_, Db>,
+    captured: capture::Captured,
+) -> Result<candidates::Candidate, String> {
+    with_db(&db, |c| {
+        let list = retailers::list(c)?;
+        let cand = capture::to_candidate(&list, &captured);
+        Ok(candidates::check(c, vec![cand])?.remove(0))
+    })
+}
+
+#[tauri::command]
+fn catalogue_compat(db: State<'_, Db>, product_id: i64) -> Result<products::Compatibility, String> {
+    with_db(&db, |c| Ok(products::from_catalogue(&catalogue::get_product(c, product_id)?)))
+}
+
+#[tauri::command]
+fn catalogue_compat_all(
+    db: State<'_, Db>,
+) -> Result<Vec<(i64, String, String)>, String> {
+    with_db(&db, |c| {
+        let all = catalogue::list_products(c, &catalogue::ProductQuery::default())?;
+        Ok(all
+            .iter()
+            .map(|p| {
+                let k = products::from_catalogue(p);
+                (p.id, k.status, k.message)
+            })
+            .collect())
+    })
+}
+
+#[tauri::command]
+fn retailer_links(db: State<'_, Db>) -> Result<Vec<retailers::CategoryLink>, String> {
+    with_db(&db, retailers::links)
+}
+
+#[tauri::command]
+fn save_retailer_link(
+    db: State<'_, Db>,
+    retailer: String,
+    room: String,
+    category: String,
+    url: String,
+) -> Result<retailers::CategoryLink, String> {
+    with_db(&db, |c| retailers::save_link(c, &retailer, &room, &category, &url))
+}
+
+#[tauri::command]
+fn set_retailer_pictures(db: State<'_, Db>, name: String, on: bool) -> Result<(), String> {
+    with_db(&db, |c| retailers::set_show_pictures(c, &name, on))
+}
+
 #[tauri::command]
 fn product_defaults() -> Vec<products::ProductConfig> {
     products::defaults()
@@ -619,6 +683,13 @@ pub fn run() {
             opening_types,
             product_defaults,
             product_preview,
+            shop_open,
+            capture_candidate,
+            catalogue_compat,
+            catalogue_compat_all,
+            retailer_links,
+            save_retailer_link,
+            set_retailer_pictures,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Handyman 3D Designer");

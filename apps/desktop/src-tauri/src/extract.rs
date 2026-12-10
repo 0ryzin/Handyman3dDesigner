@@ -610,7 +610,7 @@ mod tests {
         assert_eq!(u.input.price, "24.99");
         assert!(u.notes.iter().any(|n| n.contains("per square metre")), "{:?}", u.notes);
         assert_eq!(c.input.depth_mm, 4);
-        assert_eq!(c.input.category, "Vinyl and LVT", "keyword guess uses the taxonomy");
+        assert_eq!(c.input.category, "Vinyl", "keyword guess uses the taxonomy");
         assert_eq!(c.input.room_types, vec!["flooring"]);
     }
 

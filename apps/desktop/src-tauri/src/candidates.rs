@@ -99,6 +99,8 @@ fn merge_with_existing(old: &catalogue::Product, input: &mut ProductInput) {
     keep(&mut input.finish, &old.finish);
     keep(&mut input.material, &old.material);
     keep(&mut input.model_ref, &old.model_ref);
+    keep(&mut input.image_url, &old.image_url);
+    keep(&mut input.availability, &old.availability);
     if input.price.trim().is_empty() {
         input.price = crate::util::pence_plain(old.price_pence);
     }

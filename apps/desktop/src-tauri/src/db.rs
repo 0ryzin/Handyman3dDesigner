@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 5;
+pub const LATEST_SCHEMA: i32 = 6;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -199,7 +199,45 @@ CREATE TABLE project_designs (
 );
 ";
 
-pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5)];
+/// V6: retailer browsing. Products can keep the web address of the retailer's picture (shown live,
+/// never downloaded) and the availability the page stated. Retailers get their website, a switch
+/// for showing their pictures, and links from the app's categories to the retailer's own pages.
+/// Only addresses confirmed to exist are seeded; the user can add more from the Shop window.
+const V6: &str = "
+ALTER TABLE products ADD COLUMN image_url TEXT NOT NULL DEFAULT '';
+ALTER TABLE products ADD COLUMN availability TEXT NOT NULL DEFAULT '';
+ALTER TABLE retailers ADD COLUMN website TEXT NOT NULL DEFAULT '';
+ALTER TABLE retailers ADD COLUMN show_pictures INTEGER NOT NULL DEFAULT 1;
+UPDATE retailers SET website = 'https://www.diy.com/' WHERE name = 'B&Q';
+UPDATE retailers SET website = 'https://www.howdens.com/' WHERE name = 'Howdens';
+UPDATE retailers SET website = 'https://www.ikea.com/gb/en/' WHERE name = 'IKEA';
+UPDATE retailers SET website = 'https://www.wickes.co.uk/' WHERE name = 'Wickes';
+CREATE TABLE retailer_links (
+    retailer TEXT NOT NULL COLLATE NOCASE,
+    room TEXT NOT NULL,
+    category TEXT NOT NULL,
+    url TEXT NOT NULL,
+    added_by TEXT NOT NULL DEFAULT 'user',
+    added_on TEXT NOT NULL DEFAULT '',
+    PRIMARY KEY (retailer, room, category)
+);
+INSERT INTO retailer_links (retailer, room, category, url, added_by, added_on) VALUES
+    ('B&Q', 'kitchen', 'Base cabinets', 'https://www.diy.com/departments/kitchen/kitchen-cabinets/cabinet-units/DIY824279.cat', 'builtin', '2026-12-10'),
+    ('B&Q', 'kitchen', 'Wall cabinets', 'https://www.diy.com/departments/kitchen/kitchen-cabinets/cabinet-units/DIY824279.cat', 'builtin', '2026-12-10'),
+    ('B&Q', 'kitchen', 'Tall cabinets', 'https://www.diy.com/departments/kitchen/kitchen-cabinets/cabinet-units/DIY824279.cat', 'builtin', '2026-12-10'),
+    ('B&Q', 'kitchen', 'Sink units', 'https://www.diy.com/kitchen/kitchen-cabinets/complete-kitchen-units.cat', 'builtin', '2026-12-10'),
+    ('Howdens', 'kitchen', 'Base cabinets', 'https://www.howdens.com/kitchens/kitchen-units/kitchen-cabinets/ready-assembled-kitchen-cabinets', 'builtin', '2026-12-10'),
+    ('Howdens', 'kitchen', 'Wall cabinets', 'https://www.howdens.com/kitchens/kitchen-units/kitchen-cabinets/ready-assembled-kitchen-cabinets', 'builtin', '2026-12-10'),
+    ('Howdens', 'kitchen', 'Tall cabinets', 'https://www.howdens.com/kitchens/kitchen-units/kitchen-cabinets/ready-assembled-kitchen-cabinets', 'builtin', '2026-12-10'),
+    ('IKEA', 'kitchen', 'Base cabinets', 'https://www.ikea.com/gb/en/cat/kitchens-ka001/', 'builtin', '2026-12-10'),
+    ('IKEA', 'kitchen', 'Wall cabinets', 'https://www.ikea.com/gb/en/cat/kitchens-ka001/', 'builtin', '2026-12-10'),
+    ('IKEA', 'kitchen', 'Handles', 'https://www.ikea.com/gb/en/cat/knobs-handles-for-metod-23611', 'builtin', '2026-12-10'),
+    ('Wickes', 'kitchen', 'Base cabinets', 'https://www.wickes.co.uk/Products/Kitchens/Kitchen-Cabinets/c/1060008', 'builtin', '2026-12-10'),
+    ('Wickes', 'kitchen', 'Wall cabinets', 'https://www.wickes.co.uk/Products/Kitchens/Kitchen-Cabinets/c/1060008', 'builtin', '2026-12-10'),
+    ('Wickes', 'kitchen', 'Tall cabinets', 'https://www.wickes.co.uk/Products/Kitchens/Kitchen-Cabinets/c/1060008', 'builtin', '2026-12-10');
+";
+
+pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";
@@ -981,10 +1019,11 @@ mod tests {
             MIGRATIONS[2],
             MIGRATIONS[3],
             MIGRATIONS[4],
-            (6, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
+            MIGRATIONS[5],
+            (7, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
         ];
         let err = migrate(&mut c, &broken).expect_err("must fail");
-        assert!(err.contains("version 6"), "{err}");
+        assert!(err.contains("version 7"), "{err}");
         assert_eq!(user_version(&c).expect("v"), 1, "still version 1");
         assert_eq!(stats(&c).expect("s").2, 3, "all projects still there");
         assert!(
