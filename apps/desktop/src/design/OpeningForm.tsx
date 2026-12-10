@@ -98,10 +98,10 @@ export function OpeningForm({ projectId, room, existing, wall, kind, onSaved, on
             {isDoor && (
               <div className="grid2">
                 {o.kind === "door" && (
-                  <label>Hinges
+                  <label>Hinges (facing it from inside)
                     <select className="input" value={o.hinge} onChange={(e) => set({ hinge: e.target.value as "left" | "right" })}>
-                      <option value="left">On the left (as you face it from inside)</option>
-                      <option value="right">On the right (as you face it from inside)</option>
+                      <option value="left">On the left</option>
+                      <option value="right">On the right</option>
                     </select>
                   </label>
                 )}

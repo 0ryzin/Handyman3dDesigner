@@ -5,6 +5,7 @@ import { ContextMenu } from "../components/ContextMenu";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { NewProjectDialog } from "./NewProjectDialog";
+import { RoomPicture } from "../components/RoomPicture";
 
 export function ProjectsScreen({ onOpen }: { onOpen: (p: Project) => void }) {
   const toast = useToast();
@@ -18,6 +19,9 @@ export function ProjectsScreen({ onOpen }: { onOpen: (p: Project) => void }) {
   const [busy, setBusy] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
+  const last = projects && projects.length > 0
+    ? [...projects].sort((a, b) => Math.max(b.lastOpenedAt ?? 0, b.updatedAt) - Math.max(a.lastOpenedAt ?? 0, a.updatedAt))[0]
+    : null;
 
   useEffect(() => {
     let alive = true;
@@ -72,6 +76,18 @@ export function ProjectsScreen({ onOpen }: { onOpen: (p: Project) => void }) {
       </div>
 
       {error && <p className="error">{error}</p>}
+      {!query && last && (
+        <div className="continue-card" role="button" tabIndex={0} onClick={() => onOpen(last)} onKeyDown={(e) => e.key === "Enter" && onOpen(last)}>
+          <RoomPicture type={last.roomType} />
+          <div className="continue-text">
+            <span className="muted small">Pick up where you left off</span>
+            <strong>{last.name}</strong>
+            <span className="muted small">{roomLabel(last.roomType)} · {last.customerName} · edited {ago(last.lastOpenedAt ?? last.updatedAt)}</span>
+          </div>
+          <span className="spacer" />
+          <button className="btn primary" onClick={(e) => { e.stopPropagation(); onOpen(last); }}>Continue <Icon name="open" size={16} /></button>
+        </div>
+      )}
       {projects && projects.length === 0 && (
         <div className="empty">
           <Icon name="projects" size={40} />

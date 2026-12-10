@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, Customer, errorText, Project, ROOM_TYPES, RoomType } from "../api";
+import { RoomPicture } from "../components/RoomPicture";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
 import { useToast } from "../components/Toast";
@@ -125,7 +126,7 @@ export function NewProjectDialog({ onClose, onCreated, customerId }: {
           <div className="room-tiles">
             {ROOM_TYPES.map((r) => (
               <button key={r.id} className={`room-tile ${roomType === r.id ? "on" : ""}`} onClick={() => setRoomType(r.id)}>
-                <div className={`room-badge room-${r.id}`}><Icon name={r.id} size={24} /></div>
+                <RoomPicture type={r.id} />
                 <strong>{r.label}</strong>
                 <span className="muted small">{r.hint}</span>
               </button>

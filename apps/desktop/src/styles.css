@@ -441,3 +441,28 @@ dd { margin: 0; }
 .opening-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .opening-fields { display: flex; flex-direction: column; gap: 10px; }
 .opening-fields fieldset { border: 1px solid #E1E6ED; border-radius: 10px; padding: 8px 12px; display: flex; flex-direction: column; gap: 6px; }
+
+/* Home: continue card and room pictures */
+.continue-card { display: flex; align-items: center; gap: 16px; background: #fff; border: 1px solid #E1E6ED; border-left: 4px solid var(--green); border-radius: 14px; padding: 12px 16px; margin: 4px 0 18px; cursor: pointer; }
+.continue-card:hover { box-shadow: 0 8px 22px rgba(9,15,28,.08); }
+.continue-card .room-pic { width: 120px; height: 80px; flex: none; }
+.continue-text { display: flex; flex-direction: column; gap: 2px; }
+.continue-text strong { font-size: 17px; }
+.room-pic { width: 100%; height: auto; display: block; }
+.room-tile .room-pic { width: 100%; max-width: 150px; border-radius: 10px; }
+.rp-bg { fill: #EEF1F5; }
+.rp-floor { fill: #E2D6C3; }
+.rp-unit { fill: #FFFFFF; stroke: #22314A; stroke-width: 1.6; }
+.rp-top { fill: #8C6A4A; }
+.rp-line { stroke: #22314A; stroke-width: 1.2; }
+.rp-steel { fill: #B9C0C8; }
+.rp-tap { fill: none; stroke: #6B7685; stroke-width: 2.2; stroke-linecap: round; }
+.rp-tile { fill: #DCE7EE; }
+.rp-white { fill: #FFFFFF; stroke: #22314A; stroke-width: 1.6; }
+.rp-head { fill: #568F72; }
+.rp-cover { fill: #7FA894; }
+.rp-pillow { fill: #FFFFFF; stroke: #22314A; stroke-width: 1.2; }
+.rp-glass { fill: #CFE2EE; }
+.rp-frame { fill: #F6F1E7; stroke: #22314A; stroke-width: 1.6; }
+.opening-fields label.check, .opening-fields fieldset label.check { display: flex; flex-direction: row; align-items: center; gap: 8px; text-align: left; font-weight: 500; }
+.opening-fields fieldset legend { font-weight: 600; padding: 0 4px; }
