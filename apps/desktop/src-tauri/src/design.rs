@@ -1866,5 +1866,36 @@ mod tests {
         };
         let v = apply(&c, p, Edit::CreateRoom { recipe: r }).expect("l");
         println!("H3D-FIXTURE lshape {}", serde_json::to_string(&v).expect("json"));
+        let mut base = product("baseCabinet");
+        base.front = "front.sage".into();
+        base.drawers = 1;
+        let pv = product_preview(&base).expect("preview");
+        println!("H3D-FIXTURE product {}", serde_json::to_string(&pv).expect("json"));
+        // A small kitchen along the back wall of a fresh room.
+        let (c2, p2) = setup();
+        apply(&c2, p2, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("room");
+        let mut x = 0.0;
+        for kind in ["tallCabinet", "baseCabinet", "ovenCabinet", "sinkCabinet", "drawerCabinet"] {
+            let mut it = against_back(kind, x);
+            it.config.front = "front.sage".into();
+            it.config.appliance_finish = "appliance.black-glass".into();
+            x += it.config.width_mm as f64;
+            apply(&c2, p2, Edit::AddItem { item: it }).expect(kind);
+        }
+        let mut wall = against_back("wallCabinet", 600.0);
+        wall.config.front = "front.sage".into();
+        apply(&c2, p2, Edit::AddItem { item: wall }).expect("wall unit");
+        let mut fridge = against_back("fridge", 3200.0);
+        fridge.config.appliance_finish = "appliance.steel".into();
+        let mut hob = against_back("hob", 1200.0);
+        hob.y_mm = 3000.0 - 40.0 - 260.0;
+        hob.config.appliance_finish = "appliance.black-glass".into();
+        let _ = apply(&c2, p2, Edit::AddItem { item: hob });
+        let mut d = door(0);
+        d.from = "right".into();
+        d.distance_mm = 300;
+        apply(&c2, p2, Edit::SetOpening { opening: d }).expect("door");
+        let v = apply(&c2, p2, Edit::AddItem { item: fridge }).unwrap_or_else(|_| get(&c2, p2).expect("get"));
+        println!("H3D-FIXTURE kitchen {}", serde_json::to_string(&v).expect("json"));
     }
 }

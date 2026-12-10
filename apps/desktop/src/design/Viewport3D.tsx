@@ -8,7 +8,9 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finishMaterial } from "./finishes";
-import { RoomView, SceneView } from "../api";
+import { ItemView, ProductConfig, RoomView, SceneView } from "../api";
+import { disposeGroup, meshesFrom } from "./ProductPreview3D";
+import { footprintDepth, frame as itemFrame, pointIn, snapItem, Snap } from "./products";
 
 export type WallMode = "auto" | "up" | "see-through";
 export type NavMode = "turn" | "slide";
@@ -17,7 +19,9 @@ export type Quality = "standard" | "high";
 /** A door/window being dragged: along its wall (distance from the right-hand corner) or up/down (windows). */
 export type OpeningDrag = { kind: "along"; fromRightMm: number } | { kind: "height"; sillMm: number };
 type Look = "full" | "cut" | "ghost";
-export type Picked = { kind: "wall"; index: number } | { kind: "opening"; label: string } | null;
+export type Picked = { kind: "wall"; index: number } | { kind: "opening"; label: string } | { kind: "item"; id: string } | null;
+/** A product being put into the room: it follows the pointer until the user clicks. */
+export interface Placing { config: ProductConfig; preview: SceneView; rot: number }
 
 export interface ViewportHandle {
   /** Bird's-eye view straight down onto the room. */
@@ -34,7 +38,7 @@ const CUT = 0.3;
 const CUT_PLANE = new THREE.Plane(new THREE.Vector3(0, -1, 0), CUT);
 const SEE_THROUGH = 0.16;
 
-interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; part: string; material: THREE.MeshStandardMaterial; glass: boolean; look: Look }
+interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; item: string | null; part: string; material: THREE.MeshStandardMaterial; glass: boolean; look: Look }
 
 /** Plan millimetres (y up) → scene metres (y up, plan y becomes −z). */
 const toScene = (p: [number, number], h = 0) => new THREE.Vector3(p[0] / 1000, h, -p[1] / 1000);
@@ -54,7 +58,16 @@ export const Viewport3D = forwardRef<ViewportHandle, {
   navMode: NavMode;
   quality: Quality;
   onDragOpening: (label: string, change: OpeningDrag, done: boolean) => void;
-}>(function Viewport3D({ scene, room, wallMode, selected, onPick, navMode, quality, onDragOpening }, ref) {
+  items: ItemView[];
+  /** Geometry of the selected product (for dragging it). */
+  itemPreview: SceneView | null;
+  placing: Placing | null;
+  onPlace: (s: Snap) => void;
+  onMoveItem: (id: string, s: Snap) => void;
+  onTurnItem: (id: string, by: number) => void;
+  onTurnPlacing: () => void;
+  onCancelPlacing: () => void;
+}>(function Viewport3D({ scene, room, wallMode, selected, onPick, navMode, quality, onDragOpening, items: placed, itemPreview, placing, onPlace, onMoveItem, onTurnItem, onTurnPlacing, onCancelPlacing }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const handles = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLDivElement>(null);
@@ -72,6 +85,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     sun: THREE.DirectionalLight;
     /** False until the camera has been placed for the first room shown in this renderer. */
     fitted: boolean;
+    showGhost: (preview: SceneView, config: ProductConfig, rot: number, moving: string | null) => void;
+    clearGhost: () => void;
     /** Skirting boards and soft floor shading along the walls (rebuilt with the room). */
     extras: THREE.Group;
     lamp: THREE.PointLight;
@@ -79,8 +94,11 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     gtao: GTAOPass | null;
     dispose: () => void;
   } | null>(null);
-  const props = useRef({ room, wallMode, selected, onPick, onDragOpening });
-  props.current = { room, wallMode, selected, onPick, onDragOpening };
+  const props = useRef({ room, wallMode, selected, onPick, onDragOpening, placed, placing, onPlace, onMoveItem, itemPreview });
+  props.current = { room, wallMode, selected, onPick, onDragOpening, placed, placing, onPlace, onMoveItem, itemPreview };
+  const itemHandles = useRef<HTMLDivElement>(null);
+  /** The ghost shown while placing or moving a product, and where it would go. */
+  const ghostRef = useRef<{ group: THREE.Group; config: ProductConfig; rot: number; moving: string | null; snap: Snap | null; bad?: boolean } | null>(null);
   const dragRef = useRef<null | {
     label: string; mode: "along" | "height"; wall: number; s0: number; width: number; len: number;
     u0: number; v0: number; sill0: number; height: number; ceiling: number; last: OpeningDrag | null;
@@ -164,6 +182,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       if (cc?.composer) cc.composer.render();
       else renderer.render(world, camera);
       placeHandles();
+      placeItemHandles();
       if (anim || moving) frame = requestAnimationFrame(loop);
     };
     const render = () => { if (!frame) frame = requestAnimationFrame(loop); };
@@ -191,11 +210,11 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const openDoors = new Set(r.openings.filter((o) => o.openDegrees > 0).map((o) => o.label));
       for (const it of c.items) {
         // The selected door/window, and the leaf of an open door, stay whole even when their wall is cut down.
-        const keep = it.opening != null && ((sel?.kind === "opening" && sel.label === it.opening) || (openDoors.has(it.opening) && it.part.startsWith("leaf")));
+        const keep = it.item != null || it.opening != null && ((sel?.kind === "opening" && sel.label === it.opening) || (openDoors.has(it.opening) && it.part.startsWith("leaf")));
         const hidden = it.wall != null && faded.has(it.wall) && !keep;
         const look: Look = !hidden ? "full" : mode === "see-through" ? "ghost" : "cut";
         const m = it.material;
-        const isSel = sel != null && ((sel.kind === "wall" && it.wall === sel.index && it.opening == null) || (sel.kind === "opening" && it.opening === sel.label));
+        const isSel = sel != null && ((sel.kind === "wall" && it.wall === sel.index && it.opening == null && it.item == null) || (sel.kind === "opening" && it.opening === sel.label) || (sel.kind === "item" && it.item === sel.id));
         if (look !== it.look) {
           it.look = look;
           const opacity = it.glass ? (look === "full" ? 0.28 : 0.08) : look === "ghost" ? SEE_THROUGH : 1;
@@ -318,8 +337,19 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const onCaptureDown = (e: PointerEvent) => {
       const sel = props.current.selected;
       const c = ctx.current;
-      if (e.button !== 0 || sel?.kind !== "opening" || !c) return;
-      if ((e.target as HTMLElement).closest?.("[data-handle]")) return;
+      if (e.button !== 0 || !c || props.current.placing) return;
+      if ((e.target as HTMLElement).closest?.("[data-handle], [data-item-move], .vp-item-handles")) return;
+      if (sel?.kind === "item") {
+        const rect0 = renderer.domElement.getBoundingClientRect();
+        ray.setFromCamera(new THREE.Vector2(((e.clientX - rect0.left) / rect0.width) * 2 - 1, -((e.clientY - rect0.top) / rect0.height) * 2 + 1), camera);
+        const mine = c.items.filter((i) => i.item === sel.id).map((i) => i.mesh);
+        if (mine.length && ray.intersectObjects(mine, false).length && startItemMove(e, sel.id)) {
+          e.stopPropagation();
+          e.preventDefault();
+        }
+        return;
+      }
+      if (sel?.kind !== "opening") return;
       const rect = renderer.domElement.getBoundingClientRect();
       const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
@@ -340,6 +370,146 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     };
     handles.current?.addEventListener("pointerdown", onHandleDown);
 
+    /** Keeps the product's Move / Turn buttons above the selected product. */
+    function placeItemHandles() {
+      const el = itemHandles.current;
+      if (!el) return;
+      const sel = props.current.selected;
+      const it = sel?.kind === "item" && !ghostRef.current ? props.current.placed.find((x) => x.id === sel.id) : null;
+      if (!it) { el.style.display = "none"; return; }
+      const top = (it.config.elevationMm + it.config.heightMm + (it.config.worktop ? 38 : 0)) / 1000 + 0.12;
+      const p = toScene([it.xMm, it.yMm], top).project(camera);
+      if (p.z > 1) { el.style.display = "none"; return; }
+      const rect = renderer.domElement.getBoundingClientRect();
+      el.style.display = "flex";
+      el.style.left = `${((p.x + 1) / 2) * rect.width}px`;
+      el.style.top = `${((1 - p.y) / 2) * rect.height}px`;
+    }
+
+    /** Pointer → floor point in plan millimetres. */
+    function floorPoint(clientX: number, clientY: number): [number, number] | null {
+      const rect = renderer.domElement.getBoundingClientRect();
+      const ndc = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
+      // Pointing at a wall means "against this wall", not the floor behind it.
+      const c = ctx.current;
+      if (c) {
+        const walls = c.items.filter((i) => i.wall != null && i.item == null && i.look === "full").map((i) => i.mesh);
+        const w = ray.intersectObjects(walls, false)[0];
+        if (w && (!hit || w.distance < ray.ray.origin.distanceTo(hit))) return [w.point.x * 1000, -w.point.z * 1000];
+      }
+      return hit ? [hit.x * 1000, -hit.z * 1000] : null;
+    }
+
+    /** Moves the ghost to where the product would go for this pointer position (snapping to walls). */
+    function moveGhost(clientX: number, clientY: number) {
+      const gh = ghostRef.current;
+      if (!gh) return;
+      const p = floorPoint(clientX, clientY);
+      if (!p) return;
+      const s = snapItem(p, gh.config, gh.rot, props.current.room, props.current.placed, gh.moving);
+      gh.snap = s;
+      gh.group.visible = true;
+      gh.group.position.set(s.x / 1000, 0, -s.y / 1000);
+      gh.group.rotation.y = (s.rot * Math.PI) / 180;
+      // Red if it obviously can't stand there (outside the room); the engine makes the final check.
+      const fr = itemFrame(s.x, s.y, s.rot, gh.config.widthMm, footprintDepth(gh.config));
+      const bad = fr.corners.some((q) => !pointIn(q, props.current.room.corners));
+      gh.bad = bad;
+      gh.group.traverse((o) => {
+        const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (m?.emissive) { m.emissive.set(bad ? "#C0392B" : "#568F72"); m.emissiveIntensity = 0.35; }
+      });
+      if (readout.current) {
+        readout.current.textContent = bad ? "It won't fit here" : s.wall ? `Against wall ${s.wall} · click to put it here` : "Click to put it here";
+        readout.current.style.display = "block";
+      }
+      render();
+    }
+    function showGhost(preview: SceneView, config: ProductConfig, rot: number, moving: string | null) {
+      clearGhost();
+      const group = meshesFrom(preview, 4, 0.82);
+      group.visible = false;
+      world.add(group);
+      ghostRef.current = { group, config, rot, moving, snap: null };
+      const c = ctx.current;
+      if (moving && c) for (const it of c.items) if (it.item === moving) it.mesh.visible = false;
+    }
+    function clearGhost() {
+      const gh = ghostRef.current;
+      if (!gh) return;
+      world.remove(gh.group);
+      disposeGroup(gh.group);
+      ghostRef.current = null;
+      const c = ctx.current;
+      if (c) for (const it of c.items) it.mesh.visible = true;
+      if (readout.current) readout.current.style.display = "none";
+      render();
+    }
+
+    // Moving a placed product: press on it (or its Move button) and drag; letting go puts it there.
+    function startItemMove(e: PointerEvent, id: string) {
+      const it = props.current.placed.find((x) => x.id === id);
+      const pv = props.current.itemPreview;
+      if (!it || !pv) return false;
+      showGhost(pv, it.config, it.rotationDeg, id);
+      controls.enabled = false;
+      host.current?.classList.add("dragging");
+      moveGhost(e.clientX, e.clientY);
+      const move = (ev: PointerEvent) => moveGhost(ev.clientX, ev.clientY);
+      const up = () => {
+        window.removeEventListener("pointermove", move);
+        controls.enabled = true;
+        host.current?.classList.remove("dragging");
+        const snap = ghostRef.current?.bad ? null : ghostRef.current?.snap;
+        clearGhost();
+        if (snap && (Math.abs(snap.x - it.xMm) > 1 || Math.abs(snap.y - it.yMm) > 1 || Math.abs(snap.rot - it.rotationDeg) > 0.5)) {
+          props.current.onMoveItem(id, snap);
+        }
+      };
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", up, { once: true });
+      return true;
+    }
+    const onItemHandleDown = (e: PointerEvent) => {
+      const t = (e.target as HTMLElement).closest("[data-item-move]") as HTMLElement | null;
+      const sel = props.current.selected;
+      if (!t || sel?.kind !== "item") return;
+      e.preventDefault();
+      e.stopPropagation();
+      startItemMove(e, sel.id);
+    };
+    itemHandles.current?.addEventListener("pointerdown", onItemHandleDown);
+
+    // Placing a new product: the ghost follows the pointer; a click (not a drag) puts it down.
+    const onPlaceMove = (e: PointerEvent) => { if (props.current.placing && ghostRef.current && !ghostRef.current.moving) moveGhost(e.clientX, e.clientY); };
+    renderer.domElement.addEventListener("pointermove", onPlaceMove);
+    // Dragging a product in from the library.
+    const onDragOver = (e: DragEvent) => {
+      if (!e.dataTransfer?.types.includes("application/x-h3d-product")) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "copy";
+      if (ghostRef.current) moveGhost(e.clientX, e.clientY);
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!e.dataTransfer?.types.includes("application/x-h3d-product")) return;
+      e.preventDefault();
+      if (ghostRef.current) moveGhost(e.clientX, e.clientY);
+      const snap = ghostRef.current?.snap;
+      if (snap && !ghostRef.current?.bad) props.current.onPlace(snap);
+    };
+    el.addEventListener("dragover", onDragOver);
+    el.addEventListener("drop", onDrop);
+    const onDragLeave = (e: DragEvent) => {
+      if (e.target === el || e.target === renderer.domElement) {
+        if (ghostRef.current) ghostRef.current.group.visible = false;
+        if (readout.current) readout.current.style.display = "none";
+        render();
+      }
+    };
+    el.addEventListener("dragleave", onDragLeave);
+
     // Picking: a click (not a drag) selects the nearest wall, door or window that isn't faded.
     let down: { x: number; y: number } | null = null;
     const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY }; };
@@ -348,6 +518,12 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       down = null;
       const c = ctx.current;
       if (!c) return;
+      if (props.current.placing) {
+        if (ghostRef.current) moveGhost(e.clientX, e.clientY);
+        const snap = ghostRef.current?.snap;
+        if (snap && !ghostRef.current?.bad) props.current.onPlace(snap);
+        return;
+      }
       const rect = renderer.domElement.getBoundingClientRect();
       const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
@@ -359,6 +535,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       });
       const it = hit && c.items.find((i) => i.mesh === hit.object);
       if (!it) props.current.onPick(null);
+      else if (it.item) props.current.onPick({ kind: "item", id: it.item });
       else if (it.opening) props.current.onPick({ kind: "opening", label: it.opening });
       else if (it.wall != null) props.current.onPick({ kind: "wall", index: it.wall });
       else props.current.onPick(null);
@@ -379,7 +556,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     ro.observe(el);
 
     ctx.current = {
-      renderer, camera, controls, world, group, items: [], caps: new Map(), render, animate, sun, fitted: false, extras, lamp, composer: null, gtao: null,
+      renderer, camera, controls, world, group, items: [], caps: new Map(), render, animate, sun, fitted: false, extras, lamp, composer: null, gtao: null, showGhost, clearGhost,
       dispose: () => {
         cancelAnimationFrame(frame);
         ro.disconnect();
@@ -387,6 +564,10 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         renderer.domElement.removeEventListener("pointerdown", onDown);
         renderer.domElement.removeEventListener("pointerup", onUp);
         el.removeEventListener("pointerdown", onCaptureDown, { capture: true });
+        el.removeEventListener("dragover", onDragOver);
+        el.removeEventListener("drop", onDrop);
+        el.removeEventListener("dragleave", onDragLeave);
+        renderer.domElement.removeEventListener("pointermove", onPlaceMove);
         window.removeEventListener("pointermove", onDragMove);
         envTex.dispose();
         pmrem.dispose();
@@ -414,6 +595,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const parts = m.id.split(":");
       let wall: number | null = null;
       let opening: string | null = null;
+      const item: string | null = parts[0] === "item" ? parts[1] : null;
       const part = parts[2] === "part" ? parts.slice(3).join(":") : parts[2] ?? "";
       if (parts[0] === "wall") wall = wallIndexById.get(Number(parts[1])) ?? null;
       if (parts[0] === "opening") {
@@ -443,7 +625,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       mesh.castShadow = !glass;
       mesh.receiveShadow = true;
       c.group.add(mesh);
-      items.push({ mesh, wall, opening, part, material: mat, glass, look: "full" });
+      items.push({ mesh, wall, opening, item, part, material: mat, glass, look: "full" });
     }
     c.items = items;
 
@@ -519,6 +701,26 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     };
     c.controls.touches = { ONE: navMode === "slide" ? THREE.TOUCH.PAN : THREE.TOUCH.ROTATE, TWO: THREE.TOUCH.DOLLY_PAN };
   }, [navMode]);
+
+  // Placing a product: show its ghost (it appears under the pointer); R turns it, Esc cancels.
+  useEffect(() => {
+    const c = ctx.current;
+    if (!c) return;
+    if (placing) c.showGhost(placing.preview, placing.config, placing.rot, null);
+    else c.clearGhost();
+  }, [placing?.preview, placing?.config]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!placing) return;
+    const gh = ghostRef.current;
+    if (gh && !gh.moving) gh.rot = placing.rot;
+    const k = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.closest?.("input, textarea, select")) return;
+      if (e.key === "Escape") onCancelPlacing();
+      if (e.key.toLowerCase() === "r") onTurnPlacing();
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [placing, onCancelPlacing, onTurnPlacing]);
 
   // Graphics quality: High renders through a composer with soft corner shading (GTAO) and sharper shadows.
   useEffect(() => {
@@ -596,6 +798,24 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         )}
       </div>
       <div className="vp-readout" ref={readout} style={{ display: "none" }} />
+      <div className="vp-item-handles" ref={itemHandles} style={{ display: "none" }}>
+        <button className="vp-handle" data-item-move="1" title="Drag to move it. It snaps against walls and next to other units.">
+          <span aria-hidden="true">✥</span> Move
+        </button>
+        {selected?.kind === "item" && (
+          <>
+            <button className="vp-handle round" title="Turn it a quarter to the left" onClick={() => onTurnItem(selected.id, 90)}>↺</button>
+            <button className="vp-handle round" title="Turn it a quarter to the right" onClick={() => onTurnItem(selected.id, -90)}>↻</button>
+          </>
+        )}
+      </div>
+      {placing && (
+        <div className="vp-placing">
+          <span>Click in the room to put it down. It snaps against the walls.</span>
+          <button className="btn sm" onClick={onTurnPlacing}>↻ Turn (R)</button>
+          <button className="btn sm" onClick={onCancelPlacing}>Cancel (Esc)</button>
+        </div>
+      )}
     </div>
   );
 });

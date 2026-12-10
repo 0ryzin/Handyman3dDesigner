@@ -1,4 +1,4 @@
-import { RoomView } from "../api";
+import { ItemView, RoomView } from "../api";
 import { mmText } from "./units";
 
 type P = [number, number];
@@ -10,8 +10,9 @@ const lerp = (a: P, b: P, t: number): P => [a[0] + (b[0] - a[0]) * t, a[1] + (b[
  * A simple top-down drawing of the room: floor, walls with their letters and lengths, doors and windows.
  * Plan coordinates are millimetres with y pointing up; the drawing flips y so the front wall (A) is at the bottom.
  */
-export function PlanPreview({ room, selectedWall, onWallClick, selectedOpening, height = 260, showLengths = true }: {
+export function PlanPreview({ room, items = [], selectedWall, onWallClick, selectedOpening, height = 260, showLengths = true }: {
   room: RoomView;
+  items?: ItemView[];
   selectedWall?: number | null;
   onWallClick?: (index: number) => void;
   selectedOpening?: string | null;
@@ -56,6 +57,13 @@ export function PlanPreview({ room, selectedWall, onWallClick, selectedOpening, 
           </g>
         );
       })}
+      {items.map((it) => (
+        <g key={it.id} className={`pp-item ${it.config.kind === "wallCabinet" ? "wall-unit" : ""} ${it.problem ? "bad" : ""}`}>
+          <polygon points={it.corners.map(pt).join(" ")} />
+          {/* the front edge */}
+          <line x1={it.corners[2][0] - minX} y1={fy(it.corners[2][1])} x2={it.corners[3][0] - minX} y2={fy(it.corners[3][1])} className="pp-item-front" />
+        </g>
+      ))}
       {room.openings.map((o) => {
         const ww = walls[o.wall];
         if (!ww || !o.span) return null;

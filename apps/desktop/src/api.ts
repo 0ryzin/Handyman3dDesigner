@@ -358,13 +358,39 @@ export interface OpeningSpec {
   swing: "in" | "out";
 }
 
+export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "fridge";
+export interface ProductConfig {
+  kind: ProductKind;
+  widthMm: number;
+  heightMm: number;
+  depthMm: number;
+  doorStyle: "shaker" | "slab";
+  front: string;
+  carcass: string;
+  doors: number;
+  drawers: number;
+  handle: "bar" | "knob" | "cup" | "none";
+  handleFinish: string;
+  shelves: number;
+  plinth: boolean;
+  worktop: boolean;
+  worktopFinish: string;
+  elevationMm: number;
+  applianceFinish: string;
+}
+export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }
+export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null }
+
 export type Edit =
   | { edit: "createRoom"; recipe: RoomRecipe }
   | { edit: "setOutline"; outline: Outline }
   | { edit: "setCeiling"; mm: number }
   | { edit: "setOpening"; opening: OpeningSpec }
   | { edit: "removeOpening"; label: string }
-  | { edit: "setFinish"; target: string; key: string };
+  | { edit: "setFinish"; target: string; key: string }
+  | { edit: "addItem"; item: PlacedItem }
+  | { edit: "updateItem"; item: PlacedItem }
+  | { edit: "removeItem"; id: string };
 
 export interface WallView {
   index: number; label: string; id: number; lengthMm: number; thicknessMm: number;
@@ -382,7 +408,7 @@ export interface RoomView {
 export interface MaterialView { key: string; name: string; color: [number, number, number]; roughness: number; metalness: number; transmission: number }
 export interface MeshView { id: string; material: number; positions: number[]; normals: number[]; uvs: number[]; indices: number[] }
 export interface SceneView { materials: MaterialView[]; meshes: MeshView[]; camera: [[number, number, number], [number, number, number]] | null }
-export interface DesignView { room: RoomView | null; scene: SceneView | null; undo: string | null; redo: string | null; savedAt: number }
+export interface DesignView { room: RoomView | null; items: ItemView[]; scene: SceneView | null; undo: string | null; redo: string | null; savedAt: number }
 export interface OpeningType { kind: OpeningSpec["kind"]; name: string; widthMm: number; heightMm: number; sillMm: number }
 
 export const designApi = {
@@ -395,4 +421,6 @@ export const designApi = {
   undo: (projectId: number) => invoke<DesignView>("design_undo", { projectId }),
   redo: (projectId: number) => invoke<DesignView>("design_redo", { projectId }),
   openingTypes: () => invoke<OpeningType[]>("opening_types"),
+  productDefaults: () => invoke<ProductConfig[]>("product_defaults"),
+  productPreview: (config: ProductConfig) => invoke<SceneView>("product_preview", { config }),
 };

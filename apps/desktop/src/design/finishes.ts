@@ -19,14 +19,14 @@ export interface Finish {
   key: string;
   name: string;
   group: string;
-  surface: "floor" | "wall";
+  surface: "floor" | "wall" | "product";
   /** Room types where it is suggested first (others can still choose it). */
   suits?: string[];
   roughness: number;
   tex: Tex;
 }
 
-const F = (surface: "floor" | "wall", group: string, key: string, name: string, roughness: number, tex: Tex, suits?: string[]): Finish =>
+const F = (surface: "floor" | "wall" | "product", group: string, key: string, name: string, roughness: number, tex: Tex, suits?: string[]): Finish =>
   ({ key, name, group, surface, roughness, tex, suits });
 
 export const FINISHES: Finish[] = [
@@ -65,6 +65,13 @@ export const FINISHES: Finish[] = [
   F("wall", "Decorative panels", "wall.panel-tongue-groove", "White tongue and groove", 0.7, { kind: "panel", color: "#F2F1EC", groove: 100, grooveColor: "#CFCDC6" }),
   F("wall", "Bathroom wall panels", "wall.panel-white-marble", "White marble bathroom panels", 0.25, { kind: "stone", color: "#F0EFEC", vein: "#B9B7B2", sheet: 1000 }, ["bathroom"]),
   F("wall", "Bathroom wall panels", "wall.panel-grey-stone", "Grey stone bathroom panels", 0.35, { kind: "stone", color: "#8F8E8B", vein: "#6E6D6A", sheet: 1000 }, ["bathroom"]),
+
+  // ---- Product surfaces with a pattern (plain colours come from the product generator)
+  F("product", "Worktops", "worktop.oak", "Solid oak", 0.45, { kind: "planks", colors: ["#B08354", "#B98C5B", "#A77B4D", "#B58757"], plankW: 45, plankL: 900, seam: "#8A6440" }),
+  F("product", "Worktops", "worktop.white-quartz", "White quartz", 0.2, { kind: "vinyl", color: "#EEECE8", mottle: "#E2DFDA" }),
+  F("product", "Worktops", "worktop.black-granite", "Black granite", 0.25, { kind: "carpet", color: "#2A2A2C" }),
+  F("product", "Worktops", "worktop.grey-concrete", "Concrete effect", 0.7, { kind: "vinyl", color: "#9B9995", mottle: "#8D8B87" }),
+  F("product", "Fronts", "front.oak", "Oak effect", 0.55, { kind: "planks", colors: ["#B88F62", "#C09868", "#B08759"], plankW: 120, plankL: 2400, seam: "#B88F62" }),
 ];
 
 export const finishByKey = new Map(FINISHES.map((f) => [f.key, f]));

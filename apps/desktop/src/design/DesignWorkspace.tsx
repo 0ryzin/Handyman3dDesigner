@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { designApi, DesignView, Edit, errorText, OpeningSpec, OpeningView, Outline, Project, RoomView } from "../api";
+import { designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
+import { ProductLibrary } from "./ProductLibrary";
+import { ProductConfigurator } from "./ProductConfigurator";
+import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, WORKTOPS } from "./products";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
@@ -9,7 +12,7 @@ import { OpeningForm } from "./OpeningForm";
 import { PlanPreview } from "./PlanPreview";
 import { RoomWizard } from "./RoomWizard";
 import { LengthInput, mmText } from "./units";
-import { NavMode, OpeningDrag, Picked, Quality, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
+import { NavMode, OpeningDrag, Picked, Placing, Quality, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
 import { OpeningPanel } from "./OpeningPanel";
 
 function savedText(at: number): string {
@@ -22,6 +25,9 @@ function savedText(at: number): string {
 
 type Dialog =
   | { kind: "opening"; existing?: OpeningSpec; wall?: number; type?: OpeningSpec["kind"] }
+  | { kind: "configure"; config: ProductConfig; editing?: ItemView }
+  | { kind: "variant"; config: ProductConfig; snap: Snap }
+  | { kind: "removeItem"; item: ItemView }
   | { kind: "remove"; opening: OpeningView }
   | { kind: "restart" }
   | null;
@@ -44,12 +50,25 @@ export function DesignWorkspace({ project }: { project: Project }) {
   const [resetKey, setResetKey] = useState(0);
   const [, tick] = useState(0);
   const vp = useRef<ViewportHandle>(null);
+  const [panelTab, setPanelTab] = useState<"room" | "products">("room");
+  const [defaults, setDefaults] = useState<ProductConfig[]>([]);
+  const [placing, setPlacing] = useState<(Placing & { fromDrag: boolean }) | null>(null);
+  const [itemPreview, setItemPreview] = useState<SceneView | null>(null);
   const toast = useToast();
 
   useEffect(() => {
     designApi.get(project.id).then(setView).catch((e) => setLoadError(errorText(e)));
   }, [project.id]);
   useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 30_000); return () => clearInterval(t); }, []);
+  useEffect(() => { designApi.productDefaults().then(setDefaults).catch(() => undefined); }, []);
+  // The selected product's own geometry, used as the ghost while dragging it.
+  const selItemConfig = selected?.kind === "item" ? view?.items.find((i) => i.id === selected.id)?.config : undefined;
+  useEffect(() => {
+    if (!selItemConfig) { setItemPreview(null); return; }
+    let alive = true;
+    designApi.productPreview(selItemConfig).then((p) => alive && setItemPreview(p)).catch(() => undefined);
+    return () => { alive = false; };
+  }, [JSON.stringify(selItemConfig)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = useCallback(async (f: () => Promise<DesignView>, done?: string) => {
     setBusy(true);
@@ -112,6 +131,48 @@ export function DesignWorkspace({ project }: { project: Project }) {
     void pump();
   }, [view, project.id, toast]);
 
+  /** Starts putting a product into the room: a ghost follows the pointer until a click. */
+  const startPlacing = useCallback(async (config: ProductConfig, fromDrag: boolean) => {
+    const shown = { ...config, front: config.front || "front.white-matt", applianceFinish: config.applianceFinish || "appliance.steel" };
+    try {
+      const preview = await designApi.productPreview(shown);
+      setSelected(null);
+      setPlacing({ config, preview, rot: 0, fromDrag });
+    } catch (e) { toast(errorText(e), "error"); }
+  }, [toast]);
+  const addAt = useCallback(async (config: ProductConfig, snap: Snap) => {
+    try {
+      const before = new Set(view?.items.map((i) => i.id) ?? []);
+      const v = await designApi.apply(project.id, { edit: "addItem", item: { id: "", config, xMm: Math.round(snap.x), yMm: Math.round(snap.y), rotationDeg: snap.rot } });
+      setView(v);
+      setPlacing(null);
+      remember(config);
+      const added = v.items.find((i) => !before.has(i.id));
+      if (added) setSelected({ kind: "item", id: added.id });
+      toast(`Added the ${kindInfo(config.kind).name.toLowerCase()}. Drag it to move it.`);
+    } catch (e) { toast(errorText(e), "error"); }
+  }, [view, project.id, toast]);
+  const onPlace = useCallback((snap: Snap) => {
+    if (!placing) return;
+    // Dragged in without a colour chosen: ask, rather than picking one.
+    if (needsVariant(placing.config)) { setDialog({ kind: "variant", config: placing.config, snap }); return; }
+    void addAt(placing.config, snap);
+  }, [placing, addAt]);
+  const updateItem = useCallback((it: ItemView, patch: Partial<ItemView>, done?: string) => {
+    const item = { id: it.id, config: patch.config ?? it.config, xMm: Math.round(patch.xMm ?? it.xMm), yMm: Math.round(patch.yMm ?? it.yMm), rotationDeg: patch.rotationDeg ?? it.rotationDeg };
+    return apply({ edit: "updateItem", item }, done);
+  }, [apply]);
+  const onMoveItem = useCallback((id: string, s: Snap) => {
+    const it = view?.items.find((i) => i.id === id);
+    if (it) void updateItem(it, { xMm: s.x, yMm: s.y, rotationDeg: s.rot });
+  }, [view, updateItem]);
+  const onTurnItem = useCallback((id: string, by: number) => {
+    const it = view?.items.find((i) => i.id === id);
+    if (it) void updateItem(it, { rotationDeg: ((it.rotationDeg + by) % 360 + 360) % 360 });
+  }, [view, updateItem]);
+  const turnPlacing = useCallback(() => setPlacing((p) => (p ? { ...p, rot: (p.rot + 90) % 360 } : p)), []);
+  const cancelPlacing = useCallback(() => setPlacing(null), []);
+
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       const typing = (e.target as HTMLElement)?.closest?.("input, textarea, select");
@@ -168,6 +229,30 @@ export function DesignWorkspace({ project }: { project: Project }) {
 
   function dialogs() {
     if (!dialog || !view?.room) return null;
+    if (dialog.kind === "configure") {
+      const ed = dialog.editing;
+      return (
+        <ProductConfigurator initial={dialog.config} editing={!!ed} onClose={() => setDialog(null)}
+          onAdd={(c) => { setDialog(null); remember(c); void startPlacing(c, false); }}
+          onSave={async (c) => { if (ed && (await updateItem(ed, { config: c }, "Saved"))) { remember(c); setDialog(null); } }} />
+      );
+    }
+    if (dialog.kind === "variant") {
+      return (
+        <ProductConfigurator initial={dialog.config} onClose={() => { setDialog(null); setPlacing(null); }}
+          onAdd={(c) => { setDialog(null); void addAt(c, dialog.snap); }} />
+      );
+    }
+    if (dialog.kind === "removeItem") {
+      const it = dialog.item;
+      return (
+        <ConfirmDialog title={`Remove the ${it.name.toLowerCase()}?`} confirmLabel="Remove" danger onCancel={() => setDialog(null)}
+          onConfirm={async () => { setDialog(null); if (await apply({ edit: "removeItem", id: it.id }, `Removed the ${it.name.toLowerCase()}. You can undo this.`)) setSelected(null); }}>
+          <p>The {it.name.toLowerCase()} ({it.config.widthMm} mm wide) will be taken out of the room.</p>
+          <p className="muted small">You can bring it back with Undo.</p>
+        </ConfirmDialog>
+      );
+    }
     if (dialog.kind === "opening") {
       return (
         <OpeningForm projectId={project.id} room={view.room} existing={dialog.existing} wall={dialog.wall} kind={dialog.type}
@@ -209,6 +294,7 @@ export function DesignWorkspace({ project }: { project: Project }) {
   const sel = selected;
   const selWall = sel?.kind === "wall" ? room.walls[sel.index] : null;
   const selOpening = sel?.kind === "opening" ? room.openings.find((o) => o.label === sel.label) ?? null : null;
+  const selItem = sel?.kind === "item" ? view.items.find((i) => i.id === sel.id) ?? null : null;
 
   return (
     <div className="designer">
@@ -242,6 +328,41 @@ export function DesignWorkspace({ project }: { project: Project }) {
       </div>
       <div className="d-body">
         <aside className="d-panel">
+          <div className="panel-tabs" role="tablist">
+            <button role="tab" aria-selected={panelTab === "room"} className={panelTab === "room" ? "on" : ""} onClick={() => setPanelTab("room")}>Room</button>
+            <button role="tab" aria-selected={panelTab === "products"} className={panelTab === "products" ? "on" : ""} onClick={() => setPanelTab("products")}>Add products</button>
+          </div>
+          {selItem && (
+            <section className="d-card sel-card">
+              <button className="icon-btn close-sel" onClick={() => setSelected(null)} aria-label="Close"><Icon name="close" size={16} /></button>
+              <h3>{selItem.name} <span className="muted small">{selItem.id}</span></h3>
+              <p className="muted small">
+                {selItem.config.widthMm} × {selItem.config.heightMm} × {selItem.config.depthMm} mm
+                {selItem.config.front && ` · ${optionName(FRONTS, selItem.config.front)}`}
+                {selItem.config.worktop && ` · ${optionName(WORKTOPS, selItem.config.worktopFinish)} worktop`}
+              </p>
+              {selItem.problem && <p className="problem">{selItem.problem}</p>}
+              <p className="muted small">Drag it in the 3D room to move it. It snaps against walls and next to other units.</p>
+              <div className="wbw-actions">
+                <button className="btn sm" onClick={() => setDialog({ kind: "configure", config: selItem.config, editing: selItem })}><Icon name="edit" size={14} /> Size and colour…</button>
+                <button className="btn sm" onClick={() => onTurnItem(selItem.id, 90)} title="Turn a quarter to the left">↺ Turn</button>
+                <button className="btn sm" onClick={() => onTurnItem(selItem.id, -90)} title="Turn a quarter to the right">↻ Turn</button>
+              </div>
+              <div className="wbw-actions">
+                <button className="btn sm" onClick={() => void startPlacing(selItem.config, false)}>Add another like this</button>
+                <button className="btn sm danger" onClick={() => setDialog({ kind: "removeItem", item: selItem })}><Icon name="trash" size={14} /> Remove</button>
+              </div>
+            </section>
+          )}
+          {panelTab === "products" && (
+            <section className="d-card">
+              <ProductLibrary defaults={defaults}
+                onOpen={(c) => setDialog({ kind: "configure", config: rememberedConfig(c) })}
+                onDragStart={(c) => void startPlacing(rememberedConfig(c), true)}
+                onDragEnd={() => setPlacing((p) => (p?.fromDrag ? null : p))} />
+            </section>
+          )}
+          {panelTab === "room" && <>
           {selOpening && (
             <OpeningPanel projectId={project.id} room={room} opening={selOpening} apply={apply} onView={setView}
               onRemove={() => setDialog({ kind: "remove", opening: selOpening })} onClose={() => setSelected(null)} />
@@ -298,16 +419,19 @@ export function DesignWorkspace({ project }: { project: Project }) {
 
           <section className="d-card">
             <h3>Plan</h3>
-            <PlanPreview room={room} height={180} showLengths={false}
+            <PlanPreview room={room} items={view.items} height={180} showLengths={false}
               selectedWall={selWall?.index ?? null} selectedOpening={selOpening?.label ?? null}
               onWallClick={(i) => setSelected({ kind: "wall", index: i })} />
             <p className="muted small">Click a wall here or in the 3D view to select it. The full plan editor comes in the next build.</p>
           </section>
+          </>}
         </aside>
         <section className="d-view">
           {view.scene ? (
             <Viewport3D ref={vp} scene={view.scene} room={room} wallMode={wallMode} selected={selected} onPick={setSelected}
-              navMode={navMode} quality={quality} onDragOpening={onDragOpening} />
+              navMode={navMode} quality={quality} onDragOpening={onDragOpening}
+              items={view.items} itemPreview={itemPreview} placing={placing} onPlace={onPlace}
+              onMoveItem={onMoveItem} onTurnItem={onTurnItem} onTurnPlacing={turnPlacing} onCancelPlacing={cancelPlacing} />
           ) : (
             <div className="pad"><p className="problem">{room.problem ?? "The room can't be drawn yet."}</p></div>
           )}

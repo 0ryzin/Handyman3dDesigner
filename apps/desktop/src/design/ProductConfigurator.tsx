@@ -1,0 +1,170 @@
+import { useEffect, useState } from "react";
+import { designApi, errorText, ProductConfig, SceneView } from "../api";
+import { Modal } from "../components/Modal";
+import { APPLIANCE_FINISHES, FRONTS, HANDLE_FINISHES, kindInfo, needsVariant, Option, WORKTOPS } from "./products";
+import { ProductPreview3D } from "./ProductPreview3D";
+import { LengthInput } from "./units";
+
+function Swatches({ items, value, onPick }: { items: Option[]; value: string; onPick: (k: string) => void }) {
+  return (
+    <div className="opt-swatches">
+      {items.map((o) => (
+        <button key={o.key} className={`opt-swatch ${value === o.key ? "on" : ""}`} onClick={() => onPick(o.key)} aria-pressed={value === o.key} title={o.name}>
+          <span style={{ background: o.swatch }} />
+          <small>{o.name}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Seg<T extends string | number>({ value, options, onPick, label }: { value: T; options: [T, string][]; onPick: (v: T) => void; label: string }) {
+  return (
+    <div className="seg sm" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={String(v)} role="radio" aria-checked={value === v} className={value === v ? "on" : ""} onClick={() => onPick(v)}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
+const HANDLE_PICS: Record<string, string> = {
+  bar: "M30 20v60M24 26h6M24 74h6",
+  knob: "M50 50m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0",
+  cup: "M30 44h40v12H30z",
+  none: "M20 80L80 20",
+};
+
+/**
+ * Choose a product's options with a live 3D preview. Clicking a product never places it: the
+ * product is only added when "Add to Room" is pressed (then you click in the room to put it down).
+ * The same panel changes a product that is already in the room.
+ */
+export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }: {
+  initial: ProductConfig;
+  editing?: boolean;
+  onAdd?: (c: ProductConfig) => void;
+  onSave?: (c: ProductConfig) => void;
+  onClose: () => void;
+}) {
+  const [c, setC] = useState<ProductConfig>(initial);
+  const [scene, setScene] = useState<SceneView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const info = kindInfo(c.kind);
+  const set = (p: Partial<ProductConfig>) => setC((x) => ({ ...x, ...p }));
+  // The preview shows the chosen colour, or plain white until one is chosen.
+  useEffect(() => {
+    let alive = true;
+    const t = setTimeout(() => {
+      const shown = { ...c, front: c.front || "front.white-matt", applianceFinish: c.applianceFinish || "appliance.steel" };
+      designApi.productPreview(shown)
+        .then((s) => { if (alive) { setScene(s); setError(null); } })
+        .catch((e) => alive && setError(errorText(e)));
+    }, 150);
+    return () => { alive = false; clearTimeout(t); };
+  }, [JSON.stringify(c)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const missing = needsVariant(c);
+  const go = () => (editing ? onSave?.(c) : onAdd?.(c));
+
+  return (
+    <Modal title={editing ? `Change the ${info.name.toLowerCase()}` : info.name} onClose={onClose} huge>
+      <div className="configurator">
+        <div className="cfg-preview">
+          <ProductPreview3D scene={scene} height={380} />
+          <p className="muted small center">Drag to turn it round.</p>
+          {error && <p className="problem">{error}</p>}
+        </div>
+        <div className="cfg-options">
+          <section>
+            <h4>Size</h4>
+            <div className="width-chips">
+              {info.widths.map((w) => (
+                <button key={w} className={`chip ${c.widthMm === w ? "on" : ""}`} onClick={() => set({ widthMm: w })}>{w}</button>
+              ))}
+            </div>
+            <div className="grid3">
+              <LengthInput label={c.kind === "worktop" ? "Length" : "Width"} value={c.widthMm} width={80} onCommit={(v) => v && set({ widthMm: v })} />
+              <LengthInput label={c.kind === "worktop" ? "Thickness" : "Height"} value={c.heightMm} width={80} onCommit={(v) => v && set({ heightMm: v })} />
+              <LengthInput label="Depth" value={c.depthMm} width={80} onCommit={(v) => v && set({ depthMm: v })} />
+            </div>
+            {info.wallMounted && (
+              <LengthInput label="Height of the bottom above the floor" value={c.elevationMm} width={80} hint="Usually 1450 mm (about 540 mm above a worktop)"
+                onCommit={(v) => v != null && set({ elevationMm: v })} />
+            )}
+          </section>
+          {info.hasFront && (
+            <>
+              <section>
+                <h4>Door style</h4>
+                <Seg label="Door style" value={c.doorStyle} options={[["shaker", "Shaker (framed)"], ["slab", "Flat (slab)"]]} onPick={(v) => set({ doorStyle: v })} />
+              </section>
+              <section className={missing ? "needs" : ""}>
+                <h4>Colour {missing && <span className="needs-tag">Please choose</span>}</h4>
+                <Swatches items={FRONTS} value={c.front} onPick={(k) => set({ front: k })} />
+              </section>
+            </>
+          )}
+          {(info.hasDoors || info.hasDrawers) && (
+            <section className="grid2">
+              {info.hasDoors && (
+                <div><h4>Doors</h4><Seg label="Doors" value={c.doors} options={[[1, "One"], [2, "Two"]]} onPick={(v) => set({ doors: v })} /></div>
+              )}
+              {info.hasDrawers && (
+                <div><h4>Drawers</h4>
+                  <Seg label="Drawers" value={c.drawers} options={(c.kind === "drawerCabinet" ? [[2, "2"], [3, "3"], [4, "4"]] : [[0, "None"], [1, "One on top"]]) as [number, string][]} onPick={(v) => set({ drawers: v })} />
+                </div>
+              )}
+            </section>
+          )}
+          {info.hasFront && (
+            <section>
+              <h4>Handles</h4>
+              <div className="handle-row">
+                {(["bar", "knob", "cup", "none"] as const).map((h) => (
+                  <button key={h} className={`type-tile sm ${c.handle === h ? "on" : ""}`} onClick={() => set({ handle: h })}>
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><path d={HANDLE_PICS[h]} /></svg>
+                    <span>{h === "bar" ? "Bar" : h === "knob" ? "Knob" : h === "cup" ? "Cup" : "None"}</span>
+                  </button>
+                ))}
+              </div>
+              {c.handle !== "none" && <Swatches items={HANDLE_FINISHES} value={c.handleFinish} onPick={(k) => set({ handleFinish: k })} />}
+            </section>
+          )}
+          {info.hasShelves && (
+            <section>
+              <h4>Shelves inside</h4>
+              <Seg label="Shelves" value={c.shelves} options={[[0, "None"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]]} onPick={(v) => set({ shelves: v })} />
+            </section>
+          )}
+          {(info.hasWorktop || c.kind === "worktop") && (
+            <section>
+              <h4>Worktop</h4>
+              {info.hasWorktop && (
+                <label className="check"><input type="checkbox" checked={c.worktop} onChange={(e) => set({ worktop: e.target.checked })} /> Include a worktop on top</label>
+              )}
+              {(c.worktop || c.kind === "worktop") && <Swatches items={WORKTOPS} value={c.worktopFinish} onPick={(k) => set({ worktopFinish: k })} />}
+            </section>
+          )}
+          {info.appliance && !info.hasFront && (
+            <section className={missing ? "needs" : ""}>
+              <h4>Finish {missing && <span className="needs-tag">Please choose</span>}</h4>
+              <Swatches items={c.kind === "hob" ? APPLIANCE_FINISHES.filter((o) => o.key.includes("black")) : APPLIANCE_FINISHES} value={c.applianceFinish} onPick={(k) => set({ applianceFinish: k })} />
+            </section>
+          )}
+          {info.hasFront && !["wallCabinet", "worktop"].includes(c.kind) && (
+            <label className="check"><input type="checkbox" checked={c.plinth} onChange={(e) => set({ plinth: e.target.checked })} /> Plinth along the bottom</label>
+          )}
+        </div>
+      </div>
+      <footer className="modal-foot pad">
+        {missing && <span className="muted small">Choose a {info.hasFront ? "colour" : "finish"} to continue.</span>}
+        <span className="spacer" />
+        <button className="btn" onClick={onClose}>Cancel</button>
+        <button className="btn primary" disabled={missing || !!error} onClick={go}>
+          {editing ? "Save changes" : "Add to Room"}
+        </button>
+      </footer>
+    </Modal>
+  );
+}
