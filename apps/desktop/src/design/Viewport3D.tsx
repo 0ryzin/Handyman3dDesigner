@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoomView, SceneView } from "../api";
 
 export type WallMode = "auto" | "up" | "see-through";
@@ -49,6 +50,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     world: THREE.Scene;
     group: THREE.Group;
     items: Item[];
+    /** Solid tops shown on walls while they are cut down, so no cut edge is ever visible. */
+    caps: Map<number, THREE.Mesh>;
     render: () => void;
     animate: (pos: THREE.Vector3, target: THREE.Vector3) => void;
     sun: THREE.DirectionalLight;
@@ -164,14 +167,19 @@ export const Viewport3D = forwardRef<ViewportHandle, {
           m.transparent = opacity < 1;
           m.depthWrite = opacity >= 1;
           m.clippingPlanes = look === "cut" ? [CUT_PLANE] : null;
-          // Cut walls are open at the top; drawing both sides keeps them looking solid.
-          m.side = look === "cut" ? THREE.DoubleSide : THREE.FrontSide;
           m.needsUpdate = true;
           it.mesh.castShadow = look === "full" && !it.glass;
         }
         m.emissive.copy(isSel ? SELECT : BLACK);
         m.emissiveIntensity = isSel ? 0.6 : 0;
       }
+      c.caps.forEach((cap, i) => {
+        cap.visible = mode === "auto" && faded.has(i);
+        const capMat = cap.material as THREE.MeshStandardMaterial;
+        const isSel = sel?.kind === "wall" && sel.index === i;
+        capMat.emissive.copy(isSel ? SELECT : BLACK);
+        capMat.emissiveIntensity = isSel ? 0.6 : 0;
+      });
     }
 
     // Picking: a click (not a drag) selects the nearest wall, door or window that isn't faded.
@@ -213,7 +221,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     ro.observe(el);
 
     ctx.current = {
-      renderer, camera, controls, world, group, items: [], render, animate, sun, fitted: false,
+      renderer, camera, controls, world, group, items: [], caps: new Map(), render, animate, sun, fitted: false,
       dispose: () => {
         cancelAnimationFrame(frame);
         ro.disconnect();
@@ -273,6 +281,42 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       items.push({ mesh, wall, opening, material: mat, glass, look: "full" });
     }
     c.items = items;
+
+    // A flat top for each wall at the cut height (used only while the wall is cut away).
+    for (const cap of c.caps.values()) { cap.geometry.dispose(); (cap.material as THREE.Material).dispose(); }
+    c.caps.clear();
+    for (const w of room.walls) {
+      const t = w.thicknessMm || 100;
+      const len = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]) || 1;
+      const u: [number, number] = [(w.end[0] - w.start[0]) / len, (w.end[1] - w.start[1]) / len];
+      // Leave doorways open: the top only covers the parts of the wall between floor-level openings.
+      const gaps = room.openings
+        .filter((o) => o.wall === w.index && o.span && (o.kind === "door" || o.kind === "doubleDoor" || o.kind === "opening"))
+        .map((o) => o.span as [number, number])
+        .sort((a, b) => a[0] - b[0]);
+      const pieces: [number, number][] = [];
+      let from = 0;
+      for (const [a, b] of gaps) { if (a > from) pieces.push([from, a]); from = Math.max(from, b); }
+      if (from < len) pieces.push([from, len]);
+      const geoms: THREE.BufferGeometry[] = [];
+      for (const [a, b] of pieces) {
+        const p0: [number, number] = [w.start[0] + u[0] * a, w.start[1] + u[1] * a];
+        const p1: [number, number] = [w.start[0] + u[0] * b, w.start[1] + u[1] * b];
+        const pts: [number, number][] = [p0, p1, [p1[0] + w.outward[0] * t, p1[1] + w.outward[1] * t], [p0[0] + w.outward[0] * t, p0[1] + w.outward[1] * t]];
+        const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map((p) => new THREE.Vector2(p[0] / 1000, p[1] / 1000))));
+        // Shape is drawn in plan (x, y); lay it flat: plan y → scene −z, at the cut height.
+        g.rotateX(-Math.PI / 2);
+        g.translate(0, CUT, 0);
+        geoms.push(g);
+      }
+      if (geoms.length === 0) continue;
+      const g = geoms.length === 1 ? geoms[0] : mergeGeometries(geoms);
+      const capMesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: "#E8E0D4", roughness: 0.9, side: THREE.DoubleSide }));
+      capMesh.visible = false;
+      capMesh.receiveShadow = true;
+      c.group.add(capMesh);
+      c.caps.set(w.index, capMesh);
+    }
 
     // Light and shadow sized to the room.
     const box = new THREE.Box3().setFromObject(c.group);
