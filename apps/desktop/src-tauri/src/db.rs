@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 2;
+pub const LATEST_SCHEMA: i32 = 3;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -89,8 +89,67 @@ ALTER TABLE projects_v2 RENAME TO projects;
 CREATE INDEX idx_projects_customer ON projects(customer_id);
 ";
 
+/// Schema 3: the real catalogue. Products gain photo, link, colour, finish, verified
+/// date and model reference; the 40 invented development-build-1 sample products are
+/// dropped (a backup is taken before any migration); projects get a basket whose
+/// lines are price snapshots, so later catalogue edits never silently change a saved basket.
+const V3: &str = "
+CREATE TABLE products_v3 (
+    id INTEGER PRIMARY KEY,
+    retailer TEXT NOT NULL,
+    category TEXT NOT NULL DEFAULT '',
+    name TEXT NOT NULL,
+    code TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    width_mm INTEGER NOT NULL DEFAULT 0,
+    height_mm INTEGER NOT NULL DEFAULT 0,
+    depth_mm INTEGER NOT NULL DEFAULT 0,
+    price_pence INTEGER NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'GBP',
+    image_file TEXT NOT NULL DEFAULT '',
+    product_url TEXT NOT NULL DEFAULT '',
+    colour TEXT NOT NULL DEFAULT '',
+    finish TEXT NOT NULL DEFAULT '',
+    last_verified TEXT NOT NULL DEFAULT '',
+    model_ref TEXT NOT NULL DEFAULT '',
+    room_types TEXT NOT NULL DEFAULT '',
+    source TEXT NOT NULL DEFAULT 'manual',
+    created_at INTEGER NOT NULL,
+    updated_at INTEGER NOT NULL,
+    UNIQUE (retailer, code)
+);
+INSERT INTO products_v3 (id, retailer, category, name, code, description, width_mm, height_mm, depth_mm,
+                         price_pence, last_verified, room_types, source, created_at, updated_at)
+    SELECT id, retailer, category, name, code, description, width_mm, height_mm, depth_mm,
+           price_pence, price_date, room_types, source,
+           CAST(strftime('%s','now') AS INTEGER), CAST(strftime('%s','now') AS INTEGER)
+    FROM products WHERE source <> 'sample';
+DROP TABLE products;
+ALTER TABLE products_v3 RENAME TO products;
+CREATE INDEX idx_products_retailer ON products(retailer, category);
+CREATE TABLE basket_items (
+    id INTEGER PRIMARY KEY,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+    retailer TEXT NOT NULL,
+    name TEXT NOT NULL,
+    code TEXT NOT NULL,
+    product_url TEXT NOT NULL DEFAULT '',
+    image_file TEXT NOT NULL DEFAULT '',
+    width_mm INTEGER NOT NULL DEFAULT 0,
+    height_mm INTEGER NOT NULL DEFAULT 0,
+    depth_mm INTEGER NOT NULL DEFAULT 0,
+    unit_price_pence INTEGER NOT NULL,
+    currency TEXT NOT NULL DEFAULT 'GBP',
+    price_verified TEXT NOT NULL DEFAULT '',
+    quantity INTEGER NOT NULL CHECK (quantity >= 1 AND quantity <= 9999),
+    added_at INTEGER NOT NULL
+);
+CREATE INDEX idx_basket_project ON basket_items(project_id);
+";
+
 /// Ordered, append-only list of schema steps.
-pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2)];
+pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";
@@ -268,7 +327,7 @@ pub struct Project {
 }
 
 /// Contact details for a one-off job (not stored as a customer).
-#[derive(Deserialize, Debug, Clone)]
+#[derive(Deserialize, Debug, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct ContactInput {
     pub name: String,
@@ -795,7 +854,7 @@ mod tests {
         c.execute_batch(
             "INSERT INTO customers (id,name,phone,email,address,notes,created_at,updated_at) VALUES (1,'Mrs Patel','0770','p@x.uk','12 Elm Rd','n',100,100),(2,'John Carter','','','','',100,100);
              INSERT INTO projects (id,customer_id,name,room_type,created_at,updated_at,last_opened_at) VALUES (1,1,'Kitchen refit','kitchen',200,300,400),(2,2,'Bathroom','bathroom',210,210,NULL),(3,1,'Loft','bedroom',220,230,NULL);
-             INSERT INTO products (retailer,category,name,code,width_mm,height_mm,depth_mm,price_pence,price_date,source,description,room_types) VALUES ('IKEA','Beds','Sample bed','SMP-1',1,1,1,100,'2026-12-09','sample','','bedroom');",
+             INSERT INTO products (retailer,category,name,code,width_mm,height_mm,depth_mm,price_pence,price_date,source,description,room_types) VALUES ('IKEA','Beds','Sample bed','SMP-1',1,1,1,100,'2026-12-09','sample','','bedroom'),('Howdens','Base units','Migration test product','TEST-1',600,720,560,12345,'2026-11-01','manual','kept','kitchen');",
         )
         .expect("data");
     }
@@ -820,10 +879,15 @@ mod tests {
         );
         assert_eq!((k.created_at, k.updated_at), (200, 300));
         assert!(!k.is_one_off);
-        let products: i64 = c
-            .query_row("SELECT COUNT(*) FROM products", [], |r| r.get(0))
-            .expect("n");
-        assert_eq!(products, 1);
+        // The invented sample product is dropped; a non-sample product is kept and upgraded.
+        let kept: Vec<(String, i64, String, String)> = c
+            .prepare("SELECT name, price_pence, last_verified, currency FROM products")
+            .expect("prepare")
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .expect("query")
+            .collect::<Result<_, _>>()
+            .expect("rows");
+        assert_eq!(kept, vec![("Migration test product".to_string(), 12345, "2026-11-01".to_string(), "GBP".to_string())]);
         // Foreign keys are enforced again afterwards.
         assert!(c.execute("INSERT INTO projects (customer_id,name,room_type,created_at,updated_at) VALUES (999,'x','other',1,1)", []).is_err());
         // The backup is the untouched old database.
@@ -853,10 +917,11 @@ mod tests {
         let broken: Vec<(i32, &str)> = vec![
             MIGRATIONS[0],
             MIGRATIONS[1],
-            (3, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
+            MIGRATIONS[2],
+            (4, "DELETE FROM projects; THIS IS NOT VALID SQL;"),
         ];
         let err = migrate(&mut c, &broken).expect_err("must fail");
-        assert!(err.contains("version 3"), "{err}");
+        assert!(err.contains("version 4"), "{err}");
         assert_eq!(user_version(&c).expect("v"), 1, "still version 1");
         assert_eq!(stats(&c).expect("s").2, 3, "all projects still there");
         assert!(

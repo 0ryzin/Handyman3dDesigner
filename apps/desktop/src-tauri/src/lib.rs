@@ -1,8 +1,12 @@
 //! Handyman 3D Designer desktop host (Tauri 2).
 
+mod basket;
 mod catalogue;
 mod db;
 mod engine;
+mod images;
+mod import;
+mod util;
 
 use rusqlite::Connection;
 use serde::Serialize;
@@ -10,7 +14,7 @@ use std::sync::Mutex;
 use tauri::{Manager, State};
 
 /// Label shown in the app and used for release naming.
-const BUILD_LABEL: &str = "Development build 2";
+const BUILD_LABEL: &str = "Development build 3";
 
 /// Database file name inside the data folder.
 const DB_FILE: &str = "handyman3d.sqlite";
@@ -131,13 +135,194 @@ fn catalogue_facets(db: State<'_, Db>) -> Result<Vec<catalogue::Facet>, String> 
 #[tauri::command]
 fn list_products(
     db: State<'_, Db>,
-    retailer: String,
-    category: Option<String>,
-    query: String,
+    query: catalogue::ProductQuery,
 ) -> Result<Vec<catalogue::Product>, String> {
+    with_db(&db, |c| catalogue::list_products(c, &query))
+}
+
+#[tauri::command]
+fn save_product(
+    db: State<'_, Db>,
+    product: catalogue::ProductInput,
+) -> Result<catalogue::Product, String> {
+    with_db(&db, |c| catalogue::save_product(c, &product, "manual"))
+}
+
+#[tauri::command]
+fn delete_product(app: tauri::AppHandle, db: State<'_, Db>, id: i64) -> Result<(), String> {
     with_db(&db, |c| {
-        catalogue::list_products(c, &retailer, category.as_deref(), &query)
+        catalogue::delete_product(c, id)?;
+        let keep = catalogue::referenced_images(c)?;
+        images::remove_unused(&images::images_dir(&data_dir(&app)), &keep);
+        Ok(())
     })
+}
+
+/// Lets the owner choose a photo file on this computer and stores a shrunk copy.
+/// Returns the stored photo name, or nothing if the dialog was cancelled.
+#[tauri::command]
+async fn pick_photo(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Choose a product photo")
+        .add_filter("Pictures", &["jpg", "jpeg", "png", "webp"])
+        .blocking_pick_file();
+    let Some(file) = picked else { return Ok(None) };
+    let path = file.into_path().map_err(|e| e.to_string())?;
+    images::import_image(&path, &images::images_dir(&data_dir(&app))).map(Some)
+}
+
+/// A stored photo as a `data:` URL (empty when the file is missing).
+#[tauri::command]
+fn product_image(app: tauri::AppHandle, name: String) -> Result<String, String> {
+    images::read_data_url(&images::images_dir(&data_dir(&app)), &name)
+}
+
+/// Opens a product page in the normal web browser. Only https addresses are allowed.
+#[tauri::command]
+fn open_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    let url = util::check_https_url(&url)?;
+    if url.is_empty() {
+        return Err("This product has no web link.".into());
+    }
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| format!("The web page could not be opened: {e}"))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct PickedFile {
+    path: String,
+    name: String,
+}
+
+#[tauri::command]
+async fn pick_import_file(app: tauri::AppHandle) -> Result<Option<PickedFile>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Choose a product spreadsheet")
+        .add_filter("Spreadsheets", &["csv", "xlsx"])
+        .blocking_pick_file();
+    let Some(file) = picked else { return Ok(None) };
+    let path = file.into_path().map_err(|e| e.to_string())?;
+    let name = path
+        .file_name()
+        .map(|n| n.to_string_lossy().to_string())
+        .unwrap_or_default();
+    Ok(Some(PickedFile {
+        path: path.display().to_string(),
+        name,
+    }))
+}
+
+#[tauri::command]
+fn import_preview(path: String) -> Result<import::Preview, String> {
+    import::preview(std::path::Path::new(&path))
+}
+
+#[tauri::command]
+fn import_run(
+    app: tauri::AppHandle,
+    db: State<'_, Db>,
+    path: String,
+    options: import::ImportOptions,
+    dry_run: bool,
+) -> Result<import::Report, String> {
+    with_db(&db, |c| {
+        import::run_import(
+            c,
+            std::path::Path::new(&path),
+            &options,
+            &images::images_dir(&data_dir(&app)),
+            dry_run,
+        )
+    })
+}
+
+/// Saves an empty spreadsheet template where the owner chooses. Returns the saved path.
+#[tauri::command]
+async fn save_import_template(app: tauri::AppHandle) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Save the product spreadsheet template")
+        .set_file_name("Handyman3D product template.csv")
+        .add_filter("CSV spreadsheet", &["csv"])
+        .blocking_save_file();
+    let Some(file) = picked else { return Ok(None) };
+    let path = file.into_path().map_err(|e| e.to_string())?;
+    import::write_template(&path)?;
+    Ok(Some(path.display().to_string()))
+}
+
+#[tauri::command]
+async fn save_import_report(
+    app: tauri::AppHandle,
+    report: import::Report,
+) -> Result<Option<String>, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Save the import problems list")
+        .set_file_name("Import problems.csv")
+        .add_filter("CSV spreadsheet", &["csv"])
+        .blocking_save_file();
+    let Some(file) = picked else { return Ok(None) };
+    let path = file.into_path().map_err(|e| e.to_string())?;
+    import::write_error_report(&path, &report)?;
+    Ok(Some(path.display().to_string()))
+}
+
+#[tauri::command]
+fn get_basket(db: State<'_, Db>, project_id: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::get_basket(c, project_id))
+}
+
+#[tauri::command]
+fn add_to_basket(
+    db: State<'_, Db>,
+    project_id: i64,
+    product_id: i64,
+    quantity: i64,
+) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::add_item(c, project_id, product_id, quantity))
+}
+
+#[tauri::command]
+fn set_basket_quantity(
+    db: State<'_, Db>,
+    item_id: i64,
+    quantity: i64,
+) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::set_quantity(c, item_id, quantity))
+}
+
+#[tauri::command]
+fn remove_basket_item(db: State<'_, Db>, item_id: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::remove_item(c, item_id))
+}
+
+#[tauri::command]
+fn refresh_basket_price(db: State<'_, Db>, item_id: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::refresh_price(c, item_id))
+}
+
+#[tauri::command]
+fn clear_basket(db: State<'_, Db>, project_id: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::clear(c, project_id))
+}
+
+#[tauri::command]
+fn basket_count(db: State<'_, Db>, project_id: i64) -> Result<i64, String> {
+    with_db(&db, |c| basket::basket_count(c, project_id))
 }
 
 fn data_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
@@ -158,7 +343,7 @@ fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
         return Ok(());
     };
     let (products, schema, customers, projects) = with_db(&db, |c| {
-        let p = catalogue::facets(c)?.iter().map(|f| f.count).sum::<i64>();
+        let p = catalogue::count_products(c)?;
         let (v, cu, pr) = db::stats(c)?;
         Ok((p, v, cu, pr))
     })?;
@@ -186,13 +371,12 @@ fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let dir = data_dir(app.handle());
             std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-            let conn = db::open(&dir.join(DB_FILE)).and_then(|c| {
-                catalogue::seed_if_empty(&c)?;
-                Ok(c)
-            });
+            let conn = db::open(&dir.join(DB_FILE));
             if let (Err(e), Ok(out)) = (&conn, std::env::var("H3D_SMOKE_OUT")) {
                 let _ = std::fs::write(
                     out,
@@ -218,6 +402,23 @@ pub fn run() {
             save_project_as_customer,
             catalogue_facets,
             list_products,
+            save_product,
+            delete_product,
+            pick_photo,
+            product_image,
+            open_url,
+            pick_import_file,
+            import_preview,
+            import_run,
+            save_import_template,
+            save_import_report,
+            get_basket,
+            add_to_basket,
+            set_basket_quantity,
+            remove_basket_item,
+            refresh_basket_price,
+            clear_basket,
+            basket_count,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Handyman 3D Designer");

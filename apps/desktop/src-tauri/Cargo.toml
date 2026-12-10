@@ -24,6 +24,13 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 rusqlite = { version = "0.32", features = ["bundled"] }
+csv = "1"
+calamine = "0.26"
+base64 = "0.22"
+sha2 = "0.10"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
 h3d-units = { path = "../../../crates/h3d-units" }
 h3d-room-model = { path = "../../../crates/h3d-room-model" }
 h3d-room-solver = { path = "../../../crates/h3d-room-solver" }

@@ -15,6 +15,11 @@ const paths: Record<string, string> = {
   more: "M12 5h.01M12 12h.01M12 19h.01",
   trash: "M4 7h16M10 11v6M14 11v6M6 7l1 12h10l1-12M9 7V4h6v3",
   open: "M5 12h14M13 6l6 6-6 6",
+  image: "M4 5h16v14H4zM4 16l4-4 3 3 4-5 5 6M9 9h.01",
+  upload: "M12 16V4M7 9l5-5 5 5M4 20h16",
+  edit: "M4 20h4L19 9l-4-4L4 16zM13 7l4 4",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  cart: "M3 4h2l2.5 11h10L20 7H6M9 20h.01M17 20h.01",
   box: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
 };
 

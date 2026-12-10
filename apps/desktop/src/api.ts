@@ -73,15 +73,104 @@ export interface Product {
   category: string;
   name: string;
   code: string;
+  description: string;
   widthMm: number;
   heightMm: number;
   depthMm: number;
   pricePence: number;
-  priceDate: string;
+  currency: string;
+  imageFile: string;
+  productUrl: string;
+  colour: string;
+  finish: string;
+  lastVerified: string;
+  modelRef: string;
+  roomTypes: RoomType[];
   source: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** What the product form sends. `price` is text as typed (e.g. "129.99"). */
+export interface ProductInput {
+  id?: number | null;
+  retailer: string;
+  category: string;
+  name: string;
+  code: string;
   description: string;
+  widthMm: number;
+  heightMm: number;
+  depthMm: number;
+  price: string;
+  imageFile: string;
+  productUrl: string;
+  colour: string;
+  finish: string;
+  lastVerified: string;
+  modelRef: string;
   roomTypes: RoomType[];
 }
+
+export interface ProductQuery {
+  retailer: string | null;
+  category: string | null;
+  query: string;
+  sort: string;
+  roomType: RoomType | null;
+}
+
+export interface BasketItem {
+  id: number;
+  projectId: number;
+  productId: number | null;
+  retailer: string;
+  name: string;
+  code: string;
+  productUrl: string;
+  imageFile: string;
+  widthMm: number;
+  heightMm: number;
+  depthMm: number;
+  unitPricePence: number;
+  currency: string;
+  priceVerified: string;
+  quantity: number;
+  lineTotalPence: number;
+  priceChanged: boolean;
+  currentPricePence: number | null;
+}
+
+export interface Basket {
+  items: BasketItem[];
+  itemCount: number;
+  totalPence: number;
+}
+
+export interface ImportField { key: string; label: string; required: boolean }
+export interface ImportPreview {
+  headers: string[];
+  sampleRows: string[][];
+  rowCount: number;
+  mapping: Record<string, number | null>;
+  fields: ImportField[];
+}
+export interface ImportOptions {
+  mapping: Record<string, number | null>;
+  defaultRetailer: string;
+  unit: "mm" | "cm" | "m";
+  updateExisting: boolean;
+}
+export interface RowIssue { row: number; message: string }
+export interface ImportReport {
+  created: number;
+  updated: number;
+  skippedExisting: number;
+  photosAdded: number;
+  errors: RowIssue[];
+  warnings: RowIssue[];
+}
+export interface PickedFile { path: string; name: string }
 
 export const api = {
   appInfo: () => invoke<AppInfo>("app_info"),
@@ -113,8 +202,28 @@ export const api = {
   saveProjectAsCustomer: (projectId: number) =>
     invoke<Customer>("save_project_as_customer", { projectId }),
   catalogueFacets: () => invoke<Facet[]>("catalogue_facets"),
-  listProducts: (retailer: string, category: string | null, query: string) =>
-    invoke<Product[]>("list_products", { retailer, category, query }),
+  listProducts: (query: ProductQuery) => invoke<Product[]>("list_products", { query }),
+  saveProduct: (product: ProductInput) => invoke<Product>("save_product", { product }),
+  deleteProduct: (id: number) => invoke<void>("delete_product", { id }),
+  /** Opens a file chooser; resolves to the stored photo name, or null if cancelled. */
+  pickPhoto: () => invoke<string | null>("pick_photo"),
+  productImage: (name: string) => invoke<string>("product_image", { name }),
+  openUrl: (url: string) => invoke<void>("open_url", { url }),
+  pickImportFile: () => invoke<PickedFile | null>("pick_import_file"),
+  importPreview: (path: string) => invoke<ImportPreview>("import_preview", { path }),
+  importRun: (path: string, options: ImportOptions, dryRun: boolean) =>
+    invoke<ImportReport>("import_run", { path, options, dryRun }),
+  saveImportTemplate: () => invoke<string | null>("save_import_template"),
+  saveImportReport: (report: ImportReport) => invoke<string | null>("save_import_report", { report }),
+  getBasket: (projectId: number) => invoke<Basket>("get_basket", { projectId }),
+  addToBasket: (projectId: number, productId: number, quantity: number) =>
+    invoke<Basket>("add_to_basket", { projectId, productId, quantity }),
+  setBasketQuantity: (itemId: number, quantity: number) =>
+    invoke<Basket>("set_basket_quantity", { itemId, quantity }),
+  removeBasketItem: (itemId: number) => invoke<Basket>("remove_basket_item", { itemId }),
+  refreshBasketPrice: (itemId: number) => invoke<Basket>("refresh_basket_price", { itemId }),
+  clearBasket: (projectId: number) => invoke<Basket>("clear_basket", { projectId }),
+  basketCount: (projectId: number) => invoke<number>("basket_count", { projectId }),
 };
 
 export const RETAILERS = ["B&Q", "Howdens", "IKEA", "Wickes"] as const;
@@ -141,8 +250,20 @@ export function money(pence: number): string {
   return new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(pence / 100);
 }
 
-export function sizeText(p: Product): string {
-  return `${p.widthMm} W × ${p.heightMm} H × ${p.depthMm} D mm`;
+/** "600 W × 720 H × 560 D mm", leaving out sizes that were not entered. */
+export function sizeText(p: { widthMm: number; heightMm: number; depthMm: number }): string {
+  const parts = [
+    p.widthMm ? `${p.widthMm} W` : "",
+    p.heightMm ? `${p.heightMm} H` : "",
+    p.depthMm ? `${p.depthMm} D` : "",
+  ].filter(Boolean);
+  return parts.length ? `${parts.join(" × ")} mm` : "Size not entered";
+}
+
+export function dateText(iso: string): string {
+  if (!iso) return "not recorded";
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
 export function ago(seconds: number | null): string {

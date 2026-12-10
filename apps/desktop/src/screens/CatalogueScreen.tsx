@@ -6,7 +6,7 @@ export function CatalogueScreen() {
       <header className="page-head">
         <div>
           <h1>Catalogue</h1>
-          <p className="muted">Browse products by retailer and category. This build contains a small set of sample products for testing.</p>
+          <p className="muted">Products from B&amp;Q, Howdens, IKEA and Wickes, entered or imported by you. Prices are as you recorded them, not live prices.</p>
         </div>
       </header>
       <CatalogueBrowser />
