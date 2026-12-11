@@ -704,8 +704,10 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("depth", d, 200, 700)?;
         }
     }
-    if c.drawers > 6 {
-        return Err("Up to six drawers can be shown.".into());
+    // Two columns of drawers (a wide chest) can show eight; otherwise six.
+    let most = if c.kind == "chestOfDrawers" && c.style == "grid" { 8 } else { 6 };
+    if c.drawers > most {
+        return Err(if most == 8 { "Up to eight drawers can be shown.".into() } else { "Up to six drawers can be shown (eight on a chest with two columns).".into() });
     }
     if c.kind == "wardrobe" {
         if c.doors > 4 {
