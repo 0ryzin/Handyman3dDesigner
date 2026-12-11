@@ -19152,6 +19152,286 @@
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
    "family": "howdens-oake-gray-tile-xl",
    "variantLabel": "Light Terrazzo"
+  },
+  {
+   "key": "hw-lam6303",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Fridges and freezers",
+   "name": "Lamona LAM6303 Integrated 70/30 White Fridge Freezer",
+   "code": "LAM6303",
+   "url": "https://www.howdens.com/kitchens/appliances/refrigeration/fridge-freezers/lamona-lam6303-integrated-7030-white-fridge-freezer-lam6303",
+   "widthMm": 540,
+   "heightMm": 1775,
+   "depthMm": 545,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in 70/30 fridge freezer: fridge 193 L, freezer 78 L; freezer is manual defrost. Door opening reversible.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
+  },
+  {
+   "key": "hw-lam6252",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Fridges and freezers",
+   "name": "Lamona LAM6252 Integrated 50/50 White Fridge Freezer",
+   "code": "LAM6252",
+   "url": "https://www.howdens.com/kitchens/appliances/refrigeration/fridge-freezers/lamona-lam6252-integrated-5050-white-fridge-freezer-lam6252",
+   "widthMm": 540,
+   "heightMm": 1775,
+   "depthMm": 545,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in 50/50 fridge freezer: fridge 163 L, freezer 91 L; frost-free freezer.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
+  },
+  {
+   "key": "hw-lam6382",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Fridges and freezers",
+   "name": "Lamona LAM6382 Integrated 70/30 White Extra Tall Fridge Freezer",
+   "code": "LAM6382",
+   "url": "https://www.howdens.com/kitchens/appliances/refrigeration/fridge-freezers/lamona-lam6382-integrated-7030-white-extra-tall-fridge-freezer-lam6382",
+   "widthMm": 540,
+   "heightMm": 1935,
+   "depthMm": 550,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Extra tall built-in 70/30 fridge freezer: fridge 211 L, freezer 73 L; frost free. Door opening reversible.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
+  },
+  {
+   "key": "hw-hbh6303",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Fridges and freezers",
+   "name": "Bosch Series 2 KIN86NSE0G Integrated 60/40 White Fridge Freezer",
+   "code": "HBH6303",
+   "url": "https://www.howdens.com/kitchens/appliances/refrigeration/fridge-freezers/bosch-series-2-kin86nse0g-integrated-6040-white-fridge-freezer-hbh6303",
+   "widthMm": 541,
+   "heightMm": 1772,
+   "depthMm": 548,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in 60/40 fridge freezer: fridge 184 L, freezer 76 L; frost-free freezer. Door opening reversible.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
+  },
+  {
+   "key": "hw-hag6305",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Fridges and freezers",
+   "name": "AEG Series 7000 OSC7N181ES Integrated 70/30 White Fridge Freezer",
+   "code": "HAG6305",
+   "url": "https://www.howdens.com/kitchens/appliances/refrigeration/fridge-freezers/aeg-series-7000-osc7n181es-integrated-7030-white-fridge-freezer-hag6305",
+   "widthMm": 546,
+   "heightMm": 1772,
+   "depthMm": 549,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in 70/30 fridge freezer: fridge 192 L, freezer 61 L; frost free. Door opening reversible.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
+  },
+  {
+   "key": "hw-lam8608",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8608 Integrated Full Size White Control Panel Dishwasher",
+   "code": "LAM8608",
+   "url": "https://www.howdens.com/kitchens/appliances/dishwashers/lamona-lam8608-integrated-full-size-white-control-panel-dishwasher-lam8608",
+   "widthMm": 598,
+   "heightMm": 818,
+   "depthMm": 550,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated full-size dishwasher: 14 place settings, 46 dB, energy class D. Height adjusts 818 to 918 mm.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 818-918 mm range."
+  },
+  {
+   "key": "hw-lam8305",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8305 Slimline White Control Panel Dishwasher",
+   "code": "LAM8305",
+   "url": "https://www.howdens.com/kitchens/appliances/dishwashers/lamona-lam8305-slimline-white-control-panel-dishwasher-lam8305",
+   "widthMm": 448,
+   "heightMm": 818,
+   "depthMm": 550,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated slimline dishwasher: 10 place settings, 49 dB, energy class E. Height adjusts 818 to 918 mm.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 818-918 mm range."
+  },
+  {
+   "key": "hw-hbh8616",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Bosch Series 4 SMH4HTX11G Integrated Full Size Stainless Steel Control Panel Dishwasher",
+   "code": "HBH8616",
+   "url": "https://www.howdens.com/kitchens/appliances/dishwashers/bosch-series-4-smh4htx11g-integrated-full-size-stainless-steel-control-panel-dishwasher-hbh8616",
+   "widthMm": 598,
+   "heightMm": 815,
+   "depthMm": 550,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated full-size dishwasher: 13 place settings, 46 dB, energy class C. Height adjusts 815 to 875 mm.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 815-875 mm range."
+  },
+  {
+   "key": "hw-hbh8615",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Bosch Series 6 SMD6ZCX61G Integrated Full Size Stainless Steel Control Panel Dishwasher",
+   "code": "HBH8615",
+   "url": "https://www.howdens.com/kitchens/appliances/dishwashers/bosch-series-6-smd6zcx61g-integrated-full-size-stainless-steel-control-panel-dishwasher-hbh8615",
+   "widthMm": 598,
+   "heightMm": 815,
+   "depthMm": 550,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated full-size dishwasher: 13 place settings, 44 dB, energy class C. Height adjusts 815 to 875 mm.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 815-875 mm range."
+  },
+  {
+   "key": "hw-hag8613",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "AEG Series 6000 NG62IB20SK Integrated Full Size Black Control Panel Dishwasher",
+   "code": "HAG8613",
+   "url": "https://www.howdens.com/kitchens/appliances/dishwashers/aeg-series-6000-ng62ib20sk-integrated-full-size-black-control-panel-dishwasher-hag8613",
+   "widthMm": 596,
+   "heightMm": 820,
+   "depthMm": 550,
+   "pricePence": 0,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated full-size dishwasher: 14 place settings, 44 dB, energy class B. Height adjusts 820 to 900 mm.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 820-900 mm range."
   }
  ]
 }

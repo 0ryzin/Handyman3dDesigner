@@ -260,6 +260,16 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     }
+    // Built-in appliances (integrated fridges, dishwashers, washing machines) sit inside a housing
+    // cabinet behind a door: the cabinet is what goes in the room, the appliance goes on the quote.
+    if p.spec.as_ref().is_some_and(|s| s.kind == "integrated") {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "Built-in appliance: it fits inside a housing cabinet behind a door, so place the housing cabinet in the room. It's listed here for the quote.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     let spec = p.spec.as_ref().filter(|s| !s.kind.is_empty());
     let kind = match spec {
         Some(s) => match defaults().iter().find(|c| c.kind == s.kind) {
