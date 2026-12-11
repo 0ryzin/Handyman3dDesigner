@@ -1781,7 +1781,12 @@ mod tests {
         for c in defaults() {
             validate(&c).unwrap_or_else(|e| panic!("{}: {e}", c.kind));
             let parts = generate(&c);
-            let least = if c.kind == "worktop" { 1 } else { 3 };
+            // A worktop is one slab; a plain mirror is its glass and a backing.
+            let least = match c.kind.as_str() {
+                "worktop" => 1,
+                "mirror" => 2,
+                _ => 3,
+            };
             assert!(parts.len() >= least, "{} has only {} parts", c.kind, parts.len());
             for p in &parts {
                 if let Shape::Box { min, max } = p.shape {
