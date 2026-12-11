@@ -696,7 +696,7 @@ mod tests {
             // Mirrors and accessories without a depth are drawn at a typical depth (with a note).
             let thin = matches!(i.spec.kind.as_str(), "mirror" | "accessory");
             let complete = i.width_mm > 0 && i.height_mm > 0 && (i.depth_mm > 0 || thin);
-            if i.spec.kind == "integrated" {
+            if matches!(i.spec.kind.as_str(), "integrated" | "sink") {
                 assert_eq!(fit.status, "catalogue-only", "{}", i.key);
                 continue;
             }

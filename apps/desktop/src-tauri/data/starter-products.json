@@ -20923,6 +20923,443 @@
    "checkedOn": "2026-12-11",
    "note": "Width from the product page; height and depth are those B&Q gives for this toilet in its Santoro toilet-and-basin pack. Sold by B&Q.",
    "family": "bq-cl-santoro"
+  },
+  {
+   "key": "hw-lam1840",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Hobs",
+   "name": "Lamona LAM1840 60cm Black Electric Induction Hob",
+   "code": "LAM1840",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/hobs/lamona-lam1840-60cm-black-electric-induction-hob-lam1840",
+   "widthMm": 580,
+   "heightMm": 49,
+   "depthMm": 510,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "580 mm induction hob; 4 zones; frameless",
+   "spec": {
+    "kind": "hob",
+    "style": "",
+    "metal": "appliance.black-glass",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified"
+    }
+   },
+   "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam1851",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Hobs",
+   "name": "Lamona LAM1851 60cm Black Electric Induction Hob",
+   "code": "LAM1851",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/hobs/lamona-lam1851-60cm-black-electric-induction-hob-lam1851",
+   "widthMm": 590,
+   "heightMm": 44,
+   "depthMm": 520,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "590 mm induction hob; 4 zones, with bridging zones; frameless",
+   "spec": {
+    "kind": "hob",
+    "style": "",
+    "metal": "appliance.black-glass",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified"
+    }
+   },
+   "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam1951",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Hobs",
+   "name": "Lamona LAM1951 90cm Black Electric Induction Hob",
+   "code": "LAM1951",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/hobs/lamona-lam1951-90cm-black-electric-induction-hob-lam1951",
+   "widthMm": 910,
+   "heightMm": 49,
+   "depthMm": 520,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "910 mm induction hob; 5 zones, with bridging zones; frameless",
+   "spec": {
+    "kind": "hob",
+    "style": "five",
+    "metal": "appliance.black-glass",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified"
+    }
+   },
+   "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam3414",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Lamona LAM3414 Built In Black Single Fan Oven and Grill",
+   "code": "LAM3414",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/ovens/lamona-lam3414-built-in-black-single-fan-oven-and-grill-lam3414",
+   "widthMm": 595,
+   "heightMm": 597,
+   "depthMm": 571,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single fan oven and grill, 70 L, enamel easy-clean, energy class A.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam3451",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Lamona LAM3451 Built In Stainless Steel Single Fan Oven and Grill",
+   "code": "LAM3451",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/ovens/lamona-lam3451-built-in-stainless-steel-single-fan-oven-and-grill-lam3451",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single fan oven and grill, 66 L, enamel easy-clean, energy class A.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam3214",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Lamona LAM3214 Built In Stainless Steel Single Conventional Oven",
+   "code": "LAM3214",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/ovens/lamona-lam3214-built-in-stainless-steel-single-conventional-oven-lam3214",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single conventional oven, 74 L, enamel easy-clean, energy class A.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam3710",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Lamona LAM3710 Built In Stainless Steel Single Multifunction Oven",
+   "code": "LAM3710",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/ovens/lamona-lam3710-built-in-stainless-steel-single-multifunction-oven-lam3710",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single multifunction oven, 70 L, pyrolytic self-cleaning, energy class A.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam3711",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Lamona LAM3711 Built In Stainless Steel Single Multifunction Oven",
+   "code": "LAM3711",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/ovens/lamona-lam3711-built-in-stainless-steel-single-multifunction-oven-lam3711",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single multifunction oven, 72 L, pyrolytic self-cleaning, energy class A+.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lam3711-pyrolytic",
+   "variantLabel": "Stainless steel (LAM3711)"
+  },
+  {
+   "key": "hw-lam3712",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Lamona LAM3712 Built In Black Single Multifunction Oven",
+   "code": "LAM3712",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/ovens/lamona-lam3712-built-in-black-single-multifunction-oven-lam3712",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single multifunction oven with pyrolytic cleaning, black; Howdens' instruction manual covers it together with LAM3711.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lam3711-pyrolytic",
+   "variantLabel": "Black (LAM3712)"
+  },
+  {
+   "key": "hw-lam3803",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Lamona LAM3803 Built In Stainless Steel Single Steam Assist Multifunction Oven",
+   "code": "LAM3803",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/ovens/lamona-lam3803-built-in-stainless-steel-single-steam-assist-multifunction-oven-lam3803",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single steam-assist multifunction oven, 72 L, steam cleaning, energy class A+.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-snk5181",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Rumworth Single Bowl Reversible Inset Stainless Steel Kitchen Sink",
+   "code": "SNK5181",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-sinks/rumworth-single-bowl-reversible-inset-stainless-steel-kitchen-sink-snk5180",
+   "widthMm": 950,
+   "heightMm": 0,
+   "depthMm": 508,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "Stainless steel",
+   "summary": "Inset stainless-steel single-bowl sink with reversible drainer, 950 × 508 mm, bowl 155 mm deep, 1 tap hole.",
+   "spec": {
+    "kind": "sink",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "verified",
+     "price": "missing"
+    }
+   },
+   "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. Sizes from Howdens' product page; it gives 600 mm as the minimum sink cabinet for inset fitting. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-snk5243",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Hollingworth Single Bowl Reversible Inset Stainless Steel Kitchen Sink",
+   "code": "SNK5243",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-sinks/hollingworth-single-bowl-reversible-inset-stainless-steel-kitchen-sink-snk5242",
+   "widthMm": 950,
+   "heightMm": 0,
+   "depthMm": 508,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "Stainless steel",
+   "summary": "Inset stainless-steel single-bowl sink with reversible drainer, 950 × 508 mm.",
+   "spec": {
+    "kind": "sink",
+    "status": {
+     "width": "uncertain",
+     "height": "missing",
+     "depth": "uncertain",
+     "price": "missing"
+    }
+   },
+   "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. The 950 × 508 mm size is from a Howdens brochure page rather than the product page, so check it. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-snk6972",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Pitsford Single Bowl Reversible Inset Stainless Steel Compact Kitchen Sink",
+   "code": "SNK6972",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-sinks/pitsford-single-bowl-reversible-inset-stainless-steel-compact-kitchen-sink-snk6962",
+   "widthMm": 860,
+   "heightMm": 0,
+   "depthMm": 500,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "Stainless steel",
+   "summary": "Compact inset stainless-steel single-bowl sink with reversible drainer, square bowl, satin finish, 1 tap hole.",
+   "spec": {
+    "kind": "sink",
+    "status": {
+     "width": "uncertain",
+     "height": "missing",
+     "depth": "uncertain",
+     "price": "missing"
+    }
+   },
+   "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. The 860 × 500 mm size is from a Howdens brochure page rather than the product page, so check it. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-snk1027",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Knighton Single Bowl No Drainer Undermount Stainless Steel Butler Kitchen Sink",
+   "code": "SNK1027",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-sinks/knighton-single-bowl-no-drainer-undermount-stainless-steel-butler-kitchen-sink-snk1027",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "Stainless steel",
+   "summary": "Undermount stainless-steel butler-style sink, single bowl, no drainer; waste kit included.",
+   "spec": {
+    "kind": "sink",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-snk1423",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Round Single Bowl No Drainer Inset Stainless Steel Kitchen Sink",
+   "code": "SNK1423",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-sinks/round-single-bowl-no-drainer-inset-stainless-steel-kitchen-sink-snk1422",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "Stainless steel",
+   "summary": "Small round inset stainless-steel bowl, no drainer.",
+   "spec": {
+    "kind": "sink",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
   }
  ]
 }

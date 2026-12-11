@@ -270,6 +270,15 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     }
+    // A kitchen sink on its own sits in the worktop over a sink cabinet.
+    if p.spec.as_ref().is_some_and(|s| s.kind == "sink") {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "Kitchen sink: it sits in the worktop over a sink cabinet, so place the sink cabinet in the room. It's listed here for the quote.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     let spec = p.spec.as_ref().filter(|s| !s.kind.is_empty());
     let kind = match spec {
         Some(s) => match defaults().iter().find(|c| c.kind == s.kind) {
