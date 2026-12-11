@@ -63,7 +63,6 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
   const [reading, setReading] = useState<{ done: number; total: number } | null>(null);
   const stop = useRef(false);
   const [error, setError] = useState<string | null>(null);
-  const toast = useToast();
 
   const load = useCallback(() => {
     api.shopList().then(setEntries).catch((e) => setError(errorText(e)));
