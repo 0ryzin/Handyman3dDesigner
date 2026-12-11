@@ -75,8 +75,8 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
         "mirrorCabinet" => {
             let per = |n: i64| w / n;
             let fits = |n: i64| -> Option<String> {
-                if per(n) > 600 {
-                    no(format!("Each door would be {} mm wide; doors are made up to 600 mm", per(n)))
+                if per(n) > 650 {
+                    no(format!("Each door would be {} mm wide; doors are made up to 650 mm", per(n)))
                 } else if per(n) < 200 {
                     no(format!("Each door would be only {} mm wide; doors are at least 200 mm", per(n)))
                 } else {
@@ -544,7 +544,7 @@ mod tests {
         cab.width_mm = 1200;
         let o = options(&cab);
         let doors = o.groups.iter().find(|g| g.key == "doors").expect("doors");
-        assert!(!doors.choices[0].available && doors.choices[0].reason.contains("600"));
+        assert!(!doors.choices[0].available && doors.choices[0].reason.contains("650"));
         assert_eq!(doors.value, "3");
         assert_eq!(generate(&cab).iter().filter(|p| p.name.ends_with("-mirror")).count(), 3);
 

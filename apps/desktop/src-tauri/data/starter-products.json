@@ -17363,6 +17363,462 @@
    "variantLabel": "Aspen light oak",
    "finish": "",
    "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "ik-hemnes-mirror-cab-2d-white",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "HEMNES Mirror cabinet with 2 doors, white, 103x16x98 cm",
+   "code": "802.176.75",
+   "url": "https://www.ikea.com/gb/en/p/hemnes-mirror-cabinet-with-2-doors-white-80217675/",
+   "widthMm": 1030,
+   "heightMm": 980,
+   "depthMm": 160,
+   "pricePence": 17900,
+   "colour": "white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 doors.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "doorStyle": "slab",
+    "handle": "none",
+    "options": {
+     "doors": "2",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Framed mirror doors; drawn as plain mirror doors.",
+   "family": "ikea-hemnes-mirror-cab-2d",
+   "variantLabel": "White"
+  },
+  {
+   "key": "ik-hemnes-mirror-cab-2d-grey",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "HEMNES Mirror cabinet with 2 doors, grey, 103x16x98 cm",
+   "code": "903.489.87",
+   "url": "https://www.ikea.com/gb/en/p/hemnes-mirror-cabinet-with-2-doors-grey-90348987/",
+   "widthMm": 1030,
+   "heightMm": 980,
+   "depthMm": 160,
+   "pricePence": 0,
+   "colour": "grey",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 doors.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.dust-grey",
+    "doorStyle": "slab",
+    "handle": "none",
+    "options": {
+     "doors": "2",
+     "light": "none"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Width and depth taken from the white version; height (98 cm) from this page.",
+   "family": "ikea-hemnes-mirror-cab-2d",
+   "variantLabel": "Grey"
+  },
+  {
+   "key": "ik-hemnes-mirror-cab-1d-white",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "HEMNES Mirror cabinet with 1 door, white, 63x16x98 cm",
+   "code": "702.176.71",
+   "url": "https://www.ikea.com/gb/en/p/hemnes-mirror-cabinet-with-1-door-white-70217671/",
+   "widthMm": 630,
+   "heightMm": 980,
+   "depthMm": 160,
+   "pricePence": 0,
+   "colour": "white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 door.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "doorStyle": "slab",
+    "handle": "none",
+    "options": {
+     "doors": "1",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Framed mirror door; drawn as a plain mirror door."
+  },
+  {
+   "key": "ik-enhet-mirror-cab-1d-white",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "ENHET Mirror cabinet with 1 door, white, 40x17x75 cm",
+   "code": "793.227.24",
+   "url": "https://www.ikea.com/gb/en/p/enhet-mirror-cabinet-with-1-door-white-s79322724/",
+   "widthMm": 400,
+   "heightMm": 750,
+   "depthMm": 170,
+   "pricePence": 4500,
+   "colour": "white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 door.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "doorStyle": "slab",
+    "handle": "none",
+    "options": {
+     "doors": "1",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Knobs and handles sold separately.",
+   "family": "ikea-enhet-mirror-cab-1d",
+   "variantLabel": "White"
+  },
+  {
+   "key": "ik-enhet-mirror-cab-1d-grey",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "ENHET Mirror cabinet with 1 door, grey, 40x17x75 cm",
+   "code": "993.225.01",
+   "url": "https://www.ikea.com/gb/en/p/enhet-mirror-cabinet-with-1-door-grey-s99322501/",
+   "widthMm": 400,
+   "heightMm": 750,
+   "depthMm": 170,
+   "pricePence": 4500,
+   "colour": "grey",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 door.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.dust-grey",
+    "doorStyle": "slab",
+    "handle": "none",
+    "options": {
+     "doors": "1",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Knobs and handles sold separately.",
+   "family": "ikea-enhet-mirror-cab-1d",
+   "variantLabel": "Grey"
+  },
+  {
+   "key": "ik-enhet-mirror-cab-door-white-new",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "ENHET Mirror cabinet with door, white, 40x17x75 cm",
+   "code": "306.230.40",
+   "url": "https://www.ikea.com/gb/en/p/enhet-mirror-cabinet-with-door-white-30623040/",
+   "widthMm": 400,
+   "heightMm": 750,
+   "depthMm": 170,
+   "pricePence": 5500,
+   "colour": "white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 door.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "doorStyle": "slab",
+    "handle": "none",
+    "options": {
+     "doors": "1",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Marked new on IKEA's page.",
+   "family": "ikea-enhet-mirror-cab-1d",
+   "variantLabel": "White (new version)"
+  },
+  {
+   "key": "ik-enhet-mirror-cab-2d-grey-60",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "ENHET Mirror cabinet with 2 doors, grey, 60x17x75 cm",
+   "code": "293.236.60",
+   "url": "https://www.ikea.com/gb/en/p/enhet-mirror-cabinet-with-2-doors-grey-s29323660/",
+   "widthMm": 600,
+   "heightMm": 750,
+   "depthMm": 170,
+   "pricePence": 6500,
+   "colour": "grey",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 doors.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.dust-grey",
+    "doorStyle": "slab",
+    "handle": "none",
+    "options": {
+     "doors": "2",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Knobs and handles sold separately.",
+   "family": "ikea-enhet-mirror-cab-2d",
+   "variantLabel": "60 cm, grey"
+  },
+  {
+   "key": "ik-enhet-mirror-cab-doors-white-80",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "ENHET Mirror cabinet with doors, white, 80x17x75 cm",
+   "code": "806.230.47",
+   "url": "https://www.ikea.com/gb/en/p/enhet-mirror-cabinet-with-doors-white-80623047/",
+   "widthMm": 800,
+   "heightMm": 750,
+   "depthMm": 170,
+   "pricePence": 0,
+   "colour": "white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 doors.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "doorStyle": "slab",
+    "handle": "none",
+    "options": {
+     "doors": "2",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. The listing says 'doors'; drawn with two.",
+   "family": "ikea-enhet-mirror-cab-2d",
+   "variantLabel": "80 cm, white"
+  },
+  {
+   "key": "ik-havback-high-cab-white",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "HAVBÄCK High cabinet with door, white, 40x35x195 cm",
+   "code": "405.350.00",
+   "url": "https://www.ikea.com/gb/en/p/havbaeck-high-cabinet-with-door-white-40535000/",
+   "widthMm": 400,
+   "heightMm": 1950,
+   "depthMm": 350,
+   "pricePence": 13500,
+   "colour": "white",
+   "finish": "",
+   "material": "",
+   "summary": "Tall bathroom cabinet with 1 door.",
+   "spec": {
+    "kind": "tallBathroomCabinet",
+    "front": "front.white-matt",
+    "doorStyle": "slab",
+    "handle": "knob",
+    "doors": 1,
+    "drawers": 0,
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Knob or handle sold separately; must be fixed to the wall.",
+   "family": "ikea-havback-high-cab",
+   "variantLabel": "White"
+  },
+  {
+   "key": "ik-havback-high-cab-beige",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "HAVBÄCK High cabinet with door, beige, 40x35x195 cm",
+   "code": "405.350.62",
+   "url": "https://www.ikea.com/gb/en/p/havbaeck-high-cabinet-with-door-beige-40535062/",
+   "widthMm": 400,
+   "heightMm": 1950,
+   "depthMm": 350,
+   "pricePence": 15500,
+   "colour": "beige",
+   "finish": "",
+   "material": "",
+   "summary": "Tall bathroom cabinet with 1 door.",
+   "spec": {
+    "kind": "tallBathroomCabinet",
+    "front": "front.cashmere",
+    "doorStyle": "slab",
+    "handle": "knob",
+    "doors": 1,
+    "drawers": 0,
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Knob or handle sold separately; must be fixed to the wall.",
+   "family": "ikea-havback-high-cab",
+   "variantLabel": "Beige"
+  },
+  {
+   "key": "ik-hemnes-high-cab-mirror-white",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "HEMNES High cabinet with mirror door, white, 49x31x200 cm",
+   "code": "702.176.85",
+   "url": "https://www.ikea.com/gb/en/p/hemnes-high-cabinet-with-mirror-door-white-70217685/",
+   "widthMm": 490,
+   "heightMm": 2000,
+   "depthMm": 310,
+   "pricePence": 19900,
+   "colour": "white",
+   "finish": "",
+   "material": "",
+   "summary": "Tall bathroom cabinet with 1 door.",
+   "spec": {
+    "kind": "tallBathroomCabinet",
+    "front": "front.white-matt",
+    "doorStyle": "slab",
+    "handle": "knob",
+    "doors": 1,
+    "drawers": 0,
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Its door is a mirror; drawn as a plain door."
+  },
+  {
+   "key": "ik-enhet-high-cab-door-white",
+   "retailer": "IKEA",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "ENHET High cabinet with door, white, 30x32x180 cm",
+   "code": "106.230.36",
+   "url": "https://www.ikea.com/gb/en/p/enhet-high-cabinet-with-door-white-10623036/",
+   "widthMm": 300,
+   "heightMm": 1800,
+   "depthMm": 320,
+   "pricePence": 8500,
+   "colour": "white",
+   "finish": "",
+   "material": "",
+   "summary": "Tall bathroom cabinet with 1 door.",
+   "spec": {
+    "kind": "tallBathroomCabinet",
+    "front": "front.white-matt",
+    "doorStyle": "slab",
+    "handle": "knob",
+    "doors": 1,
+    "drawers": 0,
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "IKEA lists sizes as width x depth x height. Knobs and handles sold separately; legs sold separately.",
+   "family": "ikea-enhet-high-cab",
+   "variantLabel": "White"
   }
  ]
 }
