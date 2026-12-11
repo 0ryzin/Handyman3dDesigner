@@ -7,7 +7,7 @@
 //! type; a bath's length and width; a wardrobe's doors and drawers. The shapes are simplified but
 //! keep what makes the product recognisable.
 
-use crate::products::{bx, carcass, front, HandleAt, Part, ProductConfig, Shape, DOOR_T};
+use crate::products::{bx, carcass, front, rbx, HandleAt, Part, ProductConfig, Shape, DOOR_T};
 
 /// Height of a vanity basin's top above the floor when the unit is wall-hung (mm).
 pub const VANITY_TOP: f64 = 850.0;
@@ -201,7 +201,7 @@ fn gap_shadow(out: &mut Vec<Part>, x0: f64, x1: f64, y0: f64, y1: f64, z: f64) {
 
 fn small_plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, h: f64) {
     let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
-    out.push(bx("plinth", m, [10.0, 0.0, 30.0], [w - 10.0, h, d - 40.0]));
+    out.push(rbx("plinth", m, [10.0, 0.0, 30.0], [w - 10.0, h, d - 40.0], 1.5));
 }
 
 pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
@@ -246,7 +246,7 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
         }
         "countertop" => {
             let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
-            out.push(bx("vanity-top", m, [0.0, body_top, 0.0], [w, body_top + 20.0, d]));
+            out.push(rbx("vanity-top", m, [0.0, body_top, 0.0], [w, body_top + 20.0, d], 3.0));
             let bw = (w * 0.7).min(500.0);
             let bdp = (d * 0.8).min(380.0);
             let cx = w / 2.0;
@@ -260,7 +260,7 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
         }
         _ => {
             let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
-            out.push(bx("vanity-top", m, [0.0, body_top, 0.0], [w, body_top + 20.0, d]));
+            out.push(rbx("vanity-top", m, [0.0, body_top, 0.0], [w, body_top + 20.0, d], 3.0));
         }
     }
     out
@@ -288,7 +288,9 @@ pub fn toilet(c: &ProductConfig) -> Vec<Part> {
             out.push(prism("pan", s, pan_outline(cx, 0.0, d, half), bottom, top - 20.0, 0.78));
             seat_and_lid(&mut out, cx, 20.0, d + 5.0, half, top);
             // Flush plate on the wall above.
-            out.push(bx("flush-plate", "metal.chrome", [cx - 120.0, top + 380.0, 0.0], [cx + 120.0, top + 545.0, 8.0]));
+            out.push(rbx("flush-plate", "metal.chrome", [cx - 120.0, top + 380.0, 0.0], [cx + 120.0, top + 545.0, 9.0], 4.0));
+            out.push(rbx("flush-button-l", "metal.chrome", [cx - 70.0, top + 425.0, 8.0], [cx - 6.0, top + 500.0, 13.0], 3.0));
+            out.push(rbx("flush-button-r", "metal.chrome", [cx + 6.0, top + 425.0, 8.0], [cx + 70.0, top + 500.0, 13.0], 3.0));
         }
         "backToWall" => {
             let top = h.min(SEAT + 20.0);
@@ -390,7 +392,7 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
             material: "sanitary.bowl".into(),
             shape: Shape::Recess { outline: inner, y_top: h + 0.4, profile: vec![(40.0, 0.98), (h * 0.5, 0.93), (h - 70.0, 0.86)] },
         });
-        out.push(bx("bath-panel", s, [0.0, 0.0, d], [w, h - 25.0, d + 18.0]));
+        out.push(rbx("bath-panel", s, [0.0, 0.0, d], [w, h - 25.0, d + 18.0], 4.0));
         out.push(cyl("waste", "metal.chrome", [w * 0.14, 72.0, d / 2.0], 30.0, 1.0));
         out.push(bx("overflow", "metal.chrome", [w * 0.065, h - 120.0, d / 2.0 - 25.0], [w * 0.065 + 6.0, h - 70.0, d / 2.0 + 25.0]));
         if !c.tap.is_empty() && c.tap != "none" {
@@ -466,7 +468,7 @@ pub fn chest(c: &ProductConfig) -> Vec<Part> {
     carcass(&mut out, c, w, bd, foot, h - 20.0, 0);
     small_plinth(&mut out, c, w, bd, foot);
     let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
-    out.push(bx("top-board", m, [-5.0, h - 20.0, 0.0], [w + 5.0, h, d + 5.0]));
+    out.push(rbx("top-board", m, [-5.0, h - 20.0, 0.0], [w + 5.0, h, d + 5.0], 3.0));
     gap_shadow(&mut out, 0.0, w, foot, h - 20.0, bd);
     if c.style == "twoColumns" && w >= 700.0 {
         // Two small drawers side by side at the top, full-width drawers below.

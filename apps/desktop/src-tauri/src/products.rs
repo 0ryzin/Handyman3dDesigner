@@ -13,6 +13,20 @@
 //! product only supplies its real dimensions (and, later, a link to it).
 
 use serde::{Deserialize, Serialize};
+use std::sync::atomic::{AtomicU8, Ordering};
+
+/// How finely curves and rounded edges are drawn: 1 = Standard, 2 = High.
+static DETAIL: AtomicU8 = AtomicU8::new(1);
+
+/// Sets the drawing detail (from the app's Standard / High quality setting).
+pub fn set_detail(level: u8) {
+    DETAIL.store(level.clamp(1, 2), Ordering::Relaxed);
+}
+
+/// Current drawing detail (1 or 2).
+pub fn detail() -> u8 {
+    DETAIL.load(Ordering::Relaxed)
+}
 
 /// Standard UK kitchen sizes (mm).
 pub const PLINTH: f64 = 150.0;
@@ -450,8 +464,15 @@ pub enum Shape {
     /// A flat-topped surround with an opening (a basin or bath rim): `outer` and `inner` plan
     /// outlines with the same number of points, from `y0` to `y1`.
     Rim { outer: Vec<[f64; 2]>, inner: Vec<[f64; 2]>, y0: f64, y1: f64 },
+    /// A box with rounded edges and corners (doors, panels, worktops, handles).
+    RoundedBox { min: [f64; 3], max: [f64; 3], radius: f64 },
     /// A round tube between two points (taps, rails, legs), with closed ends.
     Tube { from: [f64; 3], to: [f64; 3], radius: f64 },
+}
+
+/// A box with rounded edges.
+pub(crate) fn rbx(name: &str, material: &str, min: [f64; 3], max: [f64; 3], radius: f64) -> Part {
+    Part { name: name.into(), material: material.into(), shape: Shape::RoundedBox { min, max, radius } }
 }
 
 pub(crate) fn bx(name: &str, material: &str, min: [f64; 3], max: [f64; 3]) -> Part {
@@ -740,26 +761,16 @@ pub(crate) fn front(
     if x1 - x0 < 20.0 || y1 - y0 < 20.0 {
         return;
     }
-    out.push(bx(name, mat, [x0, y0, z], [x1, y1, z + DOOR_T]));
+    out.push(rbx(name, mat, [x0, y0, z], [x1, y1, z + DOOR_T], 2.5));
     // Shaker: a frame standing 4 mm proud round a flat centre panel.
     let rail = 70.0_f64.min((x1 - x0) / 4.0).min((y1 - y0) / 4.0);
     if c.door_style == "shaker" && rail > 25.0 {
         let zf = z + DOOR_T;
         let zb = zf + 4.0;
-        out.push(bx(&format!("{name}-stile-l"), mat, [x0, y0, zf], [x0 + rail, y1, zb]));
-        out.push(bx(&format!("{name}-stile-r"), mat, [x1 - rail, y0, zf], [x1, y1, zb]));
-        out.push(bx(
-            &format!("{name}-rail-b"),
-            mat,
-            [x0 + rail, y0, zf],
-            [x1 - rail, y0 + rail, zb],
-        ));
-        out.push(bx(
-            &format!("{name}-rail-t"),
-            mat,
-            [x0 + rail, y1 - rail, zf],
-            [x1 - rail, y1, zb],
-        ));
+        out.push(rbx(&format!("{name}-stile-l"), mat, [x0, y0, zf - 1.0], [x0 + rail, y1, zb], 1.5));
+        out.push(rbx(&format!("{name}-stile-r"), mat, [x1 - rail, y0, zf - 1.0], [x1, y1, zb], 1.5));
+        out.push(rbx(&format!("{name}-rail-b"), mat, [x0 + rail - 1.0, y0, zf - 1.0], [x1 - rail + 1.0, y0 + rail, zb], 1.5));
+        out.push(rbx(&format!("{name}-rail-t"), mat, [x0 + rail - 1.0, y1 - rail, zf - 1.0], [x1 - rail + 1.0, y1, zb], 1.5));
     }
     let face = z + DOOR_T + if c.door_style == "shaker" { 4.0 } else { 0.0 };
     handle(out, c, name, x0, x1, y0, y1, face, handle_at);
@@ -811,21 +822,19 @@ fn handle(
             };
             out.push(bx(&format!("{name}-grip"), "shadow.gap", a, b));
         }
-        "knob" => out.push(Part {
-            name: format!("{name}-knob"),
-            material: mat.into(),
-            shape: Shape::Box {
-                min: [cx - 13.0, cy - 13.0, face],
-                max: [cx + 13.0, cy + 13.0, face + 28.0],
-            },
-        }),
+        "knob" => {
+            // A round knob on a short stem.
+            out.push(Part { name: format!("{name}-knob-stem"), material: mat.into(), shape: Shape::Tube { from: [cx, cy, face], to: [cx, cy, face + 16.0], radius: 6.0 } });
+            out.push(rbx(&format!("{name}-knob"), mat, [cx - 14.0, cy - 14.0, face + 14.0], [cx + 14.0, cy + 14.0, face + 30.0], 8.0));
+        }
         "cup" => {
             let half = 48.0;
-            out.push(bx(
+            out.push(rbx(
                 &format!("{name}-cup"),
                 mat,
-                [cx - if upright { 8.0 } else { half }, cy - if upright { half } else { 8.0 }, face],
-                [cx + if upright { 8.0 } else { half }, cy + if upright { half } else { 8.0 }, face + 14.0],
+                [cx - if upright { 9.0 } else { half }, cy - if upright { half } else { 9.0 }, face],
+                [cx + if upright { 9.0 } else { half }, cy + if upright { half } else { 9.0 }, face + 16.0],
+                6.0,
             ));
         }
         _ => {
@@ -834,24 +843,24 @@ fn handle(
             if len < 40.0 {
                 return;
             }
+            // A round bar standing off the front on two posts.
             let (a, b) = if upright {
-                ([cx - 6.0, cy - len / 2.0, face + 22.0], [cx + 6.0, cy + len / 2.0, face + 34.0])
+                ([cx, cy - len / 2.0, face + 28.0], [cx, cy + len / 2.0, face + 28.0])
             } else {
-                ([cx - len / 2.0, cy - 6.0, face + 22.0], [cx + len / 2.0, cy + 6.0, face + 34.0])
+                ([cx - len / 2.0, cy, face + 28.0], [cx + len / 2.0, cy, face + 28.0])
             };
-            out.push(bx(&format!("{name}-bar"), mat, a, b));
+            out.push(Part { name: format!("{name}-bar"), material: mat.into(), shape: Shape::Tube { from: a, to: b, radius: 6.0 } });
             let posts = if upright {
                 [[cx, cy - len / 2.0 + 14.0], [cx, cy + len / 2.0 - 14.0]]
             } else {
                 [[cx - len / 2.0 + 14.0, cy], [cx + len / 2.0 - 14.0, cy]]
             };
             for (i, p) in posts.iter().enumerate() {
-                out.push(bx(
-                    &format!("{name}-post{i}"),
-                    mat,
-                    [p[0] - 5.0, p[1] - 5.0, face],
-                    [p[0] + 5.0, p[1] + 5.0, face + 22.0],
-                ));
+                out.push(Part {
+                    name: format!("{name}-post{i}"),
+                    material: mat.into(),
+                    shape: Shape::Tube { from: [p[0], p[1], face], to: [p[0], p[1], face + 28.0], radius: 5.0 },
+                });
             }
         }
     }
@@ -860,8 +869,8 @@ fn handle(
 /// Carcass: sides, base, top, back and shelves of a cabinet whose body spans `[y0, y1]`.
 pub(crate) fn carcass(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64, y1: f64, shelves: u32) {
     let m = c.carcass.as_str();
-    out.push(bx("side-left", m, [0.0, y0, 0.0], [PANEL, y1, d]));
-    out.push(bx("side-right", m, [w - PANEL, y0, 0.0], [w, y1, d]));
+    out.push(rbx("side-left", m, [0.0, y0, 0.0], [PANEL, y1, d], 1.0));
+    out.push(rbx("side-right", m, [w - PANEL, y0, 0.0], [w, y1, d], 1.0));
     out.push(bx("base", m, [PANEL, y0, BACK], [w - PANEL, y0 + PANEL, d]));
     out.push(bx("top", m, [PANEL, y1 - PANEL, BACK], [w - PANEL, y1, d]));
     out.push(bx("back", m, [PANEL, y0, 0.0], [w - PANEL, y1, BACK]));
@@ -887,7 +896,7 @@ fn plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64) {
         c.front.as_str()
     };
     // Kickboard set back 50 mm from the front; legs behind it.
-    out.push(bx("plinth", m, [0.0, 0.0, d - 66.0], [w, PLINTH - 2.0, d - 50.0]));
+    out.push(rbx("plinth", m, [0.0, 0.0, d - 66.0], [w, PLINTH - 2.0, d - 50.0], 1.5));
     for (i, (x, z)) in [(60.0, 60.0), (w - 60.0, 60.0), (60.0, d - 110.0), (w - 60.0, d - 110.0)]
         .iter()
         .enumerate()
@@ -913,7 +922,7 @@ fn worktop(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64) {
     } else {
         c.worktop_finish.as_str()
     };
-    out.push(bx("worktop", m, [0.0, top, 0.0], [w, top + WORKTOP_T, WORKTOP_D]));
+    out.push(rbx("worktop", m, [0.0, top, 0.0], [w, top + WORKTOP_T, WORKTOP_D], 3.0));
 }
 
 /// Builds the parts of a product.
@@ -955,8 +964,8 @@ pub fn generate(c: &ProductConfig) -> Vec<Part> {
                 };
                 let oven_top = y1 - 10.0;
                 let oven_bottom = oven_top - 596.0;
-                out.push(bx("oven-controls", a, [GAP, oven_top - 90.0, fz], [w - GAP, oven_top, fz + 22.0]));
-                out.push(bx("oven-door", a, [GAP, oven_bottom, fz], [w - GAP, oven_top - 92.0, fz + 24.0]));
+                out.push(rbx("oven-controls", a, [GAP, oven_top - 90.0, fz], [w - GAP, oven_top, fz + 22.0], 3.0));
+                out.push(rbx("oven-door", a, [GAP, oven_bottom, fz], [w - GAP, oven_top - 92.0, fz + 24.0], 4.0));
                 out.push(bx(
                     "oven-window",
                     "appliance.oven-glass",
@@ -1075,7 +1084,7 @@ pub fn generate(c: &ProductConfig) -> Vec<Part> {
             } else {
                 c.worktop_finish.as_str()
             };
-            out.push(bx("worktop", m, [0.0, e, 0.0], [w, e + h, d]));
+            out.push(rbx("worktop", m, [0.0, e, 0.0], [w, e + h, d], 3.0));
         }
         "hob" => {
             let a = if c.appliance_finish.is_empty() {
@@ -1113,10 +1122,10 @@ pub fn generate(c: &ProductConfig) -> Vec<Part> {
             } else {
                 c.appliance_finish.as_str()
             };
-            out.push(bx("body", a, [0.0, 0.0, 0.0], [w, h, d - 40.0]));
+            out.push(rbx("body", a, [0.0, 0.0, 0.0], [w, h, d - 40.0], 12.0));
             let split = h * 0.42;
-            out.push(bx("freezer-door", a, [2.0, 10.0, d - 40.0], [w - 2.0, split - 3.0, d]));
-            out.push(bx("fridge-door", a, [2.0, split + 3.0, d - 40.0], [w - 2.0, h - 2.0, d]));
+            out.push(rbx("freezer-door", a, [2.0, 10.0, d - 42.0], [w - 2.0, split - 3.0, d], 8.0));
+            out.push(rbx("fridge-door", a, [2.0, split + 3.0, d - 42.0], [w - 2.0, h - 2.0, d], 8.0));
             let hx = w - 50.0;
             out.push(bx("fridge-handle", "metal.brushed-steel", [hx - 8.0, split + 60.0, d + 22.0], [hx + 8.0, split + 460.0, d + 34.0]));
             out.push(bx("freezer-handle", "metal.brushed-steel", [hx - 8.0, split - 360.0, d + 22.0], [hx + 8.0, split - 60.0, d + 34.0]));
@@ -1223,7 +1232,7 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
             radius,
             height,
         } => {
-            let n = 24;
+            let n = if detail() >= 2 { 48 } else { 28 };
             let [cx, cy, cz] = *base;
             // Side.
             for i in 0..=n {
@@ -1263,6 +1272,9 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
         }
         Shape::Rim { outer, inner, y0, y1 } => {
             rim_mesh(outer, inner, *y0, *y1, &mut pos, &mut nor, &mut uv, &mut idx);
+        }
+        Shape::RoundedBox { min, max, radius } => {
+            rounded_box_mesh(*min, *max, *radius, &mut pos, &mut nor, &mut uv, &mut idx);
         }
         Shape::Tube { from, to, radius } => {
             tube_mesh(*from, *to, *radius, &mut pos, &mut nor, &mut uv, &mut idx);
@@ -1325,20 +1337,7 @@ fn extrude_mesh(outline: &[[f64; 2]], y0: f64, y1: f64, taper: f64, pos: &mut Ve
         .iter()
         .map(|p| [cx + (p[0] - cx) * taper, y0, cz + (p[1] - cz) * taper])
         .collect();
-    let mut run = 0.0;
-    for i in 0..n {
-        let j = (i + 1) % n;
-        let mid = [(top[i][0] + top[j][0]) / 2.0, 0.0, (top[i][2] + top[j][2]) / 2.0];
-        let out = [mid[0] - cx, 0.0, mid[2] - cz];
-        let len = ((top[j][0] - top[i][0]).powi(2) + (top[j][2] - top[i][2]).powi(2)).sqrt();
-        if len < 1e-6 {
-            continue;
-        }
-        let (s0, s1) = (run / 1000.0, (run + len) / 1000.0);
-        run += len;
-        let (t0, t1) = (0.0, (y1 - y0) / 1000.0);
-        face(&[bot[i], bot[j], top[j], top[i]], out, &[[s0, t0], [s1, t0], [s1, t1], [s0, t1]], pos, nor, uv, idx);
-    }
+    smooth_wall(&bot, &top, true, pos, nor, uv, idx);
     // Caps as fans from the centre (outlines here are star-shaped about their centre).
     for (ring, y, up) in [(&top, y1, 1.0), (&bot, y0, -1.0)] {
         let c = [if up > 0.0 { cx } else { cx }, y, cz];
@@ -1347,6 +1346,148 @@ fn extrude_mesh(outline: &[[f64; 2]], y0: f64, y1: f64, taper: f64, pos: &mut Ve
             let pts = [c, ring[i], ring[j]];
             let t: Vec<[f64; 2]> = pts.iter().map(|p| [p[0] / 1000.0, p[2] / 1000.0]).collect();
             face(&pts, [0.0, up, 0.0], &t, pos, nor, uv, idx);
+        }
+    }
+}
+
+/// Side walls between a lower ring `a` and an upper ring `b` (same point count), shaded smoothly
+/// round gentle curves and with a crisp edge at sharp corners. `outward` picks which way the
+/// faces point (away from the rings' centre, or towards it for hollows).
+fn smooth_wall(a: &[V3], b: &[V3], outward: bool, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let n = a.len();
+    if n < 3 || b.len() != n {
+        return;
+    }
+    let sign = if outward { 1.0 } else { -1.0 };
+    let cx = b.iter().map(|p| p[0]).sum::<f64>() / n as f64;
+    let cz = b.iter().map(|p| p[2]).sum::<f64>() / n as f64;
+    // Plan normal of each edge (i → i+1), pointing the chosen way.
+    let edge_n: Vec<[f64; 2]> = (0..n)
+        .map(|i| {
+            let j = (i + 1) % n;
+            let (dx, dz) = (b[j][0] - b[i][0], b[j][2] - b[i][2]);
+            let l = (dx * dx + dz * dz).sqrt().max(1e-9);
+            let mut nn = [dz / l, -dx / l];
+            let mid = [(b[i][0] + b[j][0]) / 2.0 - cx, (b[i][2] + b[j][2]) / 2.0 - cz];
+            if (nn[0] * mid[0] + nn[1] * mid[1]) * sign < 0.0 {
+                nn = [-nn[0], -nn[1]];
+            }
+            nn
+        })
+        .collect();
+    let mut run = 0.0;
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let len = ((b[j][0] - b[i][0]).powi(2) + (b[j][2] - b[i][2]).powi(2)).sqrt();
+        if len < 1e-6 {
+            continue;
+        }
+        let q = [a[i], a[j], b[j], b[i]];
+        // Flat normal of this quad (gives the slope of tapered walls).
+        let mut fl = norm(cross(sub(q[1], q[0]), sub(q[3], q[0])));
+        let e = edge_n[i];
+        if fl[0] * e[0] + fl[2] * e[1] < 0.0 {
+            fl = [-fl[0], -fl[1], -fl[2]];
+        }
+        let horiz = (fl[0] * fl[0] + fl[2] * fl[2]).sqrt();
+        let end_normal = |k: usize, other: usize| -> V3 {
+            let o = edge_n[other];
+            let dot = e[0] * o[0] + e[1] * o[1];
+            let d = if dot > 0.7 { norm([e[0] + o[0], 0.0, e[1] + o[1]]) } else { [e[0], 0.0, e[1]] };
+            let _ = k;
+            norm([d[0] * horiz, fl[1], d[2] * horiz])
+        };
+        let ni = end_normal(i, (i + n - 1) % n);
+        let nj = end_normal(j, j);
+        let base = pos.len() as u32;
+        let (s0, s1) = (run / 1000.0, (run + len) / 1000.0);
+        run += len;
+        for (p, nn, t) in [(q[0], ni, [s0, q[0][1] / 1000.0]), (q[1], nj, [s1, q[1][1] / 1000.0]), (q[2], nj, [s1, q[2][1] / 1000.0]), (q[3], ni, [s0, q[3][1] / 1000.0])] {
+            pos.push(p);
+            nor.push(nn);
+            uv.push(t);
+        }
+        // Wind so the face points along its normal.
+        let geo = cross(sub(q[1], q[0]), sub(q[3], q[0]));
+        if geo[0] * fl[0] + geo[1] * fl[1] + geo[2] * fl[2] >= 0.0 {
+            idx.extend([base, base + 1, base + 2, base, base + 2, base + 3]);
+        } else {
+            idx.extend([base, base + 2, base + 1, base, base + 3, base + 2]);
+        }
+    }
+}
+
+/// A box with every edge and corner rounded to `r` (the classic "rounded cube": a subdivided box
+/// whose points are pulled onto spheres at the corners and cylinders along the edges).
+fn rounded_box_mesh(min: V3, max: V3, r: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+    let r = r.min(size[0] / 2.0).min(size[1] / 2.0).min(size[2] / 2.0).max(0.0);
+    let seg = if detail() >= 2 { 4 } else { 2 };
+    // Coordinates along one axis: the two ends plus `seg` steps across each rounded band.
+    let axis = |k: usize| -> Vec<f64> {
+        let (a, b) = (min[k], max[k]);
+        let mut v = Vec::new();
+        for s in 0..=seg {
+            v.push(a + r * s as f64 / seg as f64);
+        }
+        for s in 0..=seg {
+            let x = b - r + r * s as f64 / seg as f64;
+            if (x - v[v.len() - 1]).abs() > 1e-9 {
+                v.push(x);
+            }
+        }
+        v
+    };
+    let ax = [axis(0), axis(1), axis(2)];
+    let inner_min = [min[0] + r, min[1] + r, min[2] + r];
+    let inner_max = [max[0] - r, max[1] - r, max[2] - r];
+    // Six faces: fixed axis, fixed value, the two running axes (ordered so faces point out).
+    let faces: [(usize, f64, usize, usize, f64); 6] = [
+        (0, max[0], 2, 1, 1.0),
+        (0, min[0], 1, 2, -1.0),
+        (1, max[1], 0, 2, 1.0),
+        (1, min[1], 2, 0, -1.0),
+        (2, max[2], 1, 0, 1.0),
+        (2, min[2], 0, 1, -1.0),
+    ];
+    for (fix, val, u_ax, v_ax, dir) in faces {
+        let us = &ax[u_ax];
+        let vs = &ax[v_ax];
+        let base = pos.len() as u32;
+        for &vv in vs {
+            for &uu in us {
+                let mut p = [0.0; 3];
+                p[fix] = val;
+                p[u_ax] = uu;
+                p[v_ax] = vv;
+                let q = [p[0].clamp(inner_min[0], inner_max[0]), p[1].clamp(inner_min[1], inner_max[1]), p[2].clamp(inner_min[2], inner_max[2])];
+                let d = sub(p, q);
+                let len = (d[0] * d[0] + d[1] * d[1] + d[2] * d[2]).sqrt();
+                let mut fnorm = [0.0; 3];
+                fnorm[fix] = dir;
+                let nn = if len < 1e-9 { fnorm } else { [d[0] / len, d[1] / len, d[2] / len] };
+                let fp = if r > 0.0 && len > 1e-9 { [q[0] + nn[0] * r, q[1] + nn[1] * r, q[2] + nn[2] * r] } else { p };
+                pos.push(fp);
+                nor.push(nn);
+                // Metres of surface, projected on the face's plane.
+                uv.push([fp[u_ax] / 1000.0, fp[v_ax] / 1000.0]);
+            }
+        }
+        let nu = us.len() as u32;
+        let nv = vs.len() as u32;
+        for j in 0..nv - 1 {
+            for i in 0..nu - 1 {
+                let k = base + j * nu + i;
+                let (a, b, c, d) = (k, k + 1, k + nu + 1, k + nu);
+                // Check winding against the face direction.
+                let pa = pos[a as usize];
+                let g = cross(sub(pos[b as usize], pa), sub(pos[d as usize], pa));
+                if g[fix] * dir >= 0.0 {
+                    idx.extend([a, b, c, a, c, d]);
+                } else {
+                    idx.extend([a, c, b, a, d, c]);
+                }
+            }
         }
     }
 }
@@ -1366,11 +1507,12 @@ fn rim_mesh(outer: &[[f64; 2]], inner: &[[f64; 2]], y0: f64, y1: f64, pos: &mut 
         let (i0, i1) = ([inner[i][0], y1, inner[i][1]], [inner[j][0], y1, inner[j][1]]);
         face(&[o0, o1, i1, i0], [0.0, 1.0, 0.0], &[t(o0), t(o1), t(i1), t(i0)], pos, nor, uv, idx);
         let (b0, b1) = ([outer[i][0], y0, outer[i][1]], [outer[j][0], y0, outer[j][1]]);
-        let out = [(outer[i][0] + outer[j][0]) / 2.0 - cx, 0.0, (outer[i][1] + outer[j][1]) / 2.0 - cz];
-        face(&[b0, b1, o1, o0], out, &[[0.0, 0.0], [0.1, 0.0], [0.1, 0.1], [0.0, 0.1]], pos, nor, uv, idx);
         let c = [cx, y0, cz];
         face(&[c, b0, b1], [0.0, -1.0, 0.0], &[t(c), t(b0), t(b1)], pos, nor, uv, idx);
     }
+    let lo: Vec<V3> = outer.iter().map(|p| [p[0], y0, p[1]]).collect();
+    let hi: Vec<V3> = outer.iter().map(|p| [p[0], y1, p[1]]).collect();
+    smooth_wall(&lo, &hi, true, pos, nor, uv, idx);
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1389,15 +1531,8 @@ fn recess_mesh(outline: &[[f64; 2]], y_top: f64, profile: &[(f64, f64)], pos: &m
         rings.push(ring(*d, *sc));
     }
     for k in 0..rings.len() - 1 {
-        let (a, b) = (&rings[k], &rings[k + 1]);
-        for i in 0..n {
-            let j = (i + 1) % n;
-            // Faces point inwards (towards the centre line) and upwards.
-            let mid = [(a[i][0] + a[j][0] + b[i][0] + b[j][0]) / 4.0, 0.0, (a[i][2] + a[j][2] + b[i][2] + b[j][2]) / 4.0];
-            let inward = [cx - mid[0], 0.6 * (a[i][1] - b[i][1]).abs().max(1.0), cz - mid[2]];
-            let t: Vec<[f64; 2]> = [a[i], a[j], b[j], b[i]].iter().map(|p| [p[0] / 1000.0, p[2] / 1000.0]).collect();
-            face(&[a[i], a[j], b[j], b[i]], inward, &t, pos, nor, uv, idx);
-        }
+        // Ring k is above ring k + 1; walls face into the hollow.
+        smooth_wall(&rings[k + 1], &rings[k], false, pos, nor, uv, idx);
     }
     let floor = rings.last().expect("rings");
     let c = [cx, floor[0][1], cz];
@@ -1420,7 +1555,7 @@ fn tube_mesh(from: V3, to: V3, r: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv:
     let helper = if ax[1].abs() < 0.9 { [0.0, 1.0, 0.0] } else { [1.0, 0.0, 0.0] };
     let u = norm(cross(ax, helper));
     let v = cross(ax, u);
-    let seg = 16;
+    let seg = if detail() >= 2 { 28 } else { 16 };
     let base = pos.len() as u32;
     for i in 0..=seg {
         let a = i as f64 / seg as f64 * std::f64::consts::TAU;

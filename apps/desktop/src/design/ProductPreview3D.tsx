@@ -5,6 +5,29 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { SceneView } from "../api";
 import { finishMaterial } from "./finishes";
 
+/**
+ * Real-world materials by kind: glazed ceramic with a clear-coat sheen, polished chrome, brushed
+ * steel, gloss lacquer, glass that you can see through, and matt surfaces for the rest.
+ */
+export function productMaterial(def: SceneView["materials"][number] | undefined): THREE.MeshStandardMaterial {
+  const color = def ? new THREE.Color().setRGB(def.color[0], def.color[1], def.color[2], THREE.LinearSRGBColorSpace) : new THREE.Color("#ccc");
+  const key = def?.key ?? "";
+  const physical = (p: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial({ color, ...p });
+  if (key.startsWith("sanitary.") && key !== "sanitary.seat") {
+    const matt = key.includes("matt");
+    return physical({ roughness: matt ? 0.45 : 0.12, metalness: 0, clearcoat: matt ? 0.1 : 1, clearcoatRoughness: 0.06, envMapIntensity: 1.1 });
+  }
+  if (key === "sanitary.seat") return physical({ roughness: 0.28, clearcoat: 0.5, clearcoatRoughness: 0.2 });
+  if (key === "metal.chrome") return physical({ roughness: 0.05, metalness: 1, envMapIntensity: 1.3 });
+  if (key === "metal.brushed-steel" || key === "appliance.steel" || key === "sink.bowl") return physical({ roughness: 0.32, metalness: 1, envMapIntensity: 1.0 });
+  if (key.startsWith("metal.")) return physical({ roughness: def?.roughness ?? 0.4, metalness: def?.metalness ?? 0.8 });
+  if (key.startsWith("glass.")) {
+    return physical({ roughness: key.includes("frosted") ? 0.45 : 0.02, metalness: 0, transmission: 0.95, thickness: 6, ior: 1.5, transparent: true, opacity: key.includes("tinted") ? 0.55 : 0.32, envMapIntensity: 1.2, side: THREE.DoubleSide });
+  }
+  if (key.includes("gloss") || key === "appliance.black-glass" || key === "appliance.oven-glass") return physical({ roughness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.08 });
+  return new THREE.MeshStandardMaterial({ color, roughness: def?.roughness ?? 0.6, metalness: def?.metalness ?? 0 });
+}
+
 /** Builds three.js meshes for a scene the engine sent (used for previews and the placement ghost). */
 export function meshesFrom(scene: SceneView, anisotropy = 4, opacity = 1): THREE.Group {
   const g = new THREE.Group();
@@ -17,11 +40,7 @@ export function meshesFrom(scene: SceneView, anisotropy = 4, opacity = 1): THREE
     geo.setIndex(m.indices);
     geo.computeBoundingSphere();
     const lib = def && m.uvs?.length ? finishMaterial(def.key, anisotropy) : null;
-    const mat = lib ?? new THREE.MeshStandardMaterial({
-      color: def ? new THREE.Color().setRGB(def.color[0], def.color[1], def.color[2], THREE.LinearSRGBColorSpace) : new THREE.Color("#ccc"),
-      roughness: def?.roughness ?? 0.6,
-      metalness: def?.metalness ?? 0,
-    });
+    const mat = lib ?? productMaterial(def);
     if (opacity < 1) { mat.transparent = true; mat.opacity = opacity; mat.depthWrite = false; }
     const mesh = new THREE.Mesh(geo, mat);
     mesh.castShadow = true;

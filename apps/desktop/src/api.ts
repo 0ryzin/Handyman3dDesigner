@@ -501,5 +501,6 @@ export const designApi = {
   redo: (projectId: number) => invoke<DesignView>("design_redo", { projectId }),
   openingTypes: () => invoke<OpeningType[]>("opening_types"),
   productDefaults: () => invoke<ProductConfig[]>("product_defaults"),
+  setDetail: (level: number) => invoke<void>("set_detail", { level }),
   productPreview: (config: ProductConfig) => invoke<SceneView>("product_preview", { config }),
 };

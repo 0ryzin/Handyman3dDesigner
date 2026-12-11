@@ -9,7 +9,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finishMaterial } from "./finishes";
 import { ItemView, ProductConfig, RoomView, SceneView } from "../api";
-import { disposeGroup, meshesFrom } from "./ProductPreview3D";
+import { disposeGroup, meshesFrom, productMaterial } from "./ProductPreview3D";
 import { footprintDepth, frame as itemFrame, pointIn, snapItem, Snap } from "./products";
 
 export type WallMode = "auto" | "up" | "see-through";
@@ -616,7 +616,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       g.computeBoundingSphere();
       // Floors and wall finishes from the library get drawn textures; everything else uses the engine's colours.
       const lib = def && !glass && m.uvs?.length ? finishMaterial(def.key, aniso) : null;
-      const mat = lib ?? new THREE.MeshStandardMaterial({
+      // Products get real-world materials (ceramic, chrome, glass…); the room keeps its own.
+      const mat = lib ?? (parts[0] === "item" ? productMaterial(def) : null) ?? new THREE.MeshStandardMaterial({
         color: def ? new THREE.Color().setRGB(def.color[0], def.color[1], def.color[2], THREE.LinearSRGBColorSpace) : new THREE.Color("#cccccc"),
         roughness: def?.roughness ?? 0.8,
         metalness: def?.metalness ?? 0,

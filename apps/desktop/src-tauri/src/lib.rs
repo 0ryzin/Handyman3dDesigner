@@ -632,6 +632,12 @@ fn set_retailer_pictures(db: State<'_, Db>, name: String, on: bool) -> Result<()
     with_db(&db, |c| retailers::set_show_pictures(c, &name, on))
 }
 
+/// Sets how finely models are drawn (1 = Standard, 2 = High) from the quality setting.
+#[tauri::command]
+fn set_detail(level: u8) {
+    products::set_detail(level);
+}
+
 #[tauri::command]
 fn product_defaults() -> Vec<products::ProductConfig> {
     products::defaults()
@@ -719,6 +725,7 @@ pub fn run() {
             opening_types,
             product_defaults,
             product_preview,
+            set_detail,
             shop_list,
             shop_get,
             product_library,

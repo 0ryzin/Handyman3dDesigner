@@ -1921,7 +1921,7 @@ mod tests {
         let pv = product_preview(&base).expect("preview");
         println!("H3D-FIXTURE product {}", serde_json::to_string(&pv).expect("json"));
         // Real Shop products as the room shows them.
-        for key in ["wk-malmo-600-mistyblue-fs", "ik-enhet-drawers-grey", "wk-cleveland-cc", "bq-kartell-550", "bq-shaftesbury-1700", "bq-balterley-sq-900", "bq-mira-flight-quad-900", "ik-kleppstad-2d-white", "ik-malm-2-white", "bq-vito-semi-550", "wk-norden-round-ct-400", "wk-kerala-square-wh", "wk-chennai-btw", "ik-malm-6-gloss"] {
+        for key in ["wk-malmo-600-mistyblue-fs", "ik-enhet-drawers-grey", "wk-cleveland-cc", "bq-kartell-550", "bq-shaftesbury-1700", "bq-balterley-sq-900", "bq-mira-flight-quad-900", "ik-kleppstad-2d-white", "ik-malm-2-white", "bq-vito-semi-550", "wk-norden-round-ct-400", "wk-kerala-square-wh", "wk-chennai-btw", "ik-malm-6-gloss", "ik-knoxhult-120-white-frame", "bq-kitchenkit-base-1000-cashmere"] {
             let e = crate::shop::items().iter().find(|i| i.key == key).expect("shop item");
             let c0 = crate::catalogue::test_conn();
             let prod = crate::shop::add_to_catalogue(&c0, &e.key).expect("add");
@@ -1929,6 +1929,15 @@ mod tests {
             let pv = product_preview(&cfg).expect("preview");
             println!("H3D-FIXTURE shop-{key} {}", serde_json::to_string(&pv).expect("json"));
         }
+        crate::products::set_detail(2);
+        for key in ["bq-kartell-550", "ik-enhet-drawers-grey", "bq-kitchenkit-base-1000-cashmere"] {
+            let c0 = crate::catalogue::test_conn();
+            let prod = crate::shop::add_to_catalogue(&c0, key).expect("add");
+            let cfg = crate::products::from_catalogue(&prod).config.expect("config");
+            let pv = product_preview(&cfg).expect("preview");
+            println!("H3D-FIXTURE shophigh-{key} {}", serde_json::to_string(&pv).expect("json"));
+        }
+        crate::products::set_detail(1);
         // A small kitchen along the back wall of a fresh room.
         let (c2, p2) = setup();
         apply(&c2, p2, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("room");

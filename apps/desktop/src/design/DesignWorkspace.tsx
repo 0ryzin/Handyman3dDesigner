@@ -54,6 +54,15 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
     try { return localStorage.getItem("h3d.quality") === "high" ? "high" : "standard"; } catch { return "standard"; }
   });
   const setQuality = (q: Quality) => { setQualityState(q); try { localStorage.setItem("h3d.quality", q); } catch { /* not kept */ } };
+  // High quality also draws models with finer curves and rounder edges: rebuild the room's models.
+  useEffect(() => {
+    let alive = true;
+    designApi.setDetail(quality === "high" ? 2 : 1)
+      .then(() => designApi.get(project.id))
+      .then((v) => { if (alive && v.room) setView(v); })
+      .catch(() => undefined);
+    return () => { alive = false; };
+  }, [quality, project.id]);
   const drag = useRef<{ busy: boolean; next: { spec: OpeningSpec; done: boolean } | null; base: OpeningSpec | null }>({ busy: false, next: null, base: null });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [busy, setBusy] = useState(false);
