@@ -9,6 +9,7 @@ import * as THREE from "three";
 type Tex =
   | { kind: "paint"; color: string }
   | { kind: "planks"; colors: string[]; plankW: number; plankL: number; seam: string }
+  | { kind: "herringbone"; colors: string[]; plankW: number; plankL: number; seam: string }
   | { kind: "tiles"; color: string; vary: number; grout: string; w: number; h: number; joint: number; bond?: "stack" | "brick"; veins?: string }
   | { kind: "carpet"; color: string }
   | { kind: "vinyl"; color: string; mottle: string }
@@ -104,7 +105,7 @@ export function registerProductFinishes(products: SurfaceProduct[]) {
     const glossy = /polish|gloss/i.test(`${p.finish ?? ""} ${p.name}`);
     const f: Finish = {
       key, name: p.name, group: `${p.category}: real products`, surface: uses[0] ?? "floor", also: uses.slice(1),
-      roughness: glossy ? 0.15 : tex.kind === "planks" ? 0.55 : 0.4, tex,
+      roughness: glossy ? 0.15 : tex.kind === "planks" || tex.kind === "herringbone" ? 0.55 : 0.4, tex,
       product: { retailer: p.retailer, code: p.code, url: p.url, pricePence: p.pricePence, size: `${p.widthMm} × ${p.depthMm} × ${p.heightMm} mm` },
     };
     FINISHES.push(f);
@@ -220,6 +221,61 @@ function draw(f: Finish): Drawn {
       g.globalAlpha = 1;
       bg.fillStyle = "#555";
       bg.fillRect(0, y, PX, 1.5);
+    }
+    noise(g, 0.04, r);
+    bump = b;
+  } else if (t.kind === "herringbone") {
+    // Blocks laid in a zigzag: each run steps diagonally by one block width, and runs repeat one
+    // block length further on. The repeat is two block lengths square (block length is rounded
+    // to a whole number of widths so the pattern joins up without a seam).
+    const k = Math.max(2, Math.round(t.plankL / t.plankW));
+    const W = t.plankW;
+    const L = k * W;
+    size = 2 * L;
+    const s = PX / size;
+    const [b, bg] = canvas();
+    bg.fillStyle = "#fff";
+    bg.fillRect(0, 0, PX, PX);
+    // A block's colour depends only on where it sits in the repeat, so a block cut by the edge of
+    // the texture has the same colour on both sides of the join.
+    const wrap = (v: number) => ((Math.round(v) % size) + size) % size;
+    const block = (x: number, y: number, w: number, h: number, along: boolean) => {
+      const hsh = Math.abs(Math.sin(wrap(x) * 12.9898 + wrap(y) * 78.233 + (along ? 3.1 : 0)) * 43758.5453) % 1;
+      const base = t.colors[Math.floor(hsh * t.colors.length)];
+      g.fillStyle = base;
+      g.fillRect(x * s, y * s, w * s, h * s);
+      for (let i = 0; i < 4; i++) {
+        g.strokeStyle = shade(base, (r() - 0.5) * 0.18);
+        g.globalAlpha = 0.35;
+        g.lineWidth = 1 + r();
+        g.beginPath();
+        if (along) {
+          const gy = (y + r() * h) * s;
+          g.moveTo(x * s, gy);
+          g.lineTo((x + w) * s, gy + (r() - 0.5) * 3);
+        } else {
+          const gx = (x + r() * w) * s;
+          g.moveTo(gx, y * s);
+          g.lineTo(gx + (r() - 0.5) * 3, (y + h) * s);
+        }
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      g.strokeStyle = t.seam;
+      g.lineWidth = 1.2;
+      g.strokeRect(x * s, y * s, w * s, h * s);
+      bg.strokeStyle = "#555";
+      bg.lineWidth = 1.5;
+      bg.strokeRect(x * s, y * s, w * s, h * s);
+    };
+    for (let run = -4; run <= 4; run++) {
+      for (let n = -4 * k; n <= 4 * k; n++) {
+        const ox = -run * L + n * W;
+        const oy = run * L + n * W;
+        if (ox > size + L || oy > size + L || ox < -2 * L || oy < -2 * L) continue;
+        block(ox, oy, L, W, true);
+        block(ox, oy + W, W, L, false);
+      }
     }
     noise(g, 0.04, r);
     bump = b;
