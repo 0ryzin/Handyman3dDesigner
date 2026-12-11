@@ -65,6 +65,7 @@ jobs:
         env:
           # Only products added or re-checked since this day (keeps the step short).
           H3D_PROBE_SINCE: "2026-12-11"
+          H3D_PROBE_RETAILER: "IKEA"
         run: cargo test --release live_retailer_probe -- --ignored --nocapture
 
       - name: Install, migrate a real v1 database, launch and uninstall

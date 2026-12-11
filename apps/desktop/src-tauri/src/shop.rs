@@ -786,7 +786,9 @@ mod tests {
         let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(20)).redirects(3).user_agent(USER_AGENT).build();
         // H3D_PROBE_SINCE=2026-12-11 checks only products added or checked since that day.
         let since = std::env::var("H3D_PROBE_SINCE").unwrap_or_default();
-        for i in items().iter().filter(|i| since.is_empty() || i.checked_on >= since) {
+        // H3D_PROBE_RETAILER=IKEA checks one retailer only (B&Q and Wickes refuse programs anyway).
+        let only = std::env::var("H3D_PROBE_RETAILER").unwrap_or_default();
+        for i in items().iter().filter(|i| (since.is_empty() || i.checked_on >= since) && (only.is_empty() || i.retailer == only)) {
             std::thread::sleep(Duration::from_millis(1200));
             let mut read = fetch(&i.retailer, &i.url);
             let (status, html, ld) = (0u16, String::new(), 0usize);
