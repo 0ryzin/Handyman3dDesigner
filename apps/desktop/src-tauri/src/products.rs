@@ -23,6 +23,16 @@ pub fn set_detail(level: u8) {
     DETAIL.store(level.clamp(1, 2), Ordering::Relaxed);
 }
 
+/// How many sides a round shape of radius `r` (mm) gets: enough that big circles (round mirrors,
+/// rainfall heads) stay smooth, without wasting triangles on thin rails.
+pub fn round_segments(r: f64) -> usize {
+    if detail() >= 2 {
+        ((r * 0.9) as usize).clamp(24, 96)
+    } else {
+        ((r * 0.5) as usize).clamp(14, 64)
+    }
+}
+
 /// Current drawing detail (1 or 2).
 pub fn detail() -> u8 {
     DETAIL.load(Ordering::Relaxed)
@@ -483,6 +493,9 @@ pub enum Shape {
     /// A flat-topped surround with an opening (a basin or bath rim): `outer` and `inner` plan
     /// outlines with the same number of points, from `y0` to `y1`.
     Rim { outer: Vec<[f64; 2]>, inner: Vec<[f64; 2]>, y0: f64, y1: f64 },
+    /// A round tube bent along a path through 3D points (rings, curved bars, hoses), smooth at the
+    /// bends; `closed` joins the end back to the start.
+    Sweep { path: Vec<[f64; 3]>, radius: f64, closed: bool },
     /// A thin wall following an open path in plan (curved glass, curved rails), `thickness` across.
     Panel { path: Vec<[f64; 2]>, thickness: f64, y0: f64, y1: f64 },
     /// A box with rounded edges and corners (doors, panels, worktops, handles).
@@ -1332,7 +1345,7 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
             radius,
             height,
         } => {
-            let n = if detail() >= 2 { 48 } else { 28 };
+            let n = round_segments(*radius).max(if detail() >= 2 { 48 } else { 28 });
             let [cx, cy, cz] = *base;
             // Side.
             for i in 0..=n {
@@ -1372,6 +1385,9 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
         }
         Shape::Rim { outer, inner, y0, y1 } => {
             rim_mesh(outer, inner, *y0, *y1, &mut pos, &mut nor, &mut uv, &mut idx);
+        }
+        Shape::Sweep { path, radius, closed } => {
+            sweep_mesh(path, *radius, *closed, &mut pos, &mut nor, &mut uv, &mut idx);
         }
         Shape::Panel { path, thickness, y0, y1 } => {
             panel_mesh(path, *thickness, *y0, *y1, &mut pos, &mut nor, &mut uv, &mut idx);
@@ -1518,6 +1534,89 @@ fn smooth_wall(a: &[V3], b: &[V3], outward: bool, pos: &mut Vec<V3>, nor: &mut V
             idx.extend([base, base + 2, base + 1, base, base + 3, base + 2]);
         }
     }
+}
+
+/// A tube along a 3D path, with rings kept square to the path by carrying a frame along it.
+#[allow(clippy::too_many_arguments)]
+fn sweep_mesh(path: &[V3], r: f64, closed: bool, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let n = path.len();
+    if n < 2 || r <= 0.0 {
+        return;
+    }
+    let seg = round_segments(r);
+    let at = |i: isize| -> V3 {
+        let k = if closed { i.rem_euclid(n as isize) as usize } else { i.clamp(0, n as isize - 1) as usize };
+        path[k]
+    };
+    let tangent = |i: usize| -> V3 {
+        let (a, b) = (at(i as isize - 1), at(i as isize + 1));
+        norm(sub(b, a))
+    };
+    // First frame, then parallel transport (project the previous side vector onto each new plane).
+    let t0 = tangent(0);
+    let helper = if t0[1].abs() < 0.9 { [0.0, 1.0, 0.0] } else { [1.0, 0.0, 0.0] };
+    let mut side = norm(cross(t0, helper));
+    let rings = if closed { n + 1 } else { n };
+    let base = pos.len() as u32;
+    let mut run = 0.0;
+    for k in 0..rings {
+        let i = k % n;
+        let t = tangent(i);
+        let d = side[0] * t[0] + side[1] * t[1] + side[2] * t[2];
+        side = norm([side[0] - t[0] * d, side[1] - t[1] * d, side[2] - t[2] * d]);
+        let up = cross(t, side);
+        if k > 0 {
+            let p = at(k as isize - 1);
+            let q = at(k as isize);
+            run += (sub(q, p)[0].powi(2) + sub(q, p)[1].powi(2) + sub(q, p)[2].powi(2)).sqrt();
+        }
+        let c = path[i];
+        for s in 0..=seg {
+            let a = s as f64 / seg as f64 * std::f64::consts::TAU;
+            let (sa, ca) = a.sin_cos();
+            let dir = [side[0] * ca + up[0] * sa, side[1] * ca + up[1] * sa, side[2] * ca + up[2] * sa];
+            pos.push([c[0] + dir[0] * r, c[1] + dir[1] * r, c[2] + dir[2] * r]);
+            nor.push(dir);
+            uv.push([a * r / 1000.0, run / 1000.0]);
+        }
+    }
+    let stride = seg as u32 + 1;
+    for k in 0..rings as u32 - 1 {
+        for s in 0..seg as u32 {
+            let a = base + k * stride + s;
+            let (b, c, d) = (a + 1, a + stride + 1, a + stride);
+            let (pa, pb, pd) = (pos[a as usize], pos[b as usize], pos[d as usize]);
+            let g = cross(sub(pb, pa), sub(pd, pa));
+            let want = nor[a as usize];
+            if g[0] * want[0] + g[1] * want[1] + g[2] * want[2] >= 0.0 {
+                idx.extend([a, b, c, a, c, d]);
+            } else {
+                idx.extend([a, c, b, a, d, c]);
+            }
+        }
+    }
+    if !closed {
+        for (k, sign) in [(0usize, -1.0), (rings - 1, 1.0)] {
+            let t = tangent(k);
+            let outward = [t[0] * sign, t[1] * sign, t[2] * sign];
+            let ring: Vec<V3> = (0..seg).map(|s| pos[base as usize + k * stride as usize + s]).collect();
+            let c = path[k];
+            for s in 0..seg {
+                face(&[c, ring[s], ring[(s + 1) % seg]], outward, &[[0.0, 0.0]; 3], pos, nor, uv, idx);
+            }
+        }
+    }
+}
+
+/// Points along a smooth bow from `a` to `b`, pushed out by `bulge` (mm) along `dir` at the middle.
+pub fn bow(a: V3, b: V3, dir: V3, bulge: f64, steps: usize) -> Vec<V3> {
+    (0..=steps)
+        .map(|i| {
+            let t = i as f64 / steps as f64;
+            let k = (std::f64::consts::PI * t).sin() * bulge;
+            [a[0] + (b[0] - a[0]) * t + dir[0] * k, a[1] + (b[1] - a[1]) * t + dir[1] * k, a[2] + (b[2] - a[2]) * t + dir[2] * k]
+        })
+        .collect()
 }
 
 /// A thin wall along an open path: two smooth faces, a top, a bottom and two square ends.
@@ -1728,7 +1827,7 @@ fn tube_mesh(from: V3, to: V3, r: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv:
     let helper = if ax[1].abs() < 0.9 { [0.0, 1.0, 0.0] } else { [1.0, 0.0, 0.0] };
     let u = norm(cross(ax, helper));
     let v = cross(ax, u);
-    let seg = if detail() >= 2 { 28 } else { 16 };
+    let seg = round_segments(r);
     let base = pos.len() as u32;
     for i in 0..=seg {
         let a = i as f64 / seg as f64 * std::f64::consts::TAU;

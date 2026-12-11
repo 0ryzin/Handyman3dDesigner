@@ -329,11 +329,8 @@ pub fn towel_rail(c: &ProductConfig) -> Vec<Part> {
     while y < e + h - 30.0 {
         if k % 6 != 5 {
             if curved {
-                let mid = z + 28.0;
-                let (q1, q2) = (xl + (xr - xl) * 0.3, xl + (xr - xl) * 0.7);
-                out.push(tube(&format!("bar{k}-a"), m, [xl, y, z], [q1, y, mid], 11.0));
-                out.push(tube(&format!("bar{k}-b"), m, [q1, y, mid], [q2, y, mid], 11.0));
-                out.push(tube(&format!("bar{k}-c"), m, [q2, y, mid], [xr, y, z], 11.0));
+                let path = crate::products::bow([xl, y, z], [xr, y, z], [0.0, 0.0, 1.0], 28.0, 12);
+                out.push(Part { name: format!("bar{k}"), material: m.into(), shape: Shape::Sweep { path, radius: 11.0, closed: false } });
             } else {
                 out.push(tube(&format!("bar{k}"), m, [xl, y, z], [xr, y, z], 11.0));
             }
@@ -383,11 +380,12 @@ pub fn radiator(c: &ProductConfig) -> Vec<Part> {
         for (p, z0) in panels.iter().enumerate() {
             out.push(rbx(&format!("panel{p}"), m, [0.0, e, *z0], [w, e + h, z0 + 20.0], 4.0));
         }
+        // Raised vertical ribs of the same finish: the light picks them out, like a real panel.
         let pitch = 33.0;
         let n = ((w - 20.0) / pitch).floor() as usize;
         for i in 0..n {
             let x = 10.0 + pitch * (i as f64 + 0.5);
-            out.push(bx(&format!("channel{i}"), "shadow.gap", [x - 1.5, e + 30.0, front - 0.6], [x + 1.5, e + h - 30.0, front + 0.2]));
+            out.push(rbx(&format!("rib{i}"), m, [x - 11.0, e + 22.0, front - 1.0], [x + 11.0, e + h - 22.0, front + 2.5], 1.6));
         }
         if kind == "double" {
             out.push(bx("grille", "shadow.gap", [12.0, e + h - 1.0, 62.0], [w - 12.0, e + h + 0.5, front - 22.0]));
@@ -430,12 +428,15 @@ pub fn accessory(c: &ProductConfig) -> Vec<Part> {
         "towelRing" => {
             plate(&mut out, "wall-plate", cx, e + 160.0);
             out.push(tube("arm", m, [cx, e + 160.0, 10.0], [cx, e + 150.0, 60.0], 7.0));
-            let (r, n) = (85.0, 24);
+            let (r, n) = (85.0, 48);
             let centre = [cx, e + 90.0, 62.0];
-            for i in 0..n {
-                let (a0, a1) = (i as f64 / n as f64 * std::f64::consts::TAU, (i + 1) as f64 / n as f64 * std::f64::consts::TAU);
-                out.push(tube(&format!("ring{i}"), m, [centre[0] + r * a0.cos(), centre[1] + r * a0.sin(), centre[2]], [centre[0] + r * a1.cos(), centre[1] + r * a1.sin(), centre[2]], 7.0));
-            }
+            let path: Vec<[f64; 3]> = (0..n)
+                .map(|i| {
+                    let a = i as f64 / n as f64 * std::f64::consts::TAU;
+                    [centre[0] + r * a.cos(), centre[1] + r * a.sin(), centre[2]]
+                })
+                .collect();
+            out.push(Part { name: "ring".into(), material: m.into(), shape: Shape::Sweep { path, radius: 7.0, closed: true } });
         }
         "rollHolder" => {
             plate(&mut out, "wall-plate", cx - 60.0, e + 40.0);

@@ -79,6 +79,7 @@ pub fn mirror_all(parts: &mut [Part], w: f64) {
             }
             Shape::Extrude { outline, .. } => outline.iter_mut().for_each(|q| q[0] = fx(q[0])),
             Shape::Panel { path, .. } => path.iter_mut().for_each(|q| q[0] = fx(q[0])),
+            Shape::Sweep { path, .. } => path.iter_mut().for_each(|q| q[0] = fx(q[0])),
             Shape::Recess { outline, .. } => outline.iter_mut().for_each(|q| q[0] = fx(q[0])),
             Shape::Rim { outer, inner, .. } => {
                 outer.iter_mut().for_each(|q| q[0] = fx(q[0]));
@@ -746,10 +747,18 @@ fn hardware(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
         out.push(bxw("handset-holder", fm, (rail_u - 22.0, rail_u + 22.0), (1640.0, 1700.0), (30.0, 75.0), 8.0));
         out.push(tube("handset-handle", fm, at(rail_u, 1560.0, 70.0), at(rail_u, 1740.0, 95.0), 15.0));
         out.push(tube("handset-head", fm, at(rail_u, 1740.0, 95.0), at(rail_u, 1755.0, 130.0), 50.0));
-        let mid = at((rail_u + u0) / 2.0, 820.0, 110.0);
+        // The hose hangs in a loop from the outlet up to the handset.
         let low = at(rail_u, 1560.0, 70.0);
-        out.push(tube("hose-1", fm, from, mid, 7.0));
-        out.push(tube("hose-2", fm, mid, low, 7.0));
+        let mid = at((rail_u + u0) / 2.0, from[1].min(low[1]) - 260.0, 110.0);
+        let path: Vec<[f64; 3]> = (0..=16)
+            .map(|i| {
+                let t = i as f64 / 16.0;
+                let (a, b) = ((1.0 - t) * (1.0 - t), 2.0 * t * (1.0 - t));
+                let c2 = t * t;
+                [a * from[0] + b * mid[0] + c2 * low[0], a * from[1] + b * mid[1] + c2 * low[1], a * from[2] + b * mid[2] + c2 * low[2]]
+            })
+            .collect();
+        out.push(Part { name: "hose".into(), material: fm.into(), shape: Shape::Sweep { path, radius: 7.0, closed: false } });
     };
     // A wall arm with a round head facing down.
     let arm_head = |out: &mut Vec<Part>, u: f64| {
