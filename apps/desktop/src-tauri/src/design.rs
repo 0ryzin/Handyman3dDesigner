@@ -1929,6 +1929,27 @@ mod tests {
             let pv = product_preview(&cfg).expect("preview");
             println!("H3D-FIXTURE shop-{key} {}", serde_json::to_string(&pv).expect("json"));
         }
+        // Shower assemblies for the visual review.
+        let showers: [(i64, i64, &str, &[(&str, &str)], &str); 6] = [
+            (900, 900, "quadrant", &[("shower", "mixerBar")], "metal.chrome"),
+            (1400, 900, "", &[("enclosure", "walkIn"), ("shower", "concealed"), ("head", "rain300"), ("bodyJets", "2")], "metal.black"),
+            (1700, 800, "", &[("enclosure", "sliding"), ("shower", "rigidRiser"), ("head", "rain200"), ("walls", "recess")], "metal.chrome"),
+            (900, 900, "", &[("enclosure", "cornerEntry"), ("walls", "corner"), ("shower", "electric")], "metal.chrome"),
+            (1200, 800, "quadrant", &[("side", "right"), ("glass", "tinted")], "metal.brass"),
+            (900, 900, "", &[("enclosure", "hinged"), ("walls", "corner"), ("frame", "framed"), ("glass", "frosted"), ("controls", "side")], "metal.brushed-steel"),
+        ];
+        for (i, (w, d, style, opts, finish)) in showers.iter().enumerate() {
+            let mut cfg = crate::products::defaults().into_iter().find(|c| c.kind == "showerTray").expect("tray");
+            cfg.width_mm = *w;
+            cfg.depth_mm = *d;
+            cfg.style = style.to_string();
+            cfg.handle_finish = finish.to_string();
+            for (k, v) in opts.iter() {
+                cfg.options.insert(k.to_string(), v.to_string());
+            }
+            let pv = product_preview(&cfg).expect("preview");
+            println!("H3D-FIXTURE shower-{i} {}", serde_json::to_string(&pv).expect("json"));
+        }
         crate::products::set_detail(2);
         for key in ["bq-kartell-550", "ik-enhet-drawers-grey", "bq-kitchenkit-base-1000-cashmere"] {
             let c0 = crate::catalogue::test_conn();

@@ -425,7 +425,15 @@ export interface ProductConfig {
   tapIncluded?: boolean;
   /** Shower tray waste: "centre", "end" or "corner". */
   waste?: string;
+  /** Further choices the product type offers (see productOptions), e.g. a shower's enclosure. */
+  options?: Record<string, string>;
 }
+
+/** One choice in a product option group; `reason` explains why it can't be used here. */
+export interface OptionChoice { value: string; label: string; available: boolean; reason: string }
+/** A group of choices worked out by the app from the rest of the configuration. */
+export interface OptionGroup { key: string; label: string; help: string; value: string; choices: OptionChoice[]; changed: string }
+export interface ProductOptions { groups: OptionGroup[]; components: string[] }
 
 /** The details a Shop product is built from, with how sure each one is. */
 export interface ProductSpec {
@@ -502,5 +510,6 @@ export const designApi = {
   openingTypes: () => invoke<OpeningType[]>("opening_types"),
   productDefaults: () => invoke<ProductConfig[]>("product_defaults"),
   setDetail: (level: number) => invoke<void>("set_detail", { level }),
+  productOptions: (config: ProductConfig) => invoke<ProductOptions>("product_options", { config }),
   productPreview: (config: ProductConfig) => invoke<SceneView>("product_preview", { config }),
 };

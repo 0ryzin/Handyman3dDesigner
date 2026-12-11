@@ -114,6 +114,9 @@ pub struct ProductConfig {
     /// Where a shower tray's waste is: "centre", "end" or "corner".
     #[serde(default)]
     pub waste: String,
+    /// Further choices offered by the product type (see `options`), e.g. a shower's enclosure.
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub options: std::collections::BTreeMap<String, String>,
 }
 
 /// Which real product a placed item stands for.
@@ -649,6 +652,7 @@ pub fn defaults() -> Vec<ProductConfig> {
         tap: String::new(),
         tap_included: false,
         waste: String::new(),
+        options: Default::default(),
     };
     let mut wall = base("wallCabinet", 600, 2, 0, 1);
     wall.height_mm = WALL_H as i64;
@@ -709,6 +713,7 @@ pub fn defaults() -> Vec<ProductConfig> {
     let mut tray = plain("showerTray", 900, 40, 900);
     tray.style = "rectangle".into();
     tray.sanitary = "sanitary.white".into();
+    tray.handle_finish = "metal.chrome".into();
     let mut wardrobe = plain("wardrobe", 1000, 2000, 580);
     wardrobe.doors = 2;
     wardrobe.door_style = "slab".into();
@@ -1187,6 +1192,9 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "front.walnut" => ("Walnut effect", [0x6F, 0x4E, 0x37], 0.55, 0.0),
         "front.black" => ("Black", [0x24, 0x25, 0x27], 0.5, 0.0),
         "front.dust-grey" => ("Dust grey", [0xA9, 0xA8, 0xA3], 0.6, 0.0),
+        "glass.clear" => ("Clear glass", [0xE4, 0xEE, 0xEE], 0.03, 0.0),
+        "glass.frosted" => ("Frosted glass", [0xF0, 0xF4, 0xF4], 0.5, 0.0),
+        "glass.tinted" => ("Tinted glass", [0x6E, 0x77, 0x7C], 0.05, 0.0),
         _ => ("Unknown finish", [0xC8, 0xC8, 0xC8], 0.6, 0.0),
     }
 }

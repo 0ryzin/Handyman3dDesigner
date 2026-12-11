@@ -22,7 +22,9 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
   if (key === "metal.brushed-steel" || key === "appliance.steel" || key === "sink.bowl") return physical({ roughness: 0.32, metalness: 1, envMapIntensity: 1.0 });
   if (key.startsWith("metal.")) return physical({ roughness: def?.roughness ?? 0.4, metalness: def?.metalness ?? 0.8 });
   if (key.startsWith("glass.")) {
-    return physical({ roughness: key.includes("frosted") ? 0.45 : 0.02, metalness: 0, transmission: 0.95, thickness: 6, ior: 1.5, transparent: true, opacity: key.includes("tinted") ? 0.55 : 0.32, envMapIntensity: 1.2, side: THREE.DoubleSide });
+    // Plain transparency (not transmission) so it stays quick on laptop graphics.
+    const frosted = key.includes("frosted");
+    return physical({ roughness: frosted ? 0.5 : 0.03, metalness: 0, transparent: true, opacity: frosted ? 0.62 : key.includes("tinted") ? 0.5 : 0.22, depthWrite: false, envMapIntensity: 1.4, side: THREE.DoubleSide });
   }
   if (key.includes("gloss") || key === "appliance.black-glass" || key === "appliance.oven-glass") return physical({ roughness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.08 });
   return new THREE.MeshStandardMaterial({ color, roughness: def?.roughness ?? 0.6, metalness: def?.metalness ?? 0 });

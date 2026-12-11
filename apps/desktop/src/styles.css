@@ -657,3 +657,14 @@ dd { margin: 0; }
 .shopd-versions { display: flex; flex-direction: column; gap: 6px; margin: 4px 0; }
 .shopd-versions .chips { flex-wrap: wrap; }
 .surface-swatch img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; image-rendering: auto; }
+
+/* Product option groups (worked out by the app, with reasons) */
+.seg.wrap { flex-wrap: wrap; height: auto; }
+.seg button.unavailable { opacity: .42; text-decoration: line-through; text-decoration-color: rgba(9,15,28,.35); cursor: not-allowed; }
+.opt-group p.muted { margin: -2px 0 6px; }
+.opt-changed { margin: 6px 0 0; padding: 6px 8px; border-radius: 6px; background: #FFF4DC; color: #6B4B0E; }
+.opt-why { margin-top: 6px; color: var(--muted, #5b6575); }
+.opt-why summary { cursor: pointer; }
+.opt-why ul, .opt-components ul { margin: 4px 0 0; padding-left: 18px; }
+.opt-why li { margin: 2px 0; }
+.opt-components { background: rgba(86,143,114,.08); border-radius: 8px; padding: 10px 12px; }

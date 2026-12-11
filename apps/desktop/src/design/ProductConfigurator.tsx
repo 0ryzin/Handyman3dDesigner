@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { designApi, errorText, ProductConfig, SceneView } from "../api";
+import { designApi, errorText, ProductConfig, ProductOptions, SceneView } from "../api";
 import { Modal } from "../components/Modal";
 import { APPLIANCE_FINISHES, FRONTS, HANDLE_FINISHES, kindInfo, needsVariant, Option, SANITARY, WORKTOPS } from "./products";
 import { ProductPreview3D } from "./ProductPreview3D";
@@ -28,6 +28,55 @@ function Seg<T extends string | number>({ value, options, onPick, label }: { val
   );
 }
 
+/**
+ * Choices worked out by the app from the rest of the configuration (e.g. which shower enclosures
+ * suit this tray). Choices that don't suit are greyed out, with the reason in plain words.
+ */
+function OptionGroups({ opts, c, set }: { opts: ProductOptions; c: ProductConfig; set: (p: Partial<ProductConfig>) => void }) {
+  const pick = (key: string, value: string) => set({ options: { ...(c.options ?? {}), [key]: value } });
+  const hasMetal = opts.groups.some((g) => (g.key === "enclosure" || g.key === "shower") && g.value !== "none");
+  return (
+    <>
+      {opts.groups.map((g) => {
+        const blocked = g.choices.filter((ch) => !ch.available);
+        return (
+          <section key={g.key} className="opt-group">
+            <h4>{g.label}</h4>
+            {g.help && <p className="muted small">{g.help}</p>}
+            <div className="seg sm wrap" role="radiogroup" aria-label={g.label}>
+              {g.choices.map((ch) => (
+                <button key={ch.value} role="radio" aria-checked={g.value === ch.value} disabled={!ch.available}
+                  className={`${g.value === ch.value ? "on" : ""} ${ch.available ? "" : "unavailable"}`}
+                  title={ch.available ? ch.label : `${ch.label}: ${ch.reason}`} onClick={() => pick(g.key, ch.value)}>{ch.label}</button>
+              ))}
+            </div>
+            {g.changed && <p className="opt-changed small">{g.changed}</p>}
+            {blocked.length > 0 && (
+              <details className="opt-why small">
+                <summary>Why {blocked.length === 1 ? "one choice isn't" : `${blocked.length} choices aren't`} available</summary>
+                <ul>{blocked.map((ch) => <li key={ch.value}><b>{ch.label}:</b> {ch.reason}.</li>)}</ul>
+              </details>
+            )}
+          </section>
+        );
+      })}
+      {hasMetal && (
+        <section>
+          <h4>Frame and fittings finish</h4>
+          <Swatches items={HANDLE_FINISHES} value={c.handleFinish} onPick={(k) => set({ handleFinish: k })} />
+        </section>
+      )}
+      {opts.components.length > 0 && (
+        <section className="opt-components">
+          <h4>What this is made of</h4>
+          <ul className="small">{opts.components.map((x) => <li key={x}>{x}</li>)}</ul>
+          <p className="muted small">Generic parts drawn to typical UK sizes, not one retailer's product. Check sizes against the real items before ordering.</p>
+        </section>
+      )}
+    </>
+  );
+}
+
 const HANDLE_PICS: Record<string, string> = {
   bar: "M30 20v60M24 26h6M24 74h6",
   knob: "M50 50m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0",
@@ -50,6 +99,7 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
   const [c, setC] = useState<ProductConfig>(initial);
   const [scene, setScene] = useState<SceneView | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [opts, setOpts] = useState<ProductOptions | null>(null);
   const info = kindInfo(c.kind);
   const set = (p: Partial<ProductConfig>) => setC((x) => ({ ...x, ...p }));
   // The preview shows the chosen colour, or plain white until one is chosen.
@@ -60,6 +110,9 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
       designApi.productPreview(shown)
         .then((s) => { if (alive) { setScene(s); setError(null); } })
         .catch((e) => alive && setError(errorText(e)));
+      designApi.productOptions(shown)
+        .then((o) => alive && setOpts(o.groups.length ? o : null))
+        .catch(() => alive && setOpts(null));
     }, 150);
     return () => { alive = false; clearTimeout(t); };
   }, [JSON.stringify(c)]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -145,6 +198,7 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
               <Seg label="Waste position" value={c.waste || "centre"} options={[["centre", "Centre"], ["end", "End"], ["corner", "Corner"]]} onPick={(v) => set({ waste: v })} />
             </section>
           )}
+          {opts && <OptionGroups opts={opts} c={c} set={set} />}
           {info.sanitary && (
             <section className={missing && !info.hasFront ? "needs" : ""}>
               <h4>{c.kind === "vanityUnit" ? "Basin colour" : "Colour"}</h4>

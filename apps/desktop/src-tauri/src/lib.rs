@@ -9,6 +9,8 @@ mod design;
 mod engine;
 mod extract;
 mod furniture;
+mod options;
+mod shower;
 mod images;
 mod products;
 mod import;
@@ -632,6 +634,12 @@ fn set_retailer_pictures(db: State<'_, Db>, name: String, on: bool) -> Result<()
     with_db(&db, |c| retailers::set_show_pictures(c, &name, on))
 }
 
+/// The extra choices a product offers (e.g. a shower tray's enclosure), with reasons.
+#[tauri::command]
+fn product_options(config: products::ProductConfig) -> options::ProductOptions {
+    options::for_config(&config)
+}
+
 /// Sets how finely models are drawn (1 = Standard, 2 = High) from the quality setting.
 #[tauri::command]
 fn set_detail(level: u8) {
@@ -726,6 +734,7 @@ pub fn run() {
             product_defaults,
             product_preview,
             set_detail,
+            product_options,
             shop_list,
             shop_get,
             product_library,

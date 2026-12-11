@@ -402,46 +402,6 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
     out
 }
 
-pub fn shower_tray(c: &ProductConfig) -> Vec<Part> {
-    let mut out = Vec::new();
-    let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
-    let s = sanitary(c);
-    let outline = if c.style == "quadrant" {
-        // Square back corner on the left, curved front.
-        let r = w.min(d);
-        let mut o = vec![[0.0, 0.0], [r, 0.0]];
-        for i in 0..=16 {
-            let a = i as f64 / 16.0 * std::f64::consts::FRAC_PI_2;
-            o.push([r * a.cos(), r * a.sin()]);
-        }
-        o.push([0.0, r]);
-        o.dedup();
-        o
-    } else {
-        rounded_rect(0.0, 0.0, w, d, 10.0)
-    };
-    let inner = scaled(&outline, 0.95);
-    out.push(prism("tray", s, outline.clone(), 0.0, h - 10.0, 1.0));
-    out.push(rim("tray-rim", s, outline.clone(), inner.clone(), h - 10.0, h));
-    // A shallow standing area falling towards the waste, leaving a raised edge all round.
-    out.push(Part {
-        name: "tray-surface".into(),
-        material: "sanitary.bowl".into(),
-        shape: Shape::Recess { outline: inner, y_top: h + 0.2, profile: vec![(4.0, 0.98), (8.0, 0.96)] },
-    });
-    let (wx, wz) = match c.waste.as_str() {
-        // A quadrant's corner waste sits towards the square corner against the walls.
-        "corner" if c.style == "quadrant" => (w.min(d) * 0.26, w.min(d) * 0.26),
-        "end" => (w / 2.0, d - 110.0),
-        "corner" => (w - 120.0, d - 120.0),
-        _ if c.style == "quadrant" => (w.min(d) * 0.38, w.min(d) * 0.38),
-        _ => (w / 2.0, d / 2.0),
-    };
-    out.push(cyl("waste", "metal.chrome", [wx, h - 7.0, wz], 45.0, 1.2));
-    out.push(cyl("waste-grate", "shadow.gap", [wx, h - 5.6, wz], 30.0, 0.4));
-    out
-}
-
 pub fn wardrobe(c: &ProductConfig) -> Vec<Part> {
     let mut out = Vec::new();
     let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
@@ -490,7 +450,7 @@ pub fn generate(c: &ProductConfig) -> Option<Vec<Part>> {
         "toilet" => toilet(c),
         "basin" => basin(c),
         "bath" => bath(c),
-        "showerTray" => shower_tray(c),
+        "showerTray" => crate::shower::tray(c),
         "wardrobe" => wardrobe(c),
         "chestOfDrawers" | "bedsideTable" => chest(c),
         _ => return None,
