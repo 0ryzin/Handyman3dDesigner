@@ -548,7 +548,8 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("depth", d, 200, 650)?;
         }
         "toilet" => {
-            range("width", w, 300, 700)?;
+            // Slim traditional pans can be as narrow as about 260 mm (e.g. Wickes Oxford).
+            range("width", w, 240, 700)?;
             range("height", h, 300, 1100)?;
             range("depth", d, 400, 900)?;
         }
