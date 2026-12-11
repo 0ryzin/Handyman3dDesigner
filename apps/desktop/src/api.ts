@@ -511,5 +511,5 @@ export const designApi = {
   productDefaults: () => invoke<ProductConfig[]>("product_defaults"),
   setDetail: (level: number) => invoke<void>("set_detail", { level }),
   productOptions: (config: ProductConfig) => invoke<ProductOptions>("product_options", { config }),
-  productPreview: (config: ProductConfig) => invoke<SceneView>("product_preview", { config }),
+  productPreview: (config: ProductConfig, context = false) => invoke<SceneView>("product_preview", { config, context }),
 };

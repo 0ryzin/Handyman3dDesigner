@@ -467,6 +467,8 @@ pub enum Shape {
     /// A flat-topped surround with an opening (a basin or bath rim): `outer` and `inner` plan
     /// outlines with the same number of points, from `y0` to `y1`.
     Rim { outer: Vec<[f64; 2]>, inner: Vec<[f64; 2]>, y0: f64, y1: f64 },
+    /// A thin wall following an open path in plan (curved glass, curved rails), `thickness` across.
+    Panel { path: Vec<[f64; 2]>, thickness: f64, y0: f64, y1: f64 },
     /// A box with rounded edges and corners (doors, panels, worktops, handles).
     RoundedBox { min: [f64; 3], max: [f64; 3], radius: f64 },
     /// A round tube between two points (taps, rails, legs), with closed ends.
@@ -1192,6 +1194,7 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "front.walnut" => ("Walnut effect", [0x6F, 0x4E, 0x37], 0.55, 0.0),
         "front.black" => ("Black", [0x24, 0x25, 0x27], 0.5, 0.0),
         "front.dust-grey" => ("Dust grey", [0xA9, 0xA8, 0xA3], 0.6, 0.0),
+        "context.wall" => ("Wall", [0xEC, 0xEA, 0xE5], 0.9, 0.0),
         "glass.clear" => ("Clear glass", [0xE4, 0xEE, 0xEE], 0.03, 0.0),
         "glass.frosted" => ("Frosted glass", [0xF0, 0xF4, 0xF4], 0.5, 0.0),
         "glass.tinted" => ("Tinted glass", [0x6E, 0x77, 0x7C], 0.05, 0.0),
@@ -1280,6 +1283,9 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
         }
         Shape::Rim { outer, inner, y0, y1 } => {
             rim_mesh(outer, inner, *y0, *y1, &mut pos, &mut nor, &mut uv, &mut idx);
+        }
+        Shape::Panel { path, thickness, y0, y1 } => {
+            panel_mesh(path, *thickness, *y0, *y1, &mut pos, &mut nor, &mut uv, &mut idx);
         }
         Shape::RoundedBox { min, max, radius } => {
             rounded_box_mesh(*min, *max, *radius, &mut pos, &mut nor, &mut uv, &mut idx);
@@ -1422,6 +1428,76 @@ fn smooth_wall(a: &[V3], b: &[V3], outward: bool, pos: &mut Vec<V3>, nor: &mut V
         } else {
             idx.extend([base, base + 2, base + 1, base, base + 3, base + 2]);
         }
+    }
+}
+
+/// A thin wall along an open path: two smooth faces, a top, a bottom and two square ends.
+#[allow(clippy::too_many_arguments)]
+fn panel_mesh(path: &[[f64; 2]], th: f64, y0: f64, y1: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let n = path.len();
+    if n < 2 {
+        return;
+    }
+    // Plan normal at each point (average of the neighbouring segments).
+    let seg_n = |i: usize| -> [f64; 2] {
+        let (a, b) = (path[i], path[i + 1]);
+        let (dx, dz) = (b[0] - a[0], b[1] - a[1]);
+        let l = (dx * dx + dz * dz).sqrt().max(1e-9);
+        [dz / l, -dx / l]
+    };
+    let normals: Vec<[f64; 2]> = (0..n)
+        .map(|i| {
+            let a = if i > 0 { seg_n(i - 1) } else { seg_n(0) };
+            let b = if i < n - 1 { seg_n(i) } else { seg_n(n - 2) };
+            let (x, z) = (a[0] + b[0], a[1] + b[1]);
+            let l = (x * x + z * z).sqrt().max(1e-9);
+            [x / l, z / l]
+        })
+        .collect();
+    let h = th / 2.0;
+    let outer: Vec<[f64; 2]> = (0..n).map(|i| [path[i][0] + normals[i][0] * h, path[i][1] + normals[i][1] * h]).collect();
+    let inner: Vec<[f64; 2]> = (0..n).map(|i| [path[i][0] - normals[i][0] * h, path[i][1] - normals[i][1] * h]).collect();
+    let mut run = vec![0.0; n];
+    for i in 1..n {
+        run[i] = run[i - 1] + ((path[i][0] - path[i - 1][0]).powi(2) + (path[i][1] - path[i - 1][1]).powi(2)).sqrt();
+    }
+    // The two broad faces, smoothly shaded.
+    for (side, pts, sign) in [(0, &outer, 1.0), (1, &inner, -1.0)] {
+        let base = pos.len() as u32;
+        for i in 0..n {
+            let nn = [normals[i][0] * sign, 0.0, normals[i][1] * sign];
+            for y in [y0, y1] {
+                pos.push([pts[i][0], y, pts[i][1]]);
+                nor.push(nn);
+                uv.push([run[i] / 1000.0, y / 1000.0]);
+            }
+        }
+        for i in 0..n as u32 - 1 {
+            let (a, b, c, d) = (base + 2 * i, base + 2 * i + 2, base + 2 * i + 3, base + 2 * i + 1);
+            let pa = pos[a as usize];
+            let g = cross(sub(pos[b as usize], pa), sub(pos[d as usize], pa));
+            let want = nor[a as usize];
+            if g[0] * want[0] + g[2] * want[2] >= 0.0 {
+                idx.extend([a, b, c, a, c, d]);
+            } else {
+                idx.extend([a, c, b, a, d, c]);
+            }
+        }
+        let _ = side;
+    }
+    // Top and bottom strips, and the two ends.
+    for i in 0..n - 1 {
+        for (y, up) in [(y1, 1.0), (y0, -1.0)] {
+            let q = [[outer[i][0], y, outer[i][1]], [outer[i + 1][0], y, outer[i + 1][1]], [inner[i + 1][0], y, inner[i + 1][1]], [inner[i][0], y, inner[i][1]]];
+            let t = |p: V3| [p[0] / 1000.0, p[2] / 1000.0];
+            face(&q, [0.0, up, 0.0], &[t(q[0]), t(q[1]), t(q[2]), t(q[3])], pos, nor, uv, idx);
+        }
+    }
+    for (i, dir) in [(0usize, -1.0), (n - 1, 1.0)] {
+        let s = if i == 0 { seg_n(0) } else { seg_n(n - 2) };
+        let along = [-s[1] * dir, 0.0, s[0] * dir];
+        let q = [[outer[i][0], y0, outer[i][1]], [inner[i][0], y0, inner[i][1]], [inner[i][0], y1, inner[i][1]], [outer[i][0], y1, outer[i][1]]];
+        face(&q, along, &[[0.0, 0.0], [0.01, 0.0], [0.01, 0.1], [0.0, 0.1]], pos, nor, uv, idx);
     }
 }
 

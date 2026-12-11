@@ -10,6 +10,8 @@ import { finishMaterial } from "./finishes";
  * steel, gloss lacquer, glass that you can see through, and matt surfaces for the rest.
  */
 export function productMaterial(def: SceneView["materials"][number] | undefined): THREE.MeshStandardMaterial {
+  // Faint walls behind a product in the configurator (not part of the product).
+  if (def?.key === "context.wall") return new THREE.MeshStandardMaterial({ color: "#ECEAE5", roughness: 0.95, transparent: true, opacity: 0.55, depthWrite: false });
   const color = def ? new THREE.Color().setRGB(def.color[0], def.color[1], def.color[2], THREE.LinearSRGBColorSpace) : new THREE.Color("#ccc");
   const key = def?.key ?? "";
   const physical = (p: THREE.MeshPhysicalMaterialParameters) => new THREE.MeshPhysicalMaterial({ color, ...p });

@@ -107,7 +107,7 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
     let alive = true;
     const t = setTimeout(() => {
       const shown = { ...c, front: c.front || "front.white-matt", applianceFinish: c.applianceFinish || "appliance.steel" };
-      designApi.productPreview(shown)
+      designApi.productPreview(shown, true)
         .then((s) => { if (alive) { setScene(s); setError(null); } })
         .catch((e) => alive && setError(errorText(e)));
       designApi.productOptions(shown)

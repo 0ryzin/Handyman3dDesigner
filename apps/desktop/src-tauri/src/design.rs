@@ -835,8 +835,17 @@ fn add_item_meshes(
     meshes: &mut Vec<MeshView>,
     item: &PlacedItem,
 ) {
+    add_part_meshes(materials, meshes, item, crate::products::generate(&item.config));
+}
+
+fn add_part_meshes(
+    materials: &mut Vec<MaterialView>,
+    meshes: &mut Vec<MeshView>,
+    item: &PlacedItem,
+    parts: Vec<crate::products::Part>,
+) {
     let fr = item_frame(item);
-    for part in crate::products::generate(&item.config) {
+    for part in parts {
         let mat = match materials.iter().position(|m| m.key == part.material) {
             Some(i) => i as u32,
             None => {
@@ -895,6 +904,37 @@ pub fn product_preview(config: &crate::products::ProductConfig) -> Result<SceneV
         meshes,
         camera: None,
     })
+}
+
+/// The preview with faint walls where the product meets them (e.g. a shower's valve wall), so
+/// wall-fixed parts don't look as if they float. Used by the configurator only.
+pub fn product_preview_in_context(config: &crate::products::ProductConfig) -> Result<SceneView, String> {
+    let mut view = product_preview(config)?;
+    let walls = crate::options::for_config(config).walls;
+    if walls.is_empty() {
+        return Ok(view);
+    }
+    let item = PlacedItem { id: "preview".into(), config: config.clone(), x_mm: 0.0, y_mm: 0.0, rotation_deg: 0.0 };
+    let t = 20.0;
+    let parts = walls
+        .iter()
+        .enumerate()
+        .map(|(i, l)| {
+            let (x0, x1) = (l[0].min(l[2]), l[0].max(l[2]));
+            let (z0, z1) = (l[1].min(l[3]), l[1].max(l[3]));
+            // Thicken the line away from the product (behind the back wall, outside a side wall).
+            let (min, max) = if (z1 - z0).abs() < 1e-6 {
+                ([x0, 0.0, z0 - t], [x1, 2300.0, z0])
+            } else if x0 < 1.0 {
+                ([x0 - t, 0.0, z0 - t], [x0, 2300.0, z1])
+            } else {
+                ([x0, 0.0, z0 - t], [x0 + t, 2300.0, z1])
+            };
+            crate::products::Part { name: format!("context-wall{i}"), material: "context.wall".into(), shape: crate::products::Shape::Box { min, max } }
+        })
+        .collect();
+    add_part_meshes(&mut view.materials, &mut view.meshes, &item, parts);
+    Ok(view)
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1947,7 +1987,7 @@ mod tests {
             for (k, v) in opts.iter() {
                 cfg.options.insert(k.to_string(), v.to_string());
             }
-            let pv = product_preview(&cfg).expect("preview");
+            let pv = product_preview_in_context(&cfg).expect("preview");
             println!("H3D-FIXTURE shower-{i} {}", serde_json::to_string(&pv).expect("json"));
         }
         crate::products::set_detail(2);

@@ -652,8 +652,12 @@ fn product_defaults() -> Vec<products::ProductConfig> {
 }
 
 #[tauri::command]
-fn product_preview(config: products::ProductConfig) -> Result<design::SceneView, String> {
-    design::product_preview(&config)
+fn product_preview(config: products::ProductConfig, context: Option<bool>) -> Result<design::SceneView, String> {
+    if context.unwrap_or(false) {
+        design::product_preview_in_context(&config)
+    } else {
+        design::product_preview(&config)
+    }
 }
 
 #[tauri::command]

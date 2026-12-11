@@ -78,6 +78,7 @@ pub fn mirror_all(parts: &mut [Part], w: f64) {
                 to[0] = fx(to[0]);
             }
             Shape::Extrude { outline, .. } => outline.iter_mut().for_each(|q| q[0] = fx(q[0])),
+            Shape::Panel { path, .. } => path.iter_mut().for_each(|q| q[0] = fx(q[0])),
             Shape::Recess { outline, .. } => outline.iter_mut().for_each(|q| q[0] = fx(q[0])),
             Shape::Rim { outer, inner, .. } => {
                 outer.iter_mut().for_each(|q| q[0] = fx(q[0]));
@@ -319,9 +320,19 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
             vec![("back", "Back wall", ok()), ("side", "Side wall", side_wall)],
         );
     }
-    let _ = side;
     let components = components(c, &b.groups);
-    ProductOptions { groups: b.groups, components }
+    // Where the walls are, so the preview can show them faintly (plan lines, mm).
+    let (wf, df) = (w as f64, d as f64);
+    let mut wall_lines = vec![[0.0, 0.0, wf, 0.0]];
+    let left = quadrant && side == "left" || !quadrant && (walls == "recess" || walls == "corner" && side == "left");
+    let right = quadrant && side == "right" || !quadrant && (walls == "recess" || walls == "corner" && side == "right");
+    if left {
+        wall_lines.push([0.0, 0.0, 0.0, df]);
+    }
+    if right {
+        wall_lines.push([wf, 0.0, wf, df]);
+    }
+    ProductOptions { groups: b.groups, components, walls: wall_lines }
 }
 
 fn label(groups: &[OptionGroup], key: &str) -> String {
@@ -531,13 +542,10 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
             wall_fix_x(out, "front-wall-channel", 0.0, d - INSET, true);
         }
         let seg = if crate::products::detail() >= 2 { 28 } else { 14 };
+        // One smooth curved panel per piece of glass or rail.
         let arc = |out: &mut Vec<Part>, name: &str, mat: &str, rad: f64, th: f64, a0: f64, a1: f64, ya: f64, yb: f64| {
-            for i in 0..seg {
-                let (t0, t1) = (a0 + (a1 - a0) * i as f64 / seg as f64, a0 + (a1 - a0) * (i + 1) as f64 / seg as f64);
-                let p = |a: f64, rr: f64| [cx + rr * a.cos(), cz + rr * a.sin()];
-                let (ri, ro) = (rad - th / 2.0, rad + th / 2.0);
-                out.push(quad(&format!("{name}-{i}"), mat, vec![p(t0, ri), p(t0, ro), p(t1, ro), p(t1, ri)], ya, yb));
-            }
+            let path: Vec<[f64; 2]> = (0..=seg).map(|i| a0 + (a1 - a0) * i as f64 / seg as f64).map(|a| [cx + rad * a.cos(), cz + rad * a.sin()]).collect();
+            out.push(Part { name: name.into(), material: mat.into(), shape: Shape::Panel { path, thickness: th, y0: ya, y1: yb } });
         };
         let deg = |x: f64| x.to_radians();
         // Two curved sliding doors meeting in the middle, one on each track.
@@ -579,10 +587,11 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
     }
     let a = if wall_left { 0.0 } else { INSET - t / 2.0 };
     let b = if wall_right { w } else { w - INSET + t / 2.0 };
-    if wall_left {
+    // A walk-in panel is fixed only at its own end; the way in stays open.
+    if wall_left && !(walk && door_left) {
         wall_fix_x(out, "front-wall-channel-l", 0.0, zc, true);
     }
-    if wall_right {
+    if wall_right && !(walk && !door_left) {
         wall_fix_x(out, "front-wall-channel-r", w, zc, false);
     }
     let fa = if wall_left { a + 22.0 } else { a };

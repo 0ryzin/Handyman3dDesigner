@@ -34,6 +34,8 @@ pub struct ProductOptions {
     pub groups: Vec<OptionGroup>,
     /// What the configuration is made of, in plain words (generic parts, not retailer products).
     pub components: Vec<String>,
+    /// Walls the product stands against, as plan lines [x0, z0, x1, z1] in mm (for the preview).
+    pub walls: Vec<[f64; 4]>,
 }
 
 /// Builds option groups one after another, so later groups can depend on earlier answers.
