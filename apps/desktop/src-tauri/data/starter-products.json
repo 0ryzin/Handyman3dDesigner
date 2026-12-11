@@ -3393,43 +3393,6 @@
    }
   },
   {
-   "finish": "",
-   "material": "",
-   "note": "IKEA mentions small and big drawers but the arrangement shown is my reading of it; check the photo. On 11 Dec 2026 IKEA's link for this version went to its general products page, so it may have been discontinued; check before quoting.",
-   "checkedOn": "2026-12-11",
-   "pricePence": 15900,
-   "key": "ik-malm-6-gloss",
-   "retailer": "IKEA",
-   "room": "bedroom",
-   "category": "Chests of drawers",
-   "name": "MALM Chest of 6 drawers, high-gloss white, 80x123 cm",
-   "code": "904.811.70",
-   "url": "https://www.ikea.com/gb/en/p/malm-chest-of-6-drawers-high-gloss-white-90481170/",
-   "widthMm": 800,
-   "heightMm": 1230,
-   "depthMm": 480,
-   "colour": "High-gloss white",
-   "summary": "Six-drawer chest: two small drawers on top and full-width drawers below, handleless.",
-   "spec": {
-    "kind": "chestOfDrawers",
-    "style": "twoColumns",
-    "drawers": 5,
-    "doorStyle": "slab",
-    "handle": "none",
-    "front": "front.white-gloss",
-    "status": {
-     "drawers": "uncertain",
-     "style": "uncertain",
-     "handle": "verified",
-     "width": "verified",
-     "height": "verified",
-     "depth": "verified",
-     "price": "uncertain",
-     "colour": "verified"
-    }
-   }
-  },
-  {
    "key": "ik-angsjon-backsjon-60-oak",
    "retailer": "IKEA",
    "room": "bathroom",
@@ -17484,84 +17447,6 @@
    "note": "IKEA lists sizes as width x depth x height. Framed mirror door; drawn as a plain mirror door. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026."
   },
   {
-   "key": "ik-enhet-mirror-cab-1d-white",
-   "retailer": "IKEA",
-   "room": "bathroom",
-   "category": "Bathroom cabinets",
-   "name": "ENHET Mirror cabinet with 1 door, white, 40x17x75 cm",
-   "code": "793.227.24",
-   "url": "https://www.ikea.com/gb/en/p/enhet-mirror-cabinet-with-1-door-white-s79322724/",
-   "widthMm": 400,
-   "heightMm": 750,
-   "depthMm": 170,
-   "pricePence": 4500,
-   "colour": "white",
-   "finish": "",
-   "material": "",
-   "summary": "Wall-hung mirror cabinet with 1 door.",
-   "spec": {
-    "kind": "mirrorCabinet",
-    "front": "front.white-matt",
-    "doorStyle": "slab",
-    "handle": "none",
-    "options": {
-     "doors": "1",
-     "light": "none"
-    },
-    "status": {
-     "width": "verified",
-     "height": "verified",
-     "depth": "verified",
-     "price": "uncertain",
-     "colour": "verified",
-     "doors": "verified"
-    }
-   },
-   "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. Knobs and handles sold separately. On 11 Dec 2026 IKEA's link for this version went to its general products page, so it may have been discontinued; check before quoting.",
-   "family": "ikea-enhet-mirror-cab-1d",
-   "variantLabel": "White"
-  },
-  {
-   "key": "ik-enhet-mirror-cab-1d-grey",
-   "retailer": "IKEA",
-   "room": "bathroom",
-   "category": "Bathroom cabinets",
-   "name": "ENHET Mirror cabinet with 1 door, grey, 40x17x75 cm",
-   "code": "993.225.01",
-   "url": "https://www.ikea.com/gb/en/p/enhet-mirror-cabinet-with-1-door-grey-s99322501/",
-   "widthMm": 400,
-   "heightMm": 750,
-   "depthMm": 170,
-   "pricePence": 4500,
-   "colour": "grey",
-   "finish": "",
-   "material": "",
-   "summary": "Wall-hung mirror cabinet with 1 door.",
-   "spec": {
-    "kind": "mirrorCabinet",
-    "front": "front.dust-grey",
-    "doorStyle": "slab",
-    "handle": "none",
-    "options": {
-     "doors": "1",
-     "light": "none"
-    },
-    "status": {
-     "width": "verified",
-     "height": "verified",
-     "depth": "verified",
-     "price": "uncertain",
-     "colour": "verified",
-     "doors": "verified"
-    }
-   },
-   "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. Knobs and handles sold separately. On 11 Dec 2026 IKEA's link for this version went to its general products page, so it may have been discontinued; check before quoting.",
-   "family": "ikea-enhet-mirror-cab-1d",
-   "variantLabel": "Grey"
-  },
-  {
    "key": "ik-enhet-mirror-cab-door-white-new",
    "retailer": "IKEA",
    "room": "bathroom",
@@ -17599,45 +17484,6 @@
    "note": "IKEA lists sizes as width x depth x height. Marked new on IKEA's page.",
    "family": "ikea-enhet-mirror-cab-1d",
    "variantLabel": "White (new version)"
-  },
-  {
-   "key": "ik-enhet-mirror-cab-2d-grey-60",
-   "retailer": "IKEA",
-   "room": "bathroom",
-   "category": "Bathroom cabinets",
-   "name": "ENHET Mirror cabinet with 2 doors, grey, 60x17x75 cm",
-   "code": "293.236.60",
-   "url": "https://www.ikea.com/gb/en/p/enhet-mirror-cabinet-with-2-doors-grey-s29323660/",
-   "widthMm": 600,
-   "heightMm": 750,
-   "depthMm": 170,
-   "pricePence": 6500,
-   "colour": "grey",
-   "finish": "",
-   "material": "",
-   "summary": "Wall-hung mirror cabinet with 2 doors.",
-   "spec": {
-    "kind": "mirrorCabinet",
-    "front": "front.dust-grey",
-    "doorStyle": "slab",
-    "handle": "none",
-    "options": {
-     "doors": "2",
-     "light": "none"
-    },
-    "status": {
-     "width": "verified",
-     "height": "verified",
-     "depth": "verified",
-     "price": "uncertain",
-     "colour": "verified",
-     "doors": "verified"
-    }
-   },
-   "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. Knobs and handles sold separately. On 11 Dec 2026 IKEA's link for this version went to its general products page, so it may have been discontinued; check before quoting.",
-   "family": "ikea-enhet-mirror-cab-2d",
-   "variantLabel": "60 cm, grey"
   },
   {
    "key": "ik-enhet-mirror-cab-doors-white-80",
@@ -24525,7 +24371,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24533,7 +24379,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. Handle style approximated. The price was read from a dated page copy; the app's page check confirms it.",
+   "note": "IKEA lists sizes as width x depth x height. Handle style approximated. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-vihals-4",
    "variantLabel": "White"
   },
@@ -24564,7 +24410,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24572,7 +24418,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. Handle style approximated. The price was read from a dated page copy; the app's page check confirms it.",
+   "note": "IKEA lists sizes as width x depth x height. Handle style approximated. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-vihals-6-wide",
    "variantLabel": "White"
   },
@@ -24603,7 +24449,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24611,7 +24457,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. The frosted glass drawer front is drawn as a plain white front. The price was read from a dated page copy; the app's page check confirms it.",
+   "note": "IKEA lists sizes as width x depth x height. The frosted glass drawer front is drawn as a plain white front. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-brimnes-3",
    "variantLabel": "White"
   },
@@ -24642,7 +24488,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "uncertain",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24650,7 +24496,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Width and height from IKEA's name; the 50 cm depth is from IKEA's measurements for the same chest in another market (19⅝ in). The price was read from a dated page copy; the app's page check confirms it.",
+   "note": "Width and height from IKEA's name; the 50 cm depth is from IKEA's measurements for the same chest in another market (19⅝ in). Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-idanas-6-high",
    "variantLabel": "White"
   },
@@ -24681,7 +24527,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24689,7 +24535,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. The price was read from a dated page copy; the app's page check confirms it.",
+   "note": "IKEA lists sizes as width x depth x height. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-tonstad-4",
    "variantLabel": "Off-white"
   },
@@ -24704,7 +24550,7 @@
    "widthMm": 820,
    "heightMm": 900,
    "depthMm": 470,
-   "pricePence": 0,
+   "pricePence": 22900,
    "colour": "Oak veneer",
    "finish": "",
    "material": "",
@@ -24720,7 +24566,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "missing",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24728,7 +24574,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height.",
+   "note": "IKEA lists sizes as width x depth x height. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-tonstad-4",
    "variantLabel": "Oak veneer"
   },
@@ -24759,7 +24605,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24767,7 +24613,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. The price was read from a dated page copy; the app's page check confirms it.",
+   "note": "IKEA lists sizes as width x depth x height. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-tonstad-6",
    "variantLabel": "Off-white"
   },
@@ -24798,7 +24644,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24806,7 +24652,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. The price was read from a dated page copy; the app's page check confirms it.",
+   "note": "IKEA lists sizes as width x depth x height. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-tonstad-6",
    "variantLabel": "Oak veneer"
   },
@@ -24821,7 +24667,7 @@
    "widthMm": 1200,
    "heightMm": 900,
    "depthMm": 470,
-   "pricePence": 0,
+   "pricePence": 29900,
    "colour": "Brown stained oak veneer",
    "finish": "",
    "material": "",
@@ -24837,7 +24683,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "missing",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24845,48 +24691,48 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height.",
+   "note": "IKEA lists sizes as width x depth x height. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-tonstad-6",
    "variantLabel": "Brown stained oak veneer"
   },
   {
-   "key": "ik-kullen-chest-5",
+   "key": "ik-pax-tonstad-100",
    "retailer": "IKEA",
    "room": "bedroom",
-   "category": "Chests of drawers",
-   "name": "KULLEN Chest of 5 drawers, white, 70x40x112 cm",
-   "code": "203.936.62",
-   "url": "https://www.ikea.com/gb/en/p/kullen-chest-of-5-drawers-white-20393662/",
-   "widthMm": 700,
-   "heightMm": 1120,
-   "depthMm": 400,
-   "pricePence": 0,
-   "colour": "White",
+   "category": "Wardrobes",
+   "name": "PAX / TONSTAD Wardrobe combination, white/off-white, 100x60x236 cm",
+   "code": "s09548929",
+   "url": "https://www.ikea.com/gb/en/p/pax-tonstad-wardrobe-combination-white-off-white-s09548929",
+   "widthMm": 1000,
+   "heightMm": 2360,
+   "depthMm": 600,
+   "pricePence": 46600,
+   "colour": "White frame, off-white doors",
    "finish": "",
    "material": "",
-   "summary": "Chest of 5 drawers (small and big), white; wall-anchoring kit included.",
+   "summary": "PAX wardrobe frame with two TONSTAD off-white doors with integrated handles; interior accessories sold separately.",
    "spec": {
-    "kind": "chestOfDrawers",
-    "drawers": 5,
-    "style": "",
+    "kind": "wardrobe",
+    "doors": 2,
+    "drawers": 0,
     "doorStyle": "slab",
-    "handle": "knob",
-    "front": "front.white-matt",
+    "handle": "none",
+    "front": "front.off-white",
     "status": {
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "missing",
+     "price": "uncertain",
      "colour": "verified",
-     "drawers": "verified",
-     "style": "uncertain",
-     "handle": "uncertain"
+     "doors": "uncertain",
+     "drawers": "uncertain",
+     "handle": "verified"
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. Handle style approximated.",
-   "family": "ikea-kullen-5",
-   "variantLabel": "White"
+   "note": "IKEA lists sizes as width x depth x height (236.4 cm high). The doors have integrated handles, so none are drawn. Door count assumed from the 100 cm width (two 50 cm doors). The price was read from a dated page copy; the app's page check confirms it.",
+   "family": "ikea-pax-tonstad",
+   "variantLabel": "100 cm, white/off-white"
   }
  ]
 }
