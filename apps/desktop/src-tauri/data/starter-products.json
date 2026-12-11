@@ -24696,43 +24696,43 @@
    "variantLabel": "Brown stained oak veneer"
   },
   {
-   "key": "ik-pax-tonstad-100",
+   "key": "ik-brimnes-chest-4",
    "retailer": "IKEA",
    "room": "bedroom",
-   "category": "Wardrobes",
-   "name": "PAX / TONSTAD Wardrobe combination, white/off-white, 100x60x236 cm",
-   "code": "s09548929",
-   "url": "https://www.ikea.com/gb/en/p/pax-tonstad-wardrobe-combination-white-off-white-s09548929",
-   "widthMm": 1000,
-   "heightMm": 2360,
-   "depthMm": 600,
-   "pricePence": 46600,
-   "colour": "White frame, off-white doors",
+   "category": "Chests of drawers",
+   "name": "BRIMNES Chest of 4 drawers, white/frosted glass, 78x46x124 cm",
+   "code": "903.920.46",
+   "url": "https://www.ikea.com/gb/en/p/brimnes-chest-of-4-drawers-white-frosted-glass-90392046",
+   "widthMm": 780,
+   "heightMm": 1240,
+   "depthMm": 460,
+   "pricePence": 12500,
+   "colour": "White/frosted glass",
    "finish": "",
    "material": "",
-   "summary": "PAX wardrobe frame with two TONSTAD off-white doors with integrated handles; interior accessories sold separately.",
+   "summary": "Tall chest of 4 deep drawers, the top one with a frosted glass front; wall-anchoring kit included.",
    "spec": {
-    "kind": "wardrobe",
-    "doors": 2,
-    "drawers": 0,
+    "kind": "chestOfDrawers",
+    "drawers": 4,
+    "style": "",
     "doorStyle": "slab",
-    "handle": "none",
-    "front": "front.off-white",
+    "handle": "bar",
+    "front": "front.white-matt",
     "status": {
      "width": "verified",
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "doors": "uncertain",
-     "drawers": "uncertain",
-     "handle": "verified"
+     "drawers": "verified",
+     "style": "uncertain",
+     "handle": "uncertain"
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height (236.4 cm high). The doors have integrated handles, so none are drawn. Door count assumed from the 100 cm width (two 50 cm doors). The price was read from a dated page copy; the app's page check confirms it.",
-   "family": "ikea-pax-tonstad",
-   "variantLabel": "100 cm, white/off-white"
+   "note": "IKEA lists sizes as width x depth x height. The frosted glass drawer front is drawn as a plain white front. The price was read from a dated page copy; the app's page check confirms it.",
+   "family": "ikea-brimnes-4",
+   "variantLabel": "White"
   }
  ]
 }
