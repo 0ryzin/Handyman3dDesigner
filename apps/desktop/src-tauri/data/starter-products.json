@@ -13930,6 +13930,257 @@
    "finish": "",
    "material": "",
    "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-woh0709",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Worktops",
+   "name": "Howdens 3m x 40mm Unfinished Square Edge Oak Block Solid Wood Worktop",
+   "code": "WOH0709",
+   "url": "https://www.howdens.com/kitchens/worktops/kitchen-worktops/howdens-3m-x-40mm-unfinished-square-edge-oak-block-solid-wood-worktop-woh0709",
+   "widthMm": 3000,
+   "heightMm": 40,
+   "depthMm": 616,
+   "colour": "Oak block",
+   "material": "Solid wood",
+   "summary": "Oak block solid wood worktop, 3 m × 616 mm × 40 mm, unfinished, square edge.",
+   "spec": {
+    "kind": "worktop",
+    "front": "worktop.oak",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
+   "family": "howdens-oak-block-worktop",
+   "variantLabel": "40 mm",
+   "finish": "",
+   "checkedOn": "2026-12-11",
+   "pricePence": 0
+  },
+  {
+   "key": "hw-woh0705",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Worktops",
+   "name": "Howdens 3m x 27mm Unfinished Square Edge Oak Block Solid Wood Worktop",
+   "code": "WOH0705",
+   "url": "https://www.howdens.com/kitchens/worktops/kitchen-worktops/howdens-3m-x-27mm-unfinished-square-edge-oak-block-solid-wood-worktop-woh0705",
+   "widthMm": 3000,
+   "heightMm": 27,
+   "depthMm": 616,
+   "colour": "Oak block",
+   "material": "Solid wood",
+   "summary": "Oak block solid wood worktop, 3 m × 616 mm × 27 mm, unfinished, square edge.",
+   "spec": {
+    "kind": "worktop",
+    "front": "worktop.oak",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
+   "family": "howdens-oak-block-worktop",
+   "variantLabel": "27 mm",
+   "finish": "",
+   "checkedOn": "2026-12-11",
+   "pricePence": 0
+  },
+  {
+   "key": "hw-wht0964",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Worktops",
+   "name": "Howdens 3m x 28mm Bullnose Black Granite Effect Laminate Worktop",
+   "code": "WHT0964",
+   "url": "https://www.howdens.com/kitchens/worktops/kitchen-worktops/howdens-3m-x-28mm-bullnose-black-granite-effect-laminate-worktop-wht0964",
+   "widthMm": 3000,
+   "heightMm": 28,
+   "depthMm": 600,
+   "colour": "Black granite effect",
+   "material": "Laminate",
+   "summary": "Black granite effect laminate worktop, 3 m × 600 mm × 28 mm, matt, bullnose edge.",
+   "spec": {
+    "kind": "worktop",
+    "front": "worktop.black-granite",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
+   "finish": "",
+   "checkedOn": "2026-12-11",
+   "pricePence": 0
+  },
+  {
+   "key": "hw-wok2160",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Worktops",
+   "name": "Howdens 3m x 12mm Square Edge White Marble Effect Compact Laminate Worktop",
+   "code": "WOK2160",
+   "url": "https://www.howdens.com/kitchens/worktops/kitchen-worktops/howdens-3m-x-12mm-square-edge-white-marble-effect-compact-laminate-worktop-wok2160",
+   "widthMm": 3000,
+   "heightMm": 12,
+   "depthMm": 616,
+   "colour": "White marble effect",
+   "material": "Compact laminate",
+   "summary": "White marble effect compact laminate worktop, 3 m × 616 mm × 12 mm, satin, square edge.",
+   "spec": {
+    "kind": "worktop",
+    "front": "worktop.white-quartz",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
+   "finish": "",
+   "checkedOn": "2026-12-11",
+   "pricePence": 0
+  },
+  {
+   "key": "hw-wok0660",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Worktops",
+   "name": "Howdens 3m x 38mm Bullnose Natural Oak Effect Laminate Worktop",
+   "code": "WOK0660",
+   "url": "https://www.howdens.com/kitchens/worktops/kitchen-worktops/howdens-3m-x-38mm-bullnose-natural-oak-effect-laminate-worktop-wok0660",
+   "widthMm": 3000,
+   "heightMm": 38,
+   "depthMm": 616,
+   "colour": "Natural oak effect",
+   "material": "Laminate",
+   "summary": "Natural oak effect laminate worktop, 3 m × 616 mm × 38 mm, grained, bullnose edge.",
+   "spec": {
+    "kind": "worktop",
+    "front": "worktop.oak",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
+   "finish": "",
+   "checkedOn": "2026-12-11",
+   "pricePence": 0
+  },
+  {
+   "key": "hw-wtp1160",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Worktops",
+   "name": "Howdens 3m x 38mm Bullnose Lunar Stone Effect Laminate Worktop",
+   "code": "WTP1160",
+   "url": "https://www.howdens.com/kitchens/worktops/kitchen-worktops/howdens-3m-x-38mm-bullnose-lunar-stone-effect-laminate-worktop-wtp1160",
+   "widthMm": 3000,
+   "heightMm": 38,
+   "depthMm": 616,
+   "colour": "Lunar stone effect",
+   "material": "Laminate",
+   "summary": "Lunar stone effect laminate worktop, 3 m × 616 mm × 38 mm, matt, bullnose edge.",
+   "spec": {
+    "kind": "worktop",
+    "front": "worktop.grey-concrete",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
+   "finish": "",
+   "checkedOn": "2026-12-11",
+   "pricePence": 0
+  },
+  {
+   "key": "hw-wht2560",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Worktops",
+   "name": "Howdens 3m x 38mm Square Edge Linear Oak Effect Laminate Worktop",
+   "code": "WHT2560",
+   "url": "https://www.howdens.com/kitchens/worktops/kitchen-worktops/howdens-3m-x-38mm-square-edge-linear-oak-effect-laminate-worktop-wht2560",
+   "widthMm": 3000,
+   "heightMm": 38,
+   "depthMm": 616,
+   "colour": "Linear oak effect",
+   "material": "Laminate",
+   "summary": "Linear oak effect laminate worktop, 3 m × 616 mm × 38 mm, textured, square edge.",
+   "spec": {
+    "kind": "worktop",
+    "front": "worktop.oak",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
+   "finish": "",
+   "checkedOn": "2026-12-11",
+   "pricePence": 0
+  },
+  {
+   "key": "hw-fbq6209",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Fridges and freezers",
+   "name": "Beko CFG4582W Freestanding 50/50 White Fridge Freezer",
+   "code": "FBQ6209",
+   "url": "https://www.howdens.com/kitchens/appliances/refrigeration/fridge-freezers/beko-cfg4582w-freestanding-5050-white-fridge-freezer-fbq6209",
+   "widthMm": 540,
+   "heightMm": 1824,
+   "depthMm": 575,
+   "colour": "White",
+   "summary": "Freestanding 50/50 frost-free fridge freezer, 540 mm wide (168 l fridge, 102 l freezer).",
+   "spec": {
+    "kind": "fridge",
+    "metal": "appliance.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Sizes from Howdens' product page. Trade prices aren't public.",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11",
+   "pricePence": 0
   }
  ]
 }

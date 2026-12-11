@@ -380,7 +380,12 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             c.drawers = s.drawers;
         }
         if !s.front.is_empty() {
-            c.front = s.front.clone();
+            // A worktop's "front" is its surface finish.
+            if kind == "worktop" && s.front.starts_with("worktop.") {
+                c.worktop_finish = s.front.clone();
+            } else {
+                c.front = s.front.clone();
+            }
         }
         if s.tap == "included" {
             c.tap = "mixer".into();
