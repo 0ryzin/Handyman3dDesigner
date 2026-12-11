@@ -115,6 +115,11 @@ fn doors(out: &mut Vec<Part>, c: &ProductConfig, x0: f64, x1: f64, y0: f64, y1: 
     }
 }
 
+/// A dark panel just behind a run of fronts, so the gaps between doors and drawers read as lines.
+fn gap_shadow(out: &mut Vec<Part>, x0: f64, x1: f64, y0: f64, y1: f64, z: f64) {
+    out.push(bx("front-gaps", "shadow.gap", [x0 + 2.0, y0 + 1.0, z - 1.5], [x1 - 2.0, y1 - 1.0, z - 0.2]));
+}
+
 fn small_plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, h: f64) {
     let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
     out.push(bx("plinth", m, [10.0, 0.0, 30.0], [w - 10.0, h, d - 40.0]));
@@ -139,6 +144,7 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
     }
     let fz = bd;
     let (y0, y1) = (body_bottom, body_top);
+    gap_shadow(&mut out, 0.0, w, y0, y1, fz);
     if c.drawers > 0 {
         drawer_stack(&mut out, c, 0.0, w, y0, y1, fz, c.drawers, "drawer");
     } else {
@@ -299,6 +305,7 @@ pub fn wardrobe(c: &ProductConfig) -> Vec<Part> {
     let bd = d - DOOR_T;
     carcass(&mut out, c, w, bd, foot, h, 1);
     small_plinth(&mut out, c, w, bd, foot);
+    gap_shadow(&mut out, 0.0, w, foot, h, bd);
     let mut y = foot;
     if c.drawers > 0 {
         let dh = 180.0 * c.drawers as f64;
@@ -318,6 +325,7 @@ pub fn chest(c: &ProductConfig) -> Vec<Part> {
     small_plinth(&mut out, c, w, bd, foot);
     let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
     out.push(bx("top-board", m, [-5.0, h - 20.0, 0.0], [w + 5.0, h, d + 5.0]));
+    gap_shadow(&mut out, 0.0, w, foot, h - 20.0, bd);
     if c.style == "twoColumns" && w >= 700.0 {
         // Two small drawers side by side at the top, full-width drawers below.
         let rows = c.drawers.max(2) - 1;

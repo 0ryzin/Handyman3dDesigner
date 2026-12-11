@@ -1114,6 +1114,7 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "appliance.black" => ("Black", [0x22, 0x23, 0x25], 0.3, 0.1),
         "appliance.hob-ring" => ("Hob zone", [0x3A, 0x3B, 0x3E], 0.3, 0.0),
         "sink.bowl" => ("Sink bowl", [0x8E, 0x92, 0x96], 0.3, 0.8),
+        "shadow.gap" => ("Shadow", [0x2A, 0x2C, 0x30], 0.9, 0.0),
         "sanitary.white" => ("White ceramic", [0xF7, 0xF7, 0xF5], 0.15, 0.0),
         "sanitary.ivory" => ("Ivory ceramic", [0xF0, 0xEA, 0xD9], 0.15, 0.0),
         "sanitary.matt-black" => ("Matt black", [0x26, 0x26, 0x28], 0.55, 0.0),
