@@ -431,13 +431,18 @@ pub fn chest(c: &ProductConfig) -> Vec<Part> {
     out.push(rbx("top-board", m, [-5.0, h - 20.0, 0.0], [w + 5.0, h, d + 5.0], 3.0));
     gap_shadow(&mut out, 0.0, w, foot, h - 20.0, bd);
     if c.style == "twoColumns" && w >= 700.0 {
-        // Two small drawers side by side at the top, full-width drawers below.
-        let rows = c.drawers.max(2) - 1;
+        // Two small drawers side by side at the top, full-width drawers below (e.g. 2 + 4 = 6).
+        let rows = c.drawers.max(3) - 2;
         let row_h = (h - 20.0 - foot) / (rows + 1) as f64;
         let top = h - 20.0;
         front(&mut out, c, "drawer-tl", 0.0, w / 2.0, top - row_h, top, bd, HandleAt::Top);
         front(&mut out, c, "drawer-tr", w / 2.0, w, top - row_h, top, bd, HandleAt::Top);
         drawer_stack(&mut out, c, 0.0, w, foot, top - row_h, bd, rows, "drawer");
+    } else if c.style == "grid" && w >= 600.0 {
+        // Two columns of equal drawers (e.g. a wide chest of 6 as 2 × 3).
+        let rows = c.drawers.max(2).div_ceil(2);
+        drawer_stack(&mut out, c, 0.0, w / 2.0, foot, h - 20.0, bd, rows, "drawer-l");
+        drawer_stack(&mut out, c, w / 2.0, w, foot, h - 20.0, bd, rows, "drawer-r");
     } else {
         drawer_stack(&mut out, c, 0.0, w, foot, h - 20.0, bd, c.drawers.max(1), "drawer");
     }
@@ -470,6 +475,25 @@ pub fn generate(c: &ProductConfig) -> Option<Vec<Part>> {
 #[cfg(test)]
 mod tests {
     use crate::products::{defaults, generate, part_mesh, validate};
+
+    #[test]
+    fn chests_have_as_many_drawer_fronts_as_drawers() {
+        let mut c = defaults().into_iter().find(|c| c.kind == "chestOfDrawers").expect("chest");
+        c.width_mm = 1400;
+        c.height_mm = 750;
+        for (style, n) in [("", 4), ("twoColumns", 6), ("grid", 6), ("grid", 8)] {
+            c.style = style.into();
+            c.drawers = n;
+            // Drawer fronts are named drawer0.., drawer-l0.., drawer-r0.., drawer-tl, drawer-tr.
+            let is_front = |n: &str| -> bool {
+                let Some(r) = n.strip_prefix("drawer") else { return false };
+                let r = r.strip_prefix("-l").or_else(|| r.strip_prefix("-r")).unwrap_or(r);
+                (!r.is_empty() && r.chars().all(|ch| ch.is_ascii_digit())) || n == "drawer-tl" || n == "drawer-tr"
+            };
+            let fronts = generate(&c).iter().filter(|p| is_front(&p.name)).count() as u32;
+            assert_eq!(fronts, n, "{style}");
+        }
+    }
 
     #[test]
     fn bathroom_and_bedroom_products_are_built_and_valid() {

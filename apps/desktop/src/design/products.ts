@@ -61,7 +61,7 @@ KINDS.push(
   { ...NO, kind: "radiator", room: "bathroom", name: "Radiator", blurb: "Single, double panel or column radiator", icon: "M10 30h80v40H10zM20 30v40M30 30v40M40 30v40M50 30v40M60 30v40M70 30v40M80 30v40", widths: [400, 500, 600, 800, 1000, 1200, 1400], wallMounted: true },
   { ...NO, kind: "accessory", room: "bathroom", name: "Bathroom accessory", blurb: "Towel bar, ring, roll holder, hook or glass shelf", icon: "M20 44h60M26 40v8M74 40v8M50 70m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0", widths: [150, 300, 450, 600], wallMounted: true },
   { ...NO, kind: "wardrobe", room: "bedroom", name: "Wardrobe", blurb: "Hinged doors, with drawers below if you like", icon: "M24 8h52v80H24zM50 8v80M44 44v10M56 44v10", widths: [500, 600, 800, 1000, 1200, 1500, 2000], hasFront: true, hasDoors: true, hasDrawers: true, maxDoors: 4, drawerChoices: [0, 1, 2] },
-  { ...NO, kind: "chestOfDrawers", room: "bedroom", name: "Chest of drawers", blurb: "Drawers stacked in a chest", icon: "M20 20h60v66H20zM20 36h60M20 52h60M20 68h60", widths: [400, 600, 800, 1000, 1200, 1600], hasFront: true, hasDrawers: true, drawerChoices: [2, 3, 4, 5, 6], styles: [["", "One column"], ["twoColumns", "Two small drawers on top"]] },
+  { ...NO, kind: "chestOfDrawers", room: "bedroom", name: "Chest of drawers", blurb: "Drawers stacked in a chest", icon: "M20 20h60v66H20zM20 36h60M20 52h60M20 68h60", widths: [400, 600, 800, 1000, 1200, 1600], hasFront: true, hasDrawers: true, drawerChoices: [2, 3, 4, 5, 6, 8], styles: [["", "One column"], ["twoColumns", "Two small drawers on top"], ["grid", "Two columns"]] },
   { ...NO, kind: "bedsideTable", room: "bedroom", name: "Bedside table", blurb: "Small chest beside the bed", icon: "M30 36h40v48H30zM30 56h40M44 46h12M44 68h12", widths: [350, 400, 450, 500], hasFront: true, hasDrawers: true, drawerChoices: [1, 2, 3] },
 );
 for (const k of KINDS) k.room = k.room ?? "kitchen";
@@ -85,6 +85,9 @@ export const FRONTS: Option[] = [
   { key: "front.graphite", name: "Graphite", swatch: "#4A4D52" },
   { key: "front.oak", name: "Oak effect", swatch: "#B88F62" },
   { key: "front.dust-grey", name: "Dust grey", swatch: "#A9A8A3" },
+  { key: "front.off-white", name: "Off-white", swatch: "#EEEAE0" },
+  { key: "front.grey-beige", name: "Grey-beige", swatch: "#B4AC9F" },
+  { key: "front.black-brown", name: "Black-brown", swatch: "#3A312C" },
   { key: "front.grey-gloss", name: "Grey gloss", swatch: "#9A9C9E" },
   { key: "front.walnut", name: "Walnut effect", swatch: "#6F4E37" },
   { key: "front.black", name: "Black", swatch: "#242527" },

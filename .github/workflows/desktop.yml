@@ -61,7 +61,10 @@ jobs:
       - name: Probe retailer product pages and pictures (information only)
         working-directory: apps/desktop/src-tauri
         continue-on-error: true
-        timeout-minutes: 6
+        timeout-minutes: 8
+        env:
+          # Only products added or re-checked since this day (keeps the step short).
+          H3D_PROBE_SINCE: "2026-12-11"
         run: cargo test --release live_retailer_probe -- --ignored --nocapture
 
       - name: Install, migrate a real v1 database, launch and uninstall

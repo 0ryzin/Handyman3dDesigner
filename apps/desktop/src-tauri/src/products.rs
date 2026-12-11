@@ -277,7 +277,21 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         };
     };
     let kind = kind.as_str();
-    let (w, h, d) = (p.width_mm, p.height_mm, p.depth_mm);
+    let (w, h, mut d) = (p.width_mm, p.height_mm, p.depth_mm);
+    // Retailers often give mirrors and small accessories as width × height only. Their depth hardly
+    // matters for planning, so a typical one is used and the person is told.
+    let mut assumed_depth = None;
+    if d == 0 && w > 0 && h > 0 {
+        let typical = match kind {
+            "mirror" => Some(25),
+            "accessory" => Some(80),
+            _ => None,
+        };
+        if let Some(t) = typical {
+            d = t;
+            assumed_depth = Some(t);
+        }
+    }
     let needs = if kind == "worktop" { w == 0 || d == 0 } else { w == 0 || h == 0 || d == 0 };
     if needs {
         let missing: Vec<&str> = [("width", w), ("height", h), ("depth", d)]
@@ -294,6 +308,9 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
     }
     let mut c = defaults().into_iter().find(|c| c.kind == kind).expect("every kind has a default");
     let mut notes: Vec<String> = Vec::new();
+    if let Some(t) = assumed_depth {
+        notes.push(format!("The retailer doesn't give a depth, so it's drawn {t} mm deep (typical)."));
+    }
     c.width_mm = w;
     c.depth_mm = d;
     let base_like = matches!(kind, "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet");
@@ -328,6 +345,12 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
     }
     if let Some(s) = spec {
         // The product's own details.
+        if !s.metal.is_empty() {
+            c.handle_finish = s.metal.clone();
+        }
+        for (k, v) in &s.options {
+            c.options.insert(k.clone(), v.clone());
+        }
         if !s.mounting.is_empty() {
             c.mounting = s.mounting.clone();
         }
@@ -1293,6 +1316,9 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "front.walnut" => ("Walnut effect", [0x6F, 0x4E, 0x37], 0.55, 0.0),
         "front.black" => ("Black", [0x24, 0x25, 0x27], 0.5, 0.0),
         "front.dust-grey" => ("Dust grey", [0xA9, 0xA8, 0xA3], 0.6, 0.0),
+        "front.off-white" => ("Off-white", [0xEE, 0xEA, 0xE0], 0.6, 0.0),
+        "front.grey-beige" => ("Grey-beige", [0xB4, 0xAC, 0x9F], 0.6, 0.0),
+        "front.black-brown" => ("Black-brown", [0x3A, 0x31, 0x2C], 0.55, 0.0),
         "glass.mirror" => ("Mirror", [0xD9, 0xDF, 0xE2], 0.02, 1.0),
         "light.led" => ("LED light", [0xFF, 0xF8, 0xEA], 0.3, 0.0),
         "metal.anthracite" => ("Anthracite", [0x3B, 0x3E, 0x42], 0.45, 0.5),

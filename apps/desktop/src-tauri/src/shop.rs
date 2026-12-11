@@ -46,6 +46,10 @@ pub struct ProductSpec {
     pub uses: Vec<String>,
     /// For floor and wall products: how the surface is drawn (pattern, sizes, colours).
     pub surface: serde_json::Value,
+    /// Metal finish for frames, fittings and accessories (e.g. "metal.chrome").
+    pub metal: String,
+    /// Choices for the product type's options (e.g. a mirror's shape "round").
+    pub options: BTreeMap<String, String>,
     /// Field → "verified", "uncertain" or "missing".
     pub status: BTreeMap<String, String>,
 }
@@ -406,6 +410,8 @@ pub struct PageRead {
     pub price_pence: i64,
     pub availability: String,
     pub problem: String,
+    /// The page's own title (used to check a built-in product's address points at that product).
+    pub title: String,
 }
 
 const USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Handyman3DDesigner/0.1 (private use; reads one product page when asked)";
@@ -471,12 +477,18 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
     } else {
         0
     };
+    let title = regex::Regex::new(r#"(?is)<title[^>]*>(.*?)</title>"#)
+        .expect("regex")
+        .captures(html)
+        .map(|c| c[1].split_whitespace().collect::<Vec<_>>().join(" ").replace("&amp;", "&"))
+        .unwrap_or_default();
     PageRead {
         final_url: String::new(),
         image_url: if image.starts_with("https://") { image } else { String::new() },
         price_pence,
         availability: s.availability,
         problem: String::new(),
+        title,
     }
 }
 
@@ -672,7 +684,9 @@ mod tests {
     fn shop_products_build_in_the_room_unless_a_size_is_missing() {
         for i in items() {
             let fit = crate::products::from_catalogue(&as_product(i, ""));
-            let complete = i.width_mm > 0 && i.height_mm > 0 && i.depth_mm > 0;
+            // Mirrors and accessories without a depth are drawn at a typical depth (with a note).
+            let thin = matches!(i.spec.kind.as_str(), "mirror" | "accessory");
+            let complete = i.width_mm > 0 && i.height_mm > 0 && (i.depth_mm > 0 || thin);
             if i.spec.kind == "surface" {
                 assert_eq!(fit.status, "surface", "{}", i.key);
                 assert!(i.spec.surface.get("kind").is_some(), "{} has no surface pattern", i.key);
@@ -684,6 +698,15 @@ mod tests {
                 assert_eq!(cfg.kind, i.spec.kind, "{}", i.key);
                 assert_eq!(cfg.width_mm, i.width_mm, "{}", i.key);
                 assert!(!crate::products::generate(&cfg).is_empty(), "{}", i.key);
+                if i.depth_mm == 0 {
+                    assert!(fit.notes.iter().any(|n| n.contains("doesn't give a depth")), "{}", i.key);
+                }
+                // A product's own option choices must be ones its type offers and that suit it.
+                for (k, v) in &i.spec.options {
+                    let o = crate::options::for_config(&cfg);
+                    let g = o.groups.iter().find(|g| &g.key == k).unwrap_or_else(|| panic!("{}: no option {k}", i.key));
+                    assert_eq!(&g.value, v, "{}: option {k} ({})", i.key, g.changed);
+                }
             } else {
                 assert_eq!(fit.status, "needs-sizes", "{}", i.key);
             }
@@ -752,8 +775,10 @@ mod tests {
     #[ignore]
     fn live_retailer_probe() {
         let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(20)).redirects(3).user_agent(USER_AGENT).build();
-        for i in items() {
-            std::thread::sleep(Duration::from_millis(1500));
+        // H3D_PROBE_SINCE=2026-12-11 checks only products added or checked since that day.
+        let since = std::env::var("H3D_PROBE_SINCE").unwrap_or_default();
+        for i in items().iter().filter(|i| since.is_empty() || i.checked_on >= since) {
+            std::thread::sleep(Duration::from_millis(1200));
             let mut read = fetch(&i.retailer, &i.url);
             let (status, html, ld) = (0u16, String::new(), 0usize);
             // Shipped picture addresses are checked too.
@@ -776,10 +801,13 @@ mod tests {
                     Err(_) => (0, String::new(), 0),
                 }
             };
-            let title = read.final_url.clone();
+            let final_url = read.final_url.clone();
+            // Does the page's title carry the product's first name word (e.g. "STORKLINTA")?
+            let word = i.name.split_whitespace().next().unwrap_or("").to_lowercase();
+            let named = !read.title.is_empty() && read.title.to_lowercase().contains(&word);
             println!(
-                "H3D-PROBE {}\t{}\tpage={} bytes={} ld={} final={:?}\timage={} matches={}\timage_status={} type={} bytes={}\tprice={} problem={:?}",
-                i.key, i.retailer, status, html.len(), ld, title, read.image_url, ok, istatus, itype, ilen, read.price_pence, read.problem
+                "H3D-PROBE {}\t{}\tpage={} bytes={} ld={} final={:?}\ttitle={:?} named={}\timage={} matches={}\timage_status={} type={} bytes={}\tprice={} seen={} problem={:?}",
+                i.key, i.retailer, status, html.len(), ld, final_url, read.title, named, read.image_url, ok, istatus, itype, ilen, read.price_pence, i.price_pence, read.problem
             );
         }
     }
