@@ -341,8 +341,12 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         }
         _ => c.height_mm = h,
     }
-    if base_like && !with_worktop {
+    if base_like && !with_worktop && (650..=900).contains(&h) {
         notes.push("A worktop is shown on top so the room looks finished; it isn't part of this product.".into());
+    } else if base_like && !with_worktop && h < 650 {
+        // Low cabinets (e.g. under a Belfast sink or a half-height unit) aren't topped with a worktop.
+        c.worktop = false;
+        notes.push("Shown without a worktop: this is a lower cabinet.".into());
     }
     if let Some(s) = spec {
         // The product's own details.
