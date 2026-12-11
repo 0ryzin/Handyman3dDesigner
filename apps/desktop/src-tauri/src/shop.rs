@@ -344,7 +344,7 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
 /// finally the first picture on the retailer's own image server.
 fn image_fallback(url: &str, html: &str) -> String {
     let clean = |u: &str| {
-        let u = u.replace("&amp;", "&").replace("\\/", "/").replace("\u002F", "/");
+        let u = u.replace("&amp;", "&").replace("\\/", "/").replace("\\u002F", "/");
         if u.starts_with("//") { format!("https:{u}") } else { u }
     };
     let patterns = [
