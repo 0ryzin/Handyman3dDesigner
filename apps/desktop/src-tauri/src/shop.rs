@@ -727,6 +727,14 @@ mod tests {
     }
 
     #[test]
+    fn every_shop_product_can_be_added_to_the_catalogue() {
+        let c = crate::catalogue::test_conn();
+        for i in items() {
+            add_to_catalogue(&c, &i.key).unwrap_or_else(|e| panic!("{}: {e}", i.key));
+        }
+    }
+
+    #[test]
     fn adding_to_the_catalogue_keeps_details_and_does_not_duplicate() {
         let c = catalogue::test_conn();
         let key = "wk-malmo-600-dustgrey-fs";

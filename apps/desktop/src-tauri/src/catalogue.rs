@@ -348,7 +348,7 @@ fn validate(list: &[Retailer], i: &ProductInput) -> Result<Clean, String> {
         last_verified: util::normalise_date(&i.last_verified)?,
         model_ref: limited("The 3D model reference", &i.model_ref, 300)?,
         room_types: rooms,
-        source_note: limited("The source note", &i.source_note, 300)?,
+        source_note: limited("The source note", &i.source_note, 1000)?,
         image_url: util::check_https_url(&i.image_url).map_err(|_| "The picture address must start with https://".to_string())?,
         availability: limited("The availability", &i.availability, 120)?,
     })
