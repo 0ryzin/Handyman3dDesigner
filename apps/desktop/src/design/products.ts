@@ -15,6 +15,17 @@ export interface KindInfo {
   hasWorktop: boolean;
   appliance: boolean;
   wallMounted: boolean;
+  room?: "kitchen" | "bathroom" | "bedroom";
+  /** Has ceramic or acrylic parts with a colour choice. */
+  sanitary?: boolean;
+  /** Types to choose from: [value, label]. */
+  styles?: [string, string][];
+  /** Can stand on the floor or hang on the wall. */
+  mountings?: boolean;
+  /** Basin choices (vanity units). */
+  basins?: boolean;
+  maxDoors?: number;
+  drawerChoices?: number[];
 }
 
 const W_STD = [150, 300, 400, 450, 500, 600, 800, 1000];
@@ -31,6 +42,26 @@ export const KINDS: KindInfo[] = [
   { kind: "fridge", name: "Fridge freezer", blurb: "Freestanding fridge freezer", icon: "M30 8h40v84H30zM30 50h40M62 20v20M62 58v16", widths: [550, 600, 700, 900], hasFront: false, hasDoors: false, hasDrawers: false, hasShelves: false, hasWorktop: false, appliance: true, wallMounted: false },
 ];
 
+const NO = { hasFront: false, hasDoors: false, hasDrawers: false, hasShelves: false, hasWorktop: false, appliance: false, wallMounted: false };
+KINDS.push(
+  { ...NO, kind: "vanityUnit", room: "bathroom", name: "Vanity unit", blurb: "Cabinet with a basin, on the floor or on the wall", icon: "M14 34h72v10H14zM32 38h36M20 44h60v34H20zM50 44v34M44 56v8M56 56v8", widths: [400, 500, 600, 800, 1000, 1200], hasFront: true, hasDoors: true, hasDrawers: true, sanitary: true, mountings: true, basins: true, drawerChoices: [0, 1, 2, 3] },
+  { ...NO, kind: "toilet", room: "bathroom", name: "Toilet", blurb: "Close-coupled, back-to-wall or wall-hung", icon: "M34 12h32v26H34zM28 46h44c0 20-10 30-22 30S28 66 28 46zM40 76h20v12H40z", widths: [350, 360, 380, 400], sanitary: true, styles: [["closeCoupled", "Close-coupled"], ["backToWall", "Back to wall"], ["wallHung", "Wall-hung"]] },
+  { ...NO, kind: "basin", room: "bathroom", name: "Basin", blurb: "Basin on a pedestal or on the wall", icon: "M16 30h68c0 14-14 22-34 22S16 44 16 30zM44 52h12v36H44z", widths: [450, 500, 550, 600], sanitary: true, styles: [["pedestal", "Full pedestal"], ["semiPedestal", "Semi-pedestal"], ["wallHung", "Wall-hung"]] },
+  { ...NO, kind: "bath", room: "bathroom", name: "Bath", blurb: "Straight bath with a panel, or freestanding", icon: "M8 40h84v8H8zM12 48h76v24H12z", widths: [1500, 1600, 1700, 1800], sanitary: true, styles: [["straight", "Straight with panel"], ["freestanding", "Freestanding"]] },
+  { ...NO, kind: "showerTray", room: "bathroom", name: "Shower tray", blurb: "Square, rectangular or quadrant tray", icon: "M14 30h72v40H14zM50 50m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0", widths: [760, 800, 900, 1000, 1200, 1400], sanitary: true, styles: [["rectangle", "Square or rectangle"], ["quadrant", "Quadrant"]] },
+  { ...NO, kind: "wardrobe", room: "bedroom", name: "Wardrobe", blurb: "Hinged doors, with drawers below if you like", icon: "M24 8h52v80H24zM50 8v80M44 44v10M56 44v10", widths: [500, 600, 800, 1000, 1200, 1500, 2000], hasFront: true, hasDoors: true, hasDrawers: true, maxDoors: 4, drawerChoices: [0, 1, 2] },
+  { ...NO, kind: "chestOfDrawers", room: "bedroom", name: "Chest of drawers", blurb: "Drawers stacked in a chest", icon: "M20 20h60v66H20zM20 36h60M20 52h60M20 68h60", widths: [400, 600, 800, 1000, 1200, 1600], hasFront: true, hasDrawers: true, drawerChoices: [2, 3, 4, 5, 6], styles: [["", "One column"], ["twoColumns", "Two small drawers on top"]] },
+  { ...NO, kind: "bedsideTable", room: "bedroom", name: "Bedside table", blurb: "Small chest beside the bed", icon: "M30 36h40v48H30zM30 56h40M44 46h12M44 68h12", widths: [350, 400, 450, 500], hasFront: true, hasDrawers: true, drawerChoices: [1, 2, 3] },
+);
+for (const k of KINDS) k.room = k.room ?? "kitchen";
+
+export const SANITARY: Option[] = [
+  { key: "sanitary.white", name: "White", swatch: "#F7F7F5" },
+  { key: "sanitary.ivory", name: "Ivory", swatch: "#F0EAD9" },
+  { key: "sanitary.matt-grey", name: "Matt grey", swatch: "#8C8D8E" },
+  { key: "sanitary.matt-black", name: "Matt black", swatch: "#262628" },
+];
+
 export const kindInfo = (k: string) => KINDS.find((x) => x.kind === k) as KindInfo;
 
 export interface Option { key: string; name: string; swatch: string }
@@ -42,6 +73,10 @@ export const FRONTS: Option[] = [
   { key: "front.navy", name: "Navy", swatch: "#2B3A55" },
   { key: "front.graphite", name: "Graphite", swatch: "#4A4D52" },
   { key: "front.oak", name: "Oak effect", swatch: "#B88F62" },
+  { key: "front.dust-grey", name: "Dust grey", swatch: "#A9A8A3" },
+  { key: "front.grey-gloss", name: "Grey gloss", swatch: "#9A9C9E" },
+  { key: "front.walnut", name: "Walnut effect", swatch: "#6F4E37" },
+  { key: "front.black", name: "Black", swatch: "#242527" },
 ];
 export const WORKTOPS: Option[] = [
   { key: "worktop.oak", name: "Solid oak", swatch: "#B08354" },
@@ -67,6 +102,7 @@ export function needsVariant(c: ProductConfig): boolean {
   const k = kindInfo(c.kind);
   if (k.hasFront && !c.front) return true;
   if (k.appliance && !k.hasFront && !c.applianceFinish) return true;
+  if (k.sanitary && !k.hasFront && !c.sanitary) return true;
   return false;
 }
 

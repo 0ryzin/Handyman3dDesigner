@@ -10,9 +10,7 @@ import { AboutScreen } from "./screens/About";
 import { ProjectScreen } from "./screens/ProjectScreen";
 import { ToastProvider } from "./components/Toast";
 import { ShopScreen } from "./screens/ShopScreen";
-import { CaptureDialog, LinkDialog } from "./components/CaptureDialog";
-import { listen } from "@tauri-apps/api/event";
-import type { Captured } from "./api";
+import type { ProductConfig } from "./api";
 
 type View = "projects" | "customers" | "shop" | "catalogue" | "about";
 
@@ -30,17 +28,7 @@ export default function App() {
   const [splash, setSplash] = useState<"show" | "leaving" | "gone">("show");
   const [view, setView] = useState<View>("projects");
   const [openProject, setOpenProject] = useState<Project | null>(null);
-  const [captured, setCaptured] = useState<Captured | null>(null);
-
-  // A page chosen in the Shop window ("Add this product…" or "Use this page for a category").
-  useEffect(() => {
-    let off: (() => void) | undefined;
-    let alive = true;
-    listen<Captured>("shop-captured", (e) => setCaptured(e.payload))
-      .then((f) => { if (alive) off = f; else f(); })
-      .catch(() => undefined);
-    return () => { alive = false; off?.(); };
-  }, []);
+  const [pending, setPending] = useState<ProductConfig | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -83,14 +71,14 @@ export default function App() {
           </nav>
           <main className="content">
             {openProject ? (
-              <ProjectScreen project={openProject} onBack={() => setOpenProject(null)}
+              <ProjectScreen project={openProject} onBack={() => setOpenProject(null)} pending={pending} onPendingUsed={() => setPending(null)}
                 onChanged={setOpenProject} onDeleted={() => setOpenProject(null)} />
             ) : view === "projects" ? (
               <ProjectsScreen onOpen={open} />
             ) : view === "customers" ? (
               <CustomersScreen onOpenProject={open} />
             ) : view === "shop" ? (
-              <ShopScreen onOpenCatalogue={() => setView("catalogue")} />
+              <ShopScreen onPlace={(p, c) => { setPending(c); void open(p); }} />
             ) : view === "catalogue" ? (
               <CatalogueScreen />
             ) : (
@@ -99,9 +87,6 @@ export default function App() {
           </main>
         </div>
       )}
-      {captured && (captured.kind === "link"
-        ? <LinkDialog captured={captured} onClose={() => setCaptured(null)} />
-        : <CaptureDialog key={captured.url + captured.text.length} captured={captured} onClose={() => setCaptured(null)} />)}
       {splash !== "gone" && <Splash leaving={splash === "leaving"} error={bootError} />}
     </ToastProvider>
   );

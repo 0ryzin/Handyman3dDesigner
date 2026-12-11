@@ -280,8 +280,15 @@ pub fn shower_tray(c: &ProductConfig) -> Vec<Part> {
     } else {
         rounded_rect(0.0, 0.0, w, d, 10.0)
     };
-    out.push(prism("tray", s, outline, 0.0, h, 1.0));
-    out.push(cyl("waste", "metal.chrome", [w / 2.0, h, d / 2.0], 45.0, 1.0));
+    out.push(prism("tray", s, outline.clone(), 0.0, h, 1.0));
+    // The standing area, a fraction lower in tone than the rim.
+    let inner: Vec<[f64; 2]> = {
+        let cx = outline.iter().map(|p| p[0]).sum::<f64>() / outline.len() as f64;
+        let cz = outline.iter().map(|p| p[1]).sum::<f64>() / outline.len() as f64;
+        outline.iter().map(|p| [cx + (p[0] - cx) * 0.9, cz + (p[1] - cz) * 0.9]).collect()
+    };
+    out.push(prism("tray-surface", "sanitary.bowl", inner, h - 0.5, h + 0.5, 1.0));
+    out.push(cyl("waste", "metal.chrome", [w / 2.0, h + 0.5, d / 2.0], 45.0, 1.0));
     out
 }
 

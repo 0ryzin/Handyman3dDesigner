@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, errorText, Project, roomLabel } from "../api";
+import { api, errorText, ProductConfig, Project, roomLabel } from "../api";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useToast } from "../components/Toast";
 import { CatalogueBrowser } from "../components/CatalogueBrowser";
@@ -7,8 +7,9 @@ import { Icon } from "../components/Icon";
 import { BasketPanel } from "../components/BasketPanel";
 import { DesignWorkspace } from "../design/DesignWorkspace";
 
-export function ProjectScreen({ project, onBack, onChanged, onDeleted }: {
+export function ProjectScreen({ project, onBack, onChanged, onDeleted, pending, onPendingUsed }: {
   project: Project; onBack: () => void; onChanged: (p: Project) => void; onDeleted: () => void;
+  pending?: ProductConfig | null; onPendingUsed?: () => void;
 }) {
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(project.name);
@@ -90,7 +91,7 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted }: {
         </button>
       </div>
       <div className="ws-main">
-        {tab === "design" && <DesignWorkspace project={project} />}
+        {tab === "design" && <DesignWorkspace project={project} pending={pending} onPendingUsed={onPendingUsed} />}
         {tab === "products" && (
           <div className="ws-scroll">
             <p className="muted small pad">Placing products in the 3D room comes in the next builds. For now you can add products to this project's basket.</p>

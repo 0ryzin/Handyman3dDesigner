@@ -126,6 +126,8 @@ export interface Product {
   recheckDue: boolean;
   imageUrl: string;
   availability: string;
+  spec: ProductSpec | null;
+  shopKey: string;
 }
 
 /** What the product form sends. `price` is text as typed (e.g. "129.99"). */
@@ -280,7 +282,10 @@ export const api = {
   confirmProducts: (ids: number[], newPrice: string | null) => invoke<Product[]>("confirm_products", { ids, newPrice }),
   priceHistory: (productId: number) => invoke<PricePoint[]>("price_history", { productId }),
   recheckList: () => invoke<Product[]>("recheck_list"),
-  shopOpen: (url: string) => invoke<void>("shop_open", { url }),
+  shopList: () => invoke<ShopEntry[]>("shop_list"),
+  shopGet: (key: string) => invoke<ShopEntry>("shop_get", { key }),
+  shopAdd: (key: string) => invoke<Product>("shop_add", { key }),
+  shopRead: (key: string) => invoke<ShopEntry>("shop_read", { key }),
   captureCandidate: (captured: Captured) => invoke<Candidate>("capture_candidate", { captured }),
   getProduct: (id: number) => invoke<Product>("get_product", { id }),
   catalogueCompat: (productId: number) => invoke<Compatibility>("catalogue_compat", { productId }),
@@ -384,7 +389,8 @@ export interface OpeningSpec {
   swing: "in" | "out";
 }
 
-export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "fridge";
+export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "fridge"
+  | "vanityUnit" | "toilet" | "basin" | "bath" | "showerTray" | "wardrobe" | "chestOfDrawers" | "bedsideTable";
 export interface ProductConfig {
   kind: ProductKind;
   widthMm: number;
@@ -404,6 +410,32 @@ export interface ProductConfig {
   elevationMm: number;
   applianceFinish: string;
   source?: SourceRef | null;
+  /** "floor" or "wall". */
+  mounting?: string;
+  /** Vanity unit basin: "inset", "countertop" or "none". */
+  basin?: string;
+  /** Type within a kind (toilet, basin, bath, shower tray, chest). */
+  style?: string;
+  /** Ceramic or acrylic colour. */
+  sanitary?: string;
+}
+
+/** The details a Shop product is built from, with how sure each one is. */
+export interface ProductSpec {
+  kind: string; mounting: string; basin: string; style: string; doors: number; drawers: number;
+  doorStyle: string; handle: string; front: string; sanitary: string; includesWorktop: boolean;
+  status: Record<string, "verified" | "uncertain" | "missing">;
+}
+/** A real product in the built-in catalogue (Shop). */
+export interface ShopEntry {
+  key: string; retailer: string; room: string; category: string; name: string; code: string; url: string;
+  widthMm: number; heightMm: number; depthMm: number;
+  /** Price seen on `checkedOn` (0 = not shown). */
+  pricePence: number;
+  colour: string; finish: string; material: string; summary: string; spec: ProductSpec; checkedOn: string; note: string;
+  imageUrl: string; livePricePence: number; availability: string; readAt: number; readProblem: string;
+  catalogueId: number | null;
+  fit: Compatibility["status"]; fitMessage: string; config: ProductConfig | null; fitNotes: string[];
 }
 export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }
 export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null }

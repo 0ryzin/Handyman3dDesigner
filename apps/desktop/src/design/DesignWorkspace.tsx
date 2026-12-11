@@ -4,6 +4,8 @@ import { ProductLibrary } from "./ProductLibrary";
 import { ProductConfigurator } from "./ProductConfigurator";
 import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, WORKTOPS } from "./products";
 import { ConfirmDialog } from "../components/ConfirmDialog";
+import { Modal } from "../components/Modal";
+import { ShopBrowser } from "../components/ShopBrowser";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { findLayout } from "./layouts";
@@ -26,6 +28,7 @@ function savedText(at: number): string {
 type Dialog =
   | { kind: "opening"; existing?: OpeningSpec; wall?: number; type?: OpeningSpec["kind"] }
   | { kind: "configure"; config: ProductConfig; editing?: ItemView }
+  | { kind: "shop" }
   | { kind: "variant"; config: ProductConfig; snap: Snap }
   | { kind: "removeItem"; item: ItemView }
   | { kind: "remove"; opening: OpeningView }
@@ -33,7 +36,12 @@ type Dialog =
   | null;
 
 /** The room designer for one project: guided creation first, then the 3D room with its side panel. */
-export function DesignWorkspace({ project }: { project: Project }) {
+export function DesignWorkspace({ project, pending, onPendingUsed }: {
+  project: Project;
+  /** A product chosen in Shop to add to this room. */
+  pending?: ProductConfig | null;
+  onPendingUsed?: () => void;
+}) {
   const [view, setView] = useState<DesignView | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [stage, setStage] = useState<"design" | "openings" | "restart">("design");
@@ -51,6 +59,13 @@ export function DesignWorkspace({ project }: { project: Project }) {
   const [, tick] = useState(0);
   const vp = useRef<ViewportHandle>(null);
   const [panelTab, setPanelTab] = useState<"room" | "products">("room");
+  // A product sent from Shop opens its options as soon as the room is ready.
+  useEffect(() => {
+    if (!pending || !view?.room) return;
+    setPanelTab("products");
+    setDialog({ kind: "configure", config: pending });
+    onPendingUsed?.();
+  }, [pending, view?.room]); // eslint-disable-line react-hooks/exhaustive-deps
   const [defaults, setDefaults] = useState<ProductConfig[]>([]);
   const [placing, setPlacing] = useState<(Placing & { fromDrag: boolean }) | null>(null);
   const [itemPreview, setItemPreview] = useState<SceneView | null>(null);
@@ -237,6 +252,13 @@ export function DesignWorkspace({ project }: { project: Project }) {
           onSave={async (c) => { if (ed && (await updateItem(ed, { config: c }, "Saved"))) { remember(c); setDialog(null); } }} />
       );
     }
+    if (dialog.kind === "shop") {
+      return (
+        <Modal title="Real products" onClose={() => setDialog(null)} huge>
+          <ShopBrowser inRoom startRoom={project.roomType} onAddToRoom={(c) => setDialog({ kind: "configure", config: c })} />
+        </Modal>
+      );
+    }
     if (dialog.kind === "variant") {
       return (
         <ProductConfigurator initial={dialog.config} onClose={() => { setDialog(null); setPlacing(null); }}
@@ -369,7 +391,8 @@ export function DesignWorkspace({ project }: { project: Project }) {
           {panelTab === "products" && (
             <section className="d-card">
               <ProductLibrary defaults={defaults}
-                onOpen={(c) => setDialog({ kind: "configure", config: rememberedConfig(c) })}
+                onShop={() => setDialog({ kind: "shop" })}
+                onOpen={(c) => setDialog({ kind: "configure", config: c.source ? c : rememberedConfig(c) })}
                 onDragStart={(c) => void startPlacing(rememberedConfig(c), true)}
                 onDragEnd={() => setPlacing((p) => (p?.fromDrag ? null : p))} />
             </section>

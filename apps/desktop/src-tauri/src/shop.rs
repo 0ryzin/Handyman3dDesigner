@@ -95,6 +95,9 @@ pub struct ShopEntry {
     /// "generated", "needs-sizes" or "catalogue-only".
     pub fit: String,
     pub fit_message: String,
+    /// How it's built in the room (when it can be), and what was assumed.
+    pub config: Option<crate::products::ProductConfig>,
+    pub fit_notes: Vec<String>,
 }
 
 pub fn items() -> &'static [ShopItem] {
@@ -182,6 +185,8 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
         catalogue_id: catalogue_id(c, i)?,
         fit: fit.status,
         fit_message: fit.message,
+        config: fit.config,
+        fit_notes: fit.notes,
     })
 }
 

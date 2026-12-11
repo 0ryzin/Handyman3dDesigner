@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, money, Product, ProductConfig } from "../api";
 import { ProductImage } from "../components/ProductImage";
+import { Icon } from "../components/Icon";
 import { KINDS } from "./products";
 
 type Real = { product: Product; config: ProductConfig; pictures: boolean };
@@ -38,8 +39,9 @@ function useRealProducts() {
  * The product library. Clicking a product opens its options (it is never placed by the click);
  * dragging it into the room places it there.
  */
-export function ProductLibrary({ defaults, onOpen, onDragStart, onDragEnd }: {
+export function ProductLibrary({ defaults, onOpen, onDragStart, onDragEnd, onShop }: {
   defaults: ProductConfig[];
+  onShop: () => void;
   onOpen: (c: ProductConfig) => void;
   onDragStart: (c: ProductConfig) => void;
   onDragEnd: () => void;
@@ -77,28 +79,35 @@ export function ProductLibrary({ defaults, onOpen, onDragStart, onDragEnd }: {
           {notYet > 0 && <p className="muted small">{notYet} more in My Catalogue need their sizes before they can go in the room.</p>}
         </>
       )}
-      <h4 className="lib-group">Make your own</h4>
-      <div className="lib-grid">
-        {KINDS.map((k) => {
-          const base = defaults.find((d) => d.kind === k.kind);
-          if (!base) return null;
-          return (
-            <button key={k.kind} className="lib-card" draggable title={k.blurb}
-              onClick={() => onOpen(base)}
-              onDragStart={(e) => {
-                e.dataTransfer.setData("application/x-h3d-product", k.kind);
-                e.dataTransfer.effectAllowed = "copy";
-                onDragStart(base);
-              }}
-              onDragEnd={onDragEnd}>
-              <svg viewBox="0 0 100 100" aria-hidden="true"><path d={k.icon} /></svg>
-              <strong>{k.name}</strong>
-              <span className="muted small">{k.blurb}</span>
-            </button>
-          );
-        })}
+      <div className="lib-shop-row">
+        <button className="btn primary" onClick={onShop}><Icon name="shop" size={16} /> Browse real products</button>
+        <span className="muted small">B&Q, IKEA and Wickes products at their real sizes.</span>
       </div>
-      <p className="muted small">Bathroom and bedroom products come in a later build.</p>
+      {(["kitchen", "bathroom", "bedroom"] as const).map((room) => (
+        <div key={room}>
+          <h4 className="lib-group">{room === "kitchen" ? "Make your own: kitchen" : room === "bathroom" ? "Make your own: bathroom" : "Make your own: bedroom"}</h4>
+          <div className="lib-grid">
+            {KINDS.filter((k) => k.room === room).map((k) => {
+              const base = defaults.find((d) => d.kind === k.kind);
+              if (!base) return null;
+              return (
+                <button key={k.kind} className="lib-card" draggable title={k.blurb}
+                  onClick={() => onOpen(base)}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("application/x-h3d-product", k.kind);
+                    e.dataTransfer.effectAllowed = "copy";
+                    onDragStart(base);
+                  }}
+                  onDragEnd={onDragEnd}>
+                  <svg viewBox="0 0 100 100" aria-hidden="true"><path d={k.icon} /></svg>
+                  <strong>{k.name}</strong>
+                  <span className="muted small">{k.blurb}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { designApi, errorText, ProductConfig, SceneView } from "../api";
 import { Modal } from "../components/Modal";
-import { APPLIANCE_FINISHES, FRONTS, HANDLE_FINISHES, kindInfo, needsVariant, Option, WORKTOPS } from "./products";
+import { APPLIANCE_FINISHES, FRONTS, HANDLE_FINISHES, kindInfo, needsVariant, Option, SANITARY, WORKTOPS } from "./products";
 import { ProductPreview3D } from "./ProductPreview3D";
 import { LengthInput } from "./units";
 
@@ -97,11 +97,40 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
               <LengthInput label={c.kind === "worktop" ? "Thickness" : "Height"} value={c.heightMm} width={80} onCommit={(v) => v && set({ heightMm: v })} />
               <LengthInput label="Depth" value={c.depthMm} width={80} onCommit={(v) => v && set({ depthMm: v })} />
             </div>
-            {info.wallMounted && (
+            {(info.wallMounted || c.mounting === "wall" || c.style === "wallHung" || c.style === "semiPedestal") && (
               <LengthInput label="Height of the bottom above the floor" value={c.elevationMm} width={80} hint="Usually 1450 mm (about 540 mm above a worktop)"
                 onCommit={(v) => v != null && set({ elevationMm: v })} />
             )}
           </section>
+          {info.styles && (
+            <section>
+              <h4>Type</h4>
+              <Seg label="Type" value={c.style ?? ""} options={info.styles} onPick={(v) => set({
+                style: v,
+                elevationMm: c.kind === "toilet" ? (v === "wallHung" ? 230 : 0) : c.kind === "basin" ? (v === "pedestal" ? 0 : Math.max(0, 850 - c.heightMm)) : c.elevationMm,
+                mounting: c.kind === "toilet" || c.kind === "basin" ? (v === "wallHung" || v === "semiPedestal" ? "wall" : "floor") : c.mounting,
+              })} />
+            </section>
+          )}
+          {info.mountings && (
+            <section>
+              <h4>Stands on</h4>
+              <Seg label="Mounting" value={c.mounting || "floor"} options={[["floor", "The floor"], ["wall", "Hangs on the wall"]]}
+                onPick={(v) => set({ mounting: v, elevationMm: v === "wall" ? Math.max(0, 850 - c.heightMm) : 0 })} />
+            </section>
+          )}
+          {info.basins && (
+            <section>
+              <h4>Basin</h4>
+              <Seg label="Basin" value={c.basin || "inset"} options={[["inset", "Basin forms the top"], ["countertop", "Bowl on a top"], ["none", "No basin"]]} onPick={(v) => set({ basin: v })} />
+            </section>
+          )}
+          {info.sanitary && (
+            <section className={missing && !info.hasFront ? "needs" : ""}>
+              <h4>{c.kind === "vanityUnit" ? "Basin colour" : "Colour"}</h4>
+              <Swatches items={SANITARY} value={c.sanitary ?? ""} onPick={(k) => set({ sanitary: k })} />
+            </section>
+          )}
           {info.hasFront && (
             <>
               <section>
@@ -116,12 +145,18 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
           )}
           {(info.hasDoors || info.hasDrawers) && (
             <section className="grid2">
-              {info.hasDoors && (
-                <div><h4>Doors</h4><Seg label="Doors" value={c.doors} options={[[1, "One"], [2, "Two"]]} onPick={(v) => set({ doors: v })} /></div>
+              {info.hasDoors && !(c.kind === "vanityUnit" && c.drawers > 0) && (
+                <div><h4>Doors</h4><Seg label="Doors" value={c.doors}
+                  options={Array.from({ length: info.maxDoors ?? 2 }, (_, i) => [i + 1, ["One", "Two", "Three", "Four"][i]] as [number, string])}
+                  onPick={(v) => set({ doors: v })} /></div>
               )}
               {info.hasDrawers && (
                 <div><h4>Drawers</h4>
-                  <Seg label="Drawers" value={c.drawers} options={(c.kind === "drawerCabinet" ? [[2, "2"], [3, "3"], [4, "4"]] : [[0, "None"], [1, "One on top"]]) as [number, string][]} onPick={(v) => set({ drawers: v })} />
+                  <Seg label="Drawers" value={c.drawers}
+                    options={(info.drawerChoices
+                      ? info.drawerChoices.map((n) => [n, n === 0 ? (c.kind === "vanityUnit" ? "None (doors)" : "None") : String(n)])
+                      : c.kind === "drawerCabinet" ? [[2, "2"], [3, "3"], [4, "4"]] : [[0, "None"], [1, "One on top"]]) as [number, string][]}
+                    onPick={(v) => set({ drawers: v, doors: c.kind === "vanityUnit" && v === 0 && c.doors === 0 ? 2 : c.doors })} />
                 </div>
               )}
             </section>
@@ -161,7 +196,7 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
               <Swatches items={c.kind === "hob" ? APPLIANCE_FINISHES.filter((o) => o.key.includes("black")) : APPLIANCE_FINISHES} value={c.applianceFinish} onPick={(k) => set({ applianceFinish: k })} />
             </section>
           )}
-          {info.hasFront && !["wallCabinet", "worktop"].includes(c.kind) && (
+          {info.hasFront && info.room === "kitchen" && !["wallCabinet", "worktop"].includes(c.kind) && (
             <label className="check"><input type="checkbox" checked={c.plinth} onChange={(e) => set({ plinth: e.target.checked })} /> Plinth along the bottom</label>
           )}
         </div>
