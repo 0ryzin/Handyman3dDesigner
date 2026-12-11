@@ -90,6 +90,7 @@ fn lower_first(s: &str) -> String {
 pub fn for_config(c: &ProductConfig) -> ProductOptions {
     match c.kind.as_str() {
         "showerTray" => crate::shower::options(c),
+        "mirror" | "mirrorCabinet" | "towelRail" | "radiator" | "accessory" | "bath" => crate::bathroom::options(c),
         _ => ProductOptions::default(),
     }
 }

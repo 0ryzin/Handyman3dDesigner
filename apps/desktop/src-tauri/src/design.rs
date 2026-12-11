@@ -1990,6 +1990,36 @@ mod tests {
             let pv = product_preview_in_context(&cfg).expect("preview");
             println!("H3D-FIXTURE shower-{i} {}", serde_json::to_string(&pv).expect("json"));
         }
+        // New bathroom products for the visual review.
+        let extra: [(&str, i64, i64, &[(&str, &str)]); 9] = [
+            ("mirror", 500, 900, &[("shape", "pill"), ("light", "backlit")]),
+            ("mirror", 600, 600, &[("shape", "round"), ("frame", "metal")]),
+            ("mirrorCabinet", 800, 700, &[("light", "top")]),
+            ("towelRail", 500, 1200, &[("style", "curved"), ("finish", "anthracite")]),
+            ("radiator", 1000, 600, &[("type", "double")]),
+            ("radiator", 600, 1500, &[("type", "column"), ("finish", "anthracite")]),
+            ("accessory", 300, 200, &[("item", "towelRing")]),
+            ("bath", 1700, 550, &[("screen", "hinged")]),
+            ("tallBathroomCabinet", 350, 1700, &[]),
+        ];
+        for (i, (kind, w, h, opts)) in extra.iter().enumerate() {
+            let mut cfg = crate::products::defaults().into_iter().find(|c| c.kind == *kind).expect("kind");
+            cfg.width_mm = *w;
+            if *kind != "bath" {
+                cfg.height_mm = *h;
+            }
+            if *kind == "radiator" && *h > 1000 {
+                cfg.height_mm = 1000;
+            }
+            if *kind == "tallBathroomCabinet" || *kind == "mirrorCabinet" {
+                cfg.front = "front.sage".into();
+            }
+            for (k, v) in opts.iter() {
+                cfg.options.insert(k.to_string(), v.to_string());
+            }
+            let pv = product_preview(&cfg).expect("preview");
+            println!("H3D-FIXTURE bath-{i} {}", serde_json::to_string(&pv).expect("json"));
+        }
         crate::products::set_detail(2);
         for key in ["bq-kartell-550", "ik-enhet-drawers-grey", "bq-kitchenkit-base-1000-cashmere"] {
             let c0 = crate::catalogue::test_conn();

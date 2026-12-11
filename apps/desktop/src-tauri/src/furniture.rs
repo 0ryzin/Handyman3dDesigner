@@ -138,7 +138,7 @@ fn pillar_taps(out: &mut Vec<Part>, name: &str, x: f64, y: f64, z: f64, gap: f64
     }
 }
 
-fn tap_for(out: &mut Vec<Part>, c: &ProductConfig, x: f64, y: f64, z: f64, reach: f64) {
+pub(crate) fn tap_for(out: &mut Vec<Part>, c: &ProductConfig, x: f64, y: f64, z: f64, reach: f64) {
     match c.tap.as_str() {
         "mixer" => mixer_tap(out, "tap", x, y, z, reach),
         "pillars" => pillar_taps(out, "tap", x, y, z, 160.0),
@@ -177,7 +177,7 @@ fn drawer_stack(out: &mut Vec<Part>, c: &ProductConfig, x0: f64, x1: f64, y0: f6
 
 /// Doors side by side across `[x0, x1]`, hinged on the outside edges.
 #[allow(clippy::too_many_arguments)]
-fn doors(out: &mut Vec<Part>, c: &ProductConfig, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, count: u32, prefix: &str) {
+pub(crate) fn doors(out: &mut Vec<Part>, c: &ProductConfig, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, count: u32, prefix: &str) {
     let n = count.max(1);
     let w = (x1 - x0) / n as f64;
     for i in 0..n {
@@ -195,11 +195,11 @@ fn doors(out: &mut Vec<Part>, c: &ProductConfig, x0: f64, x1: f64, y0: f64, y1: 
 }
 
 /// A dark panel just behind a run of fronts, so the gaps between doors and drawers read as lines.
-fn gap_shadow(out: &mut Vec<Part>, x0: f64, x1: f64, y0: f64, y1: f64, z: f64) {
+pub(crate) fn gap_shadow(out: &mut Vec<Part>, x0: f64, x1: f64, y0: f64, y1: f64, z: f64) {
     out.push(bx("front-gaps", "shadow.gap", [x0 + 2.0, y0 + 1.0, z - 1.5], [x1 - 2.0, y1 - 1.0, z - 0.2]));
 }
 
-fn small_plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, h: f64) {
+pub(crate) fn small_plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, h: f64) {
     let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
     out.push(rbx("plinth", m, [10.0, 0.0, 30.0], [w - 10.0, h, d - 40.0], 1.5));
 }
@@ -449,8 +449,18 @@ pub fn generate(c: &ProductConfig) -> Option<Vec<Part>> {
         "vanityUnit" => vanity_unit(c),
         "toilet" => toilet(c),
         "basin" => basin(c),
-        "bath" => bath(c),
+        "bath" => {
+            let mut parts = bath(c);
+            crate::bathroom::bath_screen(c, &mut parts);
+            parts
+        }
         "showerTray" => crate::shower::tray(c),
+        "mirror" => crate::bathroom::mirror(c),
+        "mirrorCabinet" => crate::bathroom::mirror_cabinet(c),
+        "bathroomWallCabinet" | "tallBathroomCabinet" => crate::bathroom::bathroom_cabinet(c),
+        "towelRail" => crate::bathroom::towel_rail(c),
+        "radiator" => crate::bathroom::radiator(c),
+        "accessory" => crate::bathroom::accessory(c),
         "wardrobe" => wardrobe(c),
         "chestOfDrawers" | "bedsideTable" => chest(c),
         _ => return None,

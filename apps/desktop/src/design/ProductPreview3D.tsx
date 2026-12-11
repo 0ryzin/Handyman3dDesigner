@@ -11,6 +11,10 @@ import { finishMaterial } from "./finishes";
  */
 export function productMaterial(def: SceneView["materials"][number] | undefined): THREE.MeshStandardMaterial {
   // Faint walls behind a product in the configurator (not part of the product).
+  if (def?.key === "glass.mirror") {
+    return new THREE.MeshPhysicalMaterial({ color: new THREE.Color("#E9EEF0"), roughness: 0.02, metalness: 1, envMapIntensity: 1.6 });
+  }
+  if (def?.key.startsWith("light.")) return new THREE.MeshStandardMaterial({ color: "#FFF8EA", emissive: new THREE.Color("#FFF1D6"), emissiveIntensity: 1.4 });
   if (def?.key === "context.wall") return new THREE.MeshStandardMaterial({ color: "#ECEAE5", roughness: 0.95, transparent: true, opacity: 0.55, depthWrite: false });
   const color = def ? new THREE.Color().setRGB(def.color[0], def.color[1], def.color[2], THREE.LinearSRGBColorSpace) : new THREE.Color("#ccc");
   const key = def?.key ?? "";

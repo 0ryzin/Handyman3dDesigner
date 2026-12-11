@@ -34,7 +34,10 @@ function Seg<T extends string | number>({ value, options, onPick, label }: { val
  */
 function OptionGroups({ opts, c, set }: { opts: ProductOptions; c: ProductConfig; set: (p: Partial<ProductConfig>) => void }) {
   const pick = (key: string, value: string) => set({ options: { ...(c.options ?? {}), [key]: value } });
-  const hasMetal = opts.groups.some((g) => (g.key === "enclosure" || g.key === "shower") && g.value !== "none");
+  const val = (k: string) => opts.groups.find((g) => g.key === k)?.value;
+  // Products whose metal parts take the shared finish (frames, fittings, screens, accessories).
+  const hasMetal = opts.groups.some((g) => (g.key === "enclosure" || g.key === "shower") && g.value !== "none")
+    || c.kind === "accessory" || (c.kind === "mirror" && val("frame") === "metal") || (c.kind === "bath" && !!val("screen") && val("screen") !== "none");
   return (
     <>
       {opts.groups.map((g) => {
@@ -62,15 +65,17 @@ function OptionGroups({ opts, c, set }: { opts: ProductOptions; c: ProductConfig
       })}
       {hasMetal && (
         <section>
-          <h4>Frame and fittings finish</h4>
+          <h4>{c.kind === "accessory" ? "Finish" : c.kind === "mirror" ? "Frame finish" : "Frame and fittings finish"}</h4>
           <Swatches items={HANDLE_FINISHES} value={c.handleFinish} onPick={(k) => set({ handleFinish: k })} />
         </section>
       )}
       {opts.components.length > 0 && (
         <section className="opt-components">
-          <h4>What this is made of</h4>
+          <h4>{c.kind === "showerTray" ? "What this shower is made of" : "In the quote as"}</h4>
           <ul className="small">{opts.components.map((x) => <li key={x}>{x}</li>)}</ul>
-          <p className="muted small">Generic parts drawn to typical UK sizes, not one retailer's product. Check sizes against the real items before ordering.</p>
+          <p className="muted small">{c.source
+            ? "Drawn from this product's sizes. The details are typical, not the maker's exact design: check against the real item before ordering."
+            : "Generic parts drawn to typical UK sizes, not one retailer's product. Check sizes against the real items before ordering."}</p>
         </section>
       )}
     </>
@@ -207,10 +212,10 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
           )}
           {info.hasFront && (
             <>
-              <section>
+              {c.kind !== "mirrorCabinet" && <section>
                 <h4>Door style</h4>
                 <Seg label="Door style" value={c.doorStyle} options={[["shaker", "Shaker (framed)"], ["slab", "Flat (slab)"]]} onPick={(v) => set({ doorStyle: v })} />
-              </section>
+              </section>}
               <section className={missing ? "needs" : ""}>
                 <h4>Colour {missing && <span className="needs-tag">Please choose</span>}</h4>
                 <Swatches items={FRONTS} value={c.front} onPick={(k) => set({ front: k })} />
@@ -235,7 +240,7 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
               )}
             </section>
           )}
-          {info.hasFront && (
+          {info.hasFront && c.kind !== "mirrorCabinet" && (
             <section>
               <h4>Handles</h4>
               <div className="handle-row">

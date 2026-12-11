@@ -167,6 +167,22 @@ fn kind_for(category: &str, name: &str) -> Option<&'static str> {
         "Wardrobes" => Some("wardrobe"),
         "Chests of drawers" => Some("chestOfDrawers"),
         "Bedside tables" => Some("bedsideTable"),
+        "Mirrors" => Some("mirror"),
+        "Accessories" => Some("accessory"),
+        "Bathroom cabinets" => {
+            let n = name.to_lowercase();
+            Some(if n.contains("mirror") {
+                "mirrorCabinet"
+            } else if n.contains("tall") || n.contains("tallboy") || n.contains("column") {
+                "tallBathroomCabinet"
+            } else {
+                "bathroomWallCabinet"
+            })
+        }
+        "Towel rails and radiators" => {
+            let n = name.to_lowercase();
+            Some(if n.contains("radiator") && !n.contains("towel") { "radiator" } else { "towelRail" })
+        }
         _ => None,
     };
     if k.is_some() {
@@ -508,6 +524,13 @@ pub fn kind_name(kind: &str) -> &'static str {
         "wardrobe" => "Wardrobe",
         "chestOfDrawers" => "Chest of drawers",
         "bedsideTable" => "Bedside table",
+        "mirror" => "Mirror",
+        "mirrorCabinet" => "Mirror cabinet",
+        "bathroomWallCabinet" => "Bathroom wall cabinet",
+        "tallBathroomCabinet" => "Tall bathroom cabinet",
+        "towelRail" => "Heated towel rail",
+        "radiator" => "Radiator",
+        "accessory" => "Bathroom accessory",
         _ => "Product",
     }
 }
@@ -593,6 +616,41 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("width", w, 600, 2000)?;
             range("height", h, 15, 200)?;
             range("depth", d, 600, 1200)?;
+        }
+        "mirror" => {
+            range("width", w, 200, 2000)?;
+            range("height", h, 200, 1600)?;
+            range("depth", d, 10, 80)?;
+        }
+        "mirrorCabinet" => {
+            range("width", w, 300, 1500)?;
+            range("height", h, 400, 1000)?;
+            range("depth", d, 80, 250)?;
+        }
+        "bathroomWallCabinet" => {
+            range("width", w, 250, 1200)?;
+            range("height", h, 300, 1000)?;
+            range("depth", d, 120, 400)?;
+        }
+        "tallBathroomCabinet" => {
+            range("width", w, 250, 800)?;
+            range("height", h, 1000, 2200)?;
+            range("depth", d, 200, 450)?;
+        }
+        "towelRail" => {
+            range("width", w, 300, 1000)?;
+            range("height", h, 400, 1900)?;
+            range("depth", d, 60, 160)?;
+        }
+        "radiator" => {
+            range("width", w, 300, 3000)?;
+            range("height", h, 200, 1000)?;
+            range("depth", d, 50, 160)?;
+        }
+        "accessory" => {
+            range("width", w, 100, 1200)?;
+            range("height", h, 30, 400)?;
+            range("depth", d, 40, 300)?;
         }
         "wardrobe" => {
             range("width", w, 300, 3000)?;
@@ -716,6 +774,27 @@ pub fn defaults() -> Vec<ProductConfig> {
     tray.style = "rectangle".into();
     tray.sanitary = "sanitary.white".into();
     tray.handle_finish = "metal.chrome".into();
+    let mut mirror = plain("mirror", 600, 800, 30);
+    mirror.elevation_mm = 1100;
+    let mut mirror_cab = plain("mirrorCabinet", 600, 700, 150);
+    mirror_cab.elevation_mm = 1150;
+    mirror_cab.door_style = "slab".into();
+    let mut bath_wall = plain("bathroomWallCabinet", 600, 700, 250);
+    bath_wall.elevation_mm = 1250;
+    bath_wall.doors = 2;
+    bath_wall.shelves = 1;
+    bath_wall.door_style = "slab".into();
+    let mut bath_tall = plain("tallBathroomCabinet", 350, 1700, 300);
+    bath_tall.doors = 1;
+    bath_tall.shelves = 4;
+    bath_tall.door_style = "slab".into();
+    let mut towel = plain("towelRail", 500, 1200, 100);
+    towel.elevation_mm = 150;
+    let mut radiator = plain("radiator", 800, 600, 100);
+    radiator.elevation_mm = 150;
+    let mut accessory = plain("accessory", 600, 200, 120);
+    accessory.elevation_mm = 1100;
+    accessory.handle_finish = "metal.chrome".into();
     let mut wardrobe = plain("wardrobe", 1000, 2000, 580);
     wardrobe.doors = 2;
     wardrobe.door_style = "slab".into();
@@ -743,6 +822,13 @@ pub fn defaults() -> Vec<ProductConfig> {
         wardrobe,
         chest,
         bedside,
+        mirror,
+        mirror_cab,
+        bath_wall,
+        bath_tall,
+        towel,
+        radiator,
+        accessory,
     ]
 }
 
@@ -1194,6 +1280,9 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "front.walnut" => ("Walnut effect", [0x6F, 0x4E, 0x37], 0.55, 0.0),
         "front.black" => ("Black", [0x24, 0x25, 0x27], 0.5, 0.0),
         "front.dust-grey" => ("Dust grey", [0xA9, 0xA8, 0xA3], 0.6, 0.0),
+        "glass.mirror" => ("Mirror", [0xD9, 0xDF, 0xE2], 0.02, 1.0),
+        "light.led" => ("LED light", [0xFF, 0xF8, 0xEA], 0.3, 0.0),
+        "metal.anthracite" => ("Anthracite", [0x3B, 0x3E, 0x42], 0.45, 0.5),
         "context.wall" => ("Wall", [0xEC, 0xEA, 0xE5], 0.9, 0.0),
         "glass.clear" => ("Clear glass", [0xE4, 0xEE, 0xEE], 0.03, 0.0),
         "glass.frosted" => ("Frosted glass", [0xF0, 0xF4, 0xF4], 0.5, 0.0),

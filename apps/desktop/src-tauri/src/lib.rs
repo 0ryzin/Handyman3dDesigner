@@ -8,6 +8,7 @@ mod db;
 mod design;
 mod engine;
 mod extract;
+mod bathroom;
 mod furniture;
 mod options;
 mod shower;
