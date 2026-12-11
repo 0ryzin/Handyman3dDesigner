@@ -1871,6 +1871,15 @@ mod tests {
         base.drawers = 1;
         let pv = product_preview(&base).expect("preview");
         println!("H3D-FIXTURE product {}", serde_json::to_string(&pv).expect("json"));
+        // Real Shop products as the room shows them.
+        for key in ["wk-malmo-600-mistyblue-fs", "ik-enhet-doors-oak", "wk-cleveland-cc", "bq-kartell-550", "bq-shaftesbury-1700", "ik-kleppstad-2d-white", "ik-malm-4-white"] {
+            let e = crate::shop::items().iter().find(|i| i.key == key).expect("shop item");
+            let c0 = crate::catalogue::test_conn();
+            let prod = crate::shop::add_to_catalogue(&c0, &e.key).expect("add");
+            let cfg = crate::products::from_catalogue(&prod).config.expect("config");
+            let pv = product_preview(&cfg).expect("preview");
+            println!("H3D-FIXTURE shop-{key} {}", serde_json::to_string(&pv).expect("json"));
+        }
         // A small kitchen along the back wall of a fresh room.
         let (c2, p2) = setup();
         apply(&c2, p2, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("room");
