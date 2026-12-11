@@ -33,7 +33,7 @@ function Thumb({ e, pictures, big }: { e: ShopEntry; pictures: boolean; big?: bo
   return (
     <div className={`shop-noimg ${big ? "big" : ""}`}>
       {k && <svg viewBox="0 0 100 100" aria-hidden="true"><path d={k.icon} /></svg>}
-      <span className="small muted">{e.readProblem ? "Photo not available" : "Photo not loaded yet"}</span>
+      <span className="small muted" title={e.readProblem}>{e.readProblem ? `No photo: ${e.retailer}'s site didn't allow it` : e.readAt ? "No photo on the page" : "Loading photo…"}</span>
     </div>
   );
 }
@@ -95,19 +95,29 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
     return [...l].sort(by[sort]);
   }, [entries, room, category, retailer, query, sort, onlyFits]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  async function readPhotos() {
-    const todo = shown.filter((e) => !e.readAt && pictures(e.retailer));
-    if (!todo.length) { toast("These products have already been checked."); return; }
-    stop.current = false;
-    setReading({ done: 0, total: todo.length });
-    for (let i = 0; i < todo.length && !stop.current; i++) {
-      try { replace(await api.shopRead(todo[i].key)); } catch { /* shown on the card */ }
-      setReading({ done: i + 1, total: todo.length });
-      // One page at a time, unhurried.
-      if (i + 1 < todo.length) await new Promise((r) => setTimeout(r, 1500));
+  // Photos load by themselves for the products on screen: each product's own page is read once,
+  // one at a time and unhurried. Products whose page couldn't be read can be tried again.
+  const runId = useRef(0);
+  async function readList(list: ShopEntry[]) {
+    const id = ++runId.current;
+    if (!list.length) return;
+    setReading({ done: 0, total: list.length });
+    for (let i = 0; i < list.length; i++) {
+      if (runId.current !== id || stop.current) return;
+      try { replace(await api.shopRead(list[i].key)); } catch { /* shown on the card */ }
+      if (runId.current !== id) return;
+      setReading({ done: i + 1, total: list.length });
+      if (i + 1 < list.length) await new Promise((r) => setTimeout(r, 1200));
     }
-    setReading(null);
+    if (runId.current === id) setReading(null);
   }
+  const unread = shown.filter((e) => !e.readAt && pictures(e.retailer)).map((e) => e.key).join(",");
+  useEffect(() => {
+    if (!entries || !unread) return;
+    const t = setTimeout(() => void readList(shown.filter((e) => !e.readAt && pictures(e.retailer)).slice(0, 24)), 300);
+    return () => { clearTimeout(t); runId.current++; setReading(null); };
+  }, [unread, suppliers.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const failed = shown.filter((e) => e.readAt && !e.imageUrl && pictures(e.retailer));
 
   const open = entries?.find((e) => e.key === detail) ?? null;
   return (
@@ -146,8 +156,8 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
             <span className="muted small">{shown.length} product{shown.length === 1 ? "" : "s"}</span>
             <span className="spacer" />
             {reading
-              ? <><span className="small">Loading photos {reading.done} of {reading.total}…</span><button className="btn sm" onClick={() => { stop.current = true; }}>Stop</button></>
-              : <button className="btn sm" onClick={readPhotos} disabled={!shown.length} title="Reads each product's own page on the retailer's website, one at a time">Show photos and current prices</button>}
+              ? <span className="small muted">Loading photos from the retailers' pages… {reading.done} of {reading.total}</span>
+              : failed.length > 0 && <button className="btn sm" onClick={() => void readList(failed)} title={failed[0].readProblem}>Try {failed.length} missing photo{failed.length === 1 ? "" : "s"} again</button>}
           </div>
           {error && <p className="problem">{error}</p>}
           {entries === null ? <p className="muted pad">Loading…</p> : shown.length === 0 ? <p className="muted pad">No products match. Try another category or clear the search.</p> : (

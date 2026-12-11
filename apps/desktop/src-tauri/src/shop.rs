@@ -305,7 +305,8 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
             meta.entry(m[2].to_lowercase()).or_insert_with(|| m[1].to_string());
         }
     }
-    if json_ld.is_empty() && meta.is_empty() {
+    let fallback = image_fallback(url, html);
+    if json_ld.is_empty() && meta.is_empty() && fallback.is_empty() {
         let problem = if blocked.iter().any(|b| lower.contains(b)) {
             "The retailer's website asked for a check that only a person in a web browser can do, so the app didn't read it. Open the page in your browser to see the picture and price."
         } else {
@@ -322,7 +323,10 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
         text: String::new(),
     };
     let s = crate::capture::structured(&cap);
-    let image = s.image.replace("&amp;", "&");
+    let mut image = s.image.replace("&amp;", "&");
+    if !image.starts_with("https://") {
+        image = fallback;
+    }
     let price_pence = if s.currency.is_empty() || s.currency.eq_ignore_ascii_case("GBP") {
         crate::util::parse_money(&s.price).unwrap_or(0)
     } else {
@@ -334,6 +338,49 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
         availability: s.availability,
         problem: String::new(),
     }
+}
+
+/// Other places a product page names its main picture: share tags, `image_src`, `itemprop`, and
+/// finally the first picture on the retailer's own image server.
+fn image_fallback(url: &str, html: &str) -> String {
+    let clean = |u: &str| {
+        let u = u.replace("&amp;", "&").replace("\\/", "/").replace("\u002F", "/");
+        if u.starts_with("//") { format!("https:{u}") } else { u }
+    };
+    let patterns = [
+        r#"(?is)<meta\s+[^>]*?(?:property|name)\s*=\s*["'](?:twitter:image(?::src)?|og:image:secure_url)["'][^>]*?content\s*=\s*["']([^"']+)["']"#,
+        r#"(?is)<link\s+[^>]*?rel\s*=\s*["']image_src["'][^>]*?href\s*=\s*["']([^"']+)["']"#,
+        r#"(?is)itemprop\s*=\s*["']image["'][^>]*?(?:content|src|href)\s*=\s*["']([^"']+)["']"#,
+    ];
+    for p in patterns {
+        if let Ok(re) = regex::Regex::new(p) {
+            if let Some(m) = re.captures(html) {
+                let u = clean(&m[1]);
+                if u.starts_with("https://") {
+                    return u;
+                }
+            }
+        }
+    }
+    // The retailer's own product-image servers.
+    let hosts: &[&str] = if url.contains("ikea.com") {
+        &["ikea.com/gb/en/images/products/", "ikea.com/global/assets/", "ikea.com/ext/ingkadam/"]
+    } else if url.contains("diy.com") {
+        &["media.diy.com/"]
+    } else if url.contains("wickes.co.uk") {
+        &["wickes.co.uk/medias/", "media.wickes.co.uk/", "wickes.co.uk/images/"]
+    } else {
+        &[]
+    };
+    if let Ok(re) = regex::Regex::new(r#"(?i)(?:https:)?(?://|\\/\\/)[a-z0-9.\-]+(?:/|\\/)[^"'\s<>)]+?\.(?:jpe?g|png|webp|avif)(?:\?[^"'\s<>)]*)?"#) {
+        for m in re.find_iter(html) {
+            let u = clean(m.as_str());
+            if u.starts_with("https://") && hosts.iter().any(|h| u.contains(h)) && !u.contains("logo") && !u.contains("icon") {
+                return u;
+            }
+        }
+    }
+    String::new()
 }
 
 /// Reads one product page (blocking). Never retries and never works round a refusal.
@@ -470,6 +517,14 @@ mod tests {
         assert_eq!(r.image_url, "https://www.ikea.com/test-fixture.jpg");
         assert_eq!(r.price_pence, 9900);
         assert!(r.problem.is_empty());
+        // Pages without structured data: the picture is still found on the retailer's image server.
+        let plain = read_html(
+            "https://www.diy.com/departments/test-fixture/1_BQ.prd",
+            r#"<html><img src="/icons/logo.png"><img src="https://media.diy.com/is/image/Kingfisher/TEST-FIXTURE_01c.jpg?wid=600"></html>"#,
+        );
+        assert_eq!(plain.image_url, "https://media.diy.com/is/image/Kingfisher/TEST-FIXTURE_01c.jpg?wid=600");
+        let tw = read_html("https://www.wickes.co.uk/p/1", r#"<meta name="twitter:image" content="https://www.wickes.co.uk/medias/TEST-FIXTURE.jpg">"#);
+        assert_eq!(tw.image_url, "https://www.wickes.co.uk/medias/TEST-FIXTURE.jpg");
         let blocked = read_html("https://www.diy.com/x", "<html><title>Access Denied</title></html>");
         assert!(blocked.problem.contains("only a person"), "{}", blocked.problem);
         let c = catalogue::test_conn();
