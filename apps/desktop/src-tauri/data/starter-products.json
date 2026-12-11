@@ -10339,7 +10339,7 @@
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
-   "family": "howdens-engineered-rustic-oak",
+   "family": "howdens-engineered-oak",
    "variantLabel": "Rustic Oak"
   },
   {
@@ -14092,7 +14092,9 @@
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "finish": "",
    "checkedOn": "2026-12-11",
-   "pricePence": 0
+   "pricePence": 0,
+   "family": "howdens-laminate-38-bullnose",
+   "variantLabel": "Natural oak effect"
   },
   {
    "key": "hw-wtp1160",
@@ -14123,7 +14125,9 @@
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "finish": "",
    "checkedOn": "2026-12-11",
-   "pricePence": 0
+   "pricePence": 0,
+   "family": "howdens-laminate-38-bullnose",
+   "variantLabel": "Lunar stone effect"
   },
   {
    "key": "hw-wht2560",
@@ -18117,6 +18121,1037 @@
    "finish": "",
    "material": "",
    "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-sdh1204",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Karndean Korlok Canadian Urban Oak Luxury Rigid Vinyl Flooring with Integrated Underlay 3.195m² Pack",
+   "code": "SDH1204",
+   "url": "https://www.howdens.com/joinery/floors/flooring/karndean-korlok-canadian-urban-oak-luxury-rigid-vinyl-flooring-with-integrated-underlay-3195m-pack-sdh1204",
+   "widthMm": 225,
+   "heightMm": 6,
+   "depthMm": 1420,
+   "pricePence": 0,
+   "colour": "Canadian Urban Oak",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Canadian Urban Oak rigid vinyl planks, 1420 × 225 mm, 6.5 mm thick; waterproof, bevelled, matt.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#B48A5C",
+      "#BB9163",
+      "#AD8356",
+      "#C09768"
+     ],
+     "plankW": 225,
+     "plankL": 1420,
+     "seam": "#7E5F3D"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-karndean-korlok",
+   "variantLabel": "Canadian Urban Oak"
+  },
+  {
+   "key": "hw-sdh1202",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Karndean Korlok Texas White Ash Luxury Rigid Vinyl Flooring with Integrated Underlay 3.195m² Pack",
+   "code": "SDH1202",
+   "url": "https://www.howdens.com/joinery/floors/flooring/karndean-korlok-texas-white-ash-luxury-rigid-vinyl-flooring-with-integrated-underlay-3195m-pack-sdh1202",
+   "widthMm": 225,
+   "heightMm": 6,
+   "depthMm": 1420,
+   "pricePence": 0,
+   "colour": "Texas White Ash",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Texas White Ash rigid vinyl planks, 1420 × 225 mm, 6.5 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D9C9AE",
+      "#DFD0B6",
+      "#D2C2A6",
+      "#E2D4BB"
+     ],
+     "plankW": 225,
+     "plankL": 1420,
+     "seam": "#A3957D"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-karndean-korlok",
+   "variantLabel": "Texas White Ash"
+  },
+  {
+   "key": "hw-sdh1208",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Karndean Korlok Baltic Coastal Oak Luxury Rigid Vinyl Flooring with Integrated Underlay 3.195m² Pack",
+   "code": "SDH1208",
+   "url": "https://www.howdens.com/joinery/floors/flooring/karndean-korlok-baltic-coastal-oak-luxury-rigid-vinyl-flooring-with-integrated-underlay-3195m-pack-sdh1208",
+   "widthMm": 225,
+   "heightMm": 6,
+   "depthMm": 1420,
+   "pricePence": 0,
+   "colour": "Baltic Coastal Oak",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Baltic Coastal Oak rigid vinyl planks, 1420 × 225 mm, 6.5 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#BC9366",
+      "#C1986B",
+      "#B78E61",
+      "#C39C70"
+     ],
+     "plankW": 225,
+     "plankL": 1420,
+     "seam": "#8A6845"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-karndean-korlok",
+   "variantLabel": "Baltic Coastal Oak"
+  },
+  {
+   "key": "hw-sdh1200",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Karndean Korlok Baltic Washed Oak Luxury Rigid Vinyl Flooring with Integrated Underlay 3.195m² Pack",
+   "code": "SDH1200",
+   "url": "https://www.howdens.com/joinery/floors/flooring/karndean-korlok-baltic-washed-oak-luxury-rigid-vinyl-flooring-with-integrated-underlay-3195m-pack-sdh1200",
+   "widthMm": 225,
+   "heightMm": 6,
+   "depthMm": 1420,
+   "pricePence": 0,
+   "colour": "Baltic Washed Oak",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Baltic Washed Oak rigid vinyl planks, 1420 × 225 mm, 6.5 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#C4C0B8",
+      "#CAC6BE",
+      "#BEBAB2",
+      "#CFCBC3"
+     ],
+     "plankW": 225,
+     "plankL": 1420,
+     "seam": "#99958E"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-karndean-korlok",
+   "variantLabel": "Baltic Washed Oak"
+  },
+  {
+   "key": "hw-sdh1272",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Karndean Korlok Golden Ash Herringbone Luxury Rigid Vinyl Flooring with Integrated Underlay 3.00m² Pack",
+   "code": "SDH1272",
+   "url": "https://www.howdens.com/joinery/floors/flooring/karndean-korlok-golden-ash-herringbone-luxury-rigid-vinyl-flooring-with-integrated-underlay-300m-pack-sdh1272",
+   "widthMm": 177,
+   "heightMm": 6,
+   "depthMm": 708,
+   "pricePence": 0,
+   "colour": "Golden Ash",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Golden Ash rigid vinyl herringbone blocks, 708 × 177 mm, 6.5 mm thick; waterproof, bevelled, matt.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "herringbone",
+     "colors": [
+      "#C79A5E",
+      "#CDA064",
+      "#C09358",
+      "#D2A76C"
+     ],
+     "plankW": 177,
+     "plankL": 708,
+     "seam": "#916E40"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
+   "family": "howdens-karndean-korlok-herringbone",
+   "variantLabel": "Golden Ash"
+  },
+  {
+   "key": "hw-sdh2461",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Quick-Step Moonstone Luxury Rigid Vinyl Tile Flooring with Integrated Underlay 1.848m² Pack",
+   "code": "SDH2461",
+   "url": "https://www.howdens.com/joinery/floors/flooring/quick-step-moonstone-luxury-rigid-vinyl-tile-flooring-with-integrated-underlay-1848m-pack-sdh2461",
+   "widthMm": 320,
+   "heightMm": 5,
+   "depthMm": 628,
+   "pricePence": 0,
+   "colour": "Moonstone",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Moonstone rigid vinyl tiles, 628 × 320 mm, 5 mm thick; waterproof, V-groove, matt.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#C9C8C3",
+     "vary": 0.05,
+     "grout": "#B2B1AC",
+     "w": 628,
+     "h": 320,
+     "joint": 2,
+     "bond": "brick",
+     "veins": "#B2B1AC"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-quickstep-lrv-tile",
+   "variantLabel": "Moonstone"
+  },
+  {
+   "key": "hw-sdh2460",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Quick-Step Concrete Luxury Rigid Vinyl Tile Flooring with Integrated Underlay 1.848m² Pack",
+   "code": "SDH2460",
+   "url": "https://www.howdens.com/joinery/floors/flooring/quick-step-concrete-luxury-rigid-vinyl-tile-flooring-with-integrated-underlay-1848m-pack-sdh2460",
+   "widthMm": 320,
+   "heightMm": 5,
+   "depthMm": 628,
+   "pricePence": 0,
+   "colour": "Concrete",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Concrete rigid vinyl tiles, 628 × 320 mm, 5 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#A7A6A2",
+     "vary": 0.05,
+     "grout": "#92918D",
+     "w": 628,
+     "h": 320,
+     "joint": 2,
+     "bond": "brick",
+     "veins": "#92918D"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-quickstep-lrv-tile",
+   "variantLabel": "Concrete"
+  },
+  {
+   "key": "hw-sdh3556",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Oake and Gray Aqua Light Oak Laminate Flooring 2.179m² Pack",
+   "code": "SDH3556",
+   "url": "https://www.howdens.com/joinery/floors/flooring/oake-and-gray-aqua-light-oak-laminate-flooring-2179m-pack-sdh3556",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1261,
+   "pricePence": 0,
+   "colour": "Aqua Light Oak",
+   "finish": "",
+   "material": "laminate",
+   "summary": "Aqua Light Oak laminate planks, 1261 × 192 mm, 8 mm thick; AC5, water resistant, bevelled, matt.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 192,
+     "plankL": 1261,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-oake-gray-aqua-laminate",
+   "variantLabel": "Aqua Light Oak"
+  },
+  {
+   "key": "hw-sdh3558",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Oake and Gray Aqua Dark Oak Laminate Flooring 2.179m² Pack",
+   "code": "SDH3558",
+   "url": "https://www.howdens.com/joinery/floors/flooring/oake-and-gray-aqua-dark-oak-laminate-flooring-2179m-pack-sdh3558",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1261,
+   "pricePence": 0,
+   "colour": "Aqua Dark Oak",
+   "finish": "",
+   "material": "laminate",
+   "summary": "Aqua Dark Oak laminate planks, 1261 × 192 mm, 8 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#5E4532",
+      "#674C37",
+      "#56402E",
+      "#6E523C"
+     ],
+     "plankW": 192,
+     "plankL": 1261,
+     "seam": "#3B2A1E"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-oake-gray-aqua-laminate",
+   "variantLabel": "Aqua Dark Oak"
+  },
+  {
+   "key": "hw-sdh3250",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Wood flooring",
+   "name": "Kahrs Duramen Flint 3 Strip Engineered Flooring 3.4m² Pack",
+   "code": "SDH3250",
+   "url": "https://www.howdens.com/joinery/floors/flooring/kahrs-duramen-flint-3-strip-engineered-flooring-34m-pack-sdh3250",
+   "widthMm": 200,
+   "heightMm": 13,
+   "depthMm": 2423,
+   "pricePence": 0,
+   "colour": "Duramen Flint",
+   "finish": "",
+   "material": "engineered wood",
+   "summary": "Duramen Flint engineered wood planks, 2423 × 200 mm, 13 mm thick; 3-strip engineered wood, lacquered matt, square edge; not water resistant.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 200,
+     "plankL": 2423,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-kahrs-duramen",
+   "variantLabel": "Duramen Flint"
+  },
+  {
+   "key": "hw-sdh3638",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Wood flooring",
+   "name": "Howdens Light White Oak Engineered Flooring 2.38m² Pack",
+   "code": "SDH3638",
+   "url": "https://www.howdens.com/joinery/floors/flooring/howdens-light-white-oak-engineered-flooring-238m-pack-sdh3638",
+   "widthMm": 180,
+   "heightMm": 11,
+   "depthMm": 2200,
+   "pricePence": 0,
+   "colour": "Light White Oak",
+   "finish": "",
+   "material": "engineered wood",
+   "summary": "Light White Oak engineered wood planks, 2200 × 180 mm, 11 mm thick; engineered oak, V-groove, matt; not water resistant.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#DCD3C4",
+      "#E1D9CB",
+      "#D6CDBE",
+      "#E4DCCF"
+     ],
+     "plankW": 180,
+     "plankL": 2200,
+     "seam": "#A8A091"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-engineered-oak",
+   "variantLabel": "Light White Oak"
+  },
+  {
+   "key": "hw-sdh3629",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Wood flooring",
+   "name": "Howdens Oiled Oak Engineered Flooring 2.77m² Pack",
+   "code": "SDH3629",
+   "url": "https://www.howdens.com/joinery/floors/flooring/howdens-oiled-oak-engineered-flooring-277m-pack-sdh3629",
+   "widthMm": 180,
+   "heightMm": 14,
+   "depthMm": 2200,
+   "pricePence": 0,
+   "colour": "Oiled Oak",
+   "finish": "",
+   "material": "engineered wood",
+   "summary": "Oiled Oak engineered wood planks, 2200 × 180 mm, 14 mm thick; engineered oak, ready oiled, V-groove; not water resistant.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#B48A5C",
+      "#BB9163",
+      "#AD8356",
+      "#C09768"
+     ],
+     "plankW": 180,
+     "plankL": 2200,
+     "seam": "#7E5F3D"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-engineered-oak",
+   "variantLabel": "Oiled Oak"
+  },
+  {
+   "key": "hw-sdh3824",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Howdens Premium Professional V Groove Contemporary Oak Laminate Flooring 1.51m² Pack",
+   "code": "SDH3824",
+   "url": "https://www.howdens.com/joinery/floors/flooring/howdens-premium-professional-v-groove-contemporary-oak-laminate-flooring-151m-pack-sdh3824",
+   "widthMm": 195,
+   "heightMm": 12,
+   "depthMm": 1288,
+   "pricePence": 0,
+   "colour": "Contemporary Oak",
+   "finish": "",
+   "material": "laminate",
+   "summary": "Contemporary Oak laminate planks, 1288 × 195 mm, 12 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#BC9366",
+      "#C1986B",
+      "#B78E61",
+      "#C39C70"
+     ],
+     "plankW": 195,
+     "plankL": 1288,
+     "seam": "#8A6845"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-premium-professional-12",
+   "variantLabel": "Contemporary Oak"
+  },
+  {
+   "key": "hw-sdh3825",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Howdens Premium Professional V Groove Almond Oak Laminate Flooring 1.51m² Pack",
+   "code": "SDH3825",
+   "url": "https://www.howdens.com/joinery/floors/flooring/howdens-premium-professional-v-groove-almond-oak-laminate-flooring-151m-pack-sdh3825",
+   "widthMm": 195,
+   "heightMm": 12,
+   "depthMm": 1288,
+   "pricePence": 0,
+   "colour": "Almond Oak",
+   "finish": "",
+   "material": "laminate",
+   "summary": "Almond Oak laminate planks, 1288 × 195 mm, 12 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 195,
+     "plankL": 1288,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-premium-professional-12",
+   "variantLabel": "Almond Oak"
+  },
+  {
+   "key": "hw-sdh3669",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Howdens Professional V Groove Steel Oak Laminate Flooring 2.22m² Pack",
+   "code": "SDH3669",
+   "url": "https://www.howdens.com/joinery/floors/flooring/howdens-professional-v-groove-steel-oak-laminate-flooring-222m-pack-sdh3669",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Steel Oak",
+   "finish": "",
+   "material": "laminate",
+   "summary": "Steel Oak laminate planks, 1285 × 192 mm, 8 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-professional-8",
+   "variantLabel": "Steel Oak"
+  },
+  {
+   "key": "hw-sdh2420",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Quick-Step Hydro Light Oak Laminate Flooring 1.83m² Pack",
+   "code": "SDH2420",
+   "url": "https://www.howdens.com/joinery/floors/flooring/quick-step-hydro-light-oak-laminate-flooring-183m-pack-sdh2420",
+   "widthMm": 190,
+   "heightMm": 8,
+   "depthMm": 1380,
+   "pricePence": 0,
+   "colour": "Hydro Light Oak",
+   "finish": "",
+   "material": "laminate",
+   "summary": "Hydro Light Oak laminate planks, 1380 × 190 mm, 8 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 190,
+     "plankL": 1380,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-quickstep-hydro",
+   "variantLabel": "Hydro Light Oak"
+  },
+  {
+   "key": "hw-sdh2404",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Quick-Step Hydro Dark Grey Laminate Flooring 1.83m² Pack",
+   "code": "SDH2404",
+   "url": "https://www.howdens.com/joinery/floors/flooring/quick-step-hydro-dark-grey-laminate-flooring-183m-pack-sdh2404",
+   "widthMm": 190,
+   "heightMm": 8,
+   "depthMm": 1380,
+   "pricePence": 0,
+   "colour": "Hydro Dark Grey",
+   "finish": "",
+   "material": "laminate",
+   "summary": "Hydro Dark Grey laminate planks, 1380 × 190 mm, 8 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 190,
+     "plankL": 1380,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-quickstep-hydro",
+   "variantLabel": "Hydro Dark Grey"
+  },
+  {
+   "key": "hw-sdh2452",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Quick-Step Grey Cotton Oak Luxury Rigid Vinyl Flooring with Integrated Underlay 2.128m² Pack",
+   "code": "SDH2452",
+   "url": "https://www.howdens.com/joinery/floors/flooring/quick-step-grey-cotton-oak-luxury-rigid-vinyl-flooring-with-integrated-underlay-2128m-pack-sdh2452",
+   "widthMm": 189,
+   "heightMm": 5,
+   "depthMm": 1251,
+   "pricePence": 0,
+   "colour": "Grey Cotton Oak",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Grey Cotton Oak rigid vinyl planks, 1251 × 189 mm, 5 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 189,
+     "plankL": 1251,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-quickstep-lrv",
+   "variantLabel": "Grey Cotton Oak"
+  },
+  {
+   "key": "hw-sdh2473",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Quick-Step Beige Oak Luxury Rigid Vinyl Flooring with Integrated Underlay 2.128m² Pack",
+   "code": "SDH2473",
+   "url": "https://www.howdens.com/joinery/floors/flooring/quick-step-beige-oak-luxury-rigid-vinyl-flooring-with-integrated-underlay-2128m-pack-sdh2473",
+   "widthMm": 189,
+   "heightMm": 5,
+   "depthMm": 1251,
+   "pricePence": 0,
+   "colour": "Beige Oak",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Beige Oak rigid vinyl planks, 1251 × 189 mm, 5 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 189,
+     "plankL": 1251,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-quickstep-lrv",
+   "variantLabel": "Beige Oak"
+  },
+  {
+   "key": "hw-sdh3743",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Oake and Gray Vanilla Oak Herringbone Luxury Rigid Vinyl Flooring with Integrated Underlay 1.97m² Pack",
+   "code": "SDH3743",
+   "url": "https://www.howdens.com/joinery/floors/flooring/oake-and-gray-vanilla-oak-herringbone-luxury-rigid-vinyl-flooring-with-integrated-underlay-197m-pack-sdh3743",
+   "widthMm": 123,
+   "heightMm": 5,
+   "depthMm": 615,
+   "pricePence": 0,
+   "colour": "Vanilla Oak",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Vanilla Oak rigid vinyl herringbone blocks, 615 × 123 mm, 5 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "herringbone",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 123,
+     "plankL": 615,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
+   "family": "howdens-oake-gray-herringbone",
+   "variantLabel": "Vanilla Oak"
+  },
+  {
+   "key": "hw-sdh3851",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Oake and Gray Harbour Grey XL Luxury Rigid Vinyl Flooring with Integrated Underlay 2.07m² Pack",
+   "code": "SDH3851",
+   "url": "https://www.howdens.com/joinery/floors/flooring/oake-and-gray-harbour-grey-xl-luxury-rigid-vinyl-flooring-with-integrated-underlay-207m-pack-sdh3851",
+   "widthMm": 225,
+   "heightMm": 6,
+   "depthMm": 1532,
+   "pricePence": 0,
+   "colour": "Harbour Grey",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Harbour Grey rigid vinyl planks, 1532 × 225 mm, 6 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 225,
+     "plankL": 1532,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-oake-gray-xl",
+   "variantLabel": "Harbour Grey, 1532 mm"
+  },
+  {
+   "key": "hw-sdh3717",
+   "retailer": "Howdens",
+   "room": "flooring",
+   "category": "LVT",
+   "name": "Oake and Gray Light Terrazzo XL Luxury Rigid Vinyl Tile Flooring with Integrated Underlay 2.62m² Pack",
+   "code": "SDH3717",
+   "url": "https://www.howdens.com/joinery/floors/flooring/oake-and-gray-light-terrazzo-xl-luxury-rigid-vinyl-tile-flooring-with-integrated-underlay-262m-pack-sdh3717",
+   "widthMm": 405,
+   "heightMm": 6,
+   "depthMm": 810,
+   "pricePence": 0,
+   "colour": "Light Terrazzo",
+   "finish": "",
+   "material": "rigid vinyl",
+   "summary": "Light Terrazzo rigid vinyl tiles, 810 × 405 mm, 5.5 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#E2DDD4",
+     "vary": 0.05,
+     "grout": "#CBC5BA",
+     "w": 810,
+     "h": 405,
+     "joint": 2,
+     "bond": "brick",
+     "veins": "#CBC5BA"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
+   "family": "howdens-oake-gray-tile-xl",
+   "variantLabel": "Light Terrazzo"
   }
  ]
 }
