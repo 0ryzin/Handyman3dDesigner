@@ -1921,7 +1921,7 @@ mod tests {
         let pv = product_preview(&base).expect("preview");
         println!("H3D-FIXTURE product {}", serde_json::to_string(&pv).expect("json"));
         // Real Shop products as the room shows them.
-        for key in ["wk-malmo-600-mistyblue-fs", "ik-enhet-doors-oak", "wk-cleveland-cc", "bq-kartell-550", "bq-shaftesbury-1700", "ik-kleppstad-2d-white", "ik-malm-4-white"] {
+        for key in ["wk-malmo-600-mistyblue-fs", "ik-enhet-drawers-grey", "wk-cleveland-cc", "bq-kartell-550", "bq-shaftesbury-1700", "bq-balterley-sq-900", "bq-mira-flight-quad-900", "ik-kleppstad-2d-white", "ik-malm-2-white", "bq-vito-semi-550"] {
             let e = crate::shop::items().iter().find(|i| i.key == key).expect("shop item");
             let c0 = crate::catalogue::test_conn();
             let prod = crate::shop::add_to_catalogue(&c0, &e.key).expect("add");
