@@ -700,7 +700,7 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             // Full-length mirrors reach about 2 m.
             range("width", w, 200, 2000)?;
             range("height", h, 200, 2200)?;
-            range("depth", d, 10, 80)?;
+            range("depth", d, 4, 80)?;
         }
         "mirrorCabinet" => {
             range("width", w, 300, 1500)?;
