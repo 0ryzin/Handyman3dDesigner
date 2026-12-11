@@ -10431,6 +10431,1275 @@
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
    "family": "howdens-quickstep-herringbone-engineered",
    "variantLabel": "Caramel Oak"
+  },
+  {
+   "key": "bq-hampden-1200x500",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Hampden Chrome Heated Towel Rail - 1200x500mm",
+   "code": "5060954108233",
+   "url": "https://www.diy.com/departments/hampden-chrome-heated-towel-rail-1200x500mm/5060954108233_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 75,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Straight chrome heated towel rail for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-bray-curved-600x1200",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Bray Heated Towel Rail for Central Heating, Curved, Chrome - W600 x H1200 mm",
+   "code": "5056046202828",
+   "url": "https://www.diy.com/departments/bray-heated-towel-rail-for-central-heating-curved-chrome-w600-x-h1200-mm/5056046202828_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 1200,
+   "depthMm": 100,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Curved chrome heated towel rail for central heating, 600 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "curved",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Depth is the stated projection from the wall. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-mabel-1000x500",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Mabel Chrome Heated Towel Rail - 1000x500mm",
+   "code": "5060954107410",
+   "url": "https://www.diy.com/departments/mabel-chrome-heated-towel-rail-1000x500mm/5060954107410_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 1000,
+   "depthMm": 130,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Straight chrome heated towel rail for central heating, 500 × 1000 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-balterley-curved-1080x550",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Heated Towel Rail with Curved Panels - 1147 BTU - 1080mm x 550mm - Chrome - Balterley",
+   "code": "5056211828600",
+   "url": "https://www.diy.com/departments/heated-towel-rail-with-curved-panels-1147-btu-1080mm-x-550mm-chrome-balterley/5056211828600_BQ.prd",
+   "widthMm": 550,
+   "heightMm": 1080,
+   "depthMm": 85,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Curved chrome heated towel rail for central heating, 550 × 1080 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "curved",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Valves sold separately. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-bray-straight-400x800",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Bray Heated Towel Rail for Central Heating, Straight, Chrome - W400 x H800 mm",
+   "code": "5056046202484",
+   "url": "https://www.diy.com/departments/bray-heated-towel-rail-for-central-heating-straight-chrome-w400-x-h800-mm/5056046202484_BQ.prd",
+   "widthMm": 400,
+   "heightMm": 800,
+   "depthMm": 100,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Straight chrome heated towel rail for central heating, 400 × 800 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Depth is the stated projection from the wall. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-chrome-ladder-1200x500",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Chrome 1200mm x 500mm Straight Ladder Rail Towel Warmer",
+   "code": "5060966974604",
+   "url": "https://www.diy.com/departments/chrome-1200mm-x-500mm-straight-ladder-rail-towel-warmer/5060966974604_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 80,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Straight chrome heated towel rail for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Depth is the stated projection from the wall. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-camden-1000x500",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Camden Chrome Heated Towel Rail - 1000x500mm",
+   "code": "5060954108059",
+   "url": "https://www.diy.com/departments/camden-chrome-heated-towel-rail-1000x500mm/5060954108059_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 1000,
+   "depthMm": 48,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Straight chrome heated towel rail for central heating, 500 × 1000 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Valves not included. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-everly-1600x500",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Everly Chrome Heated Towel Rail - 1600x500mm",
+   "code": "5060954107724",
+   "url": "https://www.diy.com/departments/everly-chrome-heated-towel-rail-1600x500mm/5060954107724_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 1600,
+   "depthMm": 58,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Straight chrome heated towel rail for central heating, 500 × 1600 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-balterley-square-1200x600",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Heated Vertical Towel Rail with Square Tubes - 1200mm x 600mm - 864 BTU - Chrome - Balterley",
+   "code": "5056211828679",
+   "url": "https://www.diy.com/departments/heated-vertical-towel-rail-with-square-tubes-1200mm-x-600mm-864-btu-chrome-balterley/5056211828679_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 1200,
+   "depthMm": 40,
+   "pricePence": 13500,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Straight chrome heated towel rail for central heating, 600 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. The real rail has square tubes; it's drawn with round ones. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-rinse-988x500",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Rinse 988x500mm Designer Bathroom Heated Towel Rail Radiator Chrome",
+   "code": "5063021777479",
+   "url": "https://www.diy.com/departments/rinse-988x500mm-designer-bathroom-heated-towel-rail-radiator-chrome/5063021777479_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 988,
+   "depthMm": 88,
+   "pricePence": 16495,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Straight chrome heated towel rail for central heating, 500 × 988 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Six large 38 mm bars; drawn as a ladder rail. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-curved-600x700",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "600x700mm Curved Chrome Heated Towel Warmer Ladder Rail Radiator",
+   "code": "5056474519529",
+   "url": "https://www.diy.com/departments/600x700mm-curved-chrome-heated-towel-warmer-ladder-rail-radiator/5056474519529_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 700,
+   "depthMm": 83,
+   "pricePence": 6495,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Curved chrome heated towel rail for central heating, 600 × 700 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "curved",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "style": "verified",
+     "heating": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "bq-rinse-curved-1150x600",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Rinse Curved Heated Towel Rail Bathroom Ladder Radiator Central Heating Chrome 1150x600mm",
+   "code": "5063021777622",
+   "url": "https://www.diy.com/departments/rinse-curved-heated-towel-rail-bathroom-ladder-radiator-central-heating-chrome-1150x600mm/5063021777622_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 1150,
+   "depthMm": 56,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Curved chrome heated towel rail for central heating, 600 × 1150 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "curved",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves aren't included unless the page says so."
+  },
+  {
+   "key": "wk-liquid-round-chrome-1200x500",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Towelrads Liquid Round Tube Chrome Heated Towel Rail Radiator - 1200 x 500mm",
+   "code": "120960",
+   "url": "https://www.wickes.co.uk/Towelrads-Liquid-Round-Tube-Chrome-Heated-Towel-Rail-Radiator---1200-x-500mm/p/120960",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 90,
+   "pricePence": 34700,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Chrome Towelrads towel radiator for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name and details; depth is the stated projection from the wall including the radiator. Supplier-delivered.",
+   "family": "wickes-towelrads-liquid",
+   "variantLabel": "Chrome"
+  },
+  {
+   "key": "wk-liquid-round-anthracite-1200x500",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Towelrads Liquid Round Tube Anthracite Heated Towel Rail Radiator - 1200 x 500mm",
+   "code": "120967",
+   "url": "https://www.wickes.co.uk/Towelrads-Liquid-Round-Tube-Anthracite-Heated-Towel-Rail-Radiator---1200-x-500mm/p/120967",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 85,
+   "pricePence": 25100,
+   "colour": "Anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Anthracite Towelrads towel radiator for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "anthracite",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "uncertain",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Width and height from the product name; depth taken from the same rail in its other finish. Supplier-delivered.",
+   "family": "wickes-towelrads-liquid",
+   "variantLabel": "Anthracite"
+  },
+  {
+   "key": "wk-horton-chrome-1200x500",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Towelrads Horton Chrome Towel Radiator - 1200 x 500mm",
+   "code": "175752",
+   "url": "https://www.wickes.co.uk/Towelrads-Horton-Chrome-Towel-Radiator---1200-x-500mm/p/175752",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 126,
+   "pricePence": 34900,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Chrome Towelrads towel radiator for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name and details; depth is the stated projection from the wall including the radiator. Supplier-delivered."
+  },
+  {
+   "key": "wk-haven-chrome-1200x500",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Towelrads Haven Flat Panel Designer Chrome Towel Radiator - 1200 x 500mm",
+   "code": "120907",
+   "url": "https://www.wickes.co.uk/Towelrads-Haven-Flat-Panel-Designer-Chrome-Towel-Radiator---1200-x-500mm/p/120907",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 125,
+   "pricePence": 37700,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Chrome Towelrads towel radiator for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name and details; depth is the stated projection from the wall including the radiator. The real rail has flat panels; it's drawn as a ladder rail. Supplier-delivered.",
+   "family": "wickes-towelrads-haven",
+   "variantLabel": "Chrome"
+  },
+  {
+   "key": "wk-haven-white-1200x500",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Towelrads Haven Flat Panel Designer White Towel Radiator - 1200 x 500mm",
+   "code": "120914",
+   "url": "https://www.wickes.co.uk/Towelrads-Haven-Flat-Panel-Designer-White-Towel-Radiator---1200-x-500mm/p/120914",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 125,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White Towelrads towel radiator for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "white",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Width and height from the product name; depth taken from the same rail in its other finish. The real rail has flat panels; it's drawn as a ladder rail. Supplier-delivered.",
+   "family": "wickes-towelrads-haven",
+   "variantLabel": "White"
+  },
+  {
+   "key": "wk-upton-victorian-1200x500",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Towelrads Upton Victorian Chrome Towel Radiator - 1200 x 500mm",
+   "code": "175764",
+   "url": "https://www.wickes.co.uk/Towelrads-Upton-Victorian-Chrome-Towel-Radiator---1200-x-500mm/p/175764",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 108,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Chrome Towelrads towel radiator for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name and details; depth is the stated projection from the wall including the radiator. Traditional style; drawn as a plain ladder rail. Supplier-delivered."
+  },
+  {
+   "key": "wk-eversley-1200x500",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Towelrads Eversley Designer Towel Radiator - 1200 x 500mm",
+   "code": "225258",
+   "url": "https://www.wickes.co.uk/Towelrads-Eversley-Designer-Towel-Radiator---1200-x-500mm/p/225258",
+   "widthMm": 500,
+   "heightMm": 1200,
+   "depthMm": 100,
+   "pricePence": 0,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Chrome Towelrads towel radiator for central heating, 500 × 1200 mm.",
+   "spec": {
+    "kind": "towelRail",
+    "options": {
+     "style": "straight",
+     "finish": "chrome",
+     "heating": "central"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "uncertain",
+     "heating": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name and details; depth is the stated projection from the wall including the radiator. Supplier-delivered."
+  },
+  {
+   "key": "bq-arch-mirror-cab-500-white",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "2 Door Mirror Bathroom Cabinet (600mm H x 500mm W) Gloss White (Arch)",
+   "code": "9502982776177",
+   "url": "https://www.diy.com/departments/2-door-mirror-bathroom-cabinet-600mm-h-x-500mm-w-gloss-white-arch-/9502982776177_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 600,
+   "depthMm": 160,
+   "pricePence": 0,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 mirrored doors, 500 × 600 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-gloss",
+    "options": {
+     "light": "none",
+     "doors": "2"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself.",
+   "family": "bq-arch-mirror-cab",
+   "variantLabel": "Gloss white"
+  },
+  {
+   "key": "bq-arch-mirror-cab-500-cashmere",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "2 Door Mirror Bathroom Cabinet (600mm H x 500mm W) Cashmere (Arch)",
+   "code": "9508821929162",
+   "url": "https://www.diy.com/departments/2-door-mirror-bathroom-cabinet-600mm-h-x-500mm-w-cashmere-arch-/9508821929162_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 600,
+   "depthMm": 160,
+   "pricePence": 0,
+   "colour": "Cashmere",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 mirrored doors, 500 × 600 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.cashmere",
+    "options": {
+     "light": "none",
+     "doors": "2"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself.",
+   "family": "bq-arch-mirror-cab",
+   "variantLabel": "Cashmere"
+  },
+  {
+   "key": "bq-choice-mirror-cab-600",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "600mm 2 Door Bathroom Mirror Cabinet- White Gloss- (Choice)",
+   "code": "9503595813730",
+   "url": "https://www.diy.com/departments/600mm-2-door-bathroom-mirror-cabinet-white-gloss-choice-/9503595813730_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 160,
+   "pricePence": 0,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 mirrored doors, 600 × 600 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-gloss",
+    "options": {
+     "light": "none",
+     "doors": "2"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself."
+  },
+  {
+   "key": "bq-homcom-mirror-cab-915",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "HOMCOM Bathroom Mirror Cabinet with 4 Adjustable Shelves, White",
+   "code": "5063603451469",
+   "url": "https://www.diy.com/departments/homcom-bathroom-mirror-cabinet-with-4-adjustable-shelves-white/5063603451469_BQ.prd",
+   "widthMm": 915,
+   "heightMm": 650,
+   "depthMm": 115,
+   "pricePence": 7299,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet, 915 × 650 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "options": {
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "uncertain",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. The number of doors isn't stated. Sold on diy.com by a marketplace seller, not by B&Q itself."
+  },
+  {
+   "key": "bq-led-mirror-cab-450",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Single Door Bathroom Mirror Cabinets Wall Mounted Medicine Cabinet with LED Lights (H 600 mm x W 450 mm)",
+   "code": "0795850289582",
+   "url": "https://www.diy.com/departments/single-door-bathroom-mirror-cabinets-wall-mounted-medicine-cabinet-with-led-lights-for-bathroom-h-600-mm-x-w-450-mm/0795850289582_BQ.prd",
+   "widthMm": 450,
+   "heightMm": 600,
+   "depthMm": 145,
+   "pricePence": 0,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 mirrored door, 450 × 600 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "options": {
+     "light": "none",
+     "doors": "1"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Has LED lights (15 W); where they sit isn't stated, so it's drawn without them. Sold on diy.com by a marketplace seller, not by B&Q itself."
+  },
+  {
+   "key": "bq-yaheetech-3-door",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Yaheetech White Wall-Mounted Storage Cabinet with Three Mirror Doors",
+   "code": "5056774903431",
+   "url": "https://www.diy.com/departments/yaheetech-white-wall-mounted-storage-cabinet-with-three-mirror-doors/5056774903431_BQ.prd",
+   "widthMm": 705,
+   "heightMm": 605,
+   "depthMm": 150,
+   "pricePence": 6598,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 3 mirrored doors, 705 × 605 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "options": {
+     "light": "none",
+     "doors": "3"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold on diy.com by a marketplace seller, not by B&Q itself."
+  },
+  {
+   "key": "bq-avir-mirror-cab-craft-oak",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Mirror Bathroom Cabinet Mirrored Wall Unit 500mm Slimline Storage Craft Oak Avir",
+   "code": "5061013522885",
+   "url": "https://www.diy.com/departments/mirror-bathroom-cabinet-mirrored-wall-unit-500mm-slimline-storage-craft-oak-avir/5061013522885_BQ.prd",
+   "widthMm": 476,
+   "heightMm": 646,
+   "depthMm": 138,
+   "pricePence": 0,
+   "colour": "Craft oak effect",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 mirrored door, 476 × 646 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.oak",
+    "options": {
+     "light": "none",
+     "doors": "1"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sizes from the description (476 W × 646 H × 138 D mm); the page's size table has width and height mixed up. Sold on diy.com by a marketplace seller, not by B&Q itself."
+  },
+  {
+   "key": "bq-melody-maison-mirror-cab",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Melody Maison White Mirrored Bathroom Wall Cabinet",
+   "code": "5055630995061",
+   "url": "https://www.diy.com/departments/melody-maison-white-mirrored-bathroom-wall-cabinet/5055630995061_BQ.prd",
+   "widthMm": 535,
+   "heightMm": 585,
+   "depthMm": 170,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 mirrored doors, 535 × 585 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "options": {
+     "light": "none",
+     "doors": "2"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Also has small drawers that aren't drawn. Sold on diy.com by a marketplace seller, not by B&Q itself."
+  },
+  {
+   "key": "bq-homcom-mirror-cab-600-1door",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "HOMCOM Wall-mounted Bathroom Storage Cabinet w/ Mirrored Door, Adjustable Shelf",
+   "code": "5056602963767",
+   "url": "https://www.diy.com/departments/homcom-wall-mounted-bathroom-storage-cabinet-w-mirrored-door-adjustable-shelf/5056602963767_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 494,
+   "depthMm": 145,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 mirrored door, 600 × 494 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "options": {
+     "light": "none",
+     "doors": "1"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Drawn as a mirrored cabinet; the real unit's mirror door may not cover the whole front. Sold on diy.com by a marketplace seller, not by B&Q itself."
+  },
+  {
+   "key": "bq-imandra-wall-900-white",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "GoodHome Imandra Gloss White Double Bathroom Wall cabinet (H)90cm (W)60cm",
+   "code": "3663602933274",
+   "url": "https://www.diy.com/departments/goodhome-h-900mm-white-gloss-wall-cabinet/1665443_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 900,
+   "depthMm": 150,
+   "pricePence": 9000,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Tall wall cabinet with two soft-close doors and two shelves.",
+   "spec": {
+    "kind": "bathroomWallCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.white-gloss",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified",
+     "handle": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes, code and price from the product page. Sold by B&Q.",
+   "family": "bq-goodhome-imandra-wall",
+   "variantLabel": "90 cm high"
+  },
+  {
+   "key": "bq-imandra-wall-600-white",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "GoodHome Imandra Gloss White Double Bathroom Wall cabinet (H)60cm (W)60cm",
+   "code": "1665505",
+   "url": "https://www.diy.com/departments/goodhome-imandra-gloss-white-wall-cabinet-w-600mm-h-600mm/1665505_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 150,
+   "pricePence": 8500,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall cabinet with two doors.",
+   "spec": {
+    "kind": "bathroomWallCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.white-gloss",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified",
+     "handle": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Width and height from the product name; depth taken from the 90 cm version. Price from the product page. Sold by B&Q.",
+   "family": "bq-goodhome-imandra-wall",
+   "variantLabel": "60 cm high"
+  },
+  {
+   "key": "wk-double-mirror-cab-600x550",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Wickes Double Bathroom Mirror Cabinet - 600 x 550mm",
+   "code": "252676",
+   "url": "https://www.wickes.co.uk/Wickes-Double-Bathroom-Mirror-Cabinet---600-x-550mm/p/252676",
+   "widthMm": 600,
+   "heightMm": 550,
+   "depthMm": 140,
+   "pricePence": 0,
+   "colour": "Silver",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 doors, 600 × 550 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.grey-gloss",
+    "options": {
+     "light": "none",
+     "doors": "2"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details on the page (Wickes product names don't always give width before height)."
+  },
+  {
+   "key": "wk-hayman-cashmere-mirror-cab",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Wickes Hayman Matt Cashmere Traditional Mirror Cabinet - 675 x 650mm",
+   "code": "314113",
+   "url": "https://www.wickes.co.uk/Wickes-Hayman-Matt-Cashmere-Traditional-Mirror-Cabinet---675-x-650mm/p/314113",
+   "widthMm": 650,
+   "heightMm": 675,
+   "depthMm": 150,
+   "pricePence": 0,
+   "colour": "Matt cashmere",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 2 doors, 650 × 675 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.cashmere",
+    "options": {
+     "light": "none",
+     "doors": "2"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details on the page (Wickes product names don't always give width before height). The real cabinet has a framed mirror on a traditional unit; drawn as a plain mirror cabinet."
+  },
+  {
+   "key": "wk-stainless-single-mirror-cab",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Wickes Stainless Steel Single Bathroom Mirror Cabinet - 550 x 300mm",
+   "code": "252675",
+   "url": "https://www.wickes.co.uk/Wickes-Stainless-Steel-Single-Bathroom-Mirror-Cabinet---550-x-300mm/p/252675",
+   "widthMm": 300,
+   "heightMm": 550,
+   "depthMm": 140,
+   "pricePence": 5500,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 door, 300 × 550 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.grey-gloss",
+    "options": {
+     "light": "none",
+     "doors": "1"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details on the page (Wickes product names don't always give width before height)."
+  },
+  {
+   "key": "wk-bayswater-pointing-white-1050",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Bayswater Pointing White Bathroom Mirror Cabinet - 1050mm",
+   "code": "315351",
+   "url": "https://www.wickes.co.uk/Bayswater-Pointing-White-Bathroom-Mirror-Cabinet---1050mm/p/315351",
+   "widthMm": 1050,
+   "heightMm": 752,
+   "depthMm": 193,
+   "pricePence": 0,
+   "colour": "Pointing white",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet, 1050 × 752 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.off-white",
+    "options": {
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details on the page (Wickes product names don't always give width before height). The number of doors isn't stated."
+  },
+  {
+   "key": "wk-croydex-malton-single",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Bathroom cabinets",
+   "name": "Croydex Malton Wooden Single Door Bathroom Mirror Cabinet - 530 x 340mm",
+   "code": "231274",
+   "url": "https://www.wickes.co.uk/Croydex-Malton-Wooden-Single-Door-Bathroom-Mirror-Cabinet---530-x-340mm/p/231274",
+   "widthMm": 340,
+   "heightMm": 530,
+   "depthMm": 130,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Wall-hung mirror cabinet with 1 door, 340 × 530 mm.",
+   "spec": {
+    "kind": "mirrorCabinet",
+    "front": "front.white-matt",
+    "options": {
+     "light": "none",
+     "doors": "1"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details on the page (Wickes product names don't always give width before height)."
   }
  ]
 }

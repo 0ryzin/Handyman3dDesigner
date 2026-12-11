@@ -77,8 +77,8 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
             let fits = |n: i64| -> Option<String> {
                 if per(n) > 600 {
                     no(format!("Each door would be {} mm wide; doors are made up to 600 mm", per(n)))
-                } else if per(n) < 250 {
-                    no(format!("Each door would be only {} mm wide; doors are at least 250 mm", per(n)))
+                } else if per(n) < 200 {
+                    no(format!("Each door would be only {} mm wide; doors are at least 200 mm", per(n)))
                 } else {
                     ok()
                 }
@@ -312,7 +312,7 @@ pub fn towel_rail(c: &ProductConfig) -> Vec<Part> {
     let curved = value(g, "style") == "curved";
     let heat = value(g, "heating");
     let mut out = Vec::new();
-    let z = d - 30.0;
+    let z = (d - 30.0).max(16.0);
     let (xl, xr) = (16.0, w - 16.0);
     for (i, x) in [xl, xr].into_iter().enumerate() {
         out.push(tube(&format!("upright{i}"), m, [x, e, z], [x, e + h, z], 15.0));

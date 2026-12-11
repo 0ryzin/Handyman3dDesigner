@@ -676,9 +676,10 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("depth", d, 200, 450)?;
         }
         "towelRail" => {
+            // Slim panel rails stand about 40 mm off the wall.
             range("width", w, 300, 1000)?;
             range("height", h, 400, 1900)?;
-            range("depth", d, 60, 160)?;
+            range("depth", d, 40, 160)?;
         }
         "radiator" => {
             range("width", w, 300, 3000)?;
