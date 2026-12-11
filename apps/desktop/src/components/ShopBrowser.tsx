@@ -7,8 +7,9 @@ import { useToast } from "./Toast";
 import { ProductPreview3D } from "../design/ProductPreview3D";
 import { kindInfo } from "../design/products";
 import { ModelThumb } from "./ModelThumb";
+import { productFinishKey, registerProductFinishes, swatchImage } from "../design/finishes";
 
-const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"]];
+const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors and walls"]];
 const STATUS: Record<string, [string, string]> = {
   verified: ["Checked", "st-found"],
   uncertain: ["Please check", "st-guessed"],
@@ -30,6 +31,7 @@ function dateText(iso: string) {
 /** Retailer photo; otherwise a picture of the product's own model (labelled), never a blank. */
 function Thumb({ e, pictures, big }: { e: ShopEntry; pictures: boolean; big?: boolean }) {
   if (e.imageUrl && pictures) return <ProductImage file="" url={e.imageUrl} size={big ? 64 : 36} className={big ? "shop-photo-big" : "shop-photo"} />;
+  if (e.fit === "surface") return <SurfaceSwatch e={e} />;
   if (e.config) return <ModelThumb config={e.config} className={big ? "big" : ""} label={big ? "No photo: this is the model" : "Model"} />;
   const k = kindInfo(e.spec.kind);
   return (
@@ -93,8 +95,12 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
       priceHigh: (a, b) => priceOf(b) - priceOf(a),
       width: (a, b) => a.widthMm - b.widthMm,
     };
-    return [...l].sort(by[sort]);
-  }, [entries, room, category, retailer, query, sort, onlyFits]); // eslint-disable-line react-hooks/exhaustive-deps
+    const sorted = [...l].sort(by[sort]);
+    // Versions of one product show as one card (the first in the sort order).
+    const seen = new Set<string>();
+    return sorted.filter((e) => !e.family || (seen.has(e.family) ? false : (seen.add(e.family), true)));
+  }, [entries, room, category, retailer, query, sort, onlyFits]);
+  const versions = (e: ShopEntry) => (e.family ? (entries ?? []).filter((x) => x.family === e.family) : [e]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Photos load by themselves for the products on screen: each product's own page is read once,
   // one at a time and unhurried. Products whose page couldn't be read can be tried again.
@@ -171,8 +177,9 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
                   <span className="muted small">{sizeOf(e)}</span>
                   <span className="shopb-price">{priceOf(e) ? money(priceOf(e)) : <span className="muted small">Price not shown</span>}</span>
                   <span className="shopb-badges">
-                    {e.fit === "generated" ? <span className="badge room-ok">Can go in a room</span> : e.fit === "needs-sizes" ? <span className="badge muted-badge">Needs a size</span> : <span className="badge muted-badge">Catalogue only</span>}
+                    {e.fit === "surface" ? <span className="badge room-ok">For floors or walls</span> : e.fit === "generated" ? <span className="badge room-ok">Can go in a room</span> : e.fit === "needs-sizes" ? <span className="badge muted-badge">Needs a size</span> : <span className="badge muted-badge">Catalogue only</span>}
                     {e.catalogueId && <span className="badge ok"><Icon name="check" size={12} /> In My Catalogue</span>}
+                    {versions(e).length > 1 && <span className="badge">{versions(e).length} versions</span>}
                   </span>
                 </button>
               ))}
@@ -181,15 +188,22 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
         </section>
       </div>
       {open && (
-        <ShopDetail entry={open} pictures={pictures(open.retailer)} inRoom={inRoom} onChanged={replace} onClose={() => setDetail(null)}
+        <ShopDetail entry={open} versions={versions(open)} onVersion={setDetail} pictures={pictures(open.retailer)} inRoom={inRoom} onChanged={replace} onClose={() => setDetail(null)}
           onAddToRoom={(c, e) => { setDetail(null); onAddToRoom(c, e); }} />
       )}
     </div>
   );
 }
 
-function ShopDetail({ entry, pictures, inRoom, onChanged, onClose, onAddToRoom }: {
-  entry: ShopEntry; pictures: boolean; inRoom?: boolean;
+/** How a floor or wall product will look in the room (its pattern at its real size). */
+function SurfaceSwatch({ e }: { e: ShopEntry }) {
+  registerProductFinishes([{ ...e, shopKey: e.key, spec: e.spec }]);
+  const src = swatchImage(productFinishKey(e.key));
+  return <div className="shop-noimg big surface-swatch">{src ? <img src={src} alt="" /> : <span className="small muted">Pattern not available</span>}</div>;
+}
+
+function ShopDetail({ entry, versions, onVersion, pictures, inRoom, onChanged, onClose, onAddToRoom }: {
+  entry: ShopEntry; versions: ShopEntry[]; onVersion: (key: string) => void; pictures: boolean; inRoom?: boolean;
   onChanged: (e: ShopEntry) => void; onClose: () => void; onAddToRoom: (c: ProductConfig, e: ShopEntry) => void;
 }) {
   const [scene, setScene] = useState<SceneView | null>(null);
@@ -266,8 +280,8 @@ function ShopDetail({ entry, pictures, inRoom, onChanged, onClose, onAddToRoom }
             </figcaption>
           </figure>
           <figure>
-            {e.config ? <ProductPreview3D scene={scene} height={260} /> : <div className="shop-noimg big"><span className="small muted">{e.fitMessage}</span></div>}
-            <figcaption className="small muted">{e.config ? "How it will look in the room: generated from the product's details (not a model supplied by the retailer). Drag to turn it." : "Can't be shown in the room yet."}</figcaption>
+            {e.config ? <ProductPreview3D scene={scene} height={260} /> : e.fit === "surface" ? <SurfaceSwatch e={e} /> : <div className="shop-noimg big"><span className="small muted">{e.fitMessage}</span></div>}
+            <figcaption className="small muted">{e.fit === "surface" ? "How it will look on the floor or walls: the pattern is drawn from its real plank or tile size and its colour name (not the retailer's own image)." : e.config ? "How it will look in the room: generated from the product's details (not a model supplied by the retailer). Drag to turn it." : "Can't be shown in the room yet."}</figcaption>
           </figure>
         </div>
         <div className="shopd-info">
@@ -277,6 +291,16 @@ function ShopDetail({ entry, pictures, inRoom, onChanged, onClose, onAddToRoom }
             {e.livePricePence ? "Price read from the retailer's page just now." : price ? `Price seen on ${dateText(e.checkedOn)}. Prices change; check before quoting.` : "The retailer's page didn't show a UK price when checked."}
             {e.availability && <> · {e.availability}</>}
           </p>
+          {versions.length > 1 && (
+            <div className="shopd-versions">
+              <span className="small muted">Versions sold:</span>
+              <div className="chips">
+                {versions.map((v) => (
+                  <button key={v.key} className={`chip ${v.key === e.key ? "on" : ""}`} onClick={() => onVersion(v.key)} aria-pressed={v.key === e.key}>{v.variantLabel || v.name}</button>
+                ))}
+              </div>
+            </div>
+          )}
           <p>{e.summary}</p>
           <table className="shopd-table">
             <tbody>

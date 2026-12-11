@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
+import { api, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
 import { ProductLibrary } from "./ProductLibrary";
 import { ProductConfigurator } from "./ProductConfigurator";
 import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, WORKTOPS } from "./products";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
 import { ShopBrowser } from "../components/ShopBrowser";
+import { productFinishKey } from "./finishes";
 import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { findLayout } from "./layouts";
@@ -29,6 +30,7 @@ type Dialog =
   | { kind: "opening"; existing?: OpeningSpec; wall?: number; type?: OpeningSpec["kind"] }
   | { kind: "configure"; config: ProductConfig; editing?: ItemView }
   | { kind: "shop" }
+  | { kind: "surface"; product: LibraryProduct }
   | { kind: "variant"; config: ProductConfig; snap: Snap }
   | { kind: "removeItem"; item: ItemView }
   | { kind: "remove"; opening: OpeningView }
@@ -260,6 +262,27 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
         </Modal>
       );
     }
+    if (dialog.kind === "surface") {
+      const p = dialog.product;
+      const key = productFinishKey(p.shopKey);
+      const uses = p.spec?.uses ?? ["floor"];
+      const done = (ok: boolean) => { if (ok) setDialog(null); };
+      return (
+        <Modal title={`Where should ${p.name} go?`} onClose={() => setDialog(null)}>
+          <div className="form">
+            <p className="small muted">{p.retailer} · code {p.code} · {p.widthMm} × {p.depthMm} mm. The pattern is drawn from its real size and colour.</p>
+            <div className="wbw-actions">
+              {uses.includes("floor") && <button className="btn primary" onClick={async () => done(await apply({ edit: "setFinish", target: "floor", key }, `Floor: ${p.name}`))}>The floor</button>}
+              {uses.includes("wall") && <button className="btn" onClick={async () => done(await apply({ edit: "setFinish", target: "walls", key }, `Walls: ${p.name}`))}>All walls</button>}
+              {uses.includes("wall") && view.room?.walls.map((w) => (
+                <button key={w.index} className="btn sm" onClick={async () => done(await apply({ edit: "setFinish", target: `wall:${w.index}`, key }, `Wall ${w.label}: ${p.name}`))}>Wall {w.label}</button>
+              ))}
+            </div>
+            <p className="muted small">Part of a wall (for example a tiled band) isn't possible yet; a whole wall can have its own finish.</p>
+          </div>
+        </Modal>
+      );
+    }
     if (dialog.kind === "variant") {
       return (
         <ProductConfigurator initial={dialog.config} onClose={() => { setDialog(null); setPlacing(null); }}
@@ -400,6 +423,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
             <section className="d-card">
               <ProductLibrary defaults={defaults} roomType={project.roomType} version={libVersion}
                 onShop={() => setDialog({ kind: "shop" })}
+                onSurface={(p) => setDialog({ kind: "surface", product: p })}
                 onOpen={(c) => setDialog({ kind: "configure", config: c.source ? c : rememberedConfig(c) })}
                 onDragStart={(c) => void startPlacing(rememberedConfig(c), true)}
                 onDragEnd={() => setPlacing((p) => (p?.fromDrag ? null : p))} />

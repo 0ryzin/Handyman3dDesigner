@@ -24,6 +24,10 @@ export interface Finish {
   suits?: string[];
   roughness: number;
   tex: Tex;
+  /** Other surfaces it can also go on (real products usable on floors and walls). */
+  also?: ("floor" | "wall")[];
+  /** A real retailer product this finish is. */
+  product?: { retailer: string; code: string; url: string; pricePence: number; size: string };
 }
 
 const F = (surface: "floor" | "wall" | "product", group: string, key: string, name: string, roughness: number, tex: Tex, suits?: string[]): Finish =>
@@ -75,6 +79,38 @@ export const FINISHES: Finish[] = [
 ];
 
 export const finishByKey = new Map(FINISHES.map((f) => [f.key, f]));
+
+/** Product details a real floor or wall product brings (from the shared product list or Shop). */
+export interface SurfaceProduct {
+  shopKey: string; name: string; retailer: string; code: string; url: string; category: string;
+  widthMm: number; depthMm: number; heightMm: number; pricePence: number; finish?: string;
+  spec: { uses?: string[]; surface?: Record<string, unknown> | null } | null;
+}
+
+/** The finish key a real floor or wall product is stored under in a design. */
+export const productFinishKey = (shopKey: string) => `shop:${shopKey}`;
+
+/**
+ * Makes real floor and wall products available as finishes: their pattern is drawn from the
+ * product's own plank or tile size and colour. Safe to call more than once.
+ */
+export function registerProductFinishes(products: SurfaceProduct[]) {
+  for (const p of products) {
+    const tex = p.spec?.surface as unknown as Tex | undefined;
+    if (!tex || !("kind" in tex)) continue;
+    const key = productFinishKey(p.shopKey);
+    if (finishByKey.has(key)) continue;
+    const uses = (p.spec?.uses ?? ["floor"]).filter((u): u is "floor" | "wall" => u === "floor" || u === "wall");
+    const glossy = /polish|gloss/i.test(`${p.finish ?? ""} ${p.name}`);
+    const f: Finish = {
+      key, name: p.name, group: `${p.category}: real products`, surface: uses[0] ?? "floor", also: uses.slice(1),
+      roughness: glossy ? 0.15 : tex.kind === "planks" ? 0.55 : 0.4, tex,
+      product: { retailer: p.retailer, code: p.code, url: p.url, pricePence: p.pricePence, size: `${p.widthMm} × ${p.depthMm} × ${p.heightMm} mm` },
+    };
+    FINISHES.push(f);
+    finishByKey.set(key, f);
+  }
+}
 
 // ---------------------------------------------------------------------------------------------
 // Drawing the textures. Each texture is one repeat of the pattern, `size` millimetres square.

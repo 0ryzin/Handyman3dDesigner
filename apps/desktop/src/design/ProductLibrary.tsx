@@ -4,15 +4,18 @@ import { ProductImage } from "../components/ProductImage";
 import { Icon } from "../components/Icon";
 import { ModelThumb } from "../components/ModelThumb";
 import { KINDS, kindInfo } from "./products";
+import { productFinishKey, swatchImage } from "./finishes";
 
-const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["all", "All"]];
+const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors & walls"], ["all", "All"]];
 
 /**
  * The designer's product library: every built-in product and everything in My Catalogue (once
  * each), by room and category. Clicking a product opens its options (it is never placed by the
  * click); dragging it into the room places it there. Shop is not needed to see them.
  */
-export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStart, onDragEnd, onShop }: {
+export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStart, onDragEnd, onShop, onSurface }: {
+  /** A floor or wall product was chosen (apply it to the room's surfaces). */
+  onSurface: (p: LibraryProduct) => void;
   defaults: ProductConfig[];
   roomType: string;
   /** Bumped when products may have been added elsewhere (reloads the list). */
@@ -58,8 +61,21 @@ export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStar
       {all === null ? <p className="muted small">Loading products…</p> : shown.length === 0 ? <p className="muted small">No products here yet.</p> : (
         <div className="lib-real">
           {shown.map((p) => {
-            const ok = p.fit === "generated" && p.config;
             const k = kindInfo(p.kind);
+            if (p.fit === "surface") {
+              const src = swatchImage(productFinishKey(p.shopKey));
+              return (
+                <button key={p.id} className="lib-real-card" onClick={() => onSurface(p)} title={`Apply ${p.name} to the floor or walls`}>
+                  <span className="lib-icon">{src && <img src={src} alt="" style={{ width: 44, height: 44, borderRadius: 8 }} />}</span>
+                  <span className="lib-real-text">
+                    <strong>{p.name}</strong>
+                    <span className="muted small">{p.retailer} · {p.category} · {p.widthMm} × {p.depthMm} mm{p.pricePence ? ` · ${money(p.pricePence)}` : ""}</span>
+                    <span className="small ok-text">Click to put it on the floor or walls</span>
+                  </span>
+                </button>
+              );
+            }
+            const ok = p.fit === "generated" && p.config;
             return (
               <button key={p.id} className={`lib-real-card ${ok ? "" : "disabled"}`} draggable={!!ok} disabled={!ok}
                 title={ok ? `${p.name} (${p.retailer} ${p.code})` : p.fitMessage}
@@ -89,7 +105,7 @@ export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStar
       <div className="lib-shop-row">
         <button className="btn" onClick={onShop}><Icon name="shop" size={16} /> Open the Shop view</button>
       </div>
-      {(["kitchen", "bathroom", "bedroom"] as const).filter((r) => room === "all" || r === room).map((r) => (
+      {(["kitchen", "bathroom", "bedroom"] as const).filter((r) => (room === "all" && false) || r === room).map((r) => (
         <div key={r}>
           <h4 className="lib-group">Make your own ({r})</h4>
           <div className="lib-grid">

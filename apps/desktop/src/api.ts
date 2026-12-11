@@ -431,6 +431,9 @@ export interface ProductConfig {
 export interface ProductSpec {
   kind: string; mounting: string; basin: string; style: string; doors: number; drawers: number;
   doorStyle: string; handle: string; front: string; sanitary: string; includesWorktop: boolean;
+  tap?: string; waste?: string;
+  /** Floor and wall products: surfaces it goes on, and how it's drawn. */
+  uses?: string[]; surface?: Record<string, unknown> | null;
   status: Record<string, "verified" | "uncertain" | "missing">;
 }
 /** One product in the shared library (built-in products and My Catalogue, once each). */
@@ -438,7 +441,8 @@ export interface LibraryProduct {
   id: string; shopKey: string; catalogueId: number | null; name: string; retailer: string; code: string;
   room: string; category: string; kind: string; widthMm: number; heightMm: number; depthMm: number;
   pricePence: number; colour: string; imageUrl: string; imageFile: string; url: string;
-  fit: Compatibility["status"]; fitMessage: string; config: ProductConfig | null;
+  fit: Compatibility["status"] | "surface"; fitMessage: string; config: ProductConfig | null;
+  spec: ProductSpec | null;
 }
 /** A real product in the built-in catalogue (Shop). */
 export interface ShopEntry {
@@ -449,7 +453,9 @@ export interface ShopEntry {
   colour: string; finish: string; material: string; summary: string; spec: ProductSpec; checkedOn: string; note: string;
   imageUrl: string; livePricePence: number; availability: string; readAt: number; readProblem: string;
   catalogueId: number | null;
-  fit: Compatibility["status"]; fitMessage: string; config: ProductConfig | null; fitNotes: string[];
+  fit: Compatibility["status"] | "surface"; fitMessage: string; config: ProductConfig | null; fitNotes: string[];
+  /** Versions of one product share a family; `variantLabel` says what this version is. */
+  family: string; variantLabel: string;
 }
 export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }
 export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null }

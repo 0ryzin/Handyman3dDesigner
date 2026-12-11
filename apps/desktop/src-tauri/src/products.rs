@@ -209,6 +209,14 @@ fn appliance_for(colour: &str, name: &str) -> String {
 /// How a catalogue product can go in the room. Uses only the product's own details; anything
 /// assumed is said in `notes`, and the user can change it before placing.
 pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
+    if p.spec.as_ref().is_some_and(|s| s.kind == "surface") {
+        return Compatibility {
+            status: "surface".into(),
+            message: "A floor or wall product: apply it from the Room tab (Floor, All walls or one wall).".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     let spec = p.spec.as_ref().filter(|s| !s.kind.is_empty());
     let kind = match spec {
         Some(s) => match defaults().iter().find(|c| c.kind == s.kind) {

@@ -11,6 +11,7 @@ import { ProjectScreen } from "./screens/ProjectScreen";
 import { ToastProvider } from "./components/Toast";
 import { ShopScreen } from "./screens/ShopScreen";
 import type { ProductConfig } from "./api";
+import { registerProductFinishes } from "./design/finishes";
 
 type View = "projects" | "customers" | "shop" | "catalogue" | "about";
 
@@ -42,7 +43,9 @@ export default function App() {
         at("Loading your projects and customers…", 0.45);
         await api.listProjects();
         at("Loading the product library…", 0.7);
-        await Promise.all([api.catalogueFacets(), api.shopList()]);
+        const [, lib] = await Promise.all([api.catalogueFacets(), api.productLibrary()]);
+        // Real floor and wall products become finishes the room can use.
+        registerProductFinishes(lib.filter((p) => p.spec?.surface).map((p) => ({ ...p, spec: p.spec })));
         at("Ready", 1);
         if (!alive) return;
         setInfo(i);

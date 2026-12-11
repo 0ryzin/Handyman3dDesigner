@@ -42,6 +42,10 @@ pub struct ProductSpec {
     pub tap: String,
     /// Shower tray waste position: "centre", "end" or "corner".
     pub waste: String,
+    /// For floor and wall products: which surfaces it goes on ("floor", "wall").
+    pub uses: Vec<String>,
+    /// For floor and wall products: how the surface is drawn (pattern, sizes, colours).
+    pub surface: serde_json::Value,
     /// Field → "verified", "uncertain" or "missing".
     pub status: BTreeMap<String, String>,
 }
@@ -76,6 +80,12 @@ pub struct ShopItem {
     /// from the product's page and fetched successfully on the build machine). Shown live, not stored.
     #[serde(default)]
     pub image_url: String,
+    /// Products sold as versions of one product (sizes, colours, mountings) share a family.
+    #[serde(default)]
+    pub family: String,
+    /// What makes this version different (e.g. "Quadrant 800 × 800").
+    #[serde(default)]
+    pub variant_label: String,
 }
 
 #[derive(Deserialize)]
@@ -294,6 +304,7 @@ pub struct LibraryProduct {
     pub fit: String,
     pub fit_message: String,
     pub config: Option<crate::products::ProductConfig>,
+    pub spec: Option<ProductSpec>,
 }
 
 /// Every product the app knows: the built-in list plus everything in My Catalogue, without
@@ -348,6 +359,7 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             fit: fit.status,
             fit_message: fit.message,
             config: fit.config,
+            spec: Some(product.spec.clone().unwrap_or_else(|| i.spec.clone())),
         });
     }
     for p in catalogue.iter().filter(|p| !used.contains(&p.id)) {
@@ -379,6 +391,7 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             fit: fit.status,
             fit_message: fit.message,
             config: fit.config,
+            spec: p.spec.clone(),
         });
     }
     Ok(out)
@@ -660,6 +673,11 @@ mod tests {
         for i in items() {
             let fit = crate::products::from_catalogue(&as_product(i, ""));
             let complete = i.width_mm > 0 && i.height_mm > 0 && i.depth_mm > 0;
+            if i.spec.kind == "surface" {
+                assert_eq!(fit.status, "surface", "{}", i.key);
+                assert!(i.spec.surface.get("kind").is_some(), "{} has no surface pattern", i.key);
+                continue;
+            }
             if complete {
                 assert_eq!(fit.status, "generated", "{}: {}", i.key, fit.message);
                 let cfg = fit.config.expect("config");
@@ -701,6 +719,10 @@ mod tests {
         assert_eq!(r.image_url, "https://www.ikea.com/test-fixture.jpg");
         assert_eq!(r.price_pence, 9900);
         assert!(r.problem.is_empty());
+        // Variants of one product are linked and each is a real product of its own.
+        let trays: Vec<&ShopItem> = items().iter().filter(|i| i.family == "mira-flight-low").collect();
+        assert_eq!(trays.len(), 3);
+        assert!(trays.iter().all(|t| !t.variant_label.is_empty()));
         // A promotional picture elsewhere on the page is never taken for the product.
         let promo = read_html(
             "https://www.ikea.com/gb/en/p/test-fixture-1/",

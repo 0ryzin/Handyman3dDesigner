@@ -388,6 +388,8 @@ pub fn shower_tray(c: &ProductConfig) -> Vec<Part> {
         shape: Shape::Recess { outline: inner, y_top: h + 0.2, profile: vec![(4.0, 0.98), (8.0, 0.96)] },
     });
     let (wx, wz) = match c.waste.as_str() {
+        // A quadrant's corner waste sits towards the square corner against the walls.
+        "corner" if c.style == "quadrant" => (w.min(d) * 0.26, w.min(d) * 0.26),
         "end" => (w / 2.0, d - 110.0),
         "corner" => (w - 120.0, d - 120.0),
         _ if c.style == "quadrant" => (w.min(d) * 0.38, w.min(d) * 0.38),

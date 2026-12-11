@@ -330,7 +330,9 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "Seen at £552 and, on sale, £441; check the current price."
+   "note": "Seen at £552 and, on sale, £441; check the current price.",
+   "family": "wickes-malmo-600",
+   "variantLabel": "Dust grey, freestanding"
   },
   {
    "key": "wk-malmo-600-mistyblue-fs",
@@ -371,7 +373,9 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": ""
+   "note": "",
+   "family": "wickes-malmo-600",
+   "variantLabel": "Misty blue, freestanding"
   },
   {
    "key": "wk-malmo-600-reedgreen-wh",
@@ -412,7 +416,9 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": ""
+   "note": "",
+   "family": "wickes-malmo-600",
+   "variantLabel": "Reed green, wall-hung"
   },
   {
    "key": "ik-enhet-drawers-grey",
@@ -456,7 +462,9 @@
     "tap": "included"
    },
    "checkedOn": "2026-12-10",
-   "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs."
+   "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
+   "family": "ikea-enhet-64",
+   "variantLabel": "Drawers, grey frame/grey, with tap"
   },
   {
    "key": "ik-enhet-doors-oak",
@@ -500,7 +508,9 @@
     "tap": "included"
    },
    "checkedOn": "2026-12-10",
-   "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs."
+   "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
+   "family": "ikea-enhet-64",
+   "variantLabel": "Doors, white/oak effect, with tap"
   },
   {
    "key": "ik-enhet-drawers-sage",
@@ -544,7 +554,9 @@
     "tap": "included"
    },
    "checkedOn": "2026-12-10",
-   "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs."
+   "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
+   "family": "ikea-enhet-64",
+   "variantLabel": "Drawers, white/pale grey-green, with tap"
   },
   {
    "key": "ik-enhet-drawers-white",
@@ -589,7 +601,9 @@
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
-   "imageUrl": "https://www.ikea.com/gb/en/images/products/enhet-tvaellen-wash-stnd-w-drawers-wash-basin-white__1485795_pe1002165_s5.jpg"
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/enhet-tvaellen-wash-stnd-w-drawers-wash-basin-white__1485795_pe1002165_s5.jpg",
+   "family": "ikea-enhet-64",
+   "variantLabel": "Drawers, white, no tap"
   },
   {
    "key": "wk-portland-cc",
@@ -1189,7 +1203,9 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": ""
+   "note": "",
+   "family": "mira-flight-low",
+   "variantLabel": "Quadrant 900 × 900"
   },
   {
    "key": "bq-balterley-sq-900",
@@ -1329,7 +1345,9 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "Depth 48 cm is from IKEA's measurements for this chest."
+   "note": "Depth 48 cm is from IKEA's measurements for this chest.",
+   "family": "ikea-malm-4",
+   "variantLabel": "White"
   },
   {
    "key": "ik-malm-4-gloss",
@@ -1364,7 +1382,9 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "Depth 48 cm is from IKEA's measurements for this chest."
+   "note": "Depth 48 cm is from IKEA's measurements for this chest.",
+   "family": "ikea-malm-4",
+   "variantLabel": "High-gloss white"
   },
   {
    "key": "ik-malm-4-oak",
@@ -1399,7 +1419,9 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "Depth 48 cm is from IKEA's measurements for this chest."
+   "note": "Depth 48 cm is from IKEA's measurements for this chest.",
+   "family": "ikea-malm-4",
+   "variantLabel": "White stained oak veneer"
   },
   {
    "key": "ik-malm-4-darkgrey",
@@ -1434,7 +1456,9 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "Depth 48 cm is from IKEA's measurements for this chest."
+   "note": "Depth 48 cm is from IKEA's measurements for this chest.",
+   "family": "ikea-malm-4",
+   "variantLabel": "Dark grey"
   },
   {
    "key": "ik-malm-2-white",
@@ -1470,7 +1494,9 @@
    },
    "checkedOn": "2026-12-10",
    "note": "",
-   "imageUrl": "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white__0626822_pe693007_s5.jpg"
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white__0626822_pe693007_s5.jpg",
+   "family": "ikea-malm-2",
+   "variantLabel": "White"
   },
   {
    "key": "ik-malm-2-gloss",
@@ -1506,7 +1532,9 @@
    },
    "checkedOn": "2026-12-10",
    "note": "",
-   "imageUrl": "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white-high-gloss__0496788_pe628811_s4.jpg"
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white-high-gloss__0496788_pe628811_s4.jpg",
+   "family": "ikea-malm-2",
+   "variantLabel": "High-gloss white"
   },
   {
    "key": "ik-knoxhult-120-white-frame",
@@ -1545,7 +1573,9 @@
    },
    "checkedOn": "2026-12-10",
    "note": "The 91 cm height includes the worktop. Knobs or handles are sold separately; shown with knobs.",
-   "imageUrl": "https://www.ikea.com/gb/en/images/products/knoxhult-base-cabinet-with-doors-and-drawer-white-frame__1383119_pe962454_s5.jpg"
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/knoxhult-base-cabinet-with-doors-and-drawer-white-frame__1383119_pe962454_s5.jpg",
+   "family": "ikea-knoxhult-120",
+   "variantLabel": "White frame"
   },
   {
    "key": "ik-knoxhult-120-white",
@@ -1584,7 +1614,9 @@
    },
    "checkedOn": "2026-12-10",
    "note": "The 91 cm height includes the worktop. The UK price for this colour was not shown when checked.",
-   "imageUrl": "https://www.ikea.com/gb/en/images/products/knoxhult-base-cabinet-with-doors-and-drawer-white__0630754_pe694882_s5.jpg"
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/knoxhult-base-cabinet-with-doors-and-drawer-white__0630754_pe694882_s5.jpg",
+   "family": "ikea-knoxhult-120",
+   "variantLabel": "White"
   },
   {
    "key": "bq-jdgreta-sink-1000-white",
@@ -1693,6 +1725,952 @@
    },
    "checkedOn": "2026-12-10",
    "note": "The depth was not on the page, so it needs its depth before it can go in a room."
+  },
+  {
+   "key": "wk-hayfield-grey-oak-8",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Hayfield Grey Oak 8mm Laminate Flooring - 2.22m2",
+   "code": "287398",
+   "url": "https://www.wickes.co.uk/Wickes-Hayfield-Grey-Oak-8mm-Laminate-Flooring---2-22m2/p/287398",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Grey",
+   "finish": "",
+   "material": "HDF",
+   "summary": "8 mm grey oak laminate, click fit, water resistant; 2.22 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "wk-keswick-medium-oak-12",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Keswick Medium Oak 12mm Laminate Flooring - 1.48m2",
+   "code": "237062",
+   "url": "https://www.wickes.co.uk/Wickes-Keswick-Medium-Oak-12mm-Laminate-Flooring---1-48m2/p/237062",
+   "widthMm": 192,
+   "heightMm": 12,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Beige",
+   "finish": "",
+   "material": "HDF",
+   "summary": "12 mm medium oak laminate with bevelled edges; 1.48 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#B48A5C",
+      "#BB9163",
+      "#AD8356",
+      "#C09768"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7E5F3D"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "wk-clovelly-light-oak-12",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Clovelly Light Oak 12mm Laminate Flooring - 1.48m2",
+   "code": "237060",
+   "url": "https://www.wickes.co.uk/Wickes-Clovelly-Light-Oak-12mm-Laminate-Flooring---1-48m2/p/237060",
+   "widthMm": 192,
+   "heightMm": 12,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Beige",
+   "finish": "",
+   "material": "HDF",
+   "summary": "12 mm light oak laminate; 1.48 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "wk-elderwood-grey-oak-12",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Elderwood Medium Grey Oak 12mm Laminate Flooring - 1.48m2",
+   "code": "237061",
+   "url": "https://www.wickes.co.uk/Elderwood-Medium-Grey-Oak-12mm-Laminate-Flooring---1-48m2/p/237061",
+   "widthMm": 192,
+   "heightMm": 12,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Grey",
+   "finish": "",
+   "material": "HDF",
+   "summary": "12 mm medium grey oak laminate; 1.48 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Seen at £12 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "bq-albury-oak-7",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "GoodHome Albury Wood planks Oak effect Laminate Flooring, 2.47m²",
+   "code": "1708099",
+   "url": "https://www.diy.com/departments/goodhome-albury-wood-planks-oak-effect-laminate-flooring-pack-of-10-2-47m-/1708099_BQ.prd",
+   "widthMm": 192,
+   "heightMm": 7,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Oak effect",
+   "finish": "",
+   "material": "HDF",
+   "summary": "7 mm oak-effect laminate, click system, suits underfloor heating; 2.47 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#BC9366",
+      "#C1986B",
+      "#B78E61",
+      "#C39C70"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#8A6845"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "The code is B&Q's listing number. Seen at £7.90 per m² on offer. Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "bq-goldcoast-oak-7",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "GoodHome Goldcoast Wood planks Oak effect Laminate Flooring, 2.47m²",
+   "code": "1708106",
+   "url": "https://www.diy.com/departments/goodhome-goldcoast-natural-oak-effect-laminate-flooring-2-47m-pack-of-10/1708106_BQ.prd",
+   "widthMm": 192,
+   "heightMm": 7,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Natural oak effect",
+   "finish": "",
+   "material": "HDF",
+   "summary": "7 mm natural oak-effect laminate (AC3); 2.47 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#BC9366",
+      "#C1986B",
+      "#B78E61",
+      "#C39C70"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#8A6845"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "The code is B&Q's listing number. Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "bq-tamworth-oak-7",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "GoodHome Tamworth Wood planks Oak effect Laminate Flooring, 2.467m²",
+   "code": "3663602997597",
+   "url": "https://www.diy.com/departments/goodhome-tamworth-wood-planks-oak-effect-laminate-flooring-2-467m-/1708113_BQ.prd",
+   "widthMm": 192,
+   "heightMm": 7,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Oak effect",
+   "finish": "",
+   "material": "HDF",
+   "summary": "7 mm oak-effect laminate (AC4); 2.467 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#B48A5C",
+      "#BB9163",
+      "#AD8356",
+      "#C09768"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7E5F3D"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "bq-stoke-oak-10",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "GoodHome Stoke Wood planks Oak effect Laminate Flooring, 1.73m²",
+   "code": "3663602537007",
+   "url": "https://www.diy.com/departments/goodhome-stoke-wood-planks-oak-effect-laminate-flooring-1-73m-/3663602537007_BQ.prd",
+   "widthMm": 192,
+   "heightMm": 10,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Oak effect",
+   "finish": "",
+   "material": "HDF",
+   "summary": "10 mm oak-effect laminate; 1.73 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#BC9366",
+      "#C1986B",
+      "#B78E61",
+      "#C39C70"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#8A6845"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Seen at £11 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "bq-broome-oak-8",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "GoodHome Broome Wood planks Oak effect Laminate Flooring, 2m²",
+   "code": "3663602997641",
+   "url": "https://www.diy.com/departments/goodhome-broome-wood-planks-oak-effect-laminate-flooring-2m-/1717659_BQ.prd",
+   "widthMm": 194,
+   "heightMm": 8,
+   "depthMm": 1286,
+   "pricePence": 0,
+   "colour": "Oak effect",
+   "finish": "",
+   "material": "HDF",
+   "summary": "8 mm oak-effect laminate (AC4); 2 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 194,
+     "plankL": 1286,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Seen at £9.52 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "bq-devonport-oak-8",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "GoodHome Devonport Wood planks Oak effect Laminate Flooring, 1.996m²",
+   "code": "3663602997634",
+   "url": "https://www.diy.com/departments/goodhome-devonport-wood-planks-oak-effect-laminate-flooring-1-996m-/1717660_BQ.prd",
+   "widthMm": 194,
+   "heightMm": 8,
+   "depthMm": 1286,
+   "pricePence": 2395,
+   "colour": "Oak effect",
+   "finish": "",
+   "material": "HDF",
+   "summary": "8 mm matt, embossed oak-effect laminate; 1.996 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#B48A5C",
+      "#BB9163",
+      "#AD8356",
+      "#C09768"
+     ],
+     "plankW": 194,
+     "plankL": 1286,
+     "seam": "#7E5F3D"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Price is per pack (£12 per m²). Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "bq-oldbury-grey-oak-10",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "GoodHome Oldbury Grey Wood planks Oak effect Laminate Flooring, 1.73m²",
+   "code": "3663602536949",
+   "url": "https://www.diy.com/departments/goodhome-oldbury-grey-wood-planks-oak-effect-laminate-flooring-1-73m-/3663602536949_BQ.prd",
+   "widthMm": 192,
+   "heightMm": 10,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Grey",
+   "finish": "",
+   "material": "HDF",
+   "summary": "10 mm matt, embossed grey oak-effect laminate; 1.73 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "bq-addington-grey-oak-8",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "GoodHome Addington Grey Wood planks Oak effect Laminate Flooring, 1.996m²",
+   "code": "1717652",
+   "url": "https://www.diy.com/departments/goodhome-addington-grey-wood-planks-oak-effect-laminate-flooring-1-996m-/1717652_BQ.prd",
+   "widthMm": 194,
+   "heightMm": 8,
+   "depthMm": 1286,
+   "pricePence": 2844,
+   "colour": "Grey",
+   "finish": "",
+   "material": "HDF",
+   "summary": "8 mm matt grey oak-effect laminate; 1.996 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#C4C0B8",
+      "#CAC6BE",
+      "#BEBAB2",
+      "#CFCBC3"
+     ],
+     "plankW": 194,
+     "plankL": 1286,
+     "seam": "#99958E"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "The code is B&Q's listing number. Price is per pack (£14.25 per m²). Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+  },
+  {
+   "key": "wk-livingstone-grey-600",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Porcelain tiles",
+   "name": "Wickes Livingstone Grey Matt Porcelain Wall & Floor Tile - 600 x 600mm",
+   "code": "346828",
+   "url": "https://www.wickes.co.uk/Wickes-Livingstone-Grey-Matt-Porcelain-Wall+Floor-Tile---600-x-600mm/p/346828",
+   "widthMm": 600,
+   "heightMm": 9,
+   "depthMm": 600,
+   "pricePence": 1944,
+   "colour": "Grey",
+   "finish": "Matt",
+   "material": "Porcelain",
+   "summary": "Stone-effect matt porcelain for walls and floors, including wet-room floors (R11).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor",
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#8E8F8E",
+     "vary": 0.04,
+     "grout": "#7A7B7A",
+     "w": 600,
+     "h": 600,
+     "joint": 2
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Price is per pack of 3 (1.08 m², £18 per m²). Tile size from the product page; the colour is drawn from its colour name."
+  },
+  {
+   "key": "wk-porto-grey-600",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Porcelain tiles",
+   "name": "Wickes Boutique Porto Grey Matt Porcelain Wall & Floor Tile - 600 x 600mm",
+   "code": "287256",
+   "url": "https://www.wickes.co.uk/Wickes-Boutique-Porto-Grey-Matt-Porcelain-Wall+Floor-Tile---600-x-600mm/p/287256",
+   "widthMm": 600,
+   "heightMm": 10,
+   "depthMm": 600,
+   "pricePence": 7200,
+   "colour": "Grey",
+   "finish": "Matt",
+   "material": "Porcelain",
+   "summary": "Marbled stone-effect matt porcelain for walls and floors.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor",
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#9C9B98",
+     "vary": 0.04,
+     "grout": "#85847F",
+     "w": 600,
+     "h": 600,
+     "joint": 2,
+     "veins": "#7F7E7A"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Price is per pack of 4 (1.44 m², £50 per m²). Tile size from the product page; the colour is drawn from its colour name."
+  },
+  {
+   "key": "wk-alaska-grey-600",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Porcelain tiles",
+   "name": "Wickes Alaska Grey Porcelain Wall & Floor Tile - 600 x 600mm",
+   "code": "224415",
+   "url": "https://www.wickes.co.uk/Wickes-Alaska-Grey-Porcelain-Wall+Floor-Tile---600-x-600mm/p/224415",
+   "widthMm": 600,
+   "heightMm": 10,
+   "depthMm": 600,
+   "pricePence": 2484,
+   "colour": "Grey",
+   "finish": "Sugar",
+   "material": "Porcelain",
+   "summary": "Glazed semi-polished porcelain with a shimmering sugar finish.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor",
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#A6A7A8",
+     "vary": 0.04,
+     "grout": "#8D8E8F",
+     "w": 600,
+     "h": 600,
+     "joint": 2
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Price is per pack of 3 (1.08 m², £23 per m²). Thickness is 9.5 mm. Tile size from the product page; the colour is drawn from its colour name."
+  },
+  {
+   "key": "wk-onyx-grey-ice-600",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Porcelain tiles",
+   "name": "Wickes Onyx Grey Ice Polished Porcelain Wall & Floor Tile - 600 x 600mm",
+   "code": "311359",
+   "url": "https://www.wickes.co.uk/Wickes-Onyx-Grey-Ice-Polished-Porcelain-Wall+Floor-Tile---600-x-600mm/p/311359",
+   "widthMm": 600,
+   "heightMm": 10,
+   "depthMm": 600,
+   "pricePence": 1728,
+   "colour": "Grey",
+   "finish": "Polished",
+   "material": "Porcelain",
+   "summary": "Polished marble-effect porcelain for walls and floors.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor",
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#C9CACB",
+     "vary": 0.04,
+     "grout": "#AFB0B1",
+     "w": 600,
+     "h": 600,
+     "joint": 2,
+     "veins": "#9D9EA0"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Price is per pack of 3 (1.08 m², £16 per m²). Thickness is 9.5 mm. Tile size from the product page; the colour is drawn from its colour name."
+  },
+  {
+   "key": "bq-aquadry-grey-marble",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aquadry 1 panel Polyvinyl chloride (PVC) Wall panel kit (L)2400mm (W)1000mm - Grey Marble effect",
+   "code": "5055341769753",
+   "url": "https://www.diy.com/departments/aquadry-grey-marble-effect-1-sided-shower-wall-panel-kit-l-2400mm-w-1000mm-t-10mm/5055341769753_BQ.prd",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 11000,
+   "colour": "Grey marble effect",
+   "finish": "",
+   "material": "PVC",
+   "summary": "PVC shower wall panel, 1000 × 2400 × 10 mm, for showers, bathrooms and kitchens.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#A9A8A5",
+     "vein": "#7E7D7A",
+     "sheet": 1000
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo.",
+   "family": "bq-aquadry",
+   "variantLabel": "Grey marble"
+  },
+  {
+   "key": "bq-aquadry-white-marble",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aquadry 1 panel Polyvinyl chloride (PVC) Wall panel kit (L)2400mm (W)1000mm - White Marble effect",
+   "code": "5055341769746",
+   "url": "https://www.diy.com/departments/aquadry-white-marble-effect-1-sided-shower-wall-panel-kit-l-2400mm-w-1000mm-t-10mm/5055341769746_BQ.prd",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 11000,
+   "colour": "White marble effect",
+   "finish": "",
+   "material": "PVC",
+   "summary": "PVC shower wall panel, 1000 × 2400 × 10 mm.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#F0EFEC",
+     "vein": "#B9B7B2",
+     "sheet": 1000
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo.",
+   "family": "bq-aquadry",
+   "variantLabel": "White marble"
+  },
+  {
+   "key": "bq-neshome-white-marble",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Nes Home PVC Cladding Shower Panel 2400 x 1000 x 10mm White Marble",
+   "code": "7427009331318",
+   "url": "https://www.diy.com/departments/nes-home-pvc-cladding-shower-panel-2400-x-1000-x-10mm-white-marble/7427009331318_BQ.prd",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 6699,
+   "colour": "White",
+   "finish": "",
+   "material": "PVC",
+   "summary": "Waterproof tongue-and-groove PVC shower panel, 2400 × 1000 × 10 mm.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#EFEEEA",
+     "vein": "#C2C0BB",
+     "sheet": 1000
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "uncertain",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo."
+  },
+  {
+   "key": "bq-subtle-grey-marble",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Subtle Grey Marble Shower Panel - 2.4m x 1m - Floors To Walls",
+   "code": "0754220652487",
+   "url": "https://www.diy.com/departments/subtle-grey-marble-shower-panel-2-4m-x-1m-floors-to-walls/0754220652487_BQ.prd",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 0,
+   "colour": "Subtle grey marble",
+   "finish": "",
+   "material": "PVC",
+   "summary": "Gloss tongue-and-groove PVC shower panel, 2400 × 1000 × 10 mm.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#D3D2CF",
+     "vein": "#A6A5A1",
+     "sheet": 1000
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified",
+     "price": "missing",
+     "pattern": "approximated"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Model SP05. Panel size from the product page; the marble pattern is drawn, so compare with the photo."
+  },
+  {
+   "key": "bq-mira-flight-quad-800",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Mira Flight Low Gloss White Quadrant Shower tray (L)800mm (W)800mm (H) 40mm",
+   "code": "5013181048384",
+   "url": "https://www.diy.com/departments/mira-flight-low-gloss-white-quadrant-shower-tray-l-800mm-w-800mm-h-40mm/5013181048384_BQ.prd",
+   "widthMm": 800,
+   "heightMm": 40,
+   "depthMm": 800,
+   "pricePence": 17000,
+   "colour": "White",
+   "finish": "Gloss",
+   "material": "Acrylic capped stone resin",
+   "summary": "Low-profile gloss white quadrant tray, 800 × 800 mm, with waste.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "quadrant",
+    "sanitary": "sanitary.white",
+    "waste": "corner",
+    "status": {
+     "style": "verified",
+     "waste": "verified",
+     "price": "uncertain",
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "colour": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Seen at £170 and £180 on different listings; check the price.",
+   "family": "mira-flight-low",
+   "variantLabel": "Quadrant 800 × 800"
+  },
+  {
+   "key": "bq-mira-flight-rect-1000x800",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Mira Flight Low Gloss White Rectangular Shower tray (L)1000mm (W)800mm (H) 40mm",
+   "code": "5013181042696",
+   "url": "https://www.diy.com/departments/mira-flight-low-gloss-white-rectangular-shower-tray-l-1000mm-w-800mm-h-40mm/5013181042696_BQ.prd",
+   "widthMm": 1000,
+   "heightMm": 40,
+   "depthMm": 800,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "Gloss",
+   "material": "Acrylic capped stone resin",
+   "summary": "Low-profile gloss white rectangular tray, 1000 × 800 mm, with Rapi-Flow waste at one end.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "sanitary": "sanitary.white",
+    "waste": "end",
+    "status": {
+     "style": "verified",
+     "waste": "verified",
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "",
+   "family": "mira-flight-low",
+   "variantLabel": "Rectangle 1000 × 800"
   }
  ]
 }
