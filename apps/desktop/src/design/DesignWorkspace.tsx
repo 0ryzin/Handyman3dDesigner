@@ -59,6 +59,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
   const [, tick] = useState(0);
   const vp = useRef<ViewportHandle>(null);
   const [panelTab, setPanelTab] = useState<"room" | "products">("room");
+  const [libVersion, setLibVersion] = useState(0);
   // A product sent from Shop opens its options as soon as the room is ready.
   useEffect(() => {
     if (!pending || !view?.room) return;
@@ -254,8 +255,8 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
     }
     if (dialog.kind === "shop") {
       return (
-        <Modal title="Real products" onClose={() => setDialog(null)} huge>
-          <ShopBrowser inRoom startRoom={project.roomType} onAddToRoom={(c) => setDialog({ kind: "configure", config: c })} />
+        <Modal title="Real products" onClose={() => { setDialog(null); setLibVersion((v) => v + 1); }} huge>
+          <ShopBrowser inRoom startRoom={project.roomType} onAddToRoom={(c) => { setLibVersion((v) => v + 1); setDialog({ kind: "configure", config: c }); }} />
         </Modal>
       );
     }
@@ -370,7 +371,14 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
                   <div className="wbw-actions">
                     {selItem.config.source.url && <button className="btn sm" onClick={() => api.openUrl(selItem.config.source!.url).catch(() => undefined)}><Icon name="link" size={14} /> View product</button>}
                     <button className="btn sm" onClick={async () => {
-                      try { await api.addToBasket(project.id, selItem.config.source!.catalogueId, 1); toast(`Added ${selItem.config.source!.name} to the basket`); }
+                      try {
+                        const src = selItem.config.source!;
+                        const id = src.catalogueId || (src.shopKey ? (await api.shopAdd(src.shopKey)).id : 0);
+                        if (!id) throw "This product isn't in My Catalogue yet.";
+                        await api.addToBasket(project.id, id, 1);
+                        setLibVersion((v) => v + 1);
+                        toast(`Added ${src.name} to the basket`);
+                      }
                       catch (e) { toast(errorText(e)); }
                     }}>Add to basket</button>
                   </div>
@@ -390,7 +398,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
           )}
           {panelTab === "products" && (
             <section className="d-card">
-              <ProductLibrary defaults={defaults}
+              <ProductLibrary defaults={defaults} roomType={project.roomType} version={libVersion}
                 onShop={() => setDialog({ kind: "shop" })}
                 onOpen={(c) => setDialog({ kind: "configure", config: c.source ? c : rememberedConfig(c) })}
                 onDragStart={(c) => void startPlacing(rememberedConfig(c), true)}

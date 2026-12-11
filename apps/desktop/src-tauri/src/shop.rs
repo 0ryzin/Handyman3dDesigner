@@ -68,6 +68,10 @@ pub struct ShopItem {
     pub checked_on: String,
     #[serde(default)]
     pub note: String,
+    /// The product's picture on the retailer's own image server, checked to belong to it (read
+    /// from the product's page and fetched successfully on the build machine). Shown live, not stored.
+    #[serde(default)]
+    pub image_url: String,
 }
 
 #[derive(Deserialize)]
@@ -173,7 +177,7 @@ fn catalogue_id(c: &Connection, i: &ShopItem) -> Result<Option<i64>, String> {
 
 fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
     let r = refresh_of(c, &i.key)?;
-    let image_url = r.as_ref().map(|r| r.image_url.clone()).unwrap_or_default();
+    let image_url = r.as_ref().map(|r| r.image_url.clone()).filter(|u| !u.is_empty()).unwrap_or_else(|| i.image_url.clone());
     let fit = crate::products::from_catalogue(&as_product(i, &image_url));
     Ok(ShopEntry {
         item: i.clone(),
@@ -252,7 +256,7 @@ pub fn add_to_catalogue(c: &Connection, key: &str) -> Result<Product, String> {
         source: "shop".into(),
         source_note: note,
         currency: "GBP".into(),
-        image_url: r.as_ref().map(|r| r.image_url.clone()).unwrap_or_default(),
+        image_url: r.as_ref().map(|r| r.image_url.clone()).filter(|u| !u.is_empty()).unwrap_or_else(|| i.image_url.clone()),
         availability: r.as_ref().map(|r| r.availability.clone()).unwrap_or_default(),
     };
     let p = catalogue::save_product(c, &input, "shop")?;
@@ -260,9 +264,127 @@ pub fn add_to_catalogue(c: &Connection, key: &str) -> Result<Product, String> {
     catalogue::get_product(c, p.id)
 }
 
+/// One product in the shared product library (what the designer, Shop and My Catalogue show).
+/// A built-in product and the catalogue product made from it are the same entry.
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct LibraryProduct {
+    /// "shop:<key>" for built-in products, "cat:<id>" for products only in My Catalogue.
+    pub id: String,
+    pub shop_key: String,
+    pub catalogue_id: Option<i64>,
+    pub name: String,
+    pub retailer: String,
+    pub code: String,
+    pub room: String,
+    pub category: String,
+    pub kind: String,
+    pub width_mm: i64,
+    pub height_mm: i64,
+    pub depth_mm: i64,
+    pub price_pence: i64,
+    pub colour: String,
+    pub image_url: String,
+    pub image_file: String,
+    pub url: String,
+    pub fit: String,
+    pub fit_message: String,
+    pub config: Option<crate::products::ProductConfig>,
+}
+
+/// Every product the app knows: the built-in list plus everything in My Catalogue, without
+/// duplicates (a catalogue product made from a built-in one, or with the same retailer and code,
+/// is shown once, with the user's catalogue details).
+pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
+    let catalogue = catalogue::list_products(c, &catalogue::ProductQuery::default())?;
+    let mut used = std::collections::HashSet::new();
+    let mut out = Vec::new();
+    for i in items() {
+        let linked = catalogue.iter().find(|p| p.shop_key == i.key || (p.retailer == i.retailer && p.code == i.code));
+        let r = refresh_of(c, &i.key)?;
+        let image = r.as_ref().map(|r| r.image_url.clone()).filter(|u| !u.is_empty()).unwrap_or_else(|| i.image_url.clone());
+        let (fit, product) = match linked {
+            Some(p) => {
+                used.insert(p.id);
+                let mut p = p.clone();
+                if p.spec.is_none() {
+                    p.spec = Some(i.spec.clone());
+                }
+                if p.shop_key.is_empty() {
+                    p.shop_key = i.key.clone();
+                }
+                if p.image_url.is_empty() {
+                    p.image_url = image.clone();
+                }
+                (crate::products::from_catalogue(&p), p)
+            }
+            None => {
+                let p = as_product(i, &image);
+                (crate::products::from_catalogue(&p), p)
+            }
+        };
+        out.push(LibraryProduct {
+            id: format!("shop:{}", i.key),
+            shop_key: i.key.clone(),
+            catalogue_id: linked.map(|p| p.id),
+            name: product.name.clone(),
+            retailer: product.retailer.clone(),
+            code: product.code.clone(),
+            room: i.room.clone(),
+            category: i.category.clone(),
+            kind: i.spec.kind.clone(),
+            width_mm: product.width_mm,
+            height_mm: product.height_mm,
+            depth_mm: product.depth_mm,
+            price_pence: product.price_pence,
+            colour: product.colour.clone(),
+            image_url: product.image_url.clone(),
+            image_file: product.image_file.clone(),
+            url: product.product_url.clone(),
+            fit: fit.status,
+            fit_message: fit.message,
+            config: fit.config,
+        });
+    }
+    for p in catalogue.iter().filter(|p| !used.contains(&p.id)) {
+        let fit = crate::products::from_catalogue(p);
+        let room = p
+            .room_types
+            .first()
+            .cloned()
+            .or_else(|| crate::taxonomy::CATEGORIES.iter().find(|(_, cats)| cats.contains(&p.category.as_str())).map(|(r, _)| r.to_string()))
+            .unwrap_or_else(|| "general".into());
+        out.push(LibraryProduct {
+            id: format!("cat:{}", p.id),
+            shop_key: p.shop_key.clone(),
+            catalogue_id: Some(p.id),
+            name: p.name.clone(),
+            retailer: p.retailer.clone(),
+            code: p.code.clone(),
+            room,
+            category: p.category.clone(),
+            kind: fit.config.as_ref().map(|c| c.kind.clone()).unwrap_or_default(),
+            width_mm: p.width_mm,
+            height_mm: p.height_mm,
+            depth_mm: p.depth_mm,
+            price_pence: p.price_pence,
+            colour: p.colour.clone(),
+            image_url: p.image_url.clone(),
+            image_file: p.image_file.clone(),
+            url: p.product_url.clone(),
+            fit: fit.status,
+            fit_message: fit.message,
+            config: fit.config,
+        });
+    }
+    Ok(out)
+}
+
 /// What was read from a product's page.
 #[derive(Debug, Default, Clone, PartialEq)]
 pub struct PageRead {
+    /// The address the page was finally read from (after redirects), if read.
+    pub final_url: String,
     pub image_url: String,
     pub price_pence: i64,
     pub availability: String,
@@ -333,6 +455,7 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
         0
     };
     PageRead {
+        final_url: String::new(),
         image_url: if image.starts_with("https://") { image } else { String::new() },
         price_pence,
         availability: s.availability,
@@ -388,27 +511,34 @@ pub fn image_matches(item: &ShopItem, image: &str) -> bool {
     }
 }
 
-/// Reads one product page (blocking). Never retries and never works round a refusal.
-pub fn fetch(retailer: &str, url: &str) -> PageRead {
-    if !hosts_ok(retailer, url) {
-        return PageRead { problem: "That link isn't on the retailer's own website.".into(), ..Default::default() };
+/// IKEA's short product address (`/gb/en/p/-<article>/`), which IKEA itself redirects to the
+/// current page when a product's long address has changed.
+pub fn ikea_short_url(url: &str) -> Option<String> {
+    let last = url.trim_end_matches('/').rsplit('/').next()?;
+    let digits: String = last.rsplit('-').next()?.chars().filter(|c| c.is_ascii_digit()).collect();
+    let s_prefixed = last.rsplit('-').next()?.starts_with('s');
+    if digits.len() == 8 {
+        Some(format!("https://www.ikea.com/gb/en/p/-{}{digits}/", if s_prefixed { "s" } else { "" }))
+    } else {
+        None
     }
-    let agent = ureq::AgentBuilder::new()
-        .timeout(Duration::from_secs(15))
-        .redirects(3)
-        .user_agent(USER_AGENT)
-        .build();
+}
+
+fn fetch_once(agent: &ureq::Agent, retailer: &str, url: &str) -> PageRead {
     match agent.get(url).set("Accept", "text/html").set("Accept-Language", "en-GB").call() {
-        Ok(resp) => match resp.into_string() {
-            Ok(html) => read_html(url, &html),
-            Err(_) => PageRead { problem: "The page was too large or couldn't be read.".into(), ..Default::default() },
-        },
+        Ok(resp) => {
+            let final_url = resp.get_url().to_string();
+            match resp.into_string() {
+                Ok(html) => PageRead { final_url, ..read_html(url, &html) },
+                Err(_) => PageRead { problem: "The page was too large or couldn't be read.".into(), ..Default::default() },
+            }
+        }
         Err(ureq::Error::Status(code, _)) => PageRead {
             problem: match code {
                 403 | 429 | 503 => format!(
-                    "{retailer}'s website didn't let the app read this page (it may only allow web browsers). Open it in your browser to see the picture and price."
+                    "{retailer}'s website didn't let the app read this page (it refuses programs that aren't web browsers)."
                 ),
-                404 | 410 => "The retailer's page has gone; the product may have been withdrawn.".into(),
+                404 | 410 => format!("{retailer}'s website said the page isn't there (it may be withdrawn, or the site may be refusing programs)."),
                 _ => format!("{retailer}'s website answered with an error ({code})."),
             },
             ..Default::default()
@@ -418,6 +548,29 @@ pub fn fetch(retailer: &str, url: &str) -> PageRead {
             ..Default::default()
         },
     }
+}
+
+/// Reads one product page (blocking). Never works round a refusal; for IKEA, a product whose long
+/// address has changed is looked up once by its article number.
+pub fn fetch(retailer: &str, url: &str) -> PageRead {
+    if !hosts_ok(retailer, url) {
+        return PageRead { problem: "That link isn't on the retailer's own website.".into(), ..Default::default() };
+    }
+    let agent = ureq::AgentBuilder::new()
+        .timeout(Duration::from_secs(15))
+        .redirects(3)
+        .user_agent(USER_AGENT)
+        .build();
+    let first = fetch_once(&agent, retailer, url);
+    if retailer == "IKEA" && first.image_url.is_empty() && first.problem.is_empty() {
+        if let Some(short) = ikea_short_url(url) {
+            let second = fetch_once(&agent, retailer, &short);
+            if !second.image_url.is_empty() {
+                return second;
+            }
+        }
+    }
+    first
 }
 
 pub fn record(c: &Connection, key: &str, r: &PageRead) -> Result<(), String> {
@@ -452,6 +605,12 @@ pub fn record(c: &Connection, key: &str, r: &PageRead) -> Result<(), String> {
 pub fn read_item(key: &str) -> Result<PageRead, String> {
     let i = find(key)?;
     let mut r = fetch(&i.retailer, &i.url);
+    // A price far from the one checked by hand is more likely a misread (e.g. a part or a
+    // monthly figure) than a real change, so it isn't shown.
+    let p = r.price_pence;
+    if p > 0 && (p < 500 || (i.price_pence > 0 && (p * 2 < i.price_pence || p > i.price_pence * 3))) {
+        r.price_pence = 0;
+    }
     if !r.image_url.is_empty() && !image_matches(i, &r.image_url) {
         r.image_url.clear();
         if r.problem.is_empty() {
@@ -482,6 +641,9 @@ mod tests {
             assert!(!i.name.is_empty() && !i.code.is_empty(), "{}", i.key);
             assert!(crate::taxonomy::is_category(&i.room, &i.category), "{}: {} / {}", i.key, i.room, i.category);
             assert!(!i.checked_on.is_empty());
+            if !i.image_url.is_empty() {
+                assert!(image_matches(i, &i.image_url), "{}: picture {} doesn't match the product", i.key, i.image_url);
+            }
             for (field, v) in [("width", i.width_mm), ("height", i.height_mm), ("depth", i.depth_mm)] {
                 let st = i.spec.status.get(field).map(String::as_str).unwrap_or("");
                 assert_eq!(st == "missing", v == 0, "{} {field} status {st} but value {v}", i.key);
@@ -550,6 +712,8 @@ mod tests {
         let e = get(&c, "ik-malm-2-white").expect("entry");
         assert_eq!(e.image_url, "https://www.ikea.com/test-fixture.jpg");
         assert!(!hosts_ok("IKEA", "https://example.com/p"));
+        assert_eq!(ikea_short_url("https://www.ikea.com/gb/en/p/malm-chest-of-4-drawers-white-30403571/").as_deref(), Some("https://www.ikea.com/gb/en/p/-30403571/"));
+        assert_eq!(ikea_short_url("https://www.ikea.com/gb/en/p/enhet-tvaellen-x-s29567714/").as_deref(), Some("https://www.ikea.com/gb/en/p/-s29567714/"));
         let malm = items().iter().find(|i| i.key == "ik-malm-2-white").expect("malm");
         assert!(image_matches(malm, "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white__0757253_pe749240_s5.jpg"));
         assert!(!image_matches(malm, "https://www.ikea.com/gb/en/images/products/strandmon-wing-chair-orange__0325450_pe517970_s5.jpg"));
@@ -564,13 +728,8 @@ mod tests {
         let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(20)).redirects(3).user_agent(USER_AGENT).build();
         for i in items() {
             std::thread::sleep(Duration::from_millis(1500));
-            let (status, html) = match agent.get(&i.url).set("Accept", "text/html").set("Accept-Language", "en-GB").call() {
-                Ok(r) => (r.status(), r.into_string().unwrap_or_default()),
-                Err(ureq::Error::Status(c, r)) => (c, r.into_string().unwrap_or_default()),
-                Err(e) => (0, format!("ERR {e}")),
-            };
-            let ld = html.matches("application/ld+json").count();
-            let read = read_html(&i.url, &html);
+            let read = fetch(&i.retailer, &i.url);
+            let (status, html, ld) = (0u16, String::new(), 0usize);
             let ok = !read.image_url.is_empty() && image_matches(i, &read.image_url);
             let (istatus, itype, ilen) = if read.image_url.is_empty() {
                 (0, String::new(), 0)
@@ -586,13 +745,43 @@ mod tests {
                     Err(_) => (0, String::new(), 0),
                 }
             };
-            let title = regex::Regex::new(r"(?is)<title>(.*?)</title>").ok()
-                .and_then(|re| re.captures(&html).map(|m| m[1].trim().chars().take(60).collect::<String>()))
-                .unwrap_or_default();
+            let title = read.final_url.clone();
             println!(
-                "H3D-PROBE {}\t{}\tpage={} bytes={} ld={} title={:?}\timage={} matches={}\timage_status={} type={} bytes={}\tprice={} problem={:?}",
+                "H3D-PROBE {}\t{}\tpage={} bytes={} ld={} final={:?}\timage={} matches={}\timage_status={} type={} bytes={}\tprice={} problem={:?}",
                 i.key, i.retailer, status, html.len(), ld, title, read.image_url, ok, istatus, itype, ilen, read.price_pence, read.problem
             );
+        }
+    }
+
+    #[test]
+    fn the_library_holds_every_product_once_without_visiting_shop() {
+        let c = catalogue::test_conn();
+        let before = library(&c).expect("library");
+        assert_eq!(before.len(), items().len(), "all built-in products are there from the start");
+        assert!(before.iter().any(|p| p.category == "Vanity units" && p.fit == "generated" && p.config.is_some()));
+        // Adding a built-in product to My Catalogue doesn't make a second entry.
+        let added = add_to_catalogue(&c, "ik-malm-2-white").expect("add");
+        let after = library(&c).expect("library");
+        assert_eq!(after.len(), items().len());
+        let malm = after.iter().find(|p| p.shop_key == "ik-malm-2-white").expect("malm");
+        assert_eq!(malm.catalogue_id, Some(added.id));
+        // A product typed into My Catalogue appears straight away.
+        let mut input = catalogue::sample_input("Wickes", "OWN-1");
+        input.name = "Own entry".into();
+        input.category = "Base cabinets".into();
+        input.room_types = vec!["kitchen".into()];
+        catalogue::save_product(&c, &input, "manual").expect("save");
+        let more = library(&c).expect("library");
+        assert_eq!(more.len(), items().len() + 1);
+        let own = more.iter().find(|p| p.code == "OWN-1").expect("own");
+        assert_eq!(own.room, "kitchen");
+        // Every built-in product is built by its own type's generator.
+        for p in &more {
+            if let Some(cfg) = &p.config {
+                if !p.kind.is_empty() {
+                    assert_eq!(cfg.kind, p.kind, "{}", p.name);
+                }
+            }
         }
     }
 }

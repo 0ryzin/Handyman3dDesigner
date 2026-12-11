@@ -640,3 +640,10 @@ dd { margin: 0; }
 .splash-progress span { display: block; height: 100%; background: var(--green); border-radius: 4px; transition: width .45s ease; }
 .splash-step { margin-top: 10px; font-size: 13px; color: #9FB0C8; min-height: 18px; }
 .splash { transition: opacity .45s ease; }
+.lib-rooms { margin-bottom: 8px; }
+.lib-cats { margin: 8px 0; flex-wrap: wrap; }
+.lib-real { max-height: 420px; }
+.lib-real-card.disabled { opacity: .6; cursor: default; }
+.lib-icon { width: 44px; height: 44px; min-width: 44px; border-radius: 8px; background: #f3f5f4; display: flex; align-items: center; justify-content: center; }
+.lib-icon svg { width: 32px; height: 32px; fill: none; stroke: #6c7a73; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.warn-text { color: #8a5a00; }

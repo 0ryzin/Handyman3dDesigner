@@ -103,6 +103,8 @@ pub struct SourceRef {
     pub code: String,
     pub url: String,
     pub image_url: String,
+    /// The built-in product it came from, if any (so it can be added to My Catalogue later).
+    pub shop_key: String,
 }
 
 /// Whether a catalogue product can be put in the room, and how.
@@ -365,6 +367,7 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         code: p.code.clone(),
         url: p.product_url.clone(),
         image_url: p.image_url.clone(),
+        shop_key: p.shop_key.clone(),
     });
     if let Err(e) = validate(&c) {
         return Compatibility {

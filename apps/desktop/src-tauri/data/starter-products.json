@@ -578,7 +578,8 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs."
+   "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/enhet-tvaellen-wash-stnd-w-drawers-wash-basin-white__1485795_pe1002165_s5.jpg"
   },
   {
    "key": "wk-portland-cc",
@@ -1266,7 +1267,8 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "The UK price was not shown when checked."
+   "note": "The UK price was not shown when checked.",
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/kleppstad-wardrobe-with-2-doors-white__0733324_pe748781_s5.jpg"
   },
   {
    "key": "ik-malm-4-white",
@@ -1441,7 +1443,8 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": ""
+   "note": "",
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white__0626822_pe693007_s5.jpg"
   },
   {
    "key": "ik-malm-2-gloss",
@@ -1514,7 +1517,8 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "The 91 cm height includes the worktop. Knobs or handles are sold separately; shown with knobs."
+   "note": "The 91 cm height includes the worktop. Knobs or handles are sold separately; shown with knobs.",
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/knoxhult-base-cabinet-with-doors-and-drawer-white-frame__1383119_pe962454_s5.jpg"
   },
   {
    "key": "ik-knoxhult-120-white",
@@ -1552,7 +1556,8 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": "The 91 cm height includes the worktop. The UK price for this colour was not shown when checked."
+   "note": "The 91 cm height includes the worktop. The UK price for this colour was not shown when checked.",
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/knoxhult-base-cabinet-with-doors-and-drawer-white__0630754_pe694882_s5.jpg"
   },
   {
    "key": "bq-jdgreta-sink-1000-white",

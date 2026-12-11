@@ -85,7 +85,7 @@ export interface Supplier {
 export interface CategoryLink { retailer: string; room: string; category: string; url: string; addedBy: "builtin" | "user"; addedOn: string }
 /** A page the user chose in the Shop window. */
 export interface Captured { kind: "product" | "link"; url: string; title: string; jsonLd: string[]; meta: Record<string, string>; text: string }
-export interface SourceRef { catalogueId: number; name: string; retailer: string; code: string; url: string; imageUrl: string }
+export interface SourceRef { catalogueId: number; name: string; retailer: string; code: string; url: string; imageUrl: string; shopKey?: string }
 export interface Compatibility {
   status: "generated" | "needs-sizes" | "catalogue-only";
   message: string;
@@ -282,6 +282,7 @@ export const api = {
   confirmProducts: (ids: number[], newPrice: string | null) => invoke<Product[]>("confirm_products", { ids, newPrice }),
   priceHistory: (productId: number) => invoke<PricePoint[]>("price_history", { productId }),
   recheckList: () => invoke<Product[]>("recheck_list"),
+  productLibrary: () => invoke<LibraryProduct[]>("product_library"),
   shopList: () => invoke<ShopEntry[]>("shop_list"),
   shopGet: (key: string) => invoke<ShopEntry>("shop_get", { key }),
   shopAdd: (key: string) => invoke<Product>("shop_add", { key }),
@@ -425,6 +426,13 @@ export interface ProductSpec {
   kind: string; mounting: string; basin: string; style: string; doors: number; drawers: number;
   doorStyle: string; handle: string; front: string; sanitary: string; includesWorktop: boolean;
   status: Record<string, "verified" | "uncertain" | "missing">;
+}
+/** One product in the shared library (built-in products and My Catalogue, once each). */
+export interface LibraryProduct {
+  id: string; shopKey: string; catalogueId: number | null; name: string; retailer: string; code: string;
+  room: string; category: string; kind: string; widthMm: number; heightMm: number; depthMm: number;
+  pricePence: number; colour: string; imageUrl: string; imageFile: string; url: string;
+  fit: Compatibility["status"]; fitMessage: string; config: ProductConfig | null;
 }
 /** A real product in the built-in catalogue (Shop). */
 export interface ShopEntry {

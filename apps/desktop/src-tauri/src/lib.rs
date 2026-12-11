@@ -542,6 +542,12 @@ fn shop_list(db: State<'_, Db>) -> Result<Vec<shop::ShopEntry>, String> {
     with_db(&db, shop::list)
 }
 
+/// The shared product library: built-in products and My Catalogue, once each.
+#[tauri::command]
+fn product_library(db: State<'_, Db>) -> Result<Vec<shop::LibraryProduct>, String> {
+    with_db(&db, shop::library)
+}
+
 #[tauri::command]
 fn shop_get(db: State<'_, Db>, key: String) -> Result<shop::ShopEntry, String> {
     with_db(&db, |c| shop::get(c, &key))
@@ -715,6 +721,7 @@ pub fn run() {
             product_preview,
             shop_list,
             shop_get,
+            product_library,
             shop_add,
             shop_read,
             capture_candidate,
