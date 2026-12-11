@@ -127,7 +127,8 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
     const t = setTimeout(() => void readList(shown.filter(auto).slice(0, 24)), 300);
     return () => { clearTimeout(t); runId.current++; setReading(null); };
   }, [unread, suppliers.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const failed = shown.filter((e) => !e.imageUrl && pictures(e.retailer) && e.fit !== "surface" && (e.readAt || e.retailer !== "IKEA"));
+  // Howdens pages are never read (its terms), so its products aren't offered for picture loading.
+  const failed = shown.filter((e) => !e.imageUrl && pictures(e.retailer) && e.fit !== "surface" && e.retailer !== "Howdens" && (e.readAt || e.retailer !== "IKEA"));
 
   const open = entries?.find((e) => e.key === detail) ?? null;
   return (

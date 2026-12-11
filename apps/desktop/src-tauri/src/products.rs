@@ -332,7 +332,8 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
                 "The retailer's height ({h} mm) is the cabinet itself, so it's shown standing on 150 mm legs."
             ));
         }
-        "tallCabinet" if (1700..=2000).contains(&h) => {
+        // Howdens tall carcasses are 1942 or 2122 mm without their feet.
+        "tallCabinet" if (1700..=2200).contains(&h) => {
             c.height_mm = h + PLINTH as i64;
             notes.push(format!(
                 "The retailer's height ({h} mm) is the cabinet itself, so it's shown standing on 150 mm legs."
@@ -654,8 +655,9 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("depth", d, 600, 1200)?;
         }
         "mirror" => {
+            // Full-length mirrors reach about 2 m.
             range("width", w, 200, 2000)?;
-            range("height", h, 200, 1600)?;
+            range("height", h, 200, 2200)?;
             range("depth", d, 10, 80)?;
         }
         "mirrorCabinet" => {

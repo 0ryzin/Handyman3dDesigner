@@ -426,6 +426,7 @@ fn hosts_ok(retailer: &str, url: &str) -> bool {
         "B&Q" => &["diy.com"],
         "IKEA" => &["ikea.com"],
         "Wickes" => &["wickes.co.uk"],
+        "Howdens" => &["howdens.com"],
         _ => &[],
     };
     allowed.iter().any(|h| host == *h || host.ends_with(&format!(".{h}")))
@@ -584,6 +585,14 @@ fn fetch_once(agent: &ureq::Agent, retailer: &str, url: &str) -> PageRead {
 pub fn fetch(retailer: &str, url: &str) -> PageRead {
     if !hosts_ok(retailer, url) {
         return PageRead { problem: "That link isn't on the retailer's own website.".into(), ..Default::default() };
+    }
+    // Howdens' terms don't allow its website content to be copied or stored, so the app never
+    // reads its pages: Howdens products carry only the facts written into the catalogue.
+    if retailer == "Howdens" {
+        return PageRead {
+            problem: "Howdens doesn't allow its website content to be reused, so the app shows only the facts. Open the page on Howdens' website to see pictures and prices.".into(),
+            ..Default::default()
+        };
     }
     let agent = ureq::AgentBuilder::new()
         .timeout(Duration::from_secs(15))
