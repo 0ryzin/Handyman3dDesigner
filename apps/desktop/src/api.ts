@@ -419,6 +419,12 @@ export interface ProductConfig {
   style?: string;
   /** Ceramic or acrylic colour. */
   sanitary?: string;
+  /** Tap shown: "", "none", "mixer" or "pillars". */
+  tap?: string;
+  /** The tap comes with the product (otherwise it's an extra). */
+  tapIncluded?: boolean;
+  /** Shower tray waste: "centre", "end" or "corner". */
+  waste?: string;
 }
 
 /** The details a Shop product is built from, with how sure each one is. */

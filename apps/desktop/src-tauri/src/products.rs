@@ -91,6 +91,15 @@ pub struct ProductConfig {
     /// Colour of ceramic or acrylic parts (e.g. "sanitary.white").
     #[serde(default)]
     pub sanitary: String,
+    /// Tap shown on a basin, vanity or bath: "" or "none", "mixer" or "pillars".
+    #[serde(default)]
+    pub tap: String,
+    /// The tap comes with the product (otherwise it's an extra, chosen separately).
+    #[serde(default)]
+    pub tap_included: bool,
+    /// Where a shower tray's waste is: "centre", "end" or "corner".
+    #[serde(default)]
+    pub waste: String,
 }
 
 /// Which real product a placed item stands for.
@@ -293,6 +302,13 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         if !s.front.is_empty() {
             c.front = s.front.clone();
         }
+        if s.tap == "included" {
+            c.tap = "mixer".into();
+            c.tap_included = true;
+        }
+        if !s.waste.is_empty() {
+            c.waste = s.waste.clone();
+        }
         let words = |f: &str| match f {
             "doors" => "the number of doors",
             "drawers" => "the number of drawers",
@@ -415,6 +431,12 @@ pub enum Shape {
     /// Upright prism: a plan outline (x, z) between heights `y0` and `y1`. The bottom outline is
     /// scaled by `taper` about its centre (1 = straight sides, below 1 = narrower at the bottom).
     Extrude { outline: Vec<[f64; 2]>, y0: f64, y1: f64, taper: f64 },
+    /// A hollow seen from above (a basin bowl, bath tub or tray surface): the plan outline at the
+    /// top edge `y_top`, sinking through `profile` rings of (depth below the top, scale of the
+    /// outline about its centre) to a flat floor at the last ring. Faces point into the hollow.
+    Recess { outline: Vec<[f64; 2]>, y_top: f64, profile: Vec<(f64, f64)> },
+    /// A round tube between two points (taps, rails, legs), with closed ends.
+    Tube { from: [f64; 3], to: [f64; 3], radius: f64 },
 }
 
 pub(crate) fn bx(name: &str, material: &str, min: [f64; 3], max: [f64; 3]) -> Part {
@@ -587,6 +609,9 @@ pub fn defaults() -> Vec<ProductConfig> {
         basin: String::new(),
         style: String::new(),
         sanitary: String::new(),
+        tap: String::new(),
+        tap_included: false,
+        waste: String::new(),
     };
     let mut wall = base("wallCabinet", 600, 2, 0, 1);
     wall.height_mm = WALL_H as i64;
@@ -1217,6 +1242,12 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
         Shape::Extrude { outline, y0, y1, taper } => {
             extrude_mesh(outline, *y0, *y1, *taper, &mut pos, &mut nor, &mut uv, &mut idx);
         }
+        Shape::Recess { outline, y_top, profile } => {
+            recess_mesh(outline, *y_top, profile, &mut pos, &mut nor, &mut uv, &mut idx);
+        }
+        Shape::Tube { from, to, radius } => {
+            tube_mesh(*from, *to, *radius, &mut pos, &mut nor, &mut uv, &mut idx);
+        }
     }
     (pos, nor, uv, idx)
 }
@@ -1297,6 +1328,93 @@ fn extrude_mesh(outline: &[[f64; 2]], y0: f64, y1: f64, taper: f64, pos: &mut Ve
             let pts = [c, ring[i], ring[j]];
             let t: Vec<[f64; 2]> = pts.iter().map(|p| [p[0] / 1000.0, p[2] / 1000.0]).collect();
             face(&pts, [0.0, up, 0.0], &t, pos, nor, uv, idx);
+        }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn recess_mesh(outline: &[[f64; 2]], y_top: f64, profile: &[(f64, f64)], pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let n = outline.len();
+    if n < 3 || profile.is_empty() {
+        return;
+    }
+    let cx = outline.iter().map(|p| p[0]).sum::<f64>() / n as f64;
+    let cz = outline.iter().map(|p| p[1]).sum::<f64>() / n as f64;
+    let ring = |depth: f64, scale: f64| -> Vec<V3> {
+        outline.iter().map(|p| [cx + (p[0] - cx) * scale, y_top - depth, cz + (p[1] - cz) * scale]).collect()
+    };
+    let mut rings = vec![ring(0.0, 1.0)];
+    for (d, sc) in profile {
+        rings.push(ring(*d, *sc));
+    }
+    for k in 0..rings.len() - 1 {
+        let (a, b) = (&rings[k], &rings[k + 1]);
+        for i in 0..n {
+            let j = (i + 1) % n;
+            // Faces point inwards (towards the centre line) and upwards.
+            let mid = [(a[i][0] + a[j][0] + b[i][0] + b[j][0]) / 4.0, 0.0, (a[i][2] + a[j][2] + b[i][2] + b[j][2]) / 4.0];
+            let inward = [cx - mid[0], 0.6 * (a[i][1] - b[i][1]).abs().max(1.0), cz - mid[2]];
+            let t: Vec<[f64; 2]> = [a[i], a[j], b[j], b[i]].iter().map(|p| [p[0] / 1000.0, p[2] / 1000.0]).collect();
+            face(&[a[i], a[j], b[j], b[i]], inward, &t, pos, nor, uv, idx);
+        }
+    }
+    let floor = rings.last().expect("rings");
+    let c = [cx, floor[0][1], cz];
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let pts = [c, floor[i], floor[j]];
+        let t: Vec<[f64; 2]> = pts.iter().map(|p| [p[0] / 1000.0, p[2] / 1000.0]).collect();
+        face(&pts, [0.0, 1.0, 0.0], &t, pos, nor, uv, idx);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn tube_mesh(from: V3, to: V3, r: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let axis = sub(to, from);
+    let len = (axis[0] * axis[0] + axis[1] * axis[1] + axis[2] * axis[2]).sqrt();
+    if len < 1e-6 || r <= 0.0 {
+        return;
+    }
+    let ax = norm(axis);
+    let helper = if ax[1].abs() < 0.9 { [0.0, 1.0, 0.0] } else { [1.0, 0.0, 0.0] };
+    let u = norm(cross(ax, helper));
+    let v = cross(ax, u);
+    let seg = 16;
+    let base = pos.len() as u32;
+    for i in 0..=seg {
+        let a = i as f64 / seg as f64 * std::f64::consts::TAU;
+        let (sa, ca) = a.sin_cos();
+        let d = [u[0] * ca + v[0] * sa, u[1] * ca + v[1] * sa, u[2] * ca + v[2] * sa];
+        for (p, t) in [(from, 0.0), (to, len)] {
+            pos.push([p[0] + d[0] * r, p[1] + d[1] * r, p[2] + d[2] * r]);
+            nor.push(d);
+            uv.push([a * r / 1000.0, t / 1000.0]);
+        }
+    }
+    for i in 0..seg as u32 {
+        let k = base + i * 2;
+        // Winding chosen so faces point outwards (checked by the mesh tests).
+        let (p0, p1, p2) = (pos[k as usize], pos[k as usize + 2], pos[k as usize + 1]);
+        let n = cross(sub(p1, p0), sub(p2, p0));
+        let out = nor[k as usize];
+        if n[0] * out[0] + n[1] * out[1] + n[2] * out[2] >= 0.0 {
+            idx.extend([k, k + 2, k + 1, k + 1, k + 2, k + 3]);
+        } else {
+            idx.extend([k, k + 1, k + 2, k + 1, k + 3, k + 2]);
+        }
+    }
+    // End caps.
+    for (p, outward) in [(from, [-ax[0], -ax[1], -ax[2]]), (to, ax)] {
+        let ring: Vec<V3> = (0..seg)
+            .map(|i| {
+                let a = i as f64 / seg as f64 * std::f64::consts::TAU;
+                let (sa, ca) = a.sin_cos();
+                [p[0] + (u[0] * ca + v[0] * sa) * r, p[1] + (u[1] * ca + v[1] * sa) * r, p[2] + (u[2] * ca + v[2] * sa) * r]
+            })
+            .collect();
+        for i in 0..seg {
+            let j = (i + 1) % seg;
+            face(&[p, ring[i], ring[j]], outward, &[[0.0, 0.0], [0.0, 0.0], [0.0, 0.0]], pos, nor, uv, idx);
         }
     }
 }

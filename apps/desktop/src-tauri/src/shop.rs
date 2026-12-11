@@ -38,6 +38,10 @@ pub struct ProductSpec {
     pub sanitary: String,
     /// The stated height includes a worktop (e.g. IKEA KNOXHULT).
     pub includes_worktop: bool,
+    /// "included" when the product comes with a tap, "none" when it doesn't.
+    pub tap: String,
+    /// Shower tray waste position: "centre", "end" or "corner".
+    pub waste: String,
     /// Field → "verified", "uncertain" or "missing".
     pub status: BTreeMap<String, String>,
 }
@@ -728,8 +732,13 @@ mod tests {
         let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(20)).redirects(3).user_agent(USER_AGENT).build();
         for i in items() {
             std::thread::sleep(Duration::from_millis(1500));
-            let read = fetch(&i.retailer, &i.url);
+            let mut read = fetch(&i.retailer, &i.url);
             let (status, html, ld) = (0u16, String::new(), 0usize);
+            // Shipped picture addresses are checked too.
+            if read.image_url.is_empty() && !i.image_url.is_empty() {
+                read.image_url = i.image_url.clone();
+                read.problem = format!("(shipped picture) {}", read.problem);
+            }
             let ok = !read.image_url.is_empty() && image_matches(i, &read.image_url);
             let (istatus, itype, ilen) = if read.image_url.is_empty() {
                 (0, String::new(), 0)

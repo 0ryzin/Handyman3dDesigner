@@ -6,6 +6,7 @@ import { ProductImage } from "./ProductImage";
 import { useToast } from "./Toast";
 import { ProductPreview3D } from "../design/ProductPreview3D";
 import { kindInfo } from "../design/products";
+import { ModelThumb } from "./ModelThumb";
 
 const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"]];
 const STATUS: Record<string, [string, string]> = {
@@ -26,14 +27,15 @@ function dateText(iso: string) {
   return isNaN(d.getTime()) ? iso : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
 
-/** Retailer photo, or the product type's drawing until a photo has been loaded. */
+/** Retailer photo; otherwise a picture of the product's own model (labelled), never a blank. */
 function Thumb({ e, pictures, big }: { e: ShopEntry; pictures: boolean; big?: boolean }) {
   if (e.imageUrl && pictures) return <ProductImage file="" url={e.imageUrl} size={big ? 64 : 36} className={big ? "shop-photo-big" : "shop-photo"} />;
+  if (e.config) return <ModelThumb config={e.config} className={big ? "big" : ""} label={big ? "No photo: this is the model" : "Model"} />;
   const k = kindInfo(e.spec.kind);
   return (
     <div className={`shop-noimg ${big ? "big" : ""}`}>
       {k && <svg viewBox="0 0 100 100" aria-hidden="true"><path d={k.icon} /></svg>}
-      <span className="small muted" title={e.readProblem}>{e.readProblem ? `No photo: ${e.retailer}'s site didn't allow it` : e.readAt ? "No photo on the page" : "Loading photo…"}</span>
+      <span className="small muted">No photo</span>
     </div>
   );
 }
@@ -253,7 +255,9 @@ function ShopDetail({ entry, pictures, inRoom, onChanged, onClose, onAddToRoom }
       <div className="shopd">
         <div className="shopd-pics">
           <figure>
-            <Thumb e={e} pictures={pictures} big />
+            {e.imageUrl && pictures ? <Thumb e={e} pictures={pictures} big /> : (
+              <div className="shop-noimg big"><span className="small muted pad center">{reading ? "Loading the photo…" : `No photo available from ${e.retailer}. Use "Open on ${e.retailer}'s website" to see it there.`}</span></div>
+            )}
             <figcaption className="small muted">
               {reading ? "Loading the photo from the retailer's page…"
                 : e.imageUrl && pictures ? `Retailer's photo, shown from ${e.retailer}'s website (not saved).`

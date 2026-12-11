@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, LibraryProduct, money, ProductConfig, Supplier } from "../api";
 import { ProductImage } from "../components/ProductImage";
 import { Icon } from "../components/Icon";
+import { ModelThumb } from "../components/ModelThumb";
 import { KINDS, kindInfo } from "./products";
 
 const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["all", "All"]];
@@ -72,6 +73,7 @@ export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStar
                 onDragEnd={onDragEnd}>
                 {p.imageUrl || p.imageFile
                   ? <ProductImage file={p.imageFile} url={p.imageUrl} allowUrl={pictures(p.retailer)} size={22} className="thumb" />
+                  : p.config ? <ModelThumb config={p.config} className="thumb" />
                   : <span className="lib-icon">{k && <svg viewBox="0 0 100 100" aria-hidden="true"><path d={k.icon} /></svg>}</span>}
                 <span className="lib-real-text">
                   <strong>{p.name}</strong>

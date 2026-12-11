@@ -37,8 +37,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "none"
    },
    "checkedOn": "2026-12-10",
    "note": "The page says it has soft-close door hinges but not how many doors; shown with two."
@@ -448,8 +450,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "included"
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs."
@@ -490,8 +494,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "included"
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs."
@@ -532,8 +538,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "included"
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs."
@@ -574,8 +582,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "none"
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
@@ -806,8 +816,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "none"
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -839,8 +851,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "none"
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -872,8 +886,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "none"
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -905,8 +921,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "none"
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -938,8 +956,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "none"
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -971,8 +991,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "tap": "verified"
+    },
+    "tap": "none"
    },
    "checkedOn": "2026-12-10",
    "note": "Hung so its top is 850 mm above the floor (a common height); change it if needed."
@@ -1195,8 +1217,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "waste": "verified"
+    },
+    "waste": "corner"
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -1227,11 +1251,13 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "waste": "verified"
+    },
+    "waste": "end"
    },
    "checkedOn": "2026-12-10",
-   "note": ""
+   "note": "The waste is at the front, in the middle."
   },
   {
    "key": "ik-kleppstad-2d-white",
@@ -1479,7 +1505,8 @@
     }
    },
    "checkedOn": "2026-12-10",
-   "note": ""
+   "note": "",
+   "imageUrl": "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white-high-gloss__0496788_pe628811_s4.jpg"
   },
   {
    "key": "ik-knoxhult-120-white-frame",

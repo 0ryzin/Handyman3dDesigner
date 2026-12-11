@@ -85,6 +85,53 @@ fn cyl(name: &str, material: &str, base: [f64; 3], radius: f64, height: f64) -> 
     }
 }
 
+
+/// A single-lever basin mixer standing at (x, y) on a surface, `z` from the back, reaching forward.
+fn mixer_tap(out: &mut Vec<Part>, name: &str, x: f64, y: f64, z: f64, reach: f64) {
+    let m = "metal.chrome";
+    out.push(Part { name: format!("{name}-base"), material: m.into(), shape: Shape::Cylinder { base: [x, y, z], radius: 24.0, height: 8.0 } });
+    out.push(Part { name: format!("{name}-body"), material: m.into(), shape: Shape::Tube { from: [x, y + 8.0, z], to: [x, y + 150.0, z], radius: 17.0 } });
+    out.push(Part { name: format!("{name}-spout"), material: m.into(), shape: Shape::Tube { from: [x, y + 140.0, z], to: [x, y + 150.0, z + reach], radius: 10.0 } });
+    out.push(Part { name: format!("{name}-outlet"), material: m.into(), shape: Shape::Tube { from: [x, y + 150.0, z + reach], to: [x, y + 132.0, z + reach + 4.0], radius: 9.0 } });
+    out.push(Part { name: format!("{name}-lever"), material: m.into(), shape: Shape::Tube { from: [x, y + 155.0, z - 5.0], to: [x, y + 175.0, z - 75.0], radius: 6.0 } });
+}
+
+/// Hot and cold pillar taps either side of `x`.
+fn pillar_taps(out: &mut Vec<Part>, name: &str, x: f64, y: f64, z: f64, gap: f64) {
+    for (k, dx) in [("h", -gap / 2.0), ("c", gap / 2.0)] {
+        let px = x + dx;
+        out.push(Part { name: format!("{name}-{k}-body"), material: "metal.chrome".into(), shape: Shape::Tube { from: [px, y, z], to: [px, y + 90.0, z], radius: 15.0 } });
+        out.push(Part { name: format!("{name}-{k}-spout"), material: "metal.chrome".into(), shape: Shape::Tube { from: [px, y + 70.0, z], to: [px, y + 60.0, z + 55.0], radius: 7.0 } });
+        out.push(Part { name: format!("{name}-{k}-head"), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [px, y + 90.0, z], radius: 22.0, height: 14.0 } });
+    }
+}
+
+fn tap_for(out: &mut Vec<Part>, c: &ProductConfig, x: f64, y: f64, z: f64, reach: f64) {
+    match c.tap.as_str() {
+        "mixer" => mixer_tap(out, "tap", x, y, z, reach),
+        "pillars" => pillar_taps(out, "tap", x, y, z, 160.0),
+        _ => {}
+    }
+}
+
+/// A ceramic bowl sunk into a surface at `top`: curved sides, a plug waste and an overflow slot.
+fn bowl(out: &mut Vec<Part>, outline: Vec<[f64; 2]>, top: f64, depth: f64) {
+    let cx = outline.iter().map(|p| p[0]).sum::<f64>() / outline.len() as f64;
+    let cz = outline.iter().map(|p| p[1]).sum::<f64>() / outline.len() as f64;
+    let back = outline.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+    out.push(Part {
+        name: "basin-bowl".into(),
+        material: "sanitary.bowl".into(),
+        shape: Shape::Recess {
+            outline,
+            y_top: top + 0.4,
+            profile: vec![(depth * 0.18, 0.96), (depth * 0.45, 0.86), (depth * 0.75, 0.68), (depth, 0.45)],
+        },
+    });
+    out.push(cyl("basin-waste", "metal.chrome", [cx, top - depth + 0.6, cz], 20.0, 1.0));
+    out.push(bx("basin-overflow", "shadow.gap", [cx - 14.0, top - depth * 0.25, back + (cz - back) * 0.08], [cx + 14.0, top - depth * 0.18, back + (cz - back) * 0.08 + 6.0]));
+}
+
 /// Stacks `count` fronts (drawers from the top down) between `y0` and `y1`.
 #[allow(clippy::too_many_arguments)]
 fn drawer_stack(out: &mut Vec<Part>, c: &ProductConfig, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, count: u32, prefix: &str) {
@@ -152,17 +199,15 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
     }
     match c.basin.as_str() {
         "inset" => {
-            // Ceramic top slightly larger than the cabinet, with a rounded bowl and a tap hole.
+            // Ceramic top slightly larger than the cabinet, with a sunken bowl, waste, overflow
+            // and (when there is one) the tap behind the bowl.
             out.push(prism("basin", s, rounded_rect(-4.0, 0.0, w + 4.0, d + 8.0, 22.0), body_top, e + h, 1.0));
-            out.push(prism(
-                "basin-bowl",
-                "sanitary.bowl",
-                rounded_rect(70.0, 110.0, w - 70.0, d - 40.0, 70.0),
-                e + h - 0.5,
-                e + h + 0.6,
-                1.0,
-            ));
-            out.push(cyl("tap-hole", "metal.black", [w / 2.0, e + h, 60.0], 17.0, 0.8));
+            let depth = (h * 0.25).clamp(90.0, 150.0);
+            bowl(&mut out, rounded_rect(70.0, 110.0, w - 70.0, d - 40.0, 70.0), e + h, depth);
+            if c.tap.is_empty() || c.tap == "none" {
+                out.push(cyl("tap-hole", "metal.black", [w / 2.0, e + h, 62.0], 17.0, 0.8));
+            }
+            tap_for(&mut out, c, w / 2.0, e + h, 62.0, 115.0);
         }
         "countertop" => {
             let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
@@ -172,14 +217,8 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
             let cx = w / 2.0;
             let cz = d / 2.0 + 10.0;
             out.push(prism("basin", s, rounded_rect(cx - bw / 2.0, cz - bdp / 2.0, cx + bw / 2.0, cz + bdp / 2.0, 60.0), body_top + 20.0, body_top + 140.0, 0.85));
-            out.push(prism(
-                "basin-bowl",
-                "sanitary.bowl",
-                rounded_rect(cx - bw / 2.0 + 18.0, cz - bdp / 2.0 + 18.0, cx + bw / 2.0 - 18.0, cz + bdp / 2.0 - 18.0, 45.0),
-                body_top + 139.5,
-                body_top + 140.6,
-                1.0,
-            ));
+            bowl(&mut out, rounded_rect(cx - bw / 2.0 + 14.0, cz - bdp / 2.0 + 14.0, cx + bw / 2.0 - 14.0, cz + bdp / 2.0 - 14.0, 48.0), body_top + 140.0, 105.0);
+            tap_for(&mut out, c, cx, body_top + 20.0, (cz - bdp / 2.0 - 45.0).max(25.0), 140.0);
         }
         _ => {
             let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
@@ -187,6 +226,15 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
         }
     }
     out
+}
+
+/// Seat ring and closed lid on a pan whose rim is at `top - 20`, with hinge posts at the back.
+fn seat_and_lid(out: &mut Vec<Part>, cx: f64, z0: f64, z1: f64, half: f64, top: f64) {
+    out.push(prism("seat", "sanitary.seat", pan_outline(cx, z0, z1, half + 4.0), top - 20.0, top - 6.0, 1.0));
+    out.push(prism("lid", "sanitary.seat", pan_outline(cx, z0 + 6.0, z1 - 4.0, half - 2.0), top - 6.0, top + 12.0, 1.0));
+    for dx in [-half * 0.55, half * 0.55] {
+        out.push(Part { name: format!("hinge{}", if dx < 0.0 { "-l" } else { "-r" }), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [cx + dx, top - 20.0, z0 - 4.0], radius: 9.0, height: 30.0 } });
+    }
 }
 
 pub fn toilet(c: &ProductConfig) -> Vec<Part> {
@@ -200,24 +248,21 @@ pub fn toilet(c: &ProductConfig) -> Vec<Part> {
             let bottom = c.elevation_mm.max(0) as f64;
             let top = bottom + h;
             out.push(prism("pan", s, pan_outline(cx, 0.0, d, half), bottom, top - 20.0, 0.78));
-            out.push(prism("seat", "sanitary.seat", pan_outline(cx, 20.0, d + 5.0, half + 4.0), top - 20.0, top, 1.0));
-            out.push(prism("bowl", "sanitary.bowl", ellipse(cx, d * 0.62, half * 0.55, d * 0.27), top - 0.5, top + 0.6, 1.0));
+            seat_and_lid(&mut out, cx, 20.0, d + 5.0, half, top);
             // Flush plate on the wall above.
             out.push(bx("flush-plate", "metal.chrome", [cx - 120.0, top + 380.0, 0.0], [cx + 120.0, top + 545.0, 8.0]));
         }
         "backToWall" => {
             let top = h.min(SEAT + 20.0);
             out.push(prism("pan", s, pan_outline(cx, 0.0, d, half), 0.0, top - 20.0, 0.8));
-            out.push(prism("seat", "sanitary.seat", pan_outline(cx, 30.0, d + 5.0, half + 4.0), top - 20.0, top, 1.0));
-            out.push(prism("bowl", "sanitary.bowl", ellipse(cx, d * 0.62, half * 0.55, d * 0.27), top - 0.5, top + 0.6, 1.0));
+            seat_and_lid(&mut out, cx, 30.0, d + 5.0, half, top);
         }
         _ => {
             // Close-coupled: pan in front, cistern on its back.
             let cistern_d = 180.0_f64.min(d * 0.3);
             let top = SEAT.min(h - 200.0).max(300.0);
             out.push(prism("pan", s, pan_outline(cx, cistern_d * 0.6, d, half), 0.0, top - 20.0, 0.75));
-            out.push(prism("seat", "sanitary.seat", pan_outline(cx, cistern_d + 10.0, d + 5.0, half + 4.0), top - 20.0, top, 1.0));
-            out.push(prism("bowl", "sanitary.bowl", ellipse(cx, d * 0.64, half * 0.55, d * 0.24), top - 0.5, top + 0.6, 1.0));
+            seat_and_lid(&mut out, cx, cistern_d + 10.0, d + 5.0, half, top);
             out.push(prism("cistern", s, rounded_rect(cx - half, 10.0, cx + half, cistern_d, 20.0), top - 40.0, h - 20.0, 1.0));
             out.push(prism("cistern-lid", s, rounded_rect(cx - half - 5.0, 5.0, cx + half + 5.0, cistern_d + 6.0, 22.0), h - 20.0, h, 1.0));
             out.push(cyl("flush-button", "metal.chrome", [cx, h, cistern_d / 2.0 + 5.0], 22.0, 4.0));
@@ -232,18 +277,24 @@ pub fn basin(c: &ProductConfig) -> Vec<Part> {
     let s = sanitary(c);
     let e = c.elevation_mm.max(0) as f64;
     let top = e + h;
-    let bowl_h = 160.0_f64.min(h);
-    out.push(prism("basin", s, rounded_rect(0.0, 0.0, w, d, (d * 0.35).min(120.0)), top - bowl_h, top, 0.82));
-    out.push(prism("basin-bowl", "sanitary.bowl", rounded_rect(55.0, 95.0, w - 55.0, d - 35.0, 90.0), top - 0.5, top + 0.6, 1.0));
-    out.push(cyl("tap-hole", "metal.black", [w / 2.0, top, 55.0], 17.0, 0.8));
+    let bowl_h = 175.0_f64.min(h);
+    let r = (d * 0.35).min(120.0);
+    // Body curving in underneath, a flat rim with a tap deck at the back, and a sunken bowl.
+    out.push(prism("basin", s, rounded_rect(0.0, 0.0, w, d, r), top - bowl_h, top - 18.0, 0.78));
+    out.push(prism("basin-rim", s, rounded_rect(0.0, 0.0, w, d, r), top - 18.0, top, 1.0));
+    bowl(&mut out, rounded_rect(48.0, 95.0, w - 48.0, d - 28.0, (r - 20.0).max(40.0)), top, (bowl_h - 35.0).max(60.0));
+    if c.tap.is_empty() || c.tap == "none" {
+        out.push(cyl("tap-hole", "metal.black", [w / 2.0, top, 52.0], 17.0, 0.8));
+    }
+    tap_for(&mut out, c, w / 2.0, top, 52.0, 110.0);
     if c.style == "semiPedestal" && top - bowl_h - e > 60.0 {
-        // Semi-pedestal: a short column under the bowl that stops above the floor.
-        let pw = 80.0;
-        out.push(prism("pedestal", s, rounded_rect(w / 2.0 - pw, 20.0, w / 2.0 + pw, 20.0 + 2.0 * pw * 0.9, 45.0), e, top - bowl_h + 2.0, 0.9));
+        // Semi-pedestal: a short shroud under the bowl that stops above the floor.
+        let pw = 85.0;
+        out.push(prism("pedestal", s, rounded_rect(w / 2.0 - pw, 15.0, w / 2.0 + pw, 15.0 + 2.0 * pw * 0.95, 45.0), (top - bowl_h - 230.0).max(e), top - bowl_h + 2.0, 0.9));
     } else if c.style != "wallHung" && c.style != "semiPedestal" && top - bowl_h > 100.0 {
-        // Pedestal: a column flaring towards the floor, set back against the wall.
+        // Full pedestal: a column flaring towards the floor, set back against the wall.
         let pw = 90.0;
-        out.push(prism("pedestal", s, rounded_rect(w / 2.0 - pw, 20.0, w / 2.0 + pw, 20.0 + 2.0 * pw * 0.9, 50.0), 0.0, top - bowl_h + 2.0, 1.25));
+        out.push(prism("pedestal", s, rounded_rect(w / 2.0 - pw, 15.0, w / 2.0 + pw, 15.0 + 2.0 * pw * 0.9, 55.0), 0.0, top - bowl_h + 2.0, 1.22));
     }
     out
 }
@@ -253,17 +304,37 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
     let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
     let s = sanitary(c);
     if c.style == "freestanding" {
-        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, d * 0.45), 60.0, h, 0.88));
-        for (i, (x, z)) in [(150.0, 120.0), (w - 150.0, 120.0), (150.0, d - 120.0), (w - 150.0, d - 120.0)].iter().enumerate() {
+        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, d * 0.45), 60.0, h - 25.0, 0.86));
+        out.push(prism("tub-rim", s, rounded_rect(0.0, 0.0, w, d, d * 0.45), h - 25.0, h, 1.0));
+        for (i, (x, z)) in [(160.0, 130.0), (w - 160.0, 130.0), (160.0, d - 130.0), (w - 160.0, d - 130.0)].iter().enumerate() {
             out.push(cyl(&format!("foot{i}"), "metal.chrome", [*x, 0.0, *z], 25.0, 62.0));
         }
-        out.push(prism("tub-inside", "sanitary.bowl", rounded_rect(70.0, 70.0, w - 70.0, d - 70.0, d * 0.38), h - 0.5, h + 0.6, 1.0));
+        out.push(Part {
+            name: "tub-inside".into(),
+            material: "sanitary.bowl".into(),
+            shape: Shape::Recess {
+                outline: rounded_rect(55.0, 55.0, w - 55.0, d - 55.0, d * 0.4),
+                y_top: h + 0.4,
+                profile: vec![(60.0, 0.97), ((h - 60.0) * 0.6, 0.9), (h - 140.0, 0.8)],
+            },
+        });
+        out.push(cyl("waste", "metal.chrome", [w / 2.0, 142.0, d / 2.0], 30.0, 1.0));
     } else {
-        // Straight bath: rim and inner tub, with a front bath panel.
-        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, 30.0), 0.0, h, 1.0));
-        out.push(prism("tub-inside", "sanitary.bowl", rounded_rect(80.0, 70.0, w - 80.0, d - 70.0, 140.0), h - 0.5, h + 0.6, 1.0));
+        // Straight bath: a broad rim round an inner tub with sloping sides, a plain front panel,
+        // and the waste at the tap end.
+        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, 25.0), 0.0, h, 1.0));
+        let inner = rounded_rect(75.0, 70.0, w - 75.0, d - 70.0, 150.0);
+        out.push(Part {
+            name: "tub-inside".into(),
+            material: "sanitary.bowl".into(),
+            shape: Shape::Recess { outline: inner, y_top: h + 0.4, profile: vec![(40.0, 0.98), (h * 0.5, 0.93), (h - 70.0, 0.86)] },
+        });
         out.push(bx("bath-panel", s, [0.0, 0.0, d], [w, h - 25.0, d + 18.0]));
-        out.push(cyl("waste", "metal.chrome", [180.0, h + 0.6, d / 2.0], 30.0, 0.6));
+        out.push(cyl("waste", "metal.chrome", [w * 0.14, 72.0, d / 2.0], 30.0, 1.0));
+        out.push(bx("overflow", "metal.chrome", [w * 0.065, h - 120.0, d / 2.0 - 25.0], [w * 0.065 + 6.0, h - 70.0, d / 2.0 + 25.0]));
+        if !c.tap.is_empty() && c.tap != "none" {
+            tap_for(&mut out, c, w * 0.06, h, d / 2.0, 0.0);
+        }
     }
     out
 }
@@ -287,14 +358,20 @@ pub fn shower_tray(c: &ProductConfig) -> Vec<Part> {
         rounded_rect(0.0, 0.0, w, d, 10.0)
     };
     out.push(prism("tray", s, outline.clone(), 0.0, h, 1.0));
-    // The standing area, a fraction lower in tone than the rim.
-    let inner: Vec<[f64; 2]> = {
-        let cx = outline.iter().map(|p| p[0]).sum::<f64>() / outline.len() as f64;
-        let cz = outline.iter().map(|p| p[1]).sum::<f64>() / outline.len() as f64;
-        outline.iter().map(|p| [cx + (p[0] - cx) * 0.9, cz + (p[1] - cz) * 0.9]).collect()
+    // A shallow standing area falling towards the waste, leaving a raised edge all round.
+    out.push(Part {
+        name: "tray-surface".into(),
+        material: "sanitary.bowl".into(),
+        shape: Shape::Recess { outline: outline.clone(), y_top: h + 0.4, profile: vec![(4.0, 0.93), (8.0, 0.9)] },
+    });
+    let (wx, wz) = match c.waste.as_str() {
+        "end" => (w / 2.0, d - 110.0),
+        "corner" => (w - 120.0, d - 120.0),
+        _ if c.style == "quadrant" => (w.min(d) * 0.38, w.min(d) * 0.38),
+        _ => (w / 2.0, d / 2.0),
     };
-    out.push(prism("tray-surface", "sanitary.bowl", inner, h - 0.5, h + 0.5, 1.0));
-    out.push(cyl("waste", "metal.chrome", [w / 2.0, h + 0.5, d / 2.0], 45.0, 1.0));
+    out.push(cyl("waste", "metal.chrome", [wx, h - 7.0, wz], 45.0, 1.2));
+    out.push(cyl("waste-grate", "shadow.gap", [wx, h - 5.6, wz], 30.0, 0.4));
     out
 }
 

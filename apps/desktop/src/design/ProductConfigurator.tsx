@@ -125,6 +125,19 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
               <Seg label="Basin" value={c.basin || "inset"} options={[["inset", "Basin forms the top"], ["countertop", "Bowl on a top"], ["none", "No basin"]]} onPick={(v) => set({ basin: v })} />
             </section>
           )}
+          {info.taps && (
+            <section>
+              <h4>Tap {c.tapIncluded ? <span className="muted small">(comes with this product)</span> : <span className="muted small">(an extra, not included)</span>}</h4>
+              <Seg label="Tap" value={c.tap || "none"} options={c.kind === "bath" ? [["none", "None"], ["pillars", "Pillar taps"], ["mixer", "Mixer"]] : [["none", "None"], ["mixer", "Mixer tap"], ["pillars", "Pillar taps"]]}
+                onPick={(v) => set({ tap: v, tapIncluded: c.tapIncluded && v === "mixer" })} />
+            </section>
+          )}
+          {info.wastes && c.style !== "quadrant" && (
+            <section>
+              <h4>Waste position</h4>
+              <Seg label="Waste position" value={c.waste || "centre"} options={[["centre", "Centre"], ["end", "End"], ["corner", "Corner"]]} onPick={(v) => set({ waste: v })} />
+            </section>
+          )}
           {info.sanitary && (
             <section className={missing && !info.hasFront ? "needs" : ""}>
               <h4>{c.kind === "vanityUnit" ? "Basin colour" : "Colour"}</h4>

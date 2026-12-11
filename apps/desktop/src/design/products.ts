@@ -26,6 +26,10 @@ export interface KindInfo {
   basins?: boolean;
   maxDoors?: number;
   drawerChoices?: number[];
+  /** Can have a tap shown (included with the product, or chosen as an extra). */
+  taps?: boolean;
+  /** Shower tray waste position choice. */
+  wastes?: boolean;
 }
 
 const W_STD = [150, 300, 400, 450, 500, 600, 800, 1000];
@@ -44,11 +48,11 @@ export const KINDS: KindInfo[] = [
 
 const NO = { hasFront: false, hasDoors: false, hasDrawers: false, hasShelves: false, hasWorktop: false, appliance: false, wallMounted: false };
 KINDS.push(
-  { ...NO, kind: "vanityUnit", room: "bathroom", name: "Vanity unit", blurb: "Cabinet with a basin, on the floor or on the wall", icon: "M14 34h72v10H14zM32 38h36M20 44h60v34H20zM50 44v34M44 56v8M56 56v8", widths: [400, 500, 600, 800, 1000, 1200], hasFront: true, hasDoors: true, hasDrawers: true, sanitary: true, mountings: true, basins: true, drawerChoices: [0, 1, 2, 3] },
+  { ...NO, kind: "vanityUnit", room: "bathroom", name: "Vanity unit", blurb: "Cabinet with a basin, on the floor or on the wall", icon: "M14 34h72v10H14zM32 38h36M20 44h60v34H20zM50 44v34M44 56v8M56 56v8", widths: [400, 500, 600, 800, 1000, 1200], hasFront: true, hasDoors: true, hasDrawers: true, sanitary: true, mountings: true, basins: true, taps: true, drawerChoices: [0, 1, 2, 3] },
   { ...NO, kind: "toilet", room: "bathroom", name: "Toilet", blurb: "Close-coupled, back-to-wall or wall-hung", icon: "M34 12h32v26H34zM28 46h44c0 20-10 30-22 30S28 66 28 46zM40 76h20v12H40z", widths: [350, 360, 380, 400], sanitary: true, styles: [["closeCoupled", "Close-coupled"], ["backToWall", "Back to wall"], ["wallHung", "Wall-hung"]] },
-  { ...NO, kind: "basin", room: "bathroom", name: "Basin", blurb: "Basin on a pedestal or on the wall", icon: "M16 30h68c0 14-14 22-34 22S16 44 16 30zM44 52h12v36H44z", widths: [450, 500, 550, 600], sanitary: true, styles: [["pedestal", "Full pedestal"], ["semiPedestal", "Semi-pedestal"], ["wallHung", "Wall-hung"]] },
-  { ...NO, kind: "bath", room: "bathroom", name: "Bath", blurb: "Straight bath with a panel, or freestanding", icon: "M8 40h84v8H8zM12 48h76v24H12z", widths: [1500, 1600, 1700, 1800], sanitary: true, styles: [["straight", "Straight with panel"], ["freestanding", "Freestanding"]] },
-  { ...NO, kind: "showerTray", room: "bathroom", name: "Shower tray", blurb: "Square, rectangular or quadrant tray", icon: "M14 30h72v40H14zM50 50m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0", widths: [760, 800, 900, 1000, 1200, 1400], sanitary: true, styles: [["rectangle", "Square or rectangle"], ["quadrant", "Quadrant"]] },
+  { ...NO, kind: "basin", room: "bathroom", name: "Basin", blurb: "Basin on a pedestal or on the wall", icon: "M16 30h68c0 14-14 22-34 22S16 44 16 30zM44 52h12v36H44z", widths: [450, 500, 550, 600], sanitary: true, taps: true, styles: [["pedestal", "Full pedestal"], ["semiPedestal", "Semi-pedestal"], ["wallHung", "Wall-hung"]] },
+  { ...NO, kind: "bath", room: "bathroom", name: "Bath", blurb: "Straight bath with a panel, or freestanding", icon: "M8 40h84v8H8zM12 48h76v24H12z", widths: [1500, 1600, 1700, 1800], sanitary: true, taps: true, styles: [["straight", "Straight with panel"], ["freestanding", "Freestanding"]] },
+  { ...NO, kind: "showerTray", room: "bathroom", name: "Shower tray", blurb: "Square, rectangular or quadrant tray", icon: "M14 30h72v40H14zM50 50m-5 0a5 5 0 1 0 10 0a5 5 0 1 0-10 0", widths: [760, 800, 900, 1000, 1200, 1400], sanitary: true, wastes: true, styles: [["rectangle", "Square or rectangle"], ["quadrant", "Quadrant"]] },
   { ...NO, kind: "wardrobe", room: "bedroom", name: "Wardrobe", blurb: "Hinged doors, with drawers below if you like", icon: "M24 8h52v80H24zM50 8v80M44 44v10M56 44v10", widths: [500, 600, 800, 1000, 1200, 1500, 2000], hasFront: true, hasDoors: true, hasDrawers: true, maxDoors: 4, drawerChoices: [0, 1, 2] },
   { ...NO, kind: "chestOfDrawers", room: "bedroom", name: "Chest of drawers", blurb: "Drawers stacked in a chest", icon: "M20 20h60v66H20zM20 36h60M20 52h60M20 68h60", widths: [400, 600, 800, 1000, 1200, 1600], hasFront: true, hasDrawers: true, drawerChoices: [2, 3, 4, 5, 6], styles: [["", "One column"], ["twoColumns", "Two small drawers on top"]] },
   { ...NO, kind: "bedsideTable", room: "bedroom", name: "Bedside table", blurb: "Small chest beside the bed", icon: "M30 36h40v48H30zM30 56h40M44 46h12M44 68h12", widths: [350, 400, 450, 500], hasFront: true, hasDrawers: true, drawerChoices: [1, 2, 3] },
