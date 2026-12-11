@@ -118,13 +118,16 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
     }
     if (runId.current === id) setReading(null);
   }
-  const unread = shown.filter((e) => !e.readAt && pictures(e.retailer)).map((e) => e.key).join(",");
+  // Only retailers whose pages can be read by the app are tried automatically (B&Q and Wickes
+  // refuse programs; see the build report). Others can still be tried with the button.
+  const auto = (e: ShopEntry) => !e.readAt && !e.imageUrl && pictures(e.retailer) && e.retailer === "IKEA" && e.fit !== "surface";
+  const unread = shown.filter(auto).map((e) => e.key).join(",");
   useEffect(() => {
     if (!entries || !unread) return;
-    const t = setTimeout(() => void readList(shown.filter((e) => !e.readAt && pictures(e.retailer)).slice(0, 24)), 300);
+    const t = setTimeout(() => void readList(shown.filter(auto).slice(0, 24)), 300);
     return () => { clearTimeout(t); runId.current++; setReading(null); };
   }, [unread, suppliers.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const failed = shown.filter((e) => e.readAt && !e.imageUrl && pictures(e.retailer));
+  const failed = shown.filter((e) => !e.imageUrl && pictures(e.retailer) && e.fit !== "surface" && (e.readAt || e.retailer !== "IKEA"));
 
   const open = entries?.find((e) => e.key === detail) ?? null;
   return (
@@ -164,7 +167,7 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
             <span className="spacer" />
             {reading
               ? <span className="small muted">Loading photos from the retailers' pages… {reading.done} of {reading.total}</span>
-              : failed.length > 0 && <button className="btn sm" onClick={() => void readList(failed)} title={failed[0].readProblem}>Try {failed.length} missing photo{failed.length === 1 ? "" : "s"} again</button>}
+              : failed.length > 0 && <button className="btn sm" onClick={() => void readList(failed)} title={failed[0].readProblem}>Try to load {failed.length} missing photo{failed.length === 1 ? "" : "s"}</button>}
           </div>
           {error && <p className="problem">{error}</p>}
           {entries === null ? <p className="muted pad">Loading…</p> : shown.length === 0 ? <p className="muted pad">No products match. Try another category or clear the search.</p> : (
