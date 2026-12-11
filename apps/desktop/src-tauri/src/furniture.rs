@@ -81,6 +81,27 @@ fn rim(name: &str, material: &str, outer: Vec<[f64; 2]>, inner: Vec<[f64; 2]>, y
     Part { name: name.into(), material: material.into(), shape: Shape::Rim { outer, inner, y0, y1 } }
 }
 
+/// The same outline with exactly `n` points (so two outlines can be joined point to point).
+fn resample(outline: &[[f64; 2]], n: usize) -> Vec<[f64; 2]> {
+    let m = outline.len();
+    let mut len = vec![0.0];
+    for i in 0..m {
+        let (a, b) = (outline[i], outline[(i + 1) % m]);
+        len.push(len[i] + ((b[0] - a[0]).powi(2) + (b[1] - a[1]).powi(2)).sqrt());
+    }
+    let total = len[m];
+    (0..n)
+        .map(|k| {
+            let t = total * k as f64 / n as f64;
+            let i = (0..m).find(|&i| len[i + 1] >= t).unwrap_or(m - 1);
+            let seg = (len[i + 1] - len[i]).max(1e-9);
+            let f = (t - len[i]) / seg;
+            let (a, b) = (outline[i], outline[(i + 1) % m]);
+            [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]
+        })
+        .collect()
+}
+
 fn scaled(outline: &[[f64; 2]], k: f64) -> Vec<[f64; 2]> {
     let n = outline.len() as f64;
     let cx = outline.iter().map(|p| p[0]).sum::<f64>() / n;
@@ -297,6 +318,25 @@ pub fn basin(c: &ProductConfig) -> Vec<Part> {
     let bowl_h = 175.0_f64.min(h);
     let r = (d * 0.35).min(120.0);
     // Body curving in underneath, a flat rim with a tap deck at the back, and a sunken bowl.
+    if c.style == "countertop" {
+        // A bowl standing on a surface: round, oval or soft square, thin rim, waste in the middle.
+        let (outer, inner) = match c.basin.as_str() {
+            "round" | "oval" => (ellipse(w / 2.0, d / 2.0, w / 2.0, d / 2.0), ellipse(w / 2.0, d / 2.0, w / 2.0 - 14.0, d / 2.0 - 14.0)),
+            _ => (rounded_rect(0.0, 0.0, w, d, 40.0), rounded_rect(14.0, 14.0, w - 14.0, d - 14.0, 30.0)),
+        };
+        let (outer, inner) = (resample(&outer, 32), resample(&inner, 32));
+        let depth = (h - 25.0).max(40.0);
+        out.push(prism("basin", s, outer.clone(), e, top - depth - 2.0, 0.92));
+        out.push(rim("basin-rim", s, outer, inner.clone(), top - depth - 2.0, top));
+        out.push(Part {
+            name: "basin-bowl".into(),
+            material: "sanitary.bowl".into(),
+            shape: Shape::Recess { outline: inner, y_top: top + 0.4, profile: vec![(depth * 0.3, 0.92), (depth * 0.65, 0.72), (depth, 0.4)] },
+        });
+        out.push(cyl("basin-waste", "metal.chrome", [w / 2.0, top - depth + 0.6, d / 2.0], 22.0, 1.0));
+        tap_for(&mut out, c, w / 2.0, e, -60.0, 150.0);
+        return out;
+    }
     let depth = (bowl_h - 35.0).max(60.0);
     let outer = rounded_rect(0.0, 0.0, w, d, r);
     let inner = rounded_rect(48.0, 95.0, w - 48.0, d - 28.0, (r - 20.0).max(40.0));

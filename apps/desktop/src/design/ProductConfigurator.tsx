@@ -97,7 +97,7 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
               <LengthInput label={c.kind === "worktop" ? "Thickness" : "Height"} value={c.heightMm} width={80} onCommit={(v) => v && set({ heightMm: v })} />
               <LengthInput label="Depth" value={c.depthMm} width={80} onCommit={(v) => v && set({ depthMm: v })} />
             </div>
-            {(info.wallMounted || c.mounting === "wall" || c.style === "wallHung" || c.style === "semiPedestal") && (
+            {(info.wallMounted || c.mounting === "wall" || c.style === "wallHung" || c.style === "semiPedestal" || c.style === "countertop") && (
               <LengthInput label="Height of the bottom above the floor" value={c.elevationMm} width={80} hint="Usually 1450 mm (about 540 mm above a worktop)"
                 onCommit={(v) => v != null && set({ elevationMm: v })} />
             )}
@@ -107,9 +107,16 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
               <h4>Type</h4>
               <Seg label="Type" value={c.style ?? ""} options={info.styles} onPick={(v) => set({
                 style: v,
-                elevationMm: c.kind === "toilet" ? (v === "wallHung" ? 230 : 0) : c.kind === "basin" ? (v === "pedestal" ? 0 : Math.max(0, 850 - c.heightMm)) : c.elevationMm,
+                elevationMm: c.kind === "toilet" ? (v === "wallHung" ? Math.max(0, 430 - c.heightMm) : 0)
+                  : c.kind === "basin" ? (v === "pedestal" ? 0 : v === "countertop" ? 720 : Math.max(0, 850 - c.heightMm)) : c.elevationMm,
                 mounting: c.kind === "toilet" || c.kind === "basin" ? (v === "wallHung" || v === "semiPedestal" ? "wall" : "floor") : c.mounting,
               })} />
+            </section>
+          )}
+          {c.kind === "basin" && c.style === "countertop" && (
+            <section>
+              <h4>Bowl shape</h4>
+              <Seg label="Bowl shape" value={c.basin || "round"} options={[["round", "Round"], ["oval", "Oval"], ["square", "Soft square"]]} onPick={(v) => set({ basin: v })} />
             </section>
           )}
           {info.mountings && (

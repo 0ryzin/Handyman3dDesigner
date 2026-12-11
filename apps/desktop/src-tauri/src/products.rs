@@ -380,8 +380,12 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         "basin" if c.style == "wallHung" || c.style == "semiPedestal" => {
             c.elevation_mm = (850 - c.height_mm).max(0);
         }
+        "basin" if c.style == "countertop" => c.elevation_mm = 720,
         "basin" => c.elevation_mm = 0,
-        "toilet" if c.style == "wallHung" => c.elevation_mm = crate::furniture::WC_HUNG_BOTTOM as i64,
+        "toilet" if c.style == "wallHung" => {
+            // Hung so the seat's top is about 430 mm above the floor.
+            c.elevation_mm = (430 - c.height_mm).max(0);
+        }
         _ => {}
     }
     c.source = Some(SourceRef {
