@@ -682,8 +682,9 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("depth", d, 40, 160)?;
         }
         "radiator" => {
-            range("width", w, 300, 3000)?;
-            range("height", h, 200, 1000)?;
+            // Vertical designer radiators are tall and narrow (e.g. 295 × 1800 mm).
+            range("width", w, 250, 3000)?;
+            range("height", h, 200, 2000)?;
             range("depth", d, 50, 160)?;
         }
         "accessory" => {

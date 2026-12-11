@@ -1700,7 +1700,7 @@
    "url": "https://www.diy.com/departments/goodhome-alpinia-matt-green-wood-effect-base-kitchen-cabinet-w-1000mm-h-720mm/5059340701646_BQ.prd",
    "widthMm": 1000,
    "heightMm": 720,
-   "depthMm": 0,
+   "depthMm": 570,
    "pricePence": 19300,
    "colour": "Matt green wood effect",
    "finish": "",
@@ -1718,13 +1718,13 @@
      "handle": "uncertain",
      "width": "verified",
      "height": "verified",
-     "depth": "missing",
+     "depth": "uncertain",
      "price": "uncertain",
      "colour": "verified"
     }
    },
-   "checkedOn": "2026-12-10",
-   "note": "The depth was not on the page, so it needs its depth before it can go in a room."
+   "checkedOn": "2026-12-11",
+   "note": "The depth was not on the page, so it needs its depth before it can go in a room. Depth (570 mm) taken from the Caraway carcass used in GoodHome's other base cabinet bundles."
   },
   {
    "key": "wk-hayfield-grey-oak-8",
@@ -11700,6 +11700,1309 @@
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from the product details on the page (Wickes product names don't always give width before height)."
+  },
+  {
+   "key": "bq-kudox-t22-600x700",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Kudox Type 22 Double Panel Radiator White H600mm W700mm",
+   "code": "5060069428837",
+   "url": "https://www.diy.com/departments/kudox-type-22-double-panel-radiator-white-h600mm-w700mm/259836_BQ.prd",
+   "widthMm": 700,
+   "heightMm": 600,
+   "depthMm": 135,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 700 wide × 600 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold by B&Q. Valves are sold separately.",
+   "family": "bq-kudox-t22",
+   "variantLabel": "600 × 700 mm"
+  },
+  {
+   "key": "bq-kudox-t22-600x1000",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Kudox Type 22 Double Panel Radiator White H600mm W1000mm",
+   "code": "5060069428165",
+   "url": "https://www.diy.com/departments/kudox-type-22-double-panel-radiator-white-h600mm-w1000mm/34722_BQ.prd",
+   "widthMm": 1000,
+   "heightMm": 600,
+   "depthMm": 104,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 1000 wide × 600 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold by B&Q. Valves are sold separately.",
+   "family": "bq-kudox-t22",
+   "variantLabel": "600 × 1000 mm"
+  },
+  {
+   "key": "bq-kudox-t22-500x700",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Kudox Type 22 Double Panel Radiator White H500mm W700mm",
+   "code": "22967",
+   "url": "https://www.diy.com/departments/kudox-type-22-double-panel-radiator-white-h500mm-w700mm/259821_BQ.prd",
+   "widthMm": 700,
+   "heightMm": 500,
+   "depthMm": 135,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 700 wide × 500 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold by B&Q. Valves are sold separately.",
+   "family": "bq-kudox-t22",
+   "variantLabel": "500 × 700 mm"
+  },
+  {
+   "key": "bq-kudox-t22-600x800",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Kudox Type 22 Double Panel Radiator White H600mm W800mm",
+   "code": "5060069428141",
+   "url": "https://www.diy.com/departments/kudox-type-22-double-panel-radiator-white-h-600mm-w-800mm/34720_BQ.prd",
+   "widthMm": 800,
+   "heightMm": 600,
+   "depthMm": 104,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 800 wide × 600 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold by B&Q. Valves are sold separately.",
+   "family": "bq-kudox-t22",
+   "variantLabel": "600 × 800 mm"
+  },
+  {
+   "key": "bq-flomasta-t22-500x600",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Flomasta White Type 22 Double Panel Radiator, (W)500mm x (H)600mm",
+   "code": "5059340421636",
+   "url": "https://www.diy.com/departments/flomasta-white-type-22-double-panel-radiator-w-500mm-x-h-600mm/5059340421636_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 600,
+   "depthMm": 150,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 500 wide × 600 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Depth is the stated projection from the wall. Sold by B&Q. Valves are sold separately.",
+   "family": "bq-flomasta-t22",
+   "variantLabel": "500 × 600 mm"
+  },
+  {
+   "key": "bq-flomasta-t22-600x400",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Flomasta White Type 22 Double Panel Radiator, (W)600mm x (H)400mm",
+   "code": "5059340421872",
+   "url": "https://www.diy.com/departments/flomasta-white-type-22-double-panel-radiator-w-600mm-x-h-400mm/5059340421872_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 400,
+   "depthMm": 104,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 600 wide × 400 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold by B&Q. Valves are sold separately.",
+   "family": "bq-flomasta-t22",
+   "variantLabel": "600 × 400 mm"
+  },
+  {
+   "key": "bq-flomasta-t21-600x600",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Flomasta White Type 21 Double Panel Radiator, (W)600mm x (H)600mm",
+   "code": "5059340421223",
+   "url": "https://www.diy.com/departments/flomasta-white-type-21-double-panel-radiator-w-600mm-x-h-600mm/5059340421223_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 116,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 600 wide × 600 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Type 21: two panels with one convector. Depth is the stated projection from the wall. Sold by B&Q. Valves are sold separately."
+  },
+  {
+   "key": "bq-goodhome-t22-1000x600",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "GoodHome White Type 22 Double Panel Radiator, (W)1000mm x (H)600mm",
+   "code": "5059340420684",
+   "url": "https://www.diy.com/departments/goodhome-white-type-22-double-panel-radiator-w-1000mm-x-h-600mm/5059340420684_BQ.prd",
+   "widthMm": 1000,
+   "heightMm": 600,
+   "depthMm": 107,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 1000 wide × 600 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Sold by B&Q. Valves are sold separately."
+  },
+  {
+   "key": "bq-vertirad-slimline-295x1800",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Ximax Vertirad Slimline Duplex Deluxe Satin White Vertical Designer Panel Radiator, (W)295mm x (H)1800mm",
+   "code": "9006547652550",
+   "url": "https://www.diy.com/departments/ximax-vertirad-slimline-duplex-deluxe-satin-white-vertical-designer-panel-radiator-w-295mm-x-h-1800mm/9006547652550_BQ.prd",
+   "widthMm": 295,
+   "heightMm": 1800,
+   "depthMm": 77,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 295 wide × 1800 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Vertical designer radiator with flat double panels; depth is the stated projection from the wall. Drawn as a double panel radiator. Sold by B&Q. Valves are sold separately."
+  },
+  {
+   "key": "bq-rene-double-600x748",
+   "retailer": "B&Q",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Rene Double Radiator White 600x748mm",
+   "code": "0710859873051",
+   "url": "https://www.diy.com/departments/rene-double-radiator-white-600x748mm/0710859873051_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 748,
+   "depthMm": 117,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White double panel radiator, 600 wide × 748 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Designer horizontal radiator; drawn as a double panel radiator. Sold on diy.com by a marketplace seller, not by B&Q itself. Valves are sold separately."
+  },
+  {
+   "key": "wk-compact-t22-600x1200",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Homeline by Stelrad 600 x 1200mm Type 22 Double Panel Premium Double Convector Radiator",
+   "code": "176240",
+   "url": "https://www.wickes.co.uk/Type-22-Double-Panel-Compact-Radiator---White-600-x-1200mm/p/176240",
+   "widthMm": 1200,
+   "heightMm": 600,
+   "depthMm": 100,
+   "pricePence": 8100,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White type 22 double panel double convector radiator, 1200 wide × 600 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details (Wickes gives radiators as height x width). Valves are sold separately.",
+   "family": "wickes-compact-t22",
+   "variantLabel": "600 × 1200 mm"
+  },
+  {
+   "key": "wk-compact-t22-700x700",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Compact Type 22 Double Panel Double Convector Radiator - 700 x 700mm",
+   "code": "176246",
+   "url": "https://www.wickes.co.uk/Compact-Type-22-Double-Panel-Double-Convector-Radiator---700-x-700mm/p/176246",
+   "widthMm": 700,
+   "heightMm": 700,
+   "depthMm": 100,
+   "pricePence": 11000,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White type 22 double panel double convector radiator, 700 wide × 700 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details (Wickes gives radiators as height x width). Valves are sold separately.",
+   "family": "wickes-compact-t22",
+   "variantLabel": "700 × 700 mm"
+  },
+  {
+   "key": "wk-compact-t22-600x1000",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Compact Type 22 Double Panel Double Convector Radiator - 600mm x 1000mm",
+   "code": "176238",
+   "url": "https://www.wickes.co.uk/Homeline-by-Stelrad-600-x-1000mm-Type-22-Double-Panel-Premium-Double-Convector-Radiator/p/176238",
+   "widthMm": 1000,
+   "heightMm": 600,
+   "depthMm": 100,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White type 22 double panel double convector radiator, 1000 wide × 600 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Width and height from the product name and details; the 100 mm depth is the stated projection with radiator less the bracket gap, as on the other sizes. Valves are sold separately.",
+   "family": "wickes-compact-t22",
+   "variantLabel": "600 × 1000 mm"
+  },
+  {
+   "key": "wk-compact-t22-700x1800",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Towel rails and radiators",
+   "name": "Compact Type 22 Double Panel Double Convector Radiator - 700 x 1800mm",
+   "code": "333175",
+   "url": "https://www.wickes.co.uk/Compact-Type-22-Double-Panel-Double-Convector-Radiator---700-x-1800mm/p/333175",
+   "widthMm": 1800,
+   "heightMm": 700,
+   "depthMm": 100,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "White type 22 double panel double convector radiator, 1800 wide × 700 mm high.",
+   "spec": {
+    "kind": "radiator",
+    "options": {
+     "type": "double",
+     "finish": "white"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "type": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Width and height from the product name and details; the 100 mm depth is the stated projection with radiator less the bracket gap, as on the other sizes. Valves are sold separately.",
+   "family": "wickes-compact-t22",
+   "variantLabel": "700 × 1800 mm"
+  },
+  {
+   "key": "wk-abode-mayar-black-600",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Abode Mayar Matt Black Round Bathroom Mirror - 600mm",
+   "code": "300573",
+   "url": "https://www.wickes.co.uk/Abode-Mayar-Matt-Black-Round-Bathroom-Mirror---600mm/p/300573",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 0,
+   "pricePence": 16900,
+   "colour": "Matt black",
+   "finish": "",
+   "material": "",
+   "summary": "Round bathroom mirror, 600 mm with a matt black frame.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.black",
+    "options": {
+     "shape": "round",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "uncertain",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Diameter from the product name.",
+   "family": "wk-abode-mayar",
+   "variantLabel": "Matt black"
+  },
+  {
+   "key": "wk-abode-mayar-brass-600",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Abode Mayar Brushed Brass Round Bathroom Mirror - 600mm",
+   "code": "300574",
+   "url": "https://www.wickes.co.uk/Abode-Mayar-Brushed-Brass-Round-Bathroom-Mirror---600mm/p/300574",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 0,
+   "pricePence": 18900,
+   "colour": "Brushed brass",
+   "finish": "",
+   "material": "",
+   "summary": "Round bathroom mirror, 600 mm with a brushed brass frame.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.brass",
+    "options": {
+     "shape": "round",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "uncertain",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Diameter from the product name.",
+   "family": "wk-abode-mayar",
+   "variantLabel": "Brushed brass"
+  },
+  {
+   "key": "wk-abode-mayar-led-brass-600",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Abode Mayar Brushed Brass Round LED Bathroom Mirror - 600mm",
+   "code": "300578",
+   "url": "https://www.wickes.co.uk/Abode-Mayar-Brushed-Brass-Round-LED-Bathroom-Mirror---600mm/p/300578",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Round LED bathroom mirror, 600 mm.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.brass",
+    "options": {
+     "shape": "round",
+     "frame": "metal",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "uncertain",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Diameter from the product name. LEDs give a soft halo round the mirror. Lit mirrors need a bathroom-rated electrical supply."
+  },
+  {
+   "key": "wk-sensio-leo-brass-600",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Leo Brass Round Bathroom Mirror - 600mm",
+   "code": "315025",
+   "url": "https://www.wickes.co.uk/Sensio-Leo-Brass-Round-Bathroom-Mirror---600mm/p/315025",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 0,
+   "pricePence": 9000,
+   "colour": "Brass, 600 mm",
+   "finish": "",
+   "material": "",
+   "summary": "Round bathroom mirror, 600 mm with a brass, 600 mm frame.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.brass",
+    "options": {
+     "shape": "round",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "uncertain",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Diameter from the product name.",
+   "family": "wk-sensio-leo",
+   "variantLabel": "Brass, 600 mm"
+  },
+  {
+   "key": "wk-sensio-leo-black-800",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Leo Black Round Bathroom Mirror - 800mm",
+   "code": "315026",
+   "url": "https://www.wickes.co.uk/Sensio-Leo-Black-Round-Bathroom-Mirror---800mm/p/315026",
+   "widthMm": 800,
+   "heightMm": 800,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Black, 800 mm",
+   "finish": "",
+   "material": "",
+   "summary": "Round bathroom mirror, 800 mm with a black, 800 mm frame.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.black",
+    "options": {
+     "shape": "round",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "uncertain",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Diameter from the product name.",
+   "family": "wk-sensio-leo",
+   "variantLabel": "Black, 800 mm"
+  },
+  {
+   "key": "wk-sensio-melville-round-led",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Melville Round Diffused LED Bathroom Mirror",
+   "code": "230192",
+   "url": "https://www.wickes.co.uk/Sensio-Melville-Round-Diffused-LED-Bathroom-Mirror/p/230192",
+   "widthMm": 500,
+   "heightMm": 500,
+   "depthMm": 41,
+   "pricePence": 16400,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Round LED bathroom mirror, 500 mm.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "",
+    "options": {
+     "shape": "round",
+     "frame": "none",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Size from the product details. The real mirror has a lit border on the front; drawn with a soft glow behind. Clearance, in store only when checked. Lit mirrors need a bathroom-rated electrical supply."
+  },
+  {
+   "key": "wk-baltic-round-backlit",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Wickes Baltic Round Backlit LED Bathroom Mirror",
+   "code": "230194",
+   "url": "https://www.wickes.co.uk/Wickes-Baltic-Round-Backlit-LED-Bathroom-Mirror/p/230194",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 35,
+   "pricePence": 23400,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Round LED bathroom mirror, 600 mm.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "",
+    "options": {
+     "shape": "round",
+     "frame": "none",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Size from the product details. Lit mirrors need a bathroom-rated electrical supply."
+  },
+  {
+   "key": "wk-sensio-valora-round-600",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Valora Round Cool White LED Bathroom Mirror - 600mm",
+   "code": "315038",
+   "url": "https://www.wickes.co.uk/Sensio-Valora-Round-Cool-White-LED-Bathroom-Mirror---600mm/p/315038",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 25,
+   "pricePence": 0,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Round LED bathroom mirror, 600 mm.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "",
+    "options": {
+     "shape": "round",
+     "frame": "none",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Diameter from the product name. Where the LEDs sit isn't stated; drawn with a soft glow behind. Lit mirrors need a bathroom-rated electrical supply."
+  },
+  {
+   "key": "wk-sensio-nebula-brass-600",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Nebula Brass Round Colour Changing LED Bathroom Mirror - 600mm",
+   "code": "315041",
+   "url": "https://www.wickes.co.uk/Sensio-Nebula-Brass-Round-Colour-Changing-LED-Bathroom-Mirror---600mm/p/315041",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Round LED bathroom mirror, 600 mm with a brass frame.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.brass",
+    "options": {
+     "shape": "round",
+     "frame": "metal",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "uncertain",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Diameter from the product name. Diffused LED border; drawn with a soft glow behind. Lit mirrors need a bathroom-rated electrical supply.",
+   "family": "wk-sensio-nebula",
+   "variantLabel": "Brass"
+  },
+  {
+   "key": "wk-sensio-nebula-black-600",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Nebula Black Round Colour Changing LED Bathroom Mirror - 600mm",
+   "code": "315040",
+   "url": "https://www.wickes.co.uk/Sensio-Nebula-Black-Round-Colour-Changing-LED-Bathroom-Mirror---600mm/p/315040",
+   "widthMm": 600,
+   "heightMm": 600,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Round LED bathroom mirror, 600 mm with a black frame.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.black",
+    "options": {
+     "shape": "round",
+     "frame": "metal",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "uncertain",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Diameter from the product name. Diffused LED border; drawn with a soft glow behind. Lit mirrors need a bathroom-rated electrical supply.",
+   "family": "wk-sensio-nebula",
+   "variantLabel": "Black"
+  },
+  {
+   "key": "bq-caraway-base-600",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Caraway White Base unit, (W)600mm",
+   "code": "3663602637455",
+   "url": "https://www.diy.com/departments/caraway-white-base-cabinet-w-600mm/3663602637455_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 720,
+   "depthMm": 570,
+   "pricePence": 0,
+   "colour": "White carcass",
+   "finish": "",
+   "material": "",
+   "summary": "GoodHome Caraway white base cabinet, 600 mm wide.",
+   "spec": {
+    "kind": "baseCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "uncertain",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Height without legs. B&Q sells the Caraway cabinet (carcass) on its own: doors, handles and worktop come separately. It's shown with plain white doors until you pick a front. Sold by B&Q.",
+   "family": "bq-caraway-base",
+   "variantLabel": "600 mm"
+  },
+  {
+   "key": "bq-caraway-base-800",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Caraway White Base unit, (W)800mm",
+   "code": "3663602637462",
+   "url": "https://www.diy.com/departments/goodhome-caraway-white-base-unit-w-800mm/3663602637462_BQ.prd",
+   "widthMm": 800,
+   "heightMm": 870,
+   "depthMm": 570,
+   "pricePence": 0,
+   "colour": "White carcass",
+   "finish": "",
+   "material": "",
+   "summary": "GoodHome Caraway white base cabinet, 800 mm wide.",
+   "spec": {
+    "kind": "baseCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "uncertain",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. The 870 mm height includes 150 mm legs (stated on B&Q's page). B&Q sells the Caraway cabinet (carcass) on its own: doors, handles and worktop come separately. It's shown with plain white doors until you pick a front. Sold by B&Q.",
+   "family": "bq-caraway-base",
+   "variantLabel": "800 mm"
+  },
+  {
+   "key": "bq-caraway-base-900",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Caraway White Base cabinet, (W)900mm",
+   "code": "5059340325514",
+   "url": "https://www.diy.com/departments/goodhome-caraway-white-base-cabinet-w-900mm/5059340325514_BQ.prd",
+   "widthMm": 900,
+   "heightMm": 870,
+   "depthMm": 570,
+   "pricePence": 6000,
+   "colour": "White carcass",
+   "finish": "",
+   "material": "",
+   "summary": "GoodHome Caraway white base cabinet, 900 mm wide.",
+   "spec": {
+    "kind": "baseCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "uncertain",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. The 870 mm height includes legs. B&Q sells the Caraway cabinet (carcass) on its own: doors, handles and worktop come separately. It's shown with plain white doors until you pick a front. Sold by B&Q.",
+   "family": "bq-caraway-base",
+   "variantLabel": "900 mm"
+  },
+  {
+   "key": "bq-caraway-base-450",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Caraway White Base cabinet, (W)450mm",
+   "code": "5059340325507",
+   "url": "https://www.diy.com/departments/goodhome-caraway-white-base-cabinet-w-450mm/5059340325507_BQ.prd",
+   "widthMm": 450,
+   "heightMm": 870,
+   "depthMm": 570,
+   "pricePence": 0,
+   "colour": "White carcass",
+   "finish": "",
+   "material": "",
+   "summary": "GoodHome Caraway white base cabinet, 450 mm wide.",
+   "spec": {
+    "kind": "baseCabinet",
+    "doors": 1,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "uncertain",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. The 870 mm height includes legs. B&Q sells the Caraway cabinet (carcass) on its own: doors, handles and worktop come separately. It's shown with plain white doors until you pick a front. Sold by B&Q.",
+   "family": "bq-caraway-base",
+   "variantLabel": "450 mm"
+  },
+  {
+   "key": "bq-caraway-half-height-500",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Caraway White Half height Base unit, (W)500mm",
+   "code": "3663602638018",
+   "url": "https://www.diy.com/departments/goodhome-caraway-white-half-height-base-unit-w-500mm/3663602638018_BQ.prd",
+   "widthMm": 500,
+   "heightMm": 510,
+   "depthMm": 570,
+   "pricePence": 3500,
+   "colour": "White carcass",
+   "finish": "",
+   "material": "",
+   "summary": "GoodHome Caraway white half-height base cabinet, 500 mm wide.",
+   "spec": {
+    "kind": "baseCabinet",
+    "doors": 1,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "uncertain",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Half-height base cabinet with legs. B&Q sells the Caraway cabinet (carcass) on its own: doors, handles and worktop come separately. It's shown with plain white doors until you pick a front. Sold by B&Q."
+  },
+  {
+   "key": "bq-caraway-belfast-600",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Sink units",
+   "name": "GoodHome Caraway White Belfast base cabinet, (W)600mm",
+   "code": "3663602637547",
+   "url": "https://www.diy.com/departments/goodhome-caraway-white-belfast-base-cabinet-w-600mm/3663602637547_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 615,
+   "depthMm": 570,
+   "pricePence": 0,
+   "colour": "White carcass",
+   "finish": "",
+   "material": "",
+   "summary": "GoodHome Caraway white Belfast sink base cabinet, 600 mm wide.",
+   "spec": {
+    "kind": "sinkCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "uncertain",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. Lower cabinet for a Belfast sink, which sits on top (sink not included). B&Q sells the Caraway cabinet (carcass) on its own: doors, handles and worktop come separately. It's shown with plain white doors until you pick a front. Sold by B&Q."
+  },
+  {
+   "key": "bq-caraway-oven-housing-600",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Caraway White Oven housing base unit, (W)600mm",
+   "code": "3663602637554",
+   "url": "https://www.diy.com/departments/goodhome-caraway-white-oven-housing-base-unit-w-600mm/3663602637554_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 720,
+   "depthMm": 570,
+   "pricePence": 0,
+   "colour": "White carcass",
+   "finish": "",
+   "material": "",
+   "summary": "GoodHome Caraway white oven housing base cabinet, 600 mm wide.",
+   "spec": {
+    "kind": "ovenCabinet",
+    "doors": 0,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "missing",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. The oven isn't included; one is shown so the room looks finished. B&Q sells the Caraway cabinet (carcass) on its own: doors, handles and worktop come separately. It's shown with plain white doors until you pick a front. Sold by B&Q."
+  },
+  {
+   "key": "bq-caraway-innovo-oven-housing-600",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "600mm GoodHome Caraway Innovo White Oven housing unit",
+   "code": "5059340241944",
+   "url": "https://www.diy.com/departments/600mm-goodhome-caraway-innovo-white-oven-housing-unit/5059340241944_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 904,
+   "depthMm": 570,
+   "pricePence": 6300,
+   "colour": "White carcass",
+   "finish": "",
+   "material": "",
+   "summary": "GoodHome Caraway white oven housing base cabinet, 600 mm wide.",
+   "spec": {
+    "kind": "ovenCabinet",
+    "doors": 0,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "missing",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes and code from the product page. For the handleless Innovo range. The oven isn't included; one is shown so the room looks finished. B&Q sells the Caraway cabinet (carcass) on its own: doors, handles and worktop come separately. It's shown with plain white doors until you pick a front. Sold by B&Q."
+  },
+  {
+   "key": "bq-garcinia-gloss-white-base-400",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Garcinia Gloss white integrated handle Base Kitchen cabinet (W) 400mm (H)720mm",
+   "code": "5059340702421",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-gloss-white-integrated-handle-base-kitchen-cabinet-w-400mm-h-720mm/5059340702421_BQ.prd",
+   "widthMm": 400,
+   "heightMm": 720,
+   "depthMm": 570,
+   "pricePence": 10700,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Complete GoodHome base cabinet with 1 slab door, 400 mm wide.",
+   "spec": {
+    "kind": "baseCabinet",
+    "doors": 1,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.white-gloss",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified",
+     "doorStyle": "verified",
+     "handle": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Bundle of a Caraway carcass and doors; 720 mm is the cabinet without legs, 570 mm the carcass depth. Integrated handle (handleless) gloss door. Sold by B&Q."
+  },
+  {
+   "key": "bq-stevia-matt-blue-base-800",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Stevia Matt blue slab Base Kitchen cabinet (W) 800mm (H)720mm",
+   "code": "5059340702674",
+   "url": "https://www.diy.com/departments/goodhome-stevia-matt-blue-slab-base-kitchen-cabinet-w-800mm-h-720mm/5059340702674_BQ.prd",
+   "widthMm": 800,
+   "heightMm": 720,
+   "depthMm": 570,
+   "pricePence": 17200,
+   "colour": "Matt blue",
+   "finish": "",
+   "material": "",
+   "summary": "Complete GoodHome base cabinet with 2 slab doors, 800 mm wide.",
+   "spec": {
+    "kind": "baseCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.navy",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified",
+     "doorStyle": "verified",
+     "handle": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Bundle of a Caraway carcass and doors; 720 mm is the cabinet without legs, 570 mm the carcass depth. Two slab doors with soft-close hinges; handles sold separately. Sold by B&Q."
+  },
+  {
+   "key": "bq-artemisia-midnight-blue-base-800",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Base cabinets",
+   "name": "GoodHome Artemisia Matt midnight blue Base Kitchen cabinet (W) 800mm (H)720mm",
+   "code": "5059340702018",
+   "url": "https://www.diy.com/departments/goodhome-artemisia-matt-midnight-blue-base-kitchen-cabinet-w-800mm-h-720mm/5059340702018_BQ.prd",
+   "widthMm": 800,
+   "heightMm": 720,
+   "depthMm": 570,
+   "pricePence": 0,
+   "colour": "Matt midnight blue",
+   "finish": "",
+   "material": "",
+   "summary": "Complete GoodHome base cabinet with 2 shaker doors, 800 mm wide.",
+   "spec": {
+    "kind": "baseCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "shaker",
+    "handle": "bar",
+    "front": "front.navy",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "doors": "verified",
+     "doorStyle": "verified",
+     "handle": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Bundle of a Caraway carcass and doors; 720 mm is the cabinet without legs, 570 mm the carcass depth. Two classic shaker doors; handles sold separately. Sold by B&Q."
   }
  ]
 }
