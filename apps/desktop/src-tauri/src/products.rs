@@ -347,7 +347,12 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
     if let Some(s) = spec {
         // The product's own details.
         if !s.metal.is_empty() {
-            c.handle_finish = s.metal.clone();
+            // For appliances the finish is the appliance's own (e.g. stainless steel or black glass).
+            if matches!(kind, "hob" | "fridge" | "ovenCabinet") {
+                c.appliance_finish = s.metal.clone();
+            } else {
+                c.handle_finish = s.metal.clone();
+            }
         }
         for (k, v) in &s.options {
             c.options.insert(k.clone(), v.clone());
@@ -1227,9 +1232,35 @@ pub fn generate(c: &ProductConfig) -> Vec<Part> {
             } else {
                 c.appliance_finish.as_str()
             };
+            if c.style == "gas" {
+                // Gas: a steel top with four burners under cast-iron pan supports.
+                out.push(rbx("hob-top", a, [0.0, e, 0.0], [w, e + 8.0, d], 3.0));
+                let spots = [(w * 0.27, d * 0.3, 32.0), (w * 0.73, d * 0.3, 42.0), (w * 0.27, d * 0.72, 42.0), (w * 0.73, d * 0.72, 26.0)];
+                for (i, (x, z, r)) in spots.iter().enumerate() {
+                    out.push(Part { name: format!("burner{i}"), material: "metal.black".into(), shape: Shape::Cylinder { base: [*x, e + 8.0, *z], radius: *r, height: 10.0 } });
+                    out.push(Part { name: format!("burner{i}-cap"), material: "metal.black".into(), shape: Shape::Cylinder { base: [*x, e + 18.0, *z], radius: r * 0.7, height: 5.0 } });
+                }
+                for (i, (z0, z1)) in [(15.0, d * 0.5 - 4.0), (d * 0.5 + 4.0, d - 15.0)].into_iter().enumerate() {
+                    for (k, (x0, x1)) in [(15.0, w * 0.5 - 4.0), (w * 0.5 + 4.0, w - 15.0)].into_iter().enumerate() {
+                        let (cx, cz) = ((x0 + x1) / 2.0, (z0 + z1) / 2.0);
+                        let y = e + 8.0;
+                        out.push(bx(&format!("support{i}{k}-a"), "metal.black", [x0, y, cz - 4.0], [x1, y + 28.0, cz + 4.0]));
+                        out.push(bx(&format!("support{i}{k}-b"), "metal.black", [cx - 4.0, y, z0], [cx + 4.0, y + 28.0, z1]));
+                        for (j, (px, pz)) in [(x0, z0), (x1, z0), (x0, z1), (x1, z1)].into_iter().enumerate() {
+                            out.push(bx(&format!("support{i}{k}-post{j}"), "metal.black", [px.min(x1 - 8.0).max(x0), y, pz.min(z1 - 8.0).max(z0)], [px.min(x1 - 8.0).max(x0) + 8.0, y + 28.0, pz.min(z1 - 8.0).max(z0) + 8.0]));
+                        }
+                    }
+                }
+                for (i, x) in [w * 0.2, w * 0.4, w * 0.6, w * 0.8].into_iter().enumerate() {
+                    out.push(Part { name: format!("knob{i}"), material: "metal.black".into(), shape: Shape::Cylinder { base: [x, e + 8.0, d - 22.0], radius: 14.0, height: 16.0 } });
+                }
+                return out;
+            }
             out.push(bx("hob-glass", a, [0.0, e, 0.0], [w, e + 6.0, d]));
-            // Four zones (or two on a narrow hob), drawn as slightly raised rings.
-            let zones: Vec<(f64, f64, f64)> = if w < 450.0 {
+            // Four zones (five with a large centre zone, two on a narrow hob), drawn as slightly raised rings.
+            let zones: Vec<(f64, f64, f64)> = if c.style == "five" {
+                vec![(w * 0.18, d * 0.3, 80.0), (w * 0.18, d * 0.72, 80.0), (w * 0.5, d * 0.5, 130.0), (w * 0.82, d * 0.3, 80.0), (w * 0.82, d * 0.72, 80.0)]
+            } else if w < 450.0 {
                 vec![(w / 2.0, d * 0.3, 85.0), (w / 2.0, d * 0.72, 100.0)]
             } else {
                 vec![
