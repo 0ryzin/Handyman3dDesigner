@@ -668,3 +668,8 @@ dd { margin: 0; }
 .opt-why ul, .opt-components ul { margin: 4px 0 0; padding-left: 18px; }
 .opt-why li { margin: 2px 0; }
 .opt-components { background: rgba(86,143,114,.08); border-radius: 8px; padding: 10px 12px; }
+
+/* Tiled band on the lower part of the walls */
+.band-picker { display: flex; flex-direction: column; gap: 8px; }
+.band-heights { display: flex; flex-wrap: wrap; gap: 6px; }
+.band-heights .btn.on { border-color: #568F72; background: rgba(86, 143, 114, 0.15); }

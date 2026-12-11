@@ -476,6 +476,7 @@ export type Edit =
   | { edit: "setOpening"; opening: OpeningSpec }
   | { edit: "removeOpening"; label: string }
   | { edit: "setFinish"; target: string; key: string }
+  | { edit: "setWallBand"; target: string; key: string; heightMm: number }
   | { edit: "addItem"; item: PlacedItem }
   | { edit: "updateItem"; item: PlacedItem }
   | { edit: "removeItem"; id: string };
@@ -483,7 +484,10 @@ export type Edit =
 export interface WallView {
   index: number; label: string; id: number; lengthMm: number; thicknessMm: number;
   start: [number, number]; end: [number, number]; outward: [number, number]; finish: string;
+  /** Tiles or panelling from the floor up to a height, with the wall finish above. */
+  band: WallBand | null;
 }
+export interface WallBand { key: string; heightMm: number }
 export interface OpeningView extends OpeningSpec {
   id: number | null; name: string; span: [number, number] | null; problem: string | null;
   openDegrees: number; swingNote: string | null; fromLeftMm: number | null; fromRightMm: number | null;
@@ -491,6 +495,7 @@ export interface OpeningView extends OpeningSpec {
 export interface RoomView {
   name: string; recipe: RoomRecipe; walls: WallView[]; corners: [number, number][]; openings: OpeningView[];
   areaM2: number; perimeterMm: number; ceilingMm: number; floorFinish: string; wallFinish: string;
+  wallBand: WallBand | null;
   status: "ok" | "unsure" | "problem"; notes: string[]; problem: string | null;
 }
 export interface MaterialView { key: string; name: string; color: [number, number, number]; roughness: number; metalness: number; transmission: number }

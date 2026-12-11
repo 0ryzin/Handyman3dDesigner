@@ -11,6 +11,7 @@ import { Icon } from "../components/Icon";
 import { useToast } from "../components/Toast";
 import { findLayout } from "./layouts";
 import { FinishPicker } from "./FinishPicker";
+import { WallBandPicker } from "./WallBandPicker";
 import { OpeningForm } from "./OpeningForm";
 import { PlanPreview } from "./PlanPreview";
 import { RoomWizard } from "./RoomWizard";
@@ -287,7 +288,15 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
                 <button key={w.index} className="btn sm" onClick={async () => done(await apply({ edit: "setFinish", target: `wall:${w.index}`, key }, `Wall ${w.label}: ${p.name}`))}>Wall {w.label}</button>
               ))}
             </div>
-            <p className="muted small">Part of a wall (for example a tiled band) isn't possible yet; a whole wall can have its own finish.</p>
+            {uses.includes("wall") && <>
+              <p className="small muted">Or as a band on the lower part of the walls, with the wall finish above:</p>
+              <div className="wbw-actions">
+                {[900, 1200, 2000].filter((h) => h < (view.room?.ceilingMm ?? 2400)).map((h) => (
+                  <button key={h} className="btn sm" onClick={async () => done(await apply({ edit: "setWallBand", target: "walls", key, heightMm: h }, `Tiled band: ${p.name}`))}>All walls up to {mmText(h)}</button>
+                ))}
+              </div>
+              <p className="muted small">Any other height, or a band on one wall only: Room tab, Tiled band (or click a wall).</p>
+            </>}
           </div>
         </Modal>
       );
@@ -457,6 +466,9 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
                   <p className="small muted">Finish of this wall only</p>
                   <FinishPicker surface="wall" roomType={project.roomType} value={selWall.finish}
                     onPick={(k) => apply({ edit: "setFinish", target: `wall:${selWall.index}`, key: k }, `Wall ${selWall.label} changed`)} />
+                  <p className="small muted">Band on this wall only</p>
+                  <WallBandPicker key={`band-${selWall.index}`} target={`wall:${selWall.index}`} band={selWall.band} ceilingMm={room.ceilingMm} roomType={project.roomType}
+                    apply={apply} label={`Wall ${selWall.label}`} />
                 </>
               )}
             </section>
@@ -491,6 +503,11 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
             <p className="muted small">For every wall. To change one wall, click it in the 3D room.</p>
             <FinishPicker surface="wall" roomType={project.roomType} value={room.wallFinish}
               onPick={(k) => apply({ edit: "setFinish", target: "walls", key: k }, "Walls changed")} />
+          </section>
+          <section className="d-card">
+            <h3>Tiled band</h3>
+            <p className="muted small">For every wall. To change one wall, click it in the 3D room.</p>
+            <WallBandPicker target="walls" band={room.wallBand} ceilingMm={room.ceilingMm} roomType={project.roomType} apply={apply} label="Walls" />
           </section>
 
           <section className="d-card">

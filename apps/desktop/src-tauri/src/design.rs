@@ -155,6 +155,14 @@ pub enum Edit {
     RemoveOpening { label: String },
     /// target: "walls", "floor" or "wall:<index>".
     SetFinish { target: String, key: String },
+    /// A band of tiles or panelling up to a height on the walls, with the wall finish above.
+    /// target: "walls" or "wall:<index>"; an empty key takes the band off.
+    SetWallBand {
+        target: String,
+        key: String,
+        #[serde(default)]
+        height_mm: i64,
+    },
     /// Places a product (empty id: the next free one is given).
     AddItem { item: PlacedItem },
     /// Moves, turns or reconfigures a placed product (matched by id).
@@ -173,6 +181,8 @@ impl Edit {
             Edit::RemoveOpening { label } => format!("removing {label}"),
             Edit::SetFinish { target, .. } if target == "floor" => "changing the floor".into(),
             Edit::SetFinish { .. } => "changing the wall colour".into(),
+            Edit::SetWallBand { key, .. } if key.is_empty() => "taking off the tiled band".into(),
+            Edit::SetWallBand { .. } => "the tiled band".into(),
             Edit::AddItem { item } => format!(
                 "adding the {}",
                 crate::products::kind_name(&item.config.kind).to_lowercase()
@@ -208,8 +218,21 @@ struct State {
     openings: Vec<OpeningSpec>,
     wall_finish: Option<String>,
     wall_overrides: BTreeMap<usize, String>,
+    /// Band on every wall (key, height mm), and per-wall changes (None: no band on that wall).
+    wall_band: Option<(String, i64)>,
+    band_overrides: BTreeMap<usize, Option<(String, i64)>>,
     floor_finish: Option<String>,
     items: Vec<PlacedItem>,
+}
+
+impl State {
+    /// The tiled band on wall `index`, if any: (finish key, height mm).
+    fn band(&self, index: usize) -> Option<(String, i64)> {
+        match self.band_overrides.get(&index) {
+            Some(b) => b.clone(),
+            None => self.wall_band.clone(),
+        }
+    }
 }
 
 fn next_label(openings: &[OpeningSpec], kind: &str) -> String {
@@ -278,6 +301,15 @@ fn apply_edit(s: &mut State, e: &Edit) {
                 }
             }
         },
+        Edit::SetWallBand { target, key, height_mm } => {
+            let band = if key.is_empty() { None } else { Some((key.clone(), *height_mm)) };
+            if target == "walls" {
+                s.wall_band = band;
+                s.band_overrides.clear();
+            } else if let Some(i) = target.strip_prefix("wall:").and_then(|i| i.parse().ok()) {
+                s.band_overrides.insert(i, band);
+            }
+        }
     }
 }
 
@@ -954,6 +986,16 @@ pub struct WallView {
     /// Unit vector from the interior face towards the outside.
     pub outward: [f64; 2],
     pub finish: String,
+    /// Tiled band on the lower part of this wall, if any.
+    pub band: Option<WallBand>,
+}
+
+/// A band of tiles or panelling from the floor up to a height, with the wall finish above.
+#[derive(Serialize, Debug, Clone, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct WallBand {
+    pub key: String,
+    pub height_mm: i64,
 }
 
 #[derive(Serialize, Debug, Clone)]
@@ -989,6 +1031,8 @@ pub struct RoomView {
     pub ceiling_mm: i64,
     pub floor_finish: String,
     pub wall_finish: String,
+    /// The band on every wall (before per-wall changes), if any.
+    pub wall_band: Option<WallBand>,
     /// "ok", "unsure" (shape not fully fixed by the measurements) or "problem".
     pub status: String,
     /// Plain-English notes about the measurements (not errors).
@@ -1077,6 +1121,7 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
                 ],
                 outward: f.w,
                 finish: room.wall_finish(f.wall).to_string(),
+                band: state.band(i).map(|(key, height_mm)| WallBand { key, height_mm }),
             })
             .collect(),
         None => {
@@ -1092,6 +1137,7 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
                     end: p[(i + 1) % p.len()],
                     outward: [0.0, 0.0],
                     finish: room.wall_finish(room.walls[i]).to_string(),
+                    band: state.band(i).map(|(key, height_mm)| WallBand { key, height_mm }),
                 })
                 .collect()
         }
@@ -1187,6 +1233,7 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
         ceiling_mm: recipe.ceiling_mm,
         floor_finish: room.finishes.floor.clone(),
         wall_finish: room.finishes.walls.clone(),
+        wall_band: state.wall_band.clone().map(|(key, height_mm)| WallBand { key, height_mm }),
         status: status.into(),
         notes,
         problem,
@@ -1231,10 +1278,108 @@ fn scene_view(state: &State, b: &Built) -> Option<SceneView> {
             .collect(),
         camera,
     };
+    // Tiled bands: the lower part of a wall's inside face takes the band's finish.
+    for (i, w) in room.walls.iter().enumerate() {
+        let Some((key, height_mm)) = state.band(i) else { continue };
+        add_wall_band(&mut view, &format!("wall:{}:interior", w.0), &key, height_mm as f32 / 1000.0);
+    }
     for item in &state.items {
         add_item_meshes(&mut view.materials, &mut view.meshes, item);
     }
     Some(view)
+}
+
+/// Splits a wall's inside face at `height` (metres above the floor): the part below gets the
+/// band's finish as a mesh of its own (id ending ":band"), the part above keeps the wall finish.
+fn add_wall_band(view: &mut SceneView, id: &str, key: &str, height: f32) {
+    let Some(at) = view.meshes.iter().position(|m| m.id == id) else { return };
+    let mat = match view.materials.iter().position(|m| m.key == key) {
+        Some(i) => i as u32,
+        None => {
+            let m = h3d_scene::material(key);
+            view.materials.push(MaterialView {
+                key: m.key,
+                name: if m.missing { "Tiled band".into() } else { m.name },
+                color: m.base_color,
+                roughness: m.roughness,
+                metalness: m.metalness,
+                transmission: m.transmission,
+            });
+            (view.materials.len() - 1) as u32
+        }
+    };
+    let wall = view.meshes[at].clone();
+    let (below, above) = split_mesh_at_height(&wall, height);
+    view.meshes[at] = MeshView { id: wall.id.clone(), ..above };
+    if !below.indices.is_empty() {
+        view.meshes.push(MeshView { id: format!("{}:band", wall.id), material: mat, ..below });
+    }
+}
+
+/// Cuts a mesh by the horizontal plane y = `h`; returns (below, above) with positions, normals
+/// and texture coordinates interpolated along cut edges. Both keep the mesh's material.
+fn split_mesh_at_height(m: &MeshView, h: f32) -> (MeshView, MeshView) {
+    #[derive(Clone, Copy)]
+    struct V {
+        p: [f32; 3],
+        n: [f32; 3],
+        t: [f32; 2],
+    }
+    let get = |i: u32| {
+        let i = i as usize;
+        V {
+            p: [m.positions[i * 3], m.positions[i * 3 + 1], m.positions[i * 3 + 2]],
+            n: [m.normals[i * 3], m.normals[i * 3 + 1], m.normals[i * 3 + 2]],
+            t: if m.uvs.len() >= i * 2 + 2 { [m.uvs[i * 2], m.uvs[i * 2 + 1]] } else { [0.0, 0.0] },
+        }
+    };
+    let lerp = |a: V, b: V| {
+        let f = (h - a.p[1]) / (b.p[1] - a.p[1]);
+        let l = |x: f32, y: f32| x + (y - x) * f;
+        V {
+            p: [l(a.p[0], b.p[0]), h, l(a.p[2], b.p[2])],
+            n: [l(a.n[0], b.n[0]), l(a.n[1], b.n[1]), l(a.n[2], b.n[2])],
+            t: [l(a.t[0], b.t[0]), l(a.t[1], b.t[1])],
+        }
+    };
+    let empty = || MeshView { id: m.id.clone(), material: m.material, positions: vec![], normals: vec![], uvs: vec![], indices: vec![] };
+    let (mut lo, mut hi) = (empty(), empty());
+    let has_uv = !m.uvs.is_empty();
+    let push = |out: &mut MeshView, poly: &[V]| {
+        // Fan-triangulate a convex polygon (3 or 4 corners), keeping the winding.
+        for k in 1..poly.len().saturating_sub(1) {
+            for v in [poly[0], poly[k], poly[k + 1]] {
+                out.indices.push((out.positions.len() / 3) as u32);
+                out.positions.extend_from_slice(&v.p);
+                out.normals.extend_from_slice(&v.n);
+                if has_uv {
+                    out.uvs.extend_from_slice(&v.t);
+                }
+            }
+        }
+    };
+    for tri in m.indices.chunks_exact(3) {
+        let vs = [get(tri[0]), get(tri[1]), get(tri[2])];
+        let mut below: Vec<V> = Vec::with_capacity(4);
+        let mut above: Vec<V> = Vec::with_capacity(4);
+        for k in 0..3 {
+            let (a, b) = (vs[k], vs[(k + 1) % 3]);
+            let (ain, bin) = (a.p[1] <= h, b.p[1] <= h);
+            if ain { below.push(a) } else { above.push(a) }
+            if ain != bin {
+                let c = lerp(a, b);
+                below.push(c);
+                above.push(c);
+            }
+        }
+        if below.len() >= 3 {
+            push(&mut lo, &below);
+        }
+        if above.len() >= 3 {
+            push(&mut hi, &above);
+        }
+    }
+    (lo, hi)
 }
 
 fn state_of(doc: &DesignDoc) -> State {
@@ -1450,6 +1595,22 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
         Edit::RemoveItem { id } => {
             if !before.items.iter().any(|x| &x.id == id) {
                 return Err("That product could not be found.".into());
+            }
+        }
+        Edit::SetWallBand { target, key, height_mm } => {
+            if target != "walls" && !target.strip_prefix("wall:").is_some_and(|i| i.parse::<usize>().is_ok()) {
+                return Err("Choose all walls or one wall for the tiled band.".into());
+            }
+            if !key.is_empty() {
+                let ceiling = before.recipe.as_ref().map(|r| r.ceiling_mm).unwrap_or(2400);
+                if *height_mm < 100 {
+                    return Err("A tiled band needs to be at least 100 mm high.".into());
+                }
+                if *height_mm >= ceiling {
+                    return Err(format!(
+                        "The band would reach the ceiling ({ceiling} mm). To tile the whole wall, choose it as the wall's finish instead."
+                    ));
+                }
             }
         }
         _ => {}
@@ -1746,6 +1907,66 @@ mod tests {
     }
 
     #[test]
+    fn a_tiled_band_covers_the_lower_wall_and_the_finish_stays_above() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        // A window on wall A so the band has to go round an opening.
+        let w = OpeningSpec {
+            label: String::new(),
+            kind: "window".into(),
+            wall: 0,
+            from: "centre".into(),
+            distance_mm: 0,
+            width_mm: 1000,
+            height_mm: 1000,
+            sill_mm: 900,
+            hinge: "left".into(),
+            swing: "in".into(),
+        };
+        apply(&c, p, Edit::SetOpening { opening: w }).expect("window");
+        let band = |target: &str, key: &str, h: i64| Edit::SetWallBand { target: target.into(), key: key.into(), height_mm: h };
+        assert!(apply(&c, p, band("walls", "shop:wk-tile", 2400)).unwrap_err().contains("ceiling"));
+        assert!(apply(&c, p, band("walls", "shop:wk-tile", 50)).unwrap_err().contains("100 mm"));
+        let v = apply(&c, p, band("walls", "shop:wk-tile", 1200)).expect("band");
+        let room = v.room.expect("room");
+        assert_eq!(room.wall_band, Some(WallBand { key: "shop:wk-tile".into(), height_mm: 1200 }));
+        assert!(room.walls.iter().all(|w| w.band.as_ref().map(|b| b.height_mm) == Some(1200)));
+        let scene = v.scene.expect("scene");
+        let mat = scene.materials.iter().position(|m| m.key == "shop:wk-tile").expect("band material") as u32;
+        let area = |m: &MeshView| -> f32 {
+            m.indices.chunks_exact(3).map(|t| {
+                let p = |i: u32| [m.positions[i as usize * 3], m.positions[i as usize * 3 + 1], m.positions[i as usize * 3 + 2]];
+                let (a, b, c) = (p(t[0]), p(t[1]), p(t[2]));
+                let (u, v) = ([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
+                let x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+                0.5 * (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]).sqrt()
+            }).sum()
+        };
+        for w in &room.walls {
+            let id = format!("wall:{}:interior", w.id);
+            let top = scene.meshes.iter().find(|m| m.id == id).expect("upper wall");
+            let low = scene.meshes.iter().find(|m| m.id == format!("{id}:band")).expect("band mesh");
+            assert_eq!(low.material, mat);
+            assert!(low.positions.chunks(3).all(|q| q[1] <= 1.2001), "band stays below 1.2 m");
+            assert!(top.positions.chunks(3).all(|q| q[1] >= 1.1999), "wall finish stays above");
+            // Nothing lost or doubled: the two parts add up to the wall less any opening.
+            let len = w.length_mm as f32 / 1000.0;
+            let total = area(low) + area(top);
+            assert!(total <= len * 2.4 + 0.01, "{id}: {total}");
+            if w.index != 0 {
+                assert!((area(low) - len * 1.2).abs() < 0.01, "{id}: band {}", area(low));
+                assert!((total - len * 2.4).abs() < 0.01);
+            }
+        }
+        // One wall without a band; then the band comes off everywhere.
+        let v = apply(&c, p, band("wall:1", "", 0)).expect("off one wall");
+        let room = v.room.expect("room");
+        assert!(room.walls[1].band.is_none() && room.walls[0].band.is_some());
+        let v = apply(&c, p, band("walls", "", 0)).expect("off");
+        assert!(v.scene.expect("scene").meshes.iter().all(|m| !m.id.ends_with(":band")));
+    }
+
+    #[test]
     fn doors_open_without_touching_the_layout_or_undo_and_dragging_previews_without_saving() {
         let (c, p) = setup();
         apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
@@ -1955,6 +2176,13 @@ mod tests {
         };
         let v = apply(&c, p, Edit::CreateRoom { recipe: r }).expect("l");
         println!("H3D-FIXTURE lshape {}", serde_json::to_string(&v).expect("json"));
+        // A bathroom with a tiled band to 1200 mm (a real Wickes tile) and paint above, one wall to 2000 mm.
+        let (cb, pb) = setup();
+        apply(&cb, pb, Edit::CreateRoom { recipe: rect(3000, 2400) }).expect("bath room");
+        let tile = crate::shop::items().iter().find(|i| i.spec.kind == "surface" && i.spec.uses.iter().any(|u| u == "wall")).expect("wall tile");
+        apply(&cb, pb, Edit::SetWallBand { target: "walls".into(), key: format!("shop:{}", tile.key), height_mm: 1200 }).expect("band");
+        let vb = apply(&cb, pb, Edit::SetWallBand { target: "wall:1".into(), key: format!("shop:{}", tile.key), height_mm: 2000 }).expect("band 2");
+        println!("H3D-FIXTURE bandroom {}", serde_json::to_string(&vb).expect("json"));
         let mut base = product("baseCabinet");
         base.front = "front.sage".into();
         base.drawers = 1;
