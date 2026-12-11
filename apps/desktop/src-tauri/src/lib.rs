@@ -23,7 +23,7 @@ use std::sync::Mutex;
 use tauri::{Manager, State};
 
 /// Label shown in the app and used for release naming.
-const BUILD_LABEL: &str = "Development build 8";
+const BUILD_LABEL: &str = "Development build 9";
 
 /// Database file name inside the data folder.
 const DB_FILE: &str = "handyman3d.sqlite";
