@@ -16482,6 +16482,887 @@
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded. The built-in extractor sits below the worktop (that's why it's 223 mm tall); only the top is drawn."
+  },
+  {
+   "key": "bq-splashwall-tile-2side-white",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall 2 panel Composite Wall panel kit (L)2420mm (W)1200mm - White Tile effect",
+   "code": "5060699091357",
+   "url": "https://www.diy.com/departments/splashwall-2-panel-composite-wall-panel-kit-l-2420mm-w-1200mm-white-tile-effect/5060699091357_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 3,
+   "depthMm": 2420,
+   "pricePence": 41000,
+   "colour": "Gloss white",
+   "summary": "Gloss white shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#F2F2F0",
+     "vary": 0.03,
+     "grout": "#DADAD6",
+     "w": 300,
+     "h": 600,
+     "joint": 3,
+     "bond": "stack"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Two-sided kit (2 panels, corner, end caps, adhesive). The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "family": "bq-splashwall-tile-2side",
+   "variantLabel": "White",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-tile-2side-grey",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall 2 panel Composite Panel kit (L)1200mm (W)2420mm - Grey Tile effect",
+   "code": "5060699091388",
+   "url": "https://www.diy.com/departments/splashwall-gloss-grey-tile-effect-2-sided-shower-panel-kit-l-1200mm-w-2420mm-t-3mm/5060699091388_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 3,
+   "depthMm": 2420,
+   "pricePence": 40000,
+   "colour": "Gloss grey",
+   "summary": "Gloss grey shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#A9AAAB",
+     "vary": 0.03,
+     "grout": "#8E8F90",
+     "w": 300,
+     "h": 600,
+     "joint": 3,
+     "bond": "stack"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Two-sided kit. The page lists the panel as 1200 × 2420 mm; drawn as 1200 wide × 2420 high like the other kits. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "family": "bq-splashwall-tile-2side",
+   "variantLabel": "Grey",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-tile-2side-cream",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Gloss Cream Tile effect 2 sided Shower Panel kit (L)2420mm (W)1200mm (T)3mm",
+   "code": "5060699091333",
+   "url": "https://www.diy.com/departments/splashwall-vertical-cream-tile-effect-2-sided-shower-wall-kit/5060699091333_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 3,
+   "depthMm": 2420,
+   "pricePence": 40000,
+   "colour": "Gloss cream",
+   "summary": "Gloss cream shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#EDE6D6",
+     "vary": 0.03,
+     "grout": "#D3CBB9",
+     "w": 300,
+     "h": 600,
+     "joint": 3,
+     "bond": "stack"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "family": "bq-splashwall-tile-2side",
+   "variantLabel": "Cream",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-tile-2side-black",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Gloss Black Tile effect 2 sided Shower Panel kit (L)2420mm (W)1200mm (T)3mm",
+   "code": "5060699091418",
+   "url": "https://www.diy.com/departments/splashwall-gloss-black-tile-effect-2-sided-shower-panel-kit-l-1200mm-w-1200mm-t-3mm/5060699091418_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 3,
+   "depthMm": 2420,
+   "pricePence": 0,
+   "colour": "Gloss black",
+   "summary": "Gloss black shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#222324",
+     "vary": 0.03,
+     "grout": "#3A3B3C",
+     "w": 300,
+     "h": 600,
+     "joint": 3,
+     "bond": "stack"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "family": "bq-splashwall-tile-2side",
+   "variantLabel": "Black",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-tile-3side-grey",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Gloss Grey Tile effect 3 sided Shower Panel kit (L)2420mm (W)1200mm (T)3mm",
+   "code": "5060699091272",
+   "url": "https://www.diy.com/departments/splashwall-gloss-grey-tile-effect-3-sided-shower-panel-kit-l-2420mm-w-1200mm-t-3mm/5060699091272_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 3,
+   "depthMm": 2420,
+   "pricePence": 64000,
+   "colour": "Gloss grey",
+   "summary": "Gloss grey shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#A9AAAB",
+     "vary": 0.03,
+     "grout": "#8E8F90",
+     "w": 300,
+     "h": 600,
+     "joint": 3,
+     "bond": "stack"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "family": "bq-splashwall-tile-3side",
+   "variantLabel": "Grey",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-tile-3side-coffee",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Gloss Coffee Tile effect 3 sided Shower Panel kit (L)1200mm (W)2420mm (T)3mm",
+   "code": "5060699091302",
+   "url": "https://www.diy.com/departments/splashwall-gloss-coffee-tile-effect-3-sided-shower-panel-kit-l-1200mm-w-2420mm-t-3mm/5060699091302_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 3,
+   "depthMm": 2420,
+   "pricePence": 0,
+   "colour": "Gloss coffee",
+   "summary": "Gloss coffee shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#7A5E4A",
+     "vary": 0.03,
+     "grout": "#644B3A",
+     "w": 300,
+     "h": 600,
+     "joint": 3,
+     "bond": "stack"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "family": "bq-splashwall-tile-3side",
+   "variantLabel": "Coffee",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-copper-sky-kit",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Copper sky 2 panel Laminate Panel kit (L)2420mm (W)1200mm",
+   "code": "5060699092514",
+   "url": "https://www.diy.com/departments/splashwall-copper-sky-2-sided-shower-panel-kit-w-1200mm-t-11mm/5060699092514_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 67000,
+   "colour": "Copper sky",
+   "summary": "Copper sky shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#B98A6A",
+     "vein": "#8F6448",
+     "sheet": 1200
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Two-panel laminate kit. Pattern drawn from the colour name; compare with the real panel. Sold by B&Q.",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-elite-caldeira",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Elite Matt Caldeira Post-formed 2 sided Shower Wall panel kit (L)2420mm (W)1200mm (T)11mm",
+   "code": "5055286006869",
+   "url": "https://www.diy.com/departments/elite-2-sided-kit-caldeira/5055286006869_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 84000,
+   "colour": "Matt caldeira",
+   "summary": "Matt caldeira shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E6E2DA",
+     "vein": "#B3ADA2",
+     "sheet": 1200
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Post-formed edges, no trims needed. Marble-type pattern drawn from the name; compare with the real panel. Sold by B&Q.",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-impressions-pearlescent",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Impressions Gloss Pearlescent Clean cut 2 sided Shower Panel kit (L)2420mm (W)1200mm (T)11mm",
+   "code": "5060045033581",
+   "url": "https://www.diy.com/departments/splashwall-impressions-gloss-pearlescent-clean-cut-2-sided-shower-panel-kit-l-2420mm-w-1200mm-t-11mm/161492_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 52500,
+   "colour": "Gloss pearlescent",
+   "summary": "Gloss pearlescent shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#EEEBE6",
+     "vein": "#D2CDC5",
+     "sheet": 1200
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Clean-cut edges. Drawn as a pale sheet; compare with the real panel. Sold by B&Q.",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-white-concrete",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Matt White Concrete Laminate Panel W 120cm x H 242cm x D 11mm",
+   "code": "5060482798722",
+   "url": "https://www.diy.com/departments/splashwall-matt-white-concrete-laminate-panel-w-120cm-x-h-242cm-x-d-11mm/5060482798722_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 0,
+   "colour": "Matt white concrete",
+   "summary": "Matt white concrete shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "vinyl",
+     "color": "#DCDAD5",
+     "mottle": "#C4C1BB"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Single laminate panel. Sold by B&Q.",
+   "family": "bq-splashwall-laminate-panel",
+   "variantLabel": "White concrete",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-cream-concrete",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Matt Cream concrete Laminate Panel (H)2420mm (W)1200mm",
+   "code": "5060482798517",
+   "url": "https://www.diy.com/departments/splashwall-matt-cream-concrete-shower-panel-h-2420mm-w-1200mm-t-11mm/5060482798517_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 29500,
+   "colour": "Matt cream concrete",
+   "summary": "Matt cream concrete shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "vinyl",
+     "color": "#E3DCCD",
+     "mottle": "#CBC2B0"
+    },
+    "status": {
+     "width": "verified",
+     "height": "uncertain",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Single laminate panel; 11 mm thickness taken from the other Splashwall laminate panels. Sold by B&Q.",
+   "family": "bq-splashwall-laminate-panel",
+   "variantLabel": "Cream concrete",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-splashwall-shabby-wood",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Splashwall Matt Shabby wood Laminate Panel (H)2420mm (W)1200mm",
+   "code": "5060482798661",
+   "url": "https://www.diy.com/departments/splashwall-matt-shabby-wood-shower-panel-h-2420mm-w-1200mm-t-11mm/5060482798661_BQ.prd",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 29500,
+   "colour": "Shabby wood",
+   "summary": "Shabby wood shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#B9AA95",
+      "#C2B39E",
+      "#AFA08B",
+      "#C8BAA6"
+     ],
+     "plankW": 150,
+     "plankL": 2420,
+     "seam": "#8C7F6C"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Single laminate panel with a wood-board look; the board width isn't stated, so it's drawn with 150 mm boards. Sold by B&Q.",
+   "family": "bq-splashwall-laminate-panel",
+   "variantLabel": "Shabby wood",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "bq-pvc-concrete-grey-2400x1000",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "PVC Bathroom Wall Panel (H)2400mm (W)1000mm - Matt Concrete grey",
+   "code": "5065024751036",
+   "url": "https://www.diy.com/departments/pvc-bathroom-wall-panel-h-2400mm-w-1000mm-matt-concrete-grey/5065024751036_BQ.prd",
+   "widthMm": 1000,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 6500,
+   "colour": "Matt concrete grey",
+   "summary": "Matt concrete grey shower and bathroom wall panel, 1000 × 2400 mm.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "vinyl",
+     "color": "#9C9C9A",
+     "mottle": "#878785"
+    },
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Sizes and code from the product page. Tongue-and-groove PVC panel; thickness isn't stated. Sold by B&Q.",
+   "finish": "",
+   "material": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "wk-sherwood-medium-oak-8-mr",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Sherwood Medium Oak 8mm Moisture Resistant Laminate Flooring - 2.22m2",
+   "code": "486490",
+   "url": "https://www.wickes.co.uk/Wickes-Sherwood-Medium-Oak-8mm-Moisture-Resistant-Laminate-Flooring---2-22m2/p/486490",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Medium oak",
+   "material": "HDF",
+   "summary": "8 mm medium oak laminate, click fit; 2.22 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#B48A5C",
+      "#BB9163",
+      "#AD8356",
+      "#C09768"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7E5F3D"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Plank size from the product page. 48-hour splash protection, AC4. Colour drawn from the decor name, so compare with the real floor.",
+   "family": "wickes-mr-laminate-8",
+   "variantLabel": "Sherwood medium oak",
+   "finish": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "wk-haywood-light-oak-8-mr",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Haywood Light Oak 8mm Moisture Resistant Laminate Flooring - 2.22m2",
+   "code": "486489",
+   "url": "https://www.wickes.co.uk/Wickes-Haywood-Light-Oak-8mm-Moisture-Resistant-Laminate-Flooring---2-22m2/p/486489",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Light oak",
+   "material": "HDF",
+   "summary": "8 mm light oak laminate, click fit; 2.22 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Plank width 192 mm from the page; length taken from Sherwood in the same range. Colour drawn from the decor name, so compare with the real floor.",
+   "family": "wickes-mr-laminate-8",
+   "variantLabel": "Haywood light oak",
+   "finish": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "wk-rosedale-medium-oak-8",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Rosedale Medium Oak 8mm Laminate Flooring - 2.22m2",
+   "code": "287397",
+   "url": "https://www.wickes.co.uk/Wickes-Rosedale-Medium-Oak-8mm-Laminate-Flooring---2-22m2/p/287397",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 2997,
+   "colour": "Medium oak",
+   "material": "HDF",
+   "summary": "8 mm medium oak laminate, click fit; 2.22 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#B48A5C",
+      "#BB9163",
+      "#AD8356",
+      "#C09768"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7E5F3D"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. 48-hour splash protection. Reduced to clear when checked. Colour drawn from the decor name, so compare with the real floor.",
+   "family": "wickes-laminate-8",
+   "variantLabel": "Rosedale medium oak",
+   "finish": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "wk-windsor-light-oak-8",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Windsor Light Oak 8mm Laminate Flooring - 2.22m2",
+   "code": "237053",
+   "url": "https://www.wickes.co.uk/Wickes-Windsor-Light-Oak-8mm-Laminate-Flooring---2-22m2/p/237053",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 2997,
+   "colour": "Light oak",
+   "material": "HDF",
+   "summary": "8 mm light oak laminate, click fit; 2.22 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#D3B98F",
+      "#D9C097",
+      "#CDB288",
+      "#DCC49C"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#9E8763"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor.",
+   "family": "wickes-laminate-8",
+   "variantLabel": "Windsor light oak",
+   "finish": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "wk-shimla-grey-oak-8",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Shimla Grey Oak 8mm Laminate Flooring - 2.22m2",
+   "code": "138671",
+   "url": "https://www.wickes.co.uk/Wickes-Shimla-Grey-Oak-8mm-Laminate-Flooring---2-22m2/p/138671",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Grey oak",
+   "material": "HDF",
+   "summary": "8 mm grey oak laminate, click fit; 2.22 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#A8A39B",
+      "#AEA9A1",
+      "#A29D95",
+      "#B2ACA3"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#7A766F"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Suitable for underfloor heating. Colour drawn from the decor name, so compare with the real floor.",
+   "family": "wickes-laminate-8",
+   "variantLabel": "Shimla grey oak",
+   "finish": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "wk-galloway-brown-oak-8",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Galloway Brown Oak 8mm Laminate Flooring - 2.22m2",
+   "code": "237054",
+   "url": "https://www.wickes.co.uk/Wickes-Galloway-Brown-Oak-8mm-Laminate-Flooring---2-22m2/p/237054",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 0,
+   "colour": "Brown oak",
+   "material": "HDF",
+   "summary": "8 mm brown oak laminate, click fit; 2.22 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#6F5038",
+      "#77573E",
+      "#674A33",
+      "#7E5D43"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#4A3424"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor.",
+   "family": "wickes-laminate-8",
+   "variantLabel": "Galloway brown oak",
+   "finish": "",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "wk-aspen-light-oak-8",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Laminate",
+   "name": "Wickes Aspen Light Oak 8mm Laminate Flooring - 2.22m2",
+   "code": "138652",
+   "url": "https://www.wickes.co.uk/Aspen-Light-Oak-8mm-Laminate-Flooring---2-22m2/p/138652",
+   "widthMm": 192,
+   "heightMm": 8,
+   "depthMm": 1285,
+   "pricePence": 2775,
+   "colour": "White oak",
+   "material": "HDF",
+   "summary": "8 mm white oak laminate, click fit; 2.22 m² per pack.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "floor"
+    ],
+    "surface": {
+     "kind": "planks",
+     "colors": [
+      "#DCD3C4",
+      "#E1D9CB",
+      "#D6CDBE",
+      "#E4DCCF"
+     ],
+     "plankW": 192,
+     "plankL": 1285,
+     "seam": "#A8A091"
+    },
+    "status": {
+     "width": "uncertain",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "uncertain",
+     "colour": "verified",
+     "pattern": "approximated"
+    }
+   },
+   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor.",
+   "family": "wickes-laminate-8",
+   "variantLabel": "Aspen light oak",
+   "finish": "",
+   "checkedOn": "2026-12-11"
   }
  ]
 }
