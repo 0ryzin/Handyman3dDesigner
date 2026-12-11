@@ -24340,7 +24340,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Sizes from the product page. The frame colour is approximated. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
+   "note": "Sizes from the product page. Drawn without its painted frame (the app's mirror frames are metal or oak). The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
    "family": "bq-goodhome-perma-mirror",
    "variantLabel": "Grey, 100×70 cm"
   },
@@ -24371,7 +24371,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Sizes from the product page. The frame colour is approximated. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
+   "note": "Sizes from the product page. Drawn without its painted frame (the app's mirror frames are metal or oak). The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
    "family": "bq-goodhome-perma-mirror",
    "variantLabel": "Blue, 100×100 cm"
   },
@@ -24402,9 +24402,554 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Sizes from the product page (16 mm depth as given for the other Perma mirrors). The frame colour is approximated. No price recorded. Sold by B&Q.",
+   "note": "Sizes from the product page (16 mm depth as given for the other Perma mirrors). Drawn without its painted frame (the app's mirror frames are metal or oak). No price recorded. Sold by B&Q.",
    "family": "bq-goodhome-perma-mirror",
    "variantLabel": "Grey, 50×70 cm"
+  },
+  {
+   "key": "wk-sensio-leo-rect-brass-1000",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Leo Brass Rectangular Bathroom Mirror - 1000 x 600mm",
+   "code": "315032",
+   "url": "https://www.wickes.co.uk/Sensio-Leo-Brass-Rectangular-Bathroom-Mirror---1000-x-600mm/p/315032",
+   "widthMm": 600,
+   "heightMm": 1000,
+   "depthMm": 25,
+   "pricePence": 0,
+   "colour": "Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Rectangular mirror with a slim brass metal frame, 1000 × 600 mm; French cleat bracket.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.brass",
+    "options": {
+     "shape": "rectangle",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details (1000 mm high, 600 mm wide, 25 mm deep).",
+   "family": "wk-sensio-leo-rect",
+   "variantLabel": "Brass, 1000 × 600 mm"
+  },
+  {
+   "key": "wk-sensio-leo-rect-black-1000",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Leo Black Rectangular Bathroom Mirror - 1000 x 600mm",
+   "code": "315029",
+   "url": "https://www.wickes.co.uk/Sensio-Leo-Black-Rectangular-Bathroom-Mirror---1000-x-600mm/p/315029",
+   "widthMm": 600,
+   "heightMm": 1000,
+   "depthMm": 25,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Rectangular mirror with a slim black metal frame, 1000 × 600 mm; French cleat bracket.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.black",
+    "options": {
+     "shape": "rectangle",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name; the 25 mm depth is the one Wickes gives for the 1000 × 600 mm version.",
+   "family": "wk-sensio-leo-rect",
+   "variantLabel": "Black, 1000 × 600 mm"
+  },
+  {
+   "key": "wk-sensio-leo-rect-black-800",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Leo Black Rectangular Bathroom Mirror - 800 x 600mm",
+   "code": "315030",
+   "url": "https://www.wickes.co.uk/Sensio-Leo-Black-Rectangular-Bathroom-Mirror---800-x-600mm/p/315030",
+   "widthMm": 600,
+   "heightMm": 800,
+   "depthMm": 25,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Rectangular mirror with a slim black metal frame, 800 × 600 mm; French cleat bracket.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.black",
+    "options": {
+     "shape": "rectangle",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name; the 25 mm depth is the one Wickes gives for the 1000 × 600 mm version.",
+   "family": "wk-sensio-leo-rect",
+   "variantLabel": "Black, 800 × 600 mm"
+  },
+  {
+   "key": "wk-sensio-leo-rect-brass-800",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Leo Brass Rectangular Bathroom Mirror - 800 x 600mm",
+   "code": "315033",
+   "url": "https://www.wickes.co.uk/Sensio-Leo-Brass-Rectangular-Bathroom-Mirror---800-x-600mm/p/315033",
+   "widthMm": 600,
+   "heightMm": 800,
+   "depthMm": 25,
+   "pricePence": 0,
+   "colour": "Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Rectangular mirror with a slim brass metal frame, 800 × 600 mm; French cleat bracket.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.brass",
+    "options": {
+     "shape": "rectangle",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name; the 25 mm depth is the one Wickes gives for the 1000 × 600 mm version.",
+   "family": "wk-sensio-leo-rect",
+   "variantLabel": "Brass, 800 × 600 mm"
+  },
+  {
+   "key": "wk-sensio-leo-rect-brass-700",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Leo Brass Rectangular Bathroom Mirror - 700 x 500mm",
+   "code": "315031",
+   "url": "https://www.wickes.co.uk/Sensio-Leo-Brass-Rectangular-Bathroom-Mirror---700-x-500mm/p/315031",
+   "widthMm": 500,
+   "heightMm": 700,
+   "depthMm": 25,
+   "pricePence": 10400,
+   "colour": "Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Rectangular mirror with a slim brass metal frame, 700 × 500 mm; French cleat bracket.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.brass",
+    "options": {
+     "shape": "rectangle",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name; the 25 mm depth is the one Wickes gives for the 1000 × 600 mm version. The price was read from a Wickes page copy whose date isn't certain, so check it before quoting.",
+   "family": "wk-sensio-leo-rect",
+   "variantLabel": "Brass, 700 × 500 mm"
+  },
+  {
+   "key": "wk-sensio-leo-rect-black-700",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Leo Black Rectangular Bathroom Mirror - 700 x 500mm",
+   "code": "315028",
+   "url": "https://www.wickes.co.uk/Sensio-Leo-Black-Rectangular-Bathroom-Mirror---700-x-500mm/p/315028",
+   "widthMm": 500,
+   "heightMm": 700,
+   "depthMm": 25,
+   "pricePence": 9400,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Rectangular mirror with a slim black metal frame, 700 × 500 mm; French cleat bracket.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.black",
+    "options": {
+     "shape": "rectangle",
+     "frame": "metal",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "uncertain",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product name; the 25 mm depth is the one Wickes gives for the 1000 × 600 mm version. The price was read from a Wickes page copy whose date isn't certain, so check it before quoting.",
+   "family": "wk-sensio-leo-rect",
+   "variantLabel": "Black, 700 × 500 mm"
+  },
+  {
+   "key": "wk-croydex-kentmere-900",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Croydex Kentmere Rectangular Bathroom Mirror - Silver",
+   "code": "229537",
+   "url": "https://www.wickes.co.uk/Croydex-Kentmere-Rectangular-Bathroom-Mirror---Silver/p/229537",
+   "widthMm": 450,
+   "heightMm": 900,
+   "depthMm": 5,
+   "pricePence": 9500,
+   "colour": "Silver (frameless)",
+   "finish": "",
+   "material": "",
+   "summary": "Frameless rectangular mirror, 900 × 450 mm; hangs portrait or landscape on a Hang 'n' Lock bracket.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "",
+    "options": {
+     "shape": "rectangle",
+     "frame": "none",
+     "light": "none"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details. The price was read from a Wickes page copy whose date isn't certain, so check it before quoting."
+  },
+  {
+   "key": "wk-sensio-valora-rect-700",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Valora Rectangular Cool White LED Bathroom Mirror - 700 x 500mm",
+   "code": "315039",
+   "url": "https://www.wickes.co.uk/Sensio-Valora-Rectangular-Cool-White-LED-Bathroom-Mirror---700-x-500mm/p/315039",
+   "widthMm": 500,
+   "heightMm": 700,
+   "depthMm": 25,
+   "pricePence": 0,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Rectangular LED mirror with a cool white illuminated border, demister and motion sensor; IP44.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "",
+    "options": {
+     "shape": "rectangle",
+     "frame": "none",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "verified",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details. The light is a border on the glass; drawn as a soft glow. Lit mirrors need a bathroom-rated electrical supply fitted by an electrician."
+  },
+  {
+   "key": "wk-meribel-backlit",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Wickes Meribel Backlit LED Touch Sensor Bathroom Mirror",
+   "code": "166454",
+   "url": "https://www.wickes.co.uk/Wickes-Meribel-Backlit-LED-Touch-Sensor-Bathroom-Mirror/p/166454",
+   "widthMm": 500,
+   "heightMm": 700,
+   "depthMm": 40,
+   "pricePence": 0,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Backlit LED mirror with touch sensor and demister pad; IP44.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "",
+    "options": {
+     "shape": "rectangle",
+     "frame": "none",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "uncertain",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details. Lit mirrors need a bathroom-rated electrical supply fitted by an electrician."
+  },
+  {
+   "key": "wk-croydex-chawston-700",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Croydex Chawston Illuminated Mirror - 700 x 500mm",
+   "code": "367404",
+   "url": "https://www.wickes.co.uk/Croydex-Chawston-Illuminated-Mirror---700-x-500mm/p/367404",
+   "widthMm": 700,
+   "heightMm": 500,
+   "depthMm": 30,
+   "pricePence": 0,
+   "colour": "Mirror, aluminium frame",
+   "finish": "",
+   "material": "",
+   "summary": "Frame-lit illuminated mirror, 700 mm wide × 500 mm high, with heated demister and touch switch.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.chrome",
+    "options": {
+     "shape": "rectangle",
+     "frame": "metal",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "verified",
+     "frame": "uncertain",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details (Wickes listed it as out of stock). The light is in the frame; drawn as a soft glow. Lit mirrors need a bathroom-rated electrical supply fitted by an electrician."
+  },
+  {
+   "key": "wk-sensio-albany-900",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Sensio Albany Backlit LED Metal & Glass Bathroom Mirror - 600 x 900mm",
+   "code": "166456",
+   "url": "https://www.wickes.co.uk/Sensio-Albany-Backlit-LED-Metal+Glass-Bathroom-Mirror---600-x-900mm/p/166456",
+   "widthMm": 900,
+   "heightMm": 600,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Backlit LED mirror, 900 mm wide, with touch sensor and demister; IP44.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "",
+    "options": {
+     "shape": "rectangle",
+     "frame": "none",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "uncertain",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified",
+     "shape": "uncertain",
+     "frame": "verified",
+     "light": "verified"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Wickes says it is 900 mm wide; the 600 mm height is from the name. Depth not stated, so it's drawn at a typical depth. Lit mirrors need a bathroom-rated electrical supply fitted by an electrician."
+  },
+  {
+   "key": "wk-lyndon-700",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Lyndon Colour Changing Ultra Slim LED Mirror - 700 x 500mm",
+   "code": "252296",
+   "url": "https://www.wickes.co.uk/Lyndon-Colour-Changing-Ultra-Slim-LED-Mirror---700-x-500mm/p/252296",
+   "widthMm": 500,
+   "heightMm": 700,
+   "depthMm": 10,
+   "pricePence": 37900,
+   "colour": "Matt black frame",
+   "finish": "",
+   "material": "",
+   "summary": "Ultra-slim LED mirror with a colour-temperature-changing border light and matt black metal frame.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "metal.black",
+    "options": {
+     "shape": "rectangle",
+     "frame": "metal",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "uncertain",
+     "frame": "verified",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details. Lit mirrors need a bathroom-rated electrical supply fitted by an electrician. The price was read from a Wickes page copy whose date isn't certain, so check it before quoting."
+  },
+  {
+   "key": "wk-halo-500",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Mirrors",
+   "name": "Wickes Halo LED Bathroom Mirror - 500 x 390mm",
+   "code": "144341",
+   "url": "https://www.wickes.co.uk/Wickes-Halo-LED-Bathroom-Mirror---390mm/p/144341",
+   "widthMm": 390,
+   "heightMm": 500,
+   "depthMm": 30,
+   "pricePence": 7000,
+   "colour": "Mirror",
+   "finish": "",
+   "material": "",
+   "summary": "Compact LED mirror with two rows of cool white LEDs and a pull cord; IP44.",
+   "spec": {
+    "kind": "mirror",
+    "metal": "",
+    "options": {
+     "shape": "rectangle",
+     "frame": "none",
+     "light": "backlit"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "shape": "uncertain",
+     "frame": "verified",
+     "light": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details (Wickes listed limited stock). The LEDs sit in rows on the glass; drawn as a soft glow. Lit mirrors need a bathroom-rated electrical supply fitted by an electrician. The price was read from a Wickes page copy whose date isn't certain, so check it before quoting."
+  },
+  {
+   "key": "wk-universal-tower-600",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Tall cabinets",
+   "name": "Wickes Universal Larder/Appliance Tower - 600mm",
+   "code": "122917",
+   "url": "https://www.wickes.co.uk/Wickes-Universal-Larder-Appliance-Tower---600mm/p/122917",
+   "widthMm": 600,
+   "heightMm": 2190,
+   "depthMm": 570,
+   "pricePence": 19800,
+   "colour": "Carcass (doors separate)",
+   "finish": "",
+   "material": "MFC",
+   "summary": "600 mm tall tower for a larder, single or double oven, or fridge housing; doors sold separately.",
+   "spec": {
+    "kind": "tallCabinet",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "bar",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "uncertain",
+     "front": "missing",
+     "handle": "missing"
+    }
+   },
+   "checkedOn": "2026-12-11",
+   "note": "Sizes from the product details. Wickes sells the appliance or larder doors separately, so it's shown with plain white doors until you choose them. The price was read from a Wickes page copy whose date isn't certain, so check it before quoting.",
+   "family": "wk-universal-tower",
+   "variantLabel": "600 mm"
   }
  ]
 }
