@@ -757,7 +757,16 @@ fn handle(
         HandleAt::Top => ((x0 + x1) / 2.0, y1 - 45.0_f64.min((y1 - y0) / 2.0), false),
     };
     match c.handle.as_str() {
-        "none" => {}
+        "none" => {
+            // Handleless fronts: a finger-grip shadow line along the opening edge.
+            let (a, b) = if upright {
+                let gx = if matches!(at, HandleAt::Left | HandleAt::LowLeft) { x0 } else { x1 - 9.0 };
+                ([gx, y0 + 2.0, face - 0.5], [gx + 9.0, y1 - 2.0, face + 0.4])
+            } else {
+                ([x0 + 2.0, y1 - 9.0, face - 0.5], [x1 - 2.0, y1, face + 0.4])
+            };
+            out.push(bx(&format!("{name}-grip"), "shadow.gap", a, b));
+        }
         "knob" => out.push(Part {
             name: format!("{name}-knob"),
             material: mat.into(),
