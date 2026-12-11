@@ -19319,7 +19319,9 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 818-918 mm range."
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 818-918 mm range.",
+   "family": "howdens-lamona-dishwasher-white-panel",
+   "variantLabel": "LAM8608"
   },
   {
    "key": "hw-lam8305",
@@ -19347,7 +19349,9 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 818-918 mm range."
+   "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 818-918 mm range.",
+   "family": "howdens-lamona-slimline-dishwasher",
+   "variantLabel": "LAM8305"
   },
   {
    "key": "hw-hbh8616",
@@ -22382,6 +22386,641 @@
    "family": "wickes-dakota-corner-wall",
    "variantLabel": "600 mm",
    "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam1114",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Hobs",
+   "name": "Lamona LAM1114 60cm Stainless Steel Gas Hob",
+   "code": "LAM1114",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/hobs/lamona-lam1114-60cm-stainless-steel-gas-hob-lam1114",
+   "widthMm": 595,
+   "heightMm": 46,
+   "depthMm": 510,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "595 mm gas hob; 4 burners, cast-iron pan supports, front rotary controls.",
+   "spec": {
+    "kind": "hob",
+    "style": "gas",
+    "metal": "appliance.steel",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified"
+    }
+   },
+   "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam1890",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Hobs",
+   "name": "Lamona LAM1890 30cm Black Electric Induction Hob",
+   "code": "LAM1890",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/hobs/lamona-lam1890-30cm-black-electric-induction-hob-lam1890",
+   "widthMm": 290,
+   "heightMm": 45,
+   "depthMm": 520,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "290 mm (domino) induction hob with 2 zones.",
+   "spec": {
+    "kind": "hob",
+    "style": "",
+    "metal": "appliance.black-glass",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing",
+     "colour": "verified",
+     "style": "verified"
+    }
+   },
+   "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam2478",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2478 90cm Stainless Steel Chimney Cooker Hood",
+   "code": "LAM2478",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2478-90cm-stainless-steel-chimney-cooker-hood-lam2478",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "90 cm stainless-steel chimney hood with touch control.",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-touch-chimney-hood",
+   "variantLabel": "90 cm (LAM2478)"
+  },
+  {
+   "key": "hw-lam2550",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2550 Stainless Steel Chimney Cooker Hood",
+   "code": "LAM2550",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2550-stainless-steel-chimney-cooker-hood-lam2550",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Stainless-steel chimney hood with a flat glass canopy.",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam2592",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2592 Stainless Steel Chimney Cooker Hood with 90cm Glass",
+   "code": "LAM2592",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2592-stainless-steel-chimney-cooker-hood-with-90cm-glass-lam2592",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Stainless-steel chimney hood with a 90 cm glass canopy.",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam2411",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2411 60cm Black Chimney Cooker Hood",
+   "code": "LAM2411",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2411-60cm-black-chimney-cooker-hood-lam2411",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "60 cm black chimney hood; energy rating B, extraction 325 m³/h (Howdens listing).",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-chimney-hood",
+   "variantLabel": "60 cm, black (LAM2411)"
+  },
+  {
+   "key": "hw-lam2803",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2803 60cm Stainless Steel T-Box Cooker Hood",
+   "code": "LAM2803",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2803-60cm-stainless-steel-t-box-cooker-hood-lam2803",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "60 cm stainless-steel T-box chimney hood.",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-t-box-hood",
+   "variantLabel": "60 cm (LAM2803)"
+  },
+  {
+   "key": "hw-lam2877",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2877 60cm Stainless Steel T-Box Cooker Hood",
+   "code": "LAM2877",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2877-60cm-stainless-steel-t-box-cooker-hood-lam2877",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "60 cm stainless-steel T-box hood with touch control; energy rating A, extraction 615 m³/h.",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-t-box-hood",
+   "variantLabel": "60 cm, touch control (LAM2877)"
+  },
+  {
+   "key": "hw-lam2508",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2508 60cm Stainless Steel Chimney Cooker Hood",
+   "code": "LAM2508",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2508-60cm-stainless-steel-chimney-cooker-hood-lam2508",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "60 cm stainless-steel chimney hood with a curved glass canopy.",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-curved-glass-hood",
+   "variantLabel": "60 cm (LAM2508)"
+  },
+  {
+   "key": "hw-lam2852",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2852 90cm Stainless Steel Island Cooker Hood",
+   "code": "LAM2852",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2852-90cm-stainless-steel-island-cooker-hood-lam2852",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "90 cm stainless-steel curved-glass island hood (ceiling-hung).",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-island-hood",
+   "variantLabel": "90 cm, curved glass (LAM2852)"
+  },
+  {
+   "key": "hw-lam2851",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2851 90cm Stainless Steel Island Cooker Hood",
+   "code": "LAM2851",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2851-90cm-stainless-steel-island-cooker-hood-lam2851",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "90 cm stainless-steel island hood (ceiling-hung).",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-island-hood",
+   "variantLabel": "90 cm (LAM2851)"
+  },
+  {
+   "key": "hw-lam2710",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2710 90cm Black Angled Cooker Hood",
+   "code": "LAM2710",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2710-90cm-black-angled-cooker-hood-lam2710",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "90 cm black angled wall hood.",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam2105",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM2105 60cm Stainless Steel Visor Cooker Hood",
+   "code": "LAM2105",
+   "url": "https://www.howdens.com/kitchens/appliances/cooking/cooker-hoods/lamona-lam2105-60cm-stainless-steel-visor-cooker-hood-lam2105",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "60 cm stainless-steel visor (conventional) hood; push-button control, extraction 212 m³/h.",
+   "spec": {
+    "kind": "hood",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing",
+     "colour": "verified"
+    }
+   },
+   "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam8776",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8776 Integrated 9kg 1400rpm White Washing Machine",
+   "code": "LAM8776",
+   "url": "https://www.howdens.com/kitchens/appliances/laundry/washing-machines/lamona-lam8776-integrated-9kg-1400rpm-white-washing-machine-lam8776",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated washing machine, 9 kg, 1400 rpm; 15 programmes.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-integrated-washer-9kg",
+   "variantLabel": "LAM8776"
+  },
+  {
+   "key": "hw-lam8778",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8778 Integrated 9kg 1400rpm White Washing Machine",
+   "code": "LAM8778",
+   "url": "https://www.howdens.com/kitchens/appliances/laundry/washing-machines/lamona-lam8778-integrated-9kg-1400rpm-white-washing-machine-lam8778",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated washing machine, 9 kg, 1400 rpm.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-integrated-washer-9kg",
+   "variantLabel": "LAM8778"
+  },
+  {
+   "key": "hw-lam8740",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8740 Integrated 8kg 1400rpm White Washing Machine",
+   "code": "LAM8740",
+   "url": "https://www.howdens.com/kitchens/appliances/laundry/washing-machines/lamona-lam8740-integrated-8kg-1400rpm-white-washing-machine-lam8740",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated washing machine, 8 kg, 1400 rpm.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11"
+  },
+  {
+   "key": "hw-lam8720",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8720 Integrated 7Kg 1200rpm White Washing Machine",
+   "code": "LAM8720",
+   "url": "https://www.howdens.com/kitchens/appliances/laundry/washing-machines/lamona-lam8720-integrated-7kg-1200rpm-white-washing-machine-lam8720",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated washing machine, 7 kg, 1200 rpm; 15 programmes.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-integrated-washer-7kg",
+   "variantLabel": "LAM8720"
+  },
+  {
+   "key": "hw-lam8721",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8721 Integrated 7kg 1200rpm White Washing Machine",
+   "code": "LAM8721",
+   "url": "https://www.howdens.com/kitchens/appliances/laundry/washing-machines/lamona-lam8721-integrated-7kg-1200rpm-white-washing-machine-lam8721",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated washing machine, 7 kg, 1200 rpm, LED display; energy rating A.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-integrated-washer-7kg",
+   "variantLabel": "LAM8721"
+  },
+  {
+   "key": "hw-lam8676",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8676 Integrated Full Size Black Control Panel Dishwasher",
+   "code": "LAM8676",
+   "url": "https://www.howdens.com/kitchens/appliances/dishwashers/lamona-lam8676-integrated-full-size-black-control-panel-dishwasher-lam8676",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated full-size dishwasher with a black control panel; 8 programmes.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-dishwasher-black-panel",
+   "variantLabel": "LAM8676"
+  },
+  {
+   "key": "hw-lam8607",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8607 Integrated Full Size White Control Panel Dishwasher",
+   "code": "LAM8607",
+   "url": "https://www.howdens.com/kitchens/appliances/dishwashers/lamona-lam8607-integrated-full-size-white-control-panel-dishwasher-lam8607",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated full-size dishwasher, 14 place settings.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-dishwasher-white-panel",
+   "variantLabel": "LAM8607"
+  },
+  {
+   "key": "hw-lam8304",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Other appliances",
+   "name": "Lamona LAM8304 Integrated Slimline White Control Panel Dishwasher",
+   "code": "LAM8304",
+   "url": "https://www.howdens.com/kitchens/appliances/dishwashers/lamona-lam8304-integrated-slimline-white-control-panel-dishwasher-lam8304",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 0,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Integrated slimline dishwasher.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "missing"
+    }
+   },
+   "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
+   "checkedOn": "2026-12-11",
+   "family": "howdens-lamona-slimline-dishwasher",
+   "variantLabel": "LAM8304"
   }
  ]
 }

@@ -270,6 +270,15 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     }
+    // Cooker hoods have no 3D model yet: say so plainly rather than draw something else.
+    if p.spec.as_ref().is_some_and(|s| s.kind == "hood") {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "Cooker hood: listed here for the quote. Cooker hoods aren't drawn in the room yet.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     // A kitchen sink on its own sits in the worktop over a sink cabinet.
     if p.spec.as_ref().is_some_and(|s| s.kind == "sink") {
         return Compatibility {
