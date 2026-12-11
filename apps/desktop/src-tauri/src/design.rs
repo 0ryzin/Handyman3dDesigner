@@ -1753,6 +1753,55 @@ mod tests {
     }
 
     #[test]
+    fn wall_hung_basins_and_vanities_fit_flush_against_every_wall() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        for (kind, style) in [("basin", "wallHung"), ("basin", "semiPedestal"), ("vanityUnit", "")] {
+            let mut config = product(kind);
+            if kind == "basin" {
+                config.style = style.into();
+                config.mounting = "wall".into();
+                config.height_mm = 160;
+                config.elevation_mm = 690;
+            } else {
+                config.mounting = "wall".into();
+                config.height_mm = 500;
+                config.elevation_mm = 350;
+            }
+            let d = crate::products::footprint_depth(&config);
+            let w = config.width_mm as f64;
+            // Flush against walls C (back), A (front), D (left) and B (right).
+            for (x, y, rot) in [
+                (1000.0, 3000.0 - d / 2.0, 0.0),
+                (1000.0, d / 2.0, 180.0),
+                (d / 2.0, 1500.0, 90.0),
+                (4000.0 - d / 2.0, 1500.0, 270.0),
+            ] {
+                let v = apply(&c, p, Edit::AddItem { item: PlacedItem { id: String::new(), config: config.clone(), x_mm: x, y_mm: y, rotation_deg: rot } })
+                    .unwrap_or_else(|e| panic!("{kind} {style} at rotation {rot}: {e}"));
+                let last = v.items.last().expect("item");
+                assert!(last.problem.is_none(), "{kind} {style} at rotation {rot}: {:?}", last.problem);
+                let _ = w;
+                apply(&c, p, Edit::RemoveItem { id: last.item.id.clone() }).expect("remove");
+            }
+        }
+        // A wall-hung basin may hang above a low floor-standing unit, but not overlap one at its height.
+        let mut basin = product("basin");
+        basin.style = "wallHung".into();
+        basin.mounting = "wall".into();
+        basin.height_mm = 160;
+        basin.elevation_mm = 690;
+        let d = crate::products::footprint_depth(&basin);
+        let hung = PlacedItem { id: String::new(), config: basin, x_mm: 1000.0, y_mm: 3000.0 - d / 2.0, rotation_deg: 0.0 };
+        apply(&c, p, Edit::AddItem { item: hung }).expect("hung basin");
+        let mut low = product("bedsideTable");
+        low.height_mm = 550;
+        let ld = crate::products::footprint_depth(&low);
+        apply(&c, p, Edit::AddItem { item: PlacedItem { id: String::new(), config: low, x_mm: 1000.0, y_mm: 3000.0 - ld / 2.0, rotation_deg: 0.0 } })
+            .expect("a low unit can go under a wall-hung basin");
+    }
+
+    #[test]
     fn products_are_placed_checked_and_undone_like_any_other_edit() {
         let (c, p) = setup();
         apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");

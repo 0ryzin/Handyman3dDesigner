@@ -30,16 +30,30 @@ export default function App() {
   const [openProject, setOpenProject] = useState<Project | null>(null);
   const [pending, setPending] = useState<ProductConfig | null>(null);
 
+  const [step, setStep] = useState<{ text: string; progress: number }>({ text: "Starting…", progress: 0.05 });
   useEffect(() => {
     let alive = true;
+    const started = performance.now();
+    const at = (text: string, progress: number) => alive && setStep({ text, progress });
     (async () => {
       try {
-        const [i] = await Promise.all([api.appInfo(), api.listProjects(), api.catalogueFacets()]);
+        at("Opening your saved work…", 0.2);
+        const i = await api.appInfo();
+        at("Loading your projects and customers…", 0.45);
+        await api.listProjects();
+        at("Loading the product library…", 0.7);
+        await Promise.all([api.catalogueFacets(), api.shopList()]);
+        at("Ready", 1);
         if (!alive) return;
         setInfo(i);
-        setSplash("leaving");
-        setTimeout(() => alive && setSplash("gone"), 350);
-        api.appReady().catch(() => undefined);
+        // Shown for at least 2.5 seconds in all, so it doesn't just flash; never longer than start-up needs beyond that.
+        const wait = Math.max(0, 2500 - (performance.now() - started));
+        setTimeout(() => {
+          if (!alive) return;
+          setSplash("leaving");
+          setTimeout(() => alive && setSplash("gone"), 450);
+          api.appReady().catch(() => undefined);
+        }, wait);
       } catch (e) {
         if (alive) setBootError(`Handyman 3D Designer could not start: ${errorText(e)}`);
       }
@@ -87,7 +101,7 @@ export default function App() {
           </main>
         </div>
       )}
-      {splash !== "gone" && <Splash leaving={splash === "leaving"} error={bootError} />}
+      {splash !== "gone" && <Splash leaving={splash === "leaving"} error={bootError} step={step.text} progress={step.progress} />}
     </ToastProvider>
   );
 }

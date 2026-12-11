@@ -362,25 +362,30 @@ fn image_fallback(url: &str, html: &str) -> String {
             }
         }
     }
-    // The retailer's own product-image servers.
-    let hosts: &[&str] = if url.contains("ikea.com") {
-        &["ikea.com/gb/en/images/products/", "ikea.com/global/assets/", "ikea.com/ext/ingkadam/"]
-    } else if url.contains("diy.com") {
-        &["media.diy.com/"]
-    } else if url.contains("wickes.co.uk") {
-        &["wickes.co.uk/medias/", "media.wickes.co.uk/", "wickes.co.uk/images/"]
-    } else {
-        &[]
-    };
-    if let Ok(re) = regex::Regex::new(r#"(?i)(?:https:)?(?://|\\/\\/)[a-z0-9.\-]+(?:/|\\/)[^"'\s<>)]+?\.(?:jpe?g|png|webp|avif)(?:\?[^"'\s<>)]*)?"#) {
-        for m in re.find_iter(html) {
-            let u = clean(m.as_str());
-            if u.starts_with("https://") && hosts.iter().any(|h| u.contains(h)) && !u.contains("logo") && !u.contains("icon") {
-                return u;
-            }
-        }
-    }
     String::new()
+}
+
+/// Whether a picture address belongs to this product (never show a picture we can't tie to it).
+pub fn image_matches(item: &ShopItem, image: &str) -> bool {
+    let u = image.to_lowercase();
+    if !u.starts_with("https://") {
+        return false;
+    }
+    match item.retailer.as_str() {
+        "IKEA" => {
+            // IKEA product pictures are named after the product, e.g. ".../images/products/malm-chest-of-4-drawers-white__...".
+            let first = item.name.split([' ', '/', ',']).next().unwrap_or("").to_lowercase();
+            let first = first.replace('ä', "a").replace('å', "a").replace('ö', "o");
+            u.contains("ikea.com") && u.contains("/images/products/") && !first.is_empty() && u.contains(&first)
+        }
+        "B&Q" => {
+            let id = item.url.rsplit('/').next().unwrap_or("").trim_end_matches(".prd").trim_end_matches("_BQ").to_lowercase();
+            (u.contains("media.diy.com") || u.contains("diy.com"))
+                && (u.contains(&item.code.to_lowercase()) || (!id.is_empty() && u.contains(&id)))
+        }
+        "Wickes" => u.contains("wickes.co.uk") && u.contains(&item.code.to_lowercase()),
+        _ => false,
+    }
 }
 
 /// Reads one product page (blocking). Never retries and never works round a refusal.
@@ -441,6 +446,19 @@ pub fn record(c: &Connection, key: &str, r: &PageRead) -> Result<(), String> {
         .map_err(|e| e.to_string())?;
     }
     Ok(())
+}
+
+/// Reads a Shop product's page and keeps the picture only if it can be tied to that product.
+pub fn read_item(key: &str) -> Result<PageRead, String> {
+    let i = find(key)?;
+    let mut r = fetch(&i.retailer, &i.url);
+    if !r.image_url.is_empty() && !image_matches(i, &r.image_url) {
+        r.image_url.clear();
+        if r.problem.is_empty() {
+            r.problem = "The page's picture couldn't be matched to this product, so it isn't shown.".into();
+        }
+    }
+    Ok(r)
 }
 
 /// The retailer and address to read for a Shop product.
@@ -517,12 +535,12 @@ mod tests {
         assert_eq!(r.image_url, "https://www.ikea.com/test-fixture.jpg");
         assert_eq!(r.price_pence, 9900);
         assert!(r.problem.is_empty());
-        // Pages without structured data: the picture is still found on the retailer's image server.
-        let plain = read_html(
-            "https://www.diy.com/departments/test-fixture/1_BQ.prd",
-            r#"<html><img src="/icons/logo.png"><img src="https://media.diy.com/is/image/Kingfisher/TEST-FIXTURE_01c.jpg?wid=600"></html>"#,
+        // A promotional picture elsewhere on the page is never taken for the product.
+        let promo = read_html(
+            "https://www.ikea.com/gb/en/p/test-fixture-1/",
+            r#"<html><img src="https://www.ikea.com/ext/ingkadam/m/1/original/PH000.jpg"></html>"#,
         );
-        assert_eq!(plain.image_url, "https://media.diy.com/is/image/Kingfisher/TEST-FIXTURE_01c.jpg?wid=600");
+        assert!(promo.image_url.is_empty(), "{}", promo.image_url);
         let tw = read_html("https://www.wickes.co.uk/p/1", r#"<meta name="twitter:image" content="https://www.wickes.co.uk/medias/TEST-FIXTURE.jpg">"#);
         assert_eq!(tw.image_url, "https://www.wickes.co.uk/medias/TEST-FIXTURE.jpg");
         let blocked = read_html("https://www.diy.com/x", "<html><title>Access Denied</title></html>");
@@ -532,5 +550,49 @@ mod tests {
         let e = get(&c, "ik-malm-2-white").expect("entry");
         assert_eq!(e.image_url, "https://www.ikea.com/test-fixture.jpg");
         assert!(!hosts_ok("IKEA", "https://example.com/p"));
+        let malm = items().iter().find(|i| i.key == "ik-malm-2-white").expect("malm");
+        assert!(image_matches(malm, "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white__0757253_pe749240_s5.jpg"));
+        assert!(!image_matches(malm, "https://www.ikea.com/gb/en/images/products/strandmon-wing-chair-orange__0325450_pe517970_s5.jpg"));
+        assert!(!image_matches(malm, "https://www.ikea.com/ext/ingkadam/m/1/original/PH000.jpg"));
+    }
+
+    /// Run on the Windows build machine: reads every built-in product's real page once (1.5 s
+    /// apart) and fetches each picture without a referrer, printing what each retailer returned.
+    #[test]
+    #[ignore]
+    fn live_retailer_probe() {
+        let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(20)).redirects(3).user_agent(USER_AGENT).build();
+        for i in items() {
+            std::thread::sleep(Duration::from_millis(1500));
+            let (status, html) = match agent.get(&i.url).set("Accept", "text/html").set("Accept-Language", "en-GB").call() {
+                Ok(r) => (r.status(), r.into_string().unwrap_or_default()),
+                Err(ureq::Error::Status(c, r)) => (c, r.into_string().unwrap_or_default()),
+                Err(e) => (0, format!("ERR {e}")),
+            };
+            let ld = html.matches("application/ld+json").count();
+            let read = read_html(&i.url, &html);
+            let ok = !read.image_url.is_empty() && image_matches(i, &read.image_url);
+            let (istatus, itype, ilen) = if read.image_url.is_empty() {
+                (0, String::new(), 0)
+            } else {
+                match agent.get(&read.image_url).call() {
+                    Ok(r) => {
+                        let t = r.content_type().to_string();
+                        let mut buf = Vec::new();
+                        let _ = std::io::Read::read_to_end(&mut r.into_reader(), &mut buf);
+                        (200, t, buf.len())
+                    }
+                    Err(ureq::Error::Status(c, _)) => (c, String::new(), 0),
+                    Err(_) => (0, String::new(), 0),
+                }
+            };
+            let title = regex::Regex::new(r"(?is)<title>(.*?)</title>").ok()
+                .and_then(|re| re.captures(&html).map(|m| m[1].trim().chars().take(60).collect::<String>()))
+                .unwrap_or_default();
+            println!(
+                "H3D-PROBE {}\t{}\tpage={} bytes={} ld={} title={:?}\timage={} matches={}\timage_status={} type={} bytes={}\tprice={} problem={:?}",
+                i.key, i.retailer, status, html.len(), ld, title, read.image_url, ok, istatus, itype, ilen, read.price_pence, read.problem
+            );
+        }
     }
 }

@@ -556,10 +556,10 @@ fn shop_add(db: State<'_, Db>, key: String) -> Result<catalogue::Product, String
 /// Reads one Shop product's own page for its picture and current price (only when asked).
 #[tauri::command]
 async fn shop_read(db: State<'_, Db>, key: String) -> Result<shop::ShopEntry, String> {
-    let (retailer, url) = shop::page_of(&key)?;
-    let read = tauri::async_runtime::spawn_blocking(move || shop::fetch(&retailer, &url))
+    let k = key.clone();
+    let read = tauri::async_runtime::spawn_blocking(move || shop::read_item(&k))
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| e.to_string())??;
     with_db(&db, |c| {
         shop::record(c, &key, &read)?;
         shop::get(c, &key)

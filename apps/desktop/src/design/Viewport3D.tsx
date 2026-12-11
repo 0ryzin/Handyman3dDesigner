@@ -414,7 +414,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       gh.group.position.set(s.x / 1000, 0, -s.y / 1000);
       gh.group.rotation.y = (s.rot * Math.PI) / 180;
       // Red if it obviously can't stand there (outside the room); the engine makes the final check.
-      const fr = itemFrame(s.x, s.y, s.rot, gh.config.widthMm, footprintDepth(gh.config));
+      // Checked 1 mm inside its outline (as the engine does), so a unit pushed flush against a wall
+      // isn't refused because its back corners lie exactly on the wall line.
+      const fr = itemFrame(s.x, s.y, s.rot, Math.max(1, gh.config.widthMm - 2), Math.max(1, footprintDepth(gh.config) - 2));
       const bad = fr.corners.some((q) => !pointIn(q, props.current.room.corners));
       gh.bad = bad;
       gh.group.traverse((o) => {

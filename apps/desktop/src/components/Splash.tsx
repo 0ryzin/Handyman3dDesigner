@@ -1,6 +1,7 @@
 import { Logo } from "./Logo";
 
-export function Splash({ leaving, error }: { leaving: boolean; error: string | null }) {
+/** Start-up screen: shows what is being prepared and how far along it is. */
+export function Splash({ leaving, error, step, progress }: { leaving: boolean; error: string | null; step?: string; progress?: number }) {
   return (
     <div className={`splash ${leaving ? "splash-leave" : ""}`}>
       <div className="splash-inner">
@@ -10,7 +11,12 @@ export function Splash({ leaving, error }: { leaving: boolean; error: string | n
         {error ? (
           <p className="splash-error">{error}</p>
         ) : (
-          <div className="splash-bar"><span /></div>
+          <>
+            <div className="splash-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((progress ?? 0) * 100)}>
+              <span style={{ width: `${Math.round((progress ?? 0) * 100)}%` }} />
+            </div>
+            <p className="splash-step">{step ?? "Starting…"}</p>
+          </>
         )}
       </div>
     </div>

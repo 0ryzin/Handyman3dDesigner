@@ -636,3 +636,7 @@ dd { margin: 0; }
 .pick-row:hover { border-color: var(--green); }
 .modal-huge .shopb-body { grid-template-columns: 200px minmax(0, 1fr); }
 @media (max-width: 1100px) { .shopd { grid-template-columns: 1fr; } .shopb-body { grid-template-columns: 1fr; } }
+.splash-progress { width: 240px; height: 4px; border-radius: 4px; background: #1C2A42; overflow: hidden; margin-top: 20px; }
+.splash-progress span { display: block; height: 100%; background: var(--green); border-radius: 4px; transition: width .45s ease; }
+.splash-step { margin-top: 10px; font-size: 13px; color: #9FB0C8; min-height: 18px; }
+.splash { transition: opacity .45s ease; }
