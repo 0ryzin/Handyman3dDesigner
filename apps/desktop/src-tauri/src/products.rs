@@ -435,6 +435,9 @@ pub enum Shape {
     /// top edge `y_top`, sinking through `profile` rings of (depth below the top, scale of the
     /// outline about its centre) to a flat floor at the last ring. Faces point into the hollow.
     Recess { outline: Vec<[f64; 2]>, y_top: f64, profile: Vec<(f64, f64)> },
+    /// A flat-topped surround with an opening (a basin or bath rim): `outer` and `inner` plan
+    /// outlines with the same number of points, from `y0` to `y1`.
+    Rim { outer: Vec<[f64; 2]>, inner: Vec<[f64; 2]>, y0: f64, y1: f64 },
     /// A round tube between two points (taps, rails, legs), with closed ends.
     Tube { from: [f64; 3], to: [f64; 3], radius: f64 },
 }
@@ -1245,6 +1248,9 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
         Shape::Recess { outline, y_top, profile } => {
             recess_mesh(outline, *y_top, profile, &mut pos, &mut nor, &mut uv, &mut idx);
         }
+        Shape::Rim { outer, inner, y0, y1 } => {
+            rim_mesh(outer, inner, *y0, *y1, &mut pos, &mut nor, &mut uv, &mut idx);
+        }
         Shape::Tube { from, to, radius } => {
             tube_mesh(*from, *to, *radius, &mut pos, &mut nor, &mut uv, &mut idx);
         }
@@ -1329,6 +1335,28 @@ fn extrude_mesh(outline: &[[f64; 2]], y0: f64, y1: f64, taper: f64, pos: &mut Ve
             let t: Vec<[f64; 2]> = pts.iter().map(|p| [p[0] / 1000.0, p[2] / 1000.0]).collect();
             face(&pts, [0.0, up, 0.0], &t, pos, nor, uv, idx);
         }
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn rim_mesh(outer: &[[f64; 2]], inner: &[[f64; 2]], y0: f64, y1: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let n = outer.len();
+    if n < 3 || inner.len() != n || y1 <= y0 {
+        return;
+    }
+    let cx = outer.iter().map(|p| p[0]).sum::<f64>() / n as f64;
+    let cz = outer.iter().map(|p| p[1]).sum::<f64>() / n as f64;
+    let t = |p: V3| [p[0] / 1000.0, p[2] / 1000.0];
+    for i in 0..n {
+        let j = (i + 1) % n;
+        let (o0, o1) = ([outer[i][0], y1, outer[i][1]], [outer[j][0], y1, outer[j][1]]);
+        let (i0, i1) = ([inner[i][0], y1, inner[i][1]], [inner[j][0], y1, inner[j][1]]);
+        face(&[o0, o1, i1, i0], [0.0, 1.0, 0.0], &[t(o0), t(o1), t(i1), t(i0)], pos, nor, uv, idx);
+        let (b0, b1) = ([outer[i][0], y0, outer[i][1]], [outer[j][0], y0, outer[j][1]]);
+        let out = [(outer[i][0] + outer[j][0]) / 2.0 - cx, 0.0, (outer[i][1] + outer[j][1]) / 2.0 - cz];
+        face(&[b0, b1, o1, o0], out, &[[0.0, 0.0], [0.1, 0.0], [0.1, 0.1], [0.0, 0.1]], pos, nor, uv, idx);
+        let c = [cx, y0, cz];
+        face(&[c, b0, b1], [0.0, -1.0, 0.0], &[t(c), t(b0), t(b1)], pos, nor, uv, idx);
     }
 }
 

@@ -77,6 +77,17 @@ fn prism(name: &str, material: &str, outline: Vec<[f64; 2]>, y0: f64, y1: f64, t
     }
 }
 
+fn rim(name: &str, material: &str, outer: Vec<[f64; 2]>, inner: Vec<[f64; 2]>, y0: f64, y1: f64) -> Part {
+    Part { name: name.into(), material: material.into(), shape: Shape::Rim { outer, inner, y0, y1 } }
+}
+
+fn scaled(outline: &[[f64; 2]], k: f64) -> Vec<[f64; 2]> {
+    let n = outline.len() as f64;
+    let cx = outline.iter().map(|p| p[0]).sum::<f64>() / n;
+    let cz = outline.iter().map(|p| p[1]).sum::<f64>() / n;
+    outline.iter().map(|p| [cx + (p[0] - cx) * k, cz + (p[1] - cz) * k]).collect()
+}
+
 fn cyl(name: &str, material: &str, base: [f64; 3], radius: f64, height: f64) -> Part {
     Part {
         name: name.into(),
@@ -201,9 +212,12 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
         "inset" => {
             // Ceramic top slightly larger than the cabinet, with a sunken bowl, waste, overflow
             // and (when there is one) the tap behind the bowl.
-            out.push(prism("basin", s, rounded_rect(-4.0, 0.0, w + 4.0, d + 8.0, 22.0), body_top, e + h, 1.0));
             let depth = (h * 0.25).clamp(90.0, 150.0);
-            bowl(&mut out, rounded_rect(70.0, 110.0, w - 70.0, d - 40.0, 70.0), e + h, depth);
+            let inner = rounded_rect(70.0, 110.0, w - 70.0, d - 40.0, 70.0);
+            // The cabinet has no top panel under the basin, so the bowl can be seen into.
+            out.retain(|p| p.name != "top");
+            out.push(rim("basin", s, rounded_rect(-4.0, 0.0, w + 4.0, d + 8.0, 22.0), inner.clone(), body_top, e + h));
+            bowl(&mut out, inner, e + h, depth);
             if c.tap.is_empty() || c.tap == "none" {
                 out.push(cyl("tap-hole", "metal.black", [w / 2.0, e + h, 62.0], 17.0, 0.8));
             }
@@ -216,8 +230,11 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
             let bdp = (d * 0.8).min(380.0);
             let cx = w / 2.0;
             let cz = d / 2.0 + 10.0;
-            out.push(prism("basin", s, rounded_rect(cx - bw / 2.0, cz - bdp / 2.0, cx + bw / 2.0, cz + bdp / 2.0, 60.0), body_top + 20.0, body_top + 140.0, 0.85));
-            bowl(&mut out, rounded_rect(cx - bw / 2.0 + 14.0, cz - bdp / 2.0 + 14.0, cx + bw / 2.0 - 14.0, cz + bdp / 2.0 - 14.0, 48.0), body_top + 140.0, 105.0);
+            let outer = rounded_rect(cx - bw / 2.0, cz - bdp / 2.0, cx + bw / 2.0, cz + bdp / 2.0, 60.0);
+            let inner = rounded_rect(cx - bw / 2.0 + 14.0, cz - bdp / 2.0 + 14.0, cx + bw / 2.0 - 14.0, cz + bdp / 2.0 - 14.0, 48.0);
+            out.push(prism("basin", s, outer.clone(), body_top + 20.0, body_top + 32.0, 0.85));
+            out.push(rim("basin-rim", s, outer, inner.clone(), body_top + 32.0, body_top + 140.0));
+            bowl(&mut out, inner, body_top + 140.0, 105.0);
             tap_for(&mut out, c, cx, body_top + 20.0, (cz - bdp / 2.0 - 45.0).max(25.0), 140.0);
         }
         _ => {
@@ -280,9 +297,12 @@ pub fn basin(c: &ProductConfig) -> Vec<Part> {
     let bowl_h = 175.0_f64.min(h);
     let r = (d * 0.35).min(120.0);
     // Body curving in underneath, a flat rim with a tap deck at the back, and a sunken bowl.
-    out.push(prism("basin", s, rounded_rect(0.0, 0.0, w, d, r), top - bowl_h, top - 18.0, 0.78));
-    out.push(prism("basin-rim", s, rounded_rect(0.0, 0.0, w, d, r), top - 18.0, top, 1.0));
-    bowl(&mut out, rounded_rect(48.0, 95.0, w - 48.0, d - 28.0, (r - 20.0).max(40.0)), top, (bowl_h - 35.0).max(60.0));
+    let depth = (bowl_h - 35.0).max(60.0);
+    let outer = rounded_rect(0.0, 0.0, w, d, r);
+    let inner = rounded_rect(48.0, 95.0, w - 48.0, d - 28.0, (r - 20.0).max(40.0));
+    out.push(prism("basin", s, outer.clone(), top - bowl_h, top - depth - 2.0, 0.78));
+    out.push(rim("basin-rim", s, outer, inner.clone(), top - depth - 2.0, top));
+    bowl(&mut out, inner, top, depth);
     if c.tap.is_empty() || c.tap == "none" {
         out.push(cyl("tap-hole", "metal.black", [w / 2.0, top, 52.0], 17.0, 0.8));
     }
@@ -304,8 +324,8 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
     let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
     let s = sanitary(c);
     if c.style == "freestanding" {
-        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, d * 0.45), 60.0, h - 25.0, 0.86));
-        out.push(prism("tub-rim", s, rounded_rect(0.0, 0.0, w, d, d * 0.45), h - 25.0, h, 1.0));
+        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, d * 0.45), 60.0, 138.0, 0.86));
+        out.push(rim("tub-rim", s, rounded_rect(0.0, 0.0, w, d, d * 0.45), rounded_rect(55.0, 55.0, w - 55.0, d - 55.0, d * 0.4), 138.0, h));
         for (i, (x, z)) in [(160.0, 130.0), (w - 160.0, 130.0), (160.0, d - 130.0), (w - 160.0, d - 130.0)].iter().enumerate() {
             out.push(cyl(&format!("foot{i}"), "metal.chrome", [*x, 0.0, *z], 25.0, 62.0));
         }
@@ -322,8 +342,9 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
     } else {
         // Straight bath: a broad rim round an inner tub with sloping sides, a plain front panel,
         // and the waste at the tap end.
-        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, 25.0), 0.0, h, 1.0));
         let inner = rounded_rect(75.0, 70.0, w - 75.0, d - 70.0, 150.0);
+        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, 25.0), 0.0, 68.0, 1.0));
+        out.push(rim("tub-rim", s, rounded_rect(0.0, 0.0, w, d, 25.0), inner.clone(), 68.0, h));
         out.push(Part {
             name: "tub-inside".into(),
             material: "sanitary.bowl".into(),
@@ -357,12 +378,14 @@ pub fn shower_tray(c: &ProductConfig) -> Vec<Part> {
     } else {
         rounded_rect(0.0, 0.0, w, d, 10.0)
     };
-    out.push(prism("tray", s, outline.clone(), 0.0, h, 1.0));
+    let inner = scaled(&outline, 0.95);
+    out.push(prism("tray", s, outline.clone(), 0.0, h - 10.0, 1.0));
+    out.push(rim("tray-rim", s, outline.clone(), inner.clone(), h - 10.0, h));
     // A shallow standing area falling towards the waste, leaving a raised edge all round.
     out.push(Part {
         name: "tray-surface".into(),
         material: "sanitary.bowl".into(),
-        shape: Shape::Recess { outline: outline.clone(), y_top: h + 0.4, profile: vec![(4.0, 0.93), (8.0, 0.9)] },
+        shape: Shape::Recess { outline: inner, y_top: h + 0.2, profile: vec![(4.0, 0.98), (8.0, 0.96)] },
     });
     let (wx, wz) = match c.waste.as_str() {
         "end" => (w / 2.0, d - 110.0),
