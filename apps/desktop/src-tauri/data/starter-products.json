@@ -40,7 +40,8 @@
      "colour": "verified",
      "tap": "verified"
     },
-    "tap": "none"
+    "tap": "none",
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The page says it has soft-close door hinges but not how many doors; shown with two."
@@ -81,7 +82,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "Height is 860 mm without the basin plus a 30 mm basin, so 890 mm overall. The code is B&Q's listing number."
@@ -122,7 +124,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -163,7 +166,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The page gives the unit as 79 x 60 x 46 cm and the sink separately; the height shown is the unit's."
@@ -204,7 +208,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "Unit 810 mm high plus a 40 mm basin top, so 850 mm overall. Number of doors not stated; shown with two."
@@ -245,7 +250,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -286,7 +292,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -327,7 +334,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "Seen at £552 and, on sale, £441; check the current price.",
@@ -370,7 +378,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "",
@@ -413,7 +422,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "",
@@ -641,7 +651,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -674,7 +685,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -707,7 +719,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -740,7 +753,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "In store only when checked."
@@ -773,7 +787,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "Seen at £465, on sale at £418. The page gives the projection as length 530 mm."
@@ -806,7 +821,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -1072,7 +1088,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The bath is shown with a plain front panel so it looks finished; panels are usually sold separately.",
@@ -1106,7 +1123,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The bath is shown with a plain front panel so it looks finished; panels are usually sold separately."
@@ -1138,7 +1156,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The bath is shown with a plain front panel so it looks finished; panels are usually sold separately."
@@ -1170,7 +1189,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The bath is shown with a plain front panel so it looks finished; panels are usually sold separately."
@@ -1202,7 +1222,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "",
@@ -1236,7 +1257,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "",
@@ -1272,7 +1294,8 @@
      "colour": "verified",
      "waste": "verified"
     },
-    "waste": "corner"
+    "waste": "corner",
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -1306,7 +1329,8 @@
      "colour": "verified",
      "waste": "verified"
     },
-    "waste": "end"
+    "waste": "end",
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The waste is at the front, in the middle."
@@ -1619,7 +1643,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The 91 cm height includes the worktop. Knobs or handles are sold separately; shown with knobs.",
@@ -1660,7 +1685,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The 91 cm height includes the worktop. The UK price for this colour was not shown when checked.",
@@ -1699,7 +1725,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "Sizes as supplied by the owner from the B&Q page (owner example BQ-01)."
@@ -1725,7 +1752,7 @@
     "doors": 2,
     "drawers": 0,
     "doorStyle": "shaker",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.cashmere",
     "status": {
      "doors": "uncertain",
@@ -1734,8 +1761,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "Sizes as supplied by the owner from the B&Q page (owner example BQ-02)."
@@ -1761,7 +1790,7 @@
     "doors": 2,
     "drawers": 0,
     "doorStyle": "shaker",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.sage",
     "status": {
      "doors": "uncertain",
@@ -1770,8 +1799,10 @@
      "height": "verified",
      "depth": "uncertain",
      "price": "uncertain",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "The depth was not on the page, so it needs its depth before it can go in a room. Depth (570 mm) taken from the Caraway carcass used in GoodHome's other base cabinet bundles."
@@ -1816,7 +1847,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -1861,7 +1893,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -1906,7 +1939,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -1951,7 +1985,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Seen at £12 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -1996,7 +2031,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "The code is B&Q's listing number. Seen at £7.90 per m² on offer. Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -2041,7 +2077,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "The code is B&Q's listing number. Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -2086,7 +2123,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -2131,7 +2169,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Seen at £11 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -2176,7 +2215,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Seen at £9.52 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -2221,7 +2261,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Price is per pack (£12 per m²). Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -2266,7 +2307,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -2311,7 +2353,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "The code is B&Q's listing number. Price is per pack (£14.25 per m²). Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
@@ -2354,7 +2397,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Price is per pack of 3 (1.08 m², £18 per m²). Tile size from the product page; the colour is drawn from its colour name."
@@ -2398,7 +2442,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Price is per pack of 4 (1.44 m², £50 per m²). Tile size from the product page; the colour is drawn from its colour name."
@@ -2441,7 +2486,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Price is per pack of 3 (1.08 m², £23 per m²). Thickness is 9.5 mm. Tile size from the product page; the colour is drawn from its colour name."
@@ -2485,7 +2531,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Price is per pack of 3 (1.08 m², £16 per m²). Thickness is 9.5 mm. Tile size from the product page; the colour is drawn from its colour name."
@@ -2524,7 +2571,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo.",
@@ -2565,7 +2613,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo.",
@@ -2606,7 +2655,8 @@
      "colour": "verified",
      "price": "uncertain",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo."
@@ -2645,7 +2695,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Model SP05. Panel size from the product page; the marble pattern is drawn, so compare with the photo."
@@ -2679,7 +2730,8 @@
      "height": "verified",
      "depth": "verified",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Seen at £170 and £180 on different listings; check the price.",
@@ -2715,7 +2767,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "",
@@ -2790,7 +2843,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -2823,7 +2877,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -2858,7 +2913,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -2891,7 +2947,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -2924,7 +2981,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -2957,7 +3015,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -2990,7 +3049,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3063,7 +3123,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3096,7 +3157,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3129,7 +3191,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3166,7 +3229,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3203,7 +3267,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3240,7 +3305,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3277,7 +3343,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3318,7 +3385,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3359,7 +3427,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3400,7 +3469,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -3441,7 +3511,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    }
   },
   {
@@ -7059,6 +7130,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7099,6 +7173,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7139,6 +7216,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7179,6 +7259,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7219,6 +7302,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7259,6 +7345,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7299,6 +7388,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7339,6 +7431,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7379,6 +7474,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7419,6 +7517,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7459,6 +7560,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7499,6 +7603,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7539,6 +7646,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7579,6 +7689,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7619,6 +7732,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7659,6 +7775,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7699,6 +7818,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7739,6 +7861,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7779,6 +7904,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7819,6 +7947,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7859,6 +7990,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7899,6 +8033,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7939,6 +8076,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -7979,6 +8119,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8019,6 +8162,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8059,6 +8205,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8099,6 +8248,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8139,6 +8291,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8179,6 +8334,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8219,6 +8377,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8259,6 +8420,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8299,6 +8463,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8339,6 +8506,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8379,6 +8549,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8419,6 +8592,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8459,6 +8635,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8499,6 +8678,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8539,6 +8721,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8579,6 +8764,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8619,6 +8807,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8659,6 +8850,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8699,6 +8893,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8739,6 +8936,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8779,6 +8979,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8819,6 +9022,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8859,6 +9065,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8899,6 +9108,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8939,6 +9151,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -8979,6 +9194,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9019,6 +9237,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9059,6 +9280,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9099,6 +9323,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9139,6 +9366,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9179,6 +9409,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9219,6 +9452,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9259,6 +9495,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9299,6 +9538,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9339,6 +9581,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9379,6 +9624,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9419,6 +9667,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -9466,7 +9717,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9513,7 +9765,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9560,7 +9813,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9607,7 +9861,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9654,7 +9909,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9701,7 +9957,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9748,7 +10005,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9795,7 +10053,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
@@ -9842,7 +10101,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
@@ -9889,7 +10149,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9936,7 +10197,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -9983,7 +10245,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10030,7 +10293,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10077,7 +10341,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
@@ -10124,7 +10389,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
@@ -10170,7 +10436,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10217,7 +10484,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10264,7 +10532,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10311,7 +10580,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10358,7 +10628,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10405,7 +10676,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10452,7 +10724,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10499,7 +10772,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10546,7 +10820,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10593,7 +10868,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -10640,7 +10916,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
@@ -11697,7 +11974,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes, code and price from the product page. Sold by B&Q.",
@@ -11735,7 +12013,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from the product name; depth taken from the 90 cm version. Price from the product page. Sold by B&Q.",
@@ -12835,7 +13114,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -12874,7 +13157,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -12913,7 +13200,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -12952,7 +13243,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -12991,7 +13286,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -13028,7 +13327,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -13065,7 +13368,11 @@
      "colour": "verified",
      "doors": "missing",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -13102,7 +13409,11 @@
      "colour": "verified",
      "doors": "missing",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -13140,7 +13451,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Bundle of a Caraway carcass and doors; 720 mm is the cabinet without legs, 570 mm the carcass depth. Integrated handle (handleless) gloss door. Sold by B&Q."
@@ -13166,7 +13478,7 @@
     "doors": 2,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.navy",
     "status": {
      "width": "verified",
@@ -13176,8 +13488,10 @@
      "colour": "verified",
      "doors": "verified",
      "doorStyle": "verified",
-     "handle": "uncertain"
-    }
+     "handle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Bundle of a Caraway carcass and doors; 720 mm is the cabinet without legs, 570 mm the carcass depth. Two slab doors with soft-close hinges; handles sold separately. Sold by B&Q."
@@ -13203,7 +13517,7 @@
     "doors": 2,
     "drawers": 0,
     "doorStyle": "shaker",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.navy",
     "status": {
      "width": "verified",
@@ -13213,8 +13527,10 @@
      "colour": "verified",
      "doors": "verified",
      "doorStyle": "verified",
-     "handle": "uncertain"
-    }
+     "handle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Bundle of a Caraway carcass and doors; 720 mm is the cabinet without legs, 570 mm the carcass depth. Two classic shaker doors; handles sold separately. Sold by B&Q."
@@ -13587,7 +13903,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details: 875 mm includes the legs. Comes with its door; handleless. Worktop sold separately.",
    "family": "wickes-madison-base",
@@ -13626,7 +13943,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details: 875 mm includes the legs. Comes with its door; handleless. Worktop sold separately.",
    "family": "wickes-madison-base",
@@ -13665,7 +13983,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the product name; the 875 mm height (with legs) and 570 mm depth are those given for other 600 mm Wickes Lifestyle base units. Comes with its door; handleless. Worktop sold separately.",
    "family": "wickes-madison-base",
@@ -13704,7 +14023,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details: 875 mm includes the legs. Comes with its door and handle. Worktop sold separately.",
    "family": "wickes-orlando-slab-base",
@@ -13743,7 +14063,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the product name; the 875 mm height (with legs) and 570 mm depth are those given for other 600 mm Wickes Lifestyle base units. Comes with its door and handle. Worktop sold separately.",
    "family": "wickes-orlando-slab-base",
@@ -13782,7 +14103,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details: 875 mm includes the legs. Comes with its door and handle. Worktop sold separately.",
    "family": "wickes-orlando-slab-base",
@@ -13821,7 +14143,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the product name; the 875 mm height (with legs) and 570 mm depth are those given for other 600 mm Wickes Lifestyle base units. Comes with its door and handle. Worktop sold separately.",
    "finish": "",
@@ -13858,7 +14181,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the product name; the 875 mm height (with legs) and 570 mm depth are those given for other 600 mm Wickes Lifestyle base units. Comes with its door and handle. Worktop sold separately.",
    "family": "wickes-ohio-shaker-base",
@@ -13897,7 +14221,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the product name; the 875 mm height (with legs) and 570 mm depth are those given for other 600 mm Wickes Lifestyle base units. Comes with its door and handle. Worktop sold separately.",
    "family": "wickes-ohio-shaker-base",
@@ -13931,7 +14256,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "finish": "",
@@ -13963,7 +14289,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded. The real zones may be laid out in a row; drawn as four zones.",
    "finish": "",
@@ -13995,7 +14322,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "finish": "",
@@ -14027,7 +14355,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "finish": "",
@@ -14059,7 +14388,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "finish": "",
@@ -14091,7 +14421,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "finish": "",
@@ -14123,7 +14454,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "finish": "",
@@ -14155,7 +14487,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "finish": "",
@@ -14186,7 +14519,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "family": "howdens-oak-block-worktop",
@@ -14219,7 +14553,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "family": "howdens-oak-block-worktop",
@@ -14252,7 +14587,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "finish": "",
@@ -14283,7 +14619,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "finish": "",
@@ -14314,7 +14651,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "finish": "",
@@ -14347,7 +14685,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "finish": "",
@@ -14380,7 +14719,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Trade prices aren't public.",
    "finish": "",
@@ -14409,7 +14749,8 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public.",
    "finish": "",
@@ -14442,7 +14783,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Two tap holes. Sold by B&Q.",
    "finish": "",
@@ -14474,7 +14816,8 @@
      "price": "uncertain",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Model QTTR1700, two tap holes; panels sold separately. Out of stock when checked. Sold by B&Q.",
    "finish": "",
@@ -14506,7 +14849,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Has two grip handles (not drawn). Sold by B&Q.",
    "finish": "",
@@ -14538,7 +14882,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Sold by B&Q.",
    "family": "bq-cl-shaftesbury",
@@ -14572,7 +14917,8 @@
      "price": "uncertain",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Balterley shower bath; a bath screen is sold separately. Sold on diy.com by a marketplace seller, not by B&Q itself.",
    "finish": "",
@@ -14604,7 +14950,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Includes a chrome pop-up waste. Sold on diy.com by a marketplace seller, not by B&Q itself.",
    "finish": "",
@@ -14636,7 +14983,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Length and width from the product name; 400 mm height from the page. Double ended. Sold on diy.com by a marketplace seller, not by B&Q itself.",
    "finish": "",
@@ -14668,7 +15016,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Back-to-wall D-shaped bath; drawn as a freestanding bath, so its flat back isn't shown exactly. Sold by B&Q.",
    "finish": "",
@@ -14700,7 +15049,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Panels, tap and waste sold separately. Sold on diy.com by a marketplace seller, not by B&Q itself.",
    "finish": "",
@@ -14733,7 +15083,8 @@
      "colour": "verified",
      "waste": "missing",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Stone resin, acrylic capped; 90 mm waste. Drain position isn't stated (see the line drawing on the page). Start a shower here: add an enclosure and shower in the product panel.",
    "finish": "",
@@ -14767,7 +15118,8 @@
      "colour": "verified",
      "waste": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Slip-resistant surface; corner drain. Sizes from the product name. Start a shower here: add an enclosure and shower in the product panel.",
    "finish": "",
@@ -14800,7 +15152,8 @@
      "colour": "verified",
      "waste": "missing",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Low-level stone resin tray with an integrated waste cover. Start a shower here: add an enclosure and shower in the product panel.",
    "finish": "",
@@ -14909,7 +15262,8 @@
      "colour": "verified",
      "waste": "missing",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Slate-effect stone resin; drawn smooth in the nearest colour. Start a shower here: add an enclosure and shower in the product panel.",
    "family": "wk-nexa-slate-30",
@@ -14944,7 +15298,8 @@
      "colour": "verified",
      "waste": "missing",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Slate-effect stone resin; height from the product name; drawn smooth in the nearest colour. Start a shower here: add an enclosure and shower in the product panel.",
    "family": "wk-nexa-slate-30",
@@ -14979,7 +15334,8 @@
      "colour": "verified",
      "waste": "missing",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Clearance when checked. Start a shower here: add an enclosure and shower in the product panel.",
    "finish": "",
@@ -15013,7 +15369,8 @@
      "colour": "verified",
      "waste": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "End drain. Sold by B&Q. Start a shower here: add an enclosure and shower in the product panel.",
    "finish": "",
@@ -15047,7 +15404,8 @@
      "colour": "verified",
      "waste": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Anti-slip resin and marble; the specification gives a corner outlet although the name says centre drain, so it's drawn with a corner waste. Out of stock when checked. Sold by B&Q. Start a shower here: add an enclosure and shower in the product panel.",
    "family": "bq-goodhome-limski",
@@ -15092,7 +15450,8 @@
      "doors": "verified",
      "drawers": "missing",
      "tap": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "J-pull handleless doors; basin sold separately (shown with a plain top). 820 mm with legs (811 mm without).",
    "family": "wickes-lakemoor-std",
@@ -15137,7 +15496,8 @@
      "doors": "verified",
      "drawers": "missing",
      "tap": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "J-pull handleless doors; basin sold separately (shown with a plain top).",
    "family": "wickes-lakemoor-std",
@@ -15182,7 +15542,8 @@
      "doors": "verified",
      "drawers": "missing",
      "tap": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Two soft-close doors; handles and basin sold separately (shown with a plain top).",
    "finish": "",
@@ -15225,7 +15586,8 @@
      "doors": "missing",
      "drawers": "verified",
      "tap": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Wall-hung, soft-close drawer and ceramic basin; chrome handle supplied. Width from the product name.",
    "family": "wickes-concept-s3",
@@ -15270,7 +15632,8 @@
      "doors": "missing",
      "drawers": "verified",
      "tap": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Wall-hung, soft-close drawer and ceramic basin. Height and depth taken from the matt white version; the ribbed front is drawn flat.",
    "family": "wickes-concept-s3",
@@ -15315,7 +15678,8 @@
      "doors": "verified",
      "drawers": "missing",
      "tap": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Two soft-close doors; basin, tap, waste, legs and handles sold separately (shown with a plain top). Width and height from the product name, 307 mm depth from the page. Clearance when checked.",
    "finish": "",
@@ -15355,6 +15719,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15395,6 +15762,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15435,6 +15805,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15475,6 +15848,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15515,6 +15891,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15555,6 +15934,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15595,6 +15977,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15635,6 +16020,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15675,6 +16063,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15715,6 +16106,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15755,6 +16149,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15795,6 +16192,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15835,6 +16235,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15875,6 +16278,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15915,6 +16321,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15955,6 +16364,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -15995,6 +16407,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16035,6 +16450,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16075,6 +16493,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16115,6 +16536,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16155,6 +16579,9 @@
      "drawers": "verified",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16195,6 +16622,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16235,6 +16665,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16275,6 +16708,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16315,6 +16751,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16355,6 +16794,9 @@
      "drawers": "missing",
      "front": "missing",
      "handle": "missing"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -16389,7 +16831,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded. The built-in extractor sits below the worktop (that's why it's 223 mm tall); only the top is drawn."
@@ -16421,7 +16864,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded."
@@ -16453,7 +16897,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded. The built-in extractor sits below the worktop (that's why it's 230 mm tall); only the top is drawn."
@@ -16485,7 +16930,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded."
@@ -16517,7 +16963,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded."
@@ -16549,7 +16996,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded. Five burners; drawn with four."
@@ -16581,7 +17029,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded."
@@ -16613,7 +17062,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded."
@@ -16645,7 +17095,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded. The built-in extractor sits below the worktop (that's why it's 225 mm tall); only the top is drawn."
@@ -16677,7 +17128,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded. Five burners; drawn with four. Black glass top."
@@ -16709,7 +17161,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded. The built-in extractor sits below the worktop (that's why it's 223 mm tall); only the top is drawn."
@@ -16750,7 +17203,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Two-sided kit (2 panels, corner, end caps, adhesive). The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
    "family": "bq-splashwall-tile-2side",
@@ -16795,7 +17249,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Two-sided kit. The page lists the panel as 1200 × 2420 mm; drawn as 1200 wide × 2420 high like the other kits. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
    "family": "bq-splashwall-tile-2side",
@@ -16840,7 +17295,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
    "family": "bq-splashwall-tile-2side",
@@ -16885,7 +17341,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
    "family": "bq-splashwall-tile-2side",
@@ -16930,7 +17387,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
    "family": "bq-splashwall-tile-3side",
@@ -16975,7 +17433,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
    "family": "bq-splashwall-tile-3side",
@@ -17016,7 +17475,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Two-panel laminate kit. Pattern drawn from the colour name; compare with the real panel. Sold by B&Q.",
    "finish": "",
@@ -17055,7 +17515,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Post-formed edges, no trims needed. Marble-type pattern drawn from the name; compare with the real panel. Sold by B&Q.",
    "finish": "",
@@ -17094,7 +17555,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Clean-cut edges. Drawn as a pale sheet; compare with the real panel. Sold by B&Q.",
    "finish": "",
@@ -17132,7 +17594,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Single laminate panel. Sold by B&Q.",
    "family": "bq-splashwall-laminate-panel",
@@ -17172,7 +17635,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Single laminate panel; 11 mm thickness taken from the other Splashwall laminate panels. Sold by B&Q.",
    "family": "bq-splashwall-laminate-panel",
@@ -17219,7 +17683,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Single laminate panel with a wood-board look; the board width isn't stated, so it's drawn with 150 mm boards. Sold by B&Q.",
    "family": "bq-splashwall-laminate-panel",
@@ -17259,7 +17724,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes and code from the product page. Tongue-and-groove PVC panel; thickness isn't stated. Sold by B&Q.",
    "finish": "",
@@ -17305,7 +17771,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Plank size from the product page. 48-hour splash protection, AC4. Colour drawn from the decor name, so compare with the real floor.",
    "family": "wickes-mr-laminate-8",
@@ -17352,7 +17819,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Plank width 192 mm from the page; length taken from Sherwood in the same range. Colour drawn from the decor name, so compare with the real floor.",
    "family": "wickes-mr-laminate-8",
@@ -17399,7 +17867,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. 48-hour splash protection. Reduced to clear when checked. Colour drawn from the decor name, so compare with the real floor.",
    "family": "wickes-laminate-8",
@@ -17446,7 +17915,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor.",
    "family": "wickes-laminate-8",
@@ -17493,7 +17963,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Suitable for underfloor heating. Colour drawn from the decor name, so compare with the real floor.",
    "family": "wickes-laminate-8",
@@ -17540,7 +18011,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor.",
    "family": "wickes-laminate-8",
@@ -17587,7 +18059,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor.",
    "family": "wickes-laminate-8",
@@ -17818,7 +18291,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Knob or handle sold separately; must be fixed to the wall.",
@@ -17855,7 +18329,8 @@
      "price": "verified",
      "colour": "verified",
      "doors": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Knob or handle sold separately; must be fixed to the wall. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -17892,7 +18367,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Its door is a mirror; drawn as a plain door."
@@ -17927,7 +18403,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Knobs and handles sold separately; legs sold separately.",
@@ -17960,7 +18437,8 @@
      "price": "uncertain",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists length as width and width as depth). Anti-slip base, two tap holes; panels sold separately. Length and width from the name; the 510 mm height appears only in one form of the page's address, so it's marked uncertain.",
    "finish": "",
@@ -17992,7 +18470,8 @@
      "price": "uncertain",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists length as width and width as depth). Traditional style, 190 l, no tap holes.",
    "finish": "",
@@ -18024,7 +18503,8 @@
      "price": "uncertain",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists length as width and width as depth). Rounded inner shape, 200 l; legs and fittings included.",
    "family": "wickes-forenza-bath",
@@ -18058,7 +18538,8 @@
      "price": "uncertain",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists length as width and width as depth). Reinforced for a shower over the bath; in store only when checked.",
    "family": "wickes-forenza-bath",
@@ -18092,7 +18573,8 @@
      "price": "uncertain",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists length as width and width as depth). Enamelled steel with grips and anti-slip coating; legs supplied, panels sold separately.",
    "finish": "",
@@ -18124,7 +18606,8 @@
      "price": "uncertain",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists length as width and width as depth). Square inner shape with a sloped back rest, 188 l.",
    "family": "wickes-camisa-bath",
@@ -18158,7 +18641,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists length as width and width as depth). Reinforced version; height taken from the standard Camisa.",
    "family": "wickes-camisa-bath",
@@ -18192,7 +18676,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists length as width and width as depth). Easy-access bath with a door (not drawn), slip-resistant base; made to order.",
    "finish": "",
@@ -18277,7 +18762,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18324,7 +18810,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18371,7 +18858,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18418,7 +18906,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18465,7 +18954,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
@@ -18511,7 +19001,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18557,7 +19048,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18604,7 +19096,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18651,7 +19144,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18698,7 +19192,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18745,7 +19240,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18792,7 +19288,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Plank size from Howdens' product page. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18839,7 +19336,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18886,7 +19384,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18933,7 +19432,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -18980,7 +19480,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -19027,7 +19528,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -19074,7 +19576,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -19121,7 +19624,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -19168,7 +19672,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public. Drawn as a herringbone pattern.",
@@ -19215,7 +19720,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -19261,7 +19767,8 @@
      "colour": "verified",
      "price": "missing",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "This decor's own page wasn't read: its plank size is taken from another decor in the same range with the same pack size. Colour drawn from the decor name, so compare with the real floor. Trade prices aren't public.",
@@ -19291,7 +19798,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
@@ -19319,7 +19827,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
@@ -19347,7 +19856,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
@@ -19375,7 +19885,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
@@ -19403,7 +19914,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded."
@@ -19431,7 +19943,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 818-918 mm range.",
@@ -19461,7 +19974,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 818-918 mm range.",
@@ -19491,7 +20005,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 815-875 mm range."
@@ -19519,7 +20034,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 815-875 mm range."
@@ -19547,7 +20063,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Built-in appliance: it goes inside a housing cabinet (or under the worktop) behind a kitchen door, so it's listed for the quote rather than drawn in the room. Trade prices aren't public, so no price is recorded. Height is the lowest setting of the stated 820-900 mm range."
@@ -19584,7 +20101,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (735 mm high, 307 mm deep). Comes with its door. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-madison-wall",
@@ -19623,7 +20141,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width and height from the product details; the 307 mm depth is the one given for the grey Madison wall unit. Comes with its door. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-madison-wall",
@@ -19662,7 +20181,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details. Comes with its door. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-madison-narrow-wall",
@@ -19701,7 +20221,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details. Drawn as a straight 600 mm wall unit: the hidden part that runs into the corner isn't shown. No price was readable on the page.",
    "family": "wickes-madison-corner-wall",
@@ -19741,7 +20262,8 @@
      "drawers": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name and 875 mm height (with legs) from the Madison drawer unit pages; the 590 mm depth is the one Wickes gives for the stone version. Comes with its drawer fronts. Worktop sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-madison-drawer",
@@ -19781,7 +20303,8 @@
      "drawers": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name and 875 mm height (with legs) from the Madison drawer unit pages; the 590 mm depth is the one Wickes gives for the stone version. Comes with its drawer fronts. Worktop sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-madison-drawer",
@@ -19821,7 +20344,8 @@
      "drawers": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (875 mm includes the legs). Comes with its drawer fronts. Worktop sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-madison-drawer",
@@ -19861,7 +20385,8 @@
      "drawers": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name and 875 mm height (with legs) from the Madison drawer unit pages; the 590 mm depth is the one Wickes gives for the stone version. Comes with its drawer fronts. Worktop sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-madison-drawer",
@@ -19898,7 +20423,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (875 mm with legs). Oven sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-oven-housing",
@@ -19935,7 +20461,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 875 mm height (with legs) and 590 mm depth are those given for the Scandi Oak version. Oven sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-oven-housing",
@@ -19972,7 +20499,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 875 mm height (with legs) and 590 mm depth are those given for the Scandi Oak version. Oven sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-oven-housing",
@@ -20009,7 +20537,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 875 mm height (with legs) and 590 mm depth are those given for the Scandi Oak version. Oven sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-oven-housing",
@@ -20046,7 +20575,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 875 mm height (with legs) and 590 mm depth are those given for the Scandi Oak version. Oven sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-oven-housing",
@@ -20079,7 +20609,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Square edge finished on one long and two short sides. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-lifestyle-worktop-square",
@@ -20112,7 +20643,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Square edge finished on one long and two short sides. No price was readable.",
    "family": "wickes-lifestyle-worktop-square",
@@ -20145,7 +20677,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Postformed (rounded) front edge; Wickes listed it as limited stock. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-lifestyle-worktop-postform",
@@ -20178,7 +20711,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Edge profile not stated on the page. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-bespoke-worktop",
@@ -20211,7 +20745,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Edge profile not stated on the page. No price was readable.",
    "family": "wickes-bespoke-worktop",
@@ -20244,7 +20779,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Edge profile not stated on the page. No price was readable.",
    "family": "wickes-bespoke-worktop",
@@ -20277,7 +20813,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). The surface is drawn with the nearest of the app's worktop finishes, so compare with the real decor. Edge profile not stated on the page. No price was readable.",
    "family": "wickes-bespoke-worktop",
@@ -20315,7 +20852,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements. Knobs or handles are sold separately; shown with knobs. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -20353,7 +20891,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements. Knobs or handles are sold separately; shown with knobs. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -20391,7 +20930,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements. Knobs or handles are sold separately; shown with knobs. The price was read from a dated page copy; the app's page check confirms it.",
@@ -20429,7 +20969,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements. Knobs or handles are sold separately; shown with knobs. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -20467,7 +21008,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements for the same cabinet in another colour. Knobs or handles are sold separately; shown with knobs. The price was read from a dated page copy; the app's page check confirms it.",
@@ -20505,7 +21047,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements for the same cabinet in another colour. Knobs or handles are sold separately; shown with knobs. The price was read from a dated page copy; the app's page check confirms it.",
@@ -20543,7 +21086,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements. Knobs or handles are sold separately; shown with knobs. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -20581,7 +21125,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements for the same cabinet in another colour. Knobs or handles are sold separately; shown with knobs. The price was read from a dated page copy; the app's page check confirms it.",
@@ -20619,7 +21164,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from IKEA's product name; 31 cm depth from IKEA's measurements. Knobs or handles are sold separately; shown with knobs. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -20658,7 +21204,8 @@
      "doors": "verified",
      "handle": "missing",
      "front": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes are the cabinet frame from IKEA's product name (75 cm without legs). IKEA sells the doors, legs and worktop separately: it's shown with plain white doors (2 × 40 cm, as IKEA specifies) until you choose them. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -20697,7 +21244,8 @@
      "doors": "verified",
      "handle": "missing",
      "front": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes are the cabinet frame from IKEA's product name (75 cm without legs). IKEA sells the doors, legs and worktop separately: it's shown with plain white doors (one 60 cm door, as IKEA specifies) until you choose them. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -20735,7 +21283,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -20774,7 +21326,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -20813,7 +21369,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -20852,7 +21412,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "missing"
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -20891,7 +21455,11 @@
      "colour": "verified",
      "doors": "uncertain",
      "front": "missing",
-     "handle": "verified"
+     "handle": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "doors": "separate"
     }
    },
    "checkedOn": "2026-12-11",
@@ -20920,7 +21488,7 @@
     "doors": 1,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.white-gloss",
     "status": {
      "width": "verified",
@@ -20930,8 +21498,10 @@
      "colour": "verified",
      "doors": "verified",
      "front": "verified",
-     "handle": "missing"
-    }
+     "handle": "missing",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from the product details. A complete unit (cabinet, hinges and door); handles sold separately, shown with a bar handle. Sold by B&Q.",
@@ -20970,7 +21540,8 @@
      "doors": "verified",
      "front": "verified",
      "handle": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Width and height from the product name. Depth is the 320 mm cabinet plus the 19 mm door, both from the bundle's parts list, so treat it as approximate. Handles not required (integrated). Sold by B&Q.",
@@ -21080,7 +21651,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21112,7 +21684,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21144,7 +21717,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21172,7 +21746,8 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21200,7 +21775,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21228,7 +21804,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21256,7 +21833,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21284,7 +21862,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -21315,7 +21894,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -21345,7 +21925,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes in an oven housing cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes (capacity and ratings are from the page). Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21373,7 +21954,8 @@
      "height": "missing",
      "depth": "verified",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. Sizes from Howdens' product page; it gives 600 mm as the minimum sink cabinet for inset fitting. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21401,7 +21983,8 @@
      "height": "missing",
      "depth": "uncertain",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. The 950 × 508 mm size is from a Howdens brochure page rather than the product page, so check it. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21429,7 +22012,8 @@
      "height": "missing",
      "depth": "uncertain",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. The 860 × 500 mm size is from a Howdens brochure page rather than the product page, so check it. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21457,7 +22041,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. Howdens' page doesn't state its sizes. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21485,7 +22070,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Kitchen sink: it sits in the worktop over a sink cabinet, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -21522,7 +22108,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details. Comes with its door and an Ohio handle. Drawn with the nearest front colour in the app's palette. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-ohio-wall",
@@ -21561,7 +22148,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 735 mm height and 307 mm depth are those Wickes gives for the Hazy Blue version. Comes with its door and an Ohio handle. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-ohio-wall",
@@ -21600,7 +22188,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 735 mm height and 307 mm depth are those Wickes gives for the Hazy Blue version. Comes with its door and an Ohio handle. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-ohio-wall",
@@ -21639,7 +22228,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 735 mm height and 307 mm depth are those Wickes gives for the Hazy Blue version. Comes with its door and an Ohio handle. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-ohio-wall",
@@ -21678,7 +22268,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 735 mm height and 307 mm depth are those Wickes gives for the Hazy Blue version. Comes with its door and an Ohio handle. No price was readable.",
    "family": "wickes-ohio-wall",
@@ -21717,7 +22308,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 735 mm height and 307 mm depth are those Wickes gives for the Hazy Blue version. Comes with its door and an Ohio handle. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-ohio-wall",
@@ -21756,7 +22348,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 735 mm height and 307 mm depth are those Wickes gives for the Hazy Blue version. Comes with its door and an Ohio handle. No price was readable.",
    "family": "wickes-ohio-wall",
@@ -21795,7 +22388,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (Wickes lists the 307 mm depth under width). Comes with its door. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-ohio-narrow-wall",
@@ -21834,7 +22428,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; height and depth are those Wickes gives for the grey version. Comes with its door. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-ohio-narrow-wall",
@@ -21873,7 +22468,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; height and depth are those Wickes gives for the grey version. Comes with its door. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-ohio-narrow-wall",
@@ -21912,7 +22508,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details. Comes with its door; handle style not stated, shown with a bar handle. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-wall",
@@ -21952,7 +22549,8 @@
      "doorStyle": "verified",
      "handle": "uncertain",
      "drawers": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Height (875 mm with legs) and width from the product details; Wickes describes it as handleless. Depth (590 mm) is the one Wickes gives for the Orlando drawer base. Worktop sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-drawer",
@@ -21992,7 +22590,8 @@
      "doorStyle": "verified",
      "handle": "uncertain",
      "drawers": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Height (875 mm with legs) and width from the product details. Depth (590 mm) is the one Wickes gives for the Orlando drawer base. Worktop sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-drawer",
@@ -22032,7 +22631,8 @@
      "doorStyle": "verified",
      "handle": "uncertain",
      "drawers": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Comes with three Orlando handles. Width from the name; the 875 mm height is the one Wickes gives for the white and grey versions. Depth (590 mm) is the one Wickes gives for the Orlando drawer base. Worktop sold separately. No price was readable.",
    "family": "wickes-orlando-drawer",
@@ -22072,7 +22672,8 @@
      "doorStyle": "verified",
      "handle": "uncertain",
      "drawers": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Comes with three Orlando handles. Width from the name; the 875 mm height is the one Wickes gives for the white and grey versions. Depth (590 mm) is the one Wickes gives for the Orlando drawer base. Worktop sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-drawer",
@@ -22112,7 +22713,8 @@
      "doorStyle": "verified",
      "handle": "uncertain",
      "drawers": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Wickes lists 735 mm high (the cabinet without legs) and 590 mm; it's drawn at the 875 mm overall height Wickes gives for the white version, with legs. Depth (590 mm) is the one Wickes gives for the Orlando drawer base. Worktop sold separately. No price was readable.",
    "family": "wickes-orlando-drawer",
@@ -22152,7 +22754,8 @@
      "doorStyle": "verified",
      "handle": "uncertain",
      "drawers": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; the 875 mm height (with legs) is the one Wickes gives for the white and grey versions. Depth (590 mm) is the one Wickes gives for the Orlando drawer base. Worktop sold separately. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-orlando-drawer",
@@ -22191,7 +22794,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details (875 mm with legs). Worktop sold separately. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-base",
@@ -22230,7 +22834,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; height and depth are those Wickes gives for the 300 mm unit. Worktop sold separately. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-base",
@@ -22269,7 +22874,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; height and depth are those Wickes gives for the 300 mm unit. Worktop sold separately. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-base",
@@ -22308,7 +22914,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from the product details. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-wall",
@@ -22347,7 +22954,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; height and depth are those Wickes gives for the 500 mm unit. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-wall",
@@ -22386,7 +22994,8 @@
      "doors": "verified",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; height and depth are those Wickes gives for the 500 mm unit. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-wall",
@@ -22426,7 +23035,8 @@
      "doorStyle": "verified",
      "handle": "uncertain",
      "drawers": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Height (875 mm with legs) and width from the product details; depth is the 570 mm Wickes gives for Dakota base units. Worktop sold separately. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-drawer",
@@ -22466,7 +23076,8 @@
      "doorStyle": "verified",
      "handle": "uncertain",
      "drawers": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; height from the 500 mm drawer unit and depth from Dakota base units. Worktop sold separately. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-drawer",
@@ -22505,7 +23116,8 @@
      "doors": "uncertain",
      "doorStyle": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "note": "Width from the name; height and depth are those Wickes gives for Dakota wall units. Drawn as a straight 600 mm wall unit: the hidden part that runs into the corner isn't shown. Dakota chrome handles are sold separately (shown with bar handles). The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting.",
    "family": "wickes-dakota-corner-wall",
@@ -22539,7 +23151,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -22571,7 +23184,8 @@
      "price": "missing",
      "colour": "verified",
      "style": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Sizes from Howdens' product page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -22600,7 +23214,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22631,7 +23246,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -22660,7 +23276,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -22689,7 +23306,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22720,7 +23338,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22751,7 +23370,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22782,7 +23402,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22813,7 +23434,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22844,7 +23466,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22875,7 +23498,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -22904,7 +23528,8 @@
      "depth": "missing",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "note": "Listed for the quote: cooker hoods aren't drawn in the room yet. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -22932,7 +23557,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22962,7 +23588,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -22992,7 +23619,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11"
@@ -23020,7 +23648,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -23050,7 +23679,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -23080,7 +23710,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -23110,7 +23741,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -23140,7 +23772,8 @@
      "height": "missing",
      "depth": "missing",
      "price": "missing"
-    }
+    },
+    "options": {}
    },
    "note": "Built-in appliance: it goes behind a kitchen door, so it's listed for the quote rather than drawn in the room. Sizes not read from Howdens' page. Trade prices aren't public, so no price is recorded.",
    "checkedOn": "2026-12-11",
@@ -23173,7 +23806,8 @@
      "price": "verified",
      "colour": "verified",
      "doors": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Comes with 1 cabinet, 2 mirror doors, hinges, shelves and a suspension rail. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -23206,7 +23840,8 @@
      "price": "verified",
      "colour": "verified",
      "doors": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. The number of doors isn't stated in the listing: shown with two. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -23239,7 +23874,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. The number of doors isn't stated in the listing: shown with two. The price was read from a dated page copy; the app's page check confirms it.",
@@ -23272,7 +23908,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. The price was read from a dated page copy; the app's page check confirms it.",
@@ -23305,7 +23942,8 @@
      "price": "uncertain",
      "colour": "verified",
      "doors": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. IKEA sells the door separately: it's shown with a plain white door until you choose one. The price was read from a dated page copy; the app's page check confirms it.",
@@ -23338,7 +23976,8 @@
      "price": "verified",
      "colour": "verified",
      "doors": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. IKEA sells the door separately: it's shown with a plain white door until you choose one. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
@@ -23376,7 +24015,8 @@
      "colour": "verified",
      "doors": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Knob or handle sold separately; shown with a knob. The price was read from a dated page copy; the app's page check confirms it.",
@@ -23501,7 +24141,8 @@
      "doors": "verified",
      "drawers": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes and door count from the product page. No price recorded. Sold by B&Q.",
@@ -23540,7 +24181,8 @@
      "doors": "verified",
      "drawers": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes and door count from the product page. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -23700,7 +24342,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -23733,7 +24376,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -23766,7 +24410,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q.",
@@ -23799,7 +24444,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q.",
@@ -23832,7 +24478,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -23865,7 +24512,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q.",
@@ -23898,7 +24546,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Berberis range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -23931,7 +24580,8 @@
      "price": "missing",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Berberis range). The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q.",
@@ -23964,7 +24614,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kabsa range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -23997,7 +24648,8 @@
      "price": "uncertain",
      "colour": "verified",
      "pattern": "approximated"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -24028,7 +24680,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from the product page. Drawn without its painted frame (the app's mirror frames are metal or oak). The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -24059,7 +24712,8 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from the product page. Drawn without its painted frame (the app's mirror frames are metal or oak). The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -24090,7 +24744,8 @@
      "depth": "uncertain",
      "price": "missing",
      "colour": "verified"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from the product page (16 mm depth as given for the other Perma mirrors). Drawn without its painted frame (the app's mirror frames are metal or oak). No price recorded. Sold by B&Q.",
@@ -24635,7 +25290,8 @@
      "doors": "uncertain",
      "front": "missing",
      "handle": "missing"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes from the product details. Wickes sells the appliance or larder doors separately, so it's shown with plain white doors until you choose them. The price was read from a Wickes page copy whose date isn't certain, so check it before quoting.",
@@ -25092,7 +25748,8 @@
      "doors": "verified",
      "style": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-12",
    "note": "IKEA lists sizes as width x depth x height. Price as shown on IKEA's product page when the app's build machine checked it on 12 Dec 2026.",
@@ -25132,7 +25789,8 @@
      "doors": "verified",
      "style": "verified",
      "handle": "uncertain"
-    }
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-12",
    "note": "IKEA lists sizes as width x depth x height. Price as shown on IKEA's product page when the app's build machine checked it on 12 Dec 2026.",

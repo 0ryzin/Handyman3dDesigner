@@ -426,6 +426,12 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         if !s.waste.is_empty() {
             c.waste = s.waste.clone();
         }
+        if s.options.get("doors").is_some_and(|v| v == "separate") {
+            notes.push("Sold without doors: it's drawn as the open cabinet. Its doors (and handles) are bought separately; add them to the basket too.".into());
+        }
+        if s.handle == "separate" {
+            notes.push("Handles aren't included with this product, so none are drawn. Add the handles you choose to the basket.".into());
+        }
         let words = |f: &str| match f {
             "doors" => "the number of doors",
             "drawers" => "the number of drawers",
@@ -1123,6 +1129,20 @@ fn worktop(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64) {
 
 /// Builds the parts of a product.
 pub fn generate(c: &ProductConfig) -> Vec<Part> {
+    let mut parts = generate_parts(c);
+    // A cabinet sold without doors (B&Q GoodHome Caraway carcasses, Howdens cabinets): its doors,
+    // drawer fronts and handles are bought separately, so only the open carcass is drawn, standing
+    // on its legs (the plinth is a separate product too).
+    if c.options.get("doors").is_some_and(|v| v == "separate") {
+        let fronts = |n: &str| {
+            n.starts_with("door") || n.starts_with("drawer") || n.starts_with("front") || n.starts_with("oven") || n == "plinth"
+        };
+        parts.retain(|p| !fronts(&p.name));
+    }
+    parts
+}
+
+fn generate_parts(c: &ProductConfig) -> Vec<Part> {
     if let Some(parts) = crate::furniture::generate(c) {
         return parts;
     }

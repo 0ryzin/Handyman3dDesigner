@@ -64,17 +64,12 @@ pub fn layout(line: &str, x0: f64, x1: f64, y0: f64, y1: f64) -> Result<Vec<Cell
         let mut left = x0;
         for ((_, col), cw) in cols.iter().zip(widths) {
             let cells: Vec<&str> = col.split(',').map(str::trim).filter(|c| !c.is_empty()).collect();
-            let parsed: Vec<(Option<f64>, &str)> = cells
+            // A cell's own height, from "kind@h" or "kind@h.handle".
+            let sizes: Vec<Option<f64>> = cells
                 .iter()
-                .map(|c| match c.split_once('@') {
-                    Some((k, rest)) => {
-                        let (n, m) = rest.split_once('.').map(|(n, m)| (n, Some(m))).unwrap_or((rest, None));
-                        (n.parse::<f64>().ok(), if m.is_some() { &c[..] } else { k })
-                    }
-                    None => (None, c),
-                })
+                .map(|c| c.split_once('@').and_then(|(_, rest)| rest.split('.').next().and_then(|n| n.parse::<f64>().ok())))
                 .collect();
-            let hs = share(&parsed.iter().map(|p| p.0).collect::<Vec<_>>(), rh);
+            let hs = share(&sizes, rh);
             let mut ct = top;
             for (raw, ch) in cells.iter().zip(hs) {
                 // Strip "@h" but keep ".handle".
