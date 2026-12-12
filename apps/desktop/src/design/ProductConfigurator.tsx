@@ -1,0 +1,297 @@
+import { useEffect, useState } from "react";
+import { designApi, errorText, ProductConfig, ProductOptions, SceneView } from "../api";
+import { Modal } from "../components/Modal";
+import { APPLIANCE_FINISHES, FRONTS, HANDLE_FINISHES, kindInfo, needsVariant, Option, SANITARY, WORKTOPS } from "./products";
+import { ProductPreview3D } from "./ProductPreview3D";
+import { LengthInput } from "./units";
+
+function Swatches({ items, value, onPick }: { items: Option[]; value: string; onPick: (k: string) => void }) {
+  return (
+    <div className="opt-swatches">
+      {items.map((o) => (
+        <button key={o.key} className={`opt-swatch ${value === o.key ? "on" : ""}`} onClick={() => onPick(o.key)} aria-pressed={value === o.key} title={o.name}>
+          <span style={{ background: o.swatch }} />
+          <small>{o.name}</small>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function Seg<T extends string | number>({ value, options, onPick, label }: { value: T; options: [T, string][]; onPick: (v: T) => void; label: string }) {
+  return (
+    <div className="seg sm" role="radiogroup" aria-label={label}>
+      {options.map(([v, text]) => (
+        <button key={String(v)} role="radio" aria-checked={value === v} className={value === v ? "on" : ""} onClick={() => onPick(v)}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * Choices worked out by the app from the rest of the configuration (e.g. which shower enclosures
+ * suit this tray). Choices that don't suit are greyed out, with the reason in plain words.
+ */
+function OptionGroups({ opts, c, set }: { opts: ProductOptions; c: ProductConfig; set: (p: Partial<ProductConfig>) => void }) {
+  const pick = (key: string, value: string) => set({ options: { ...(c.options ?? {}), [key]: value } });
+  const val = (k: string) => opts.groups.find((g) => g.key === k)?.value;
+  // Products whose metal parts take the shared finish (frames, fittings, screens, accessories).
+  const hasMetal = opts.groups.some((g) => (g.key === "enclosure" || g.key === "shower") && g.value !== "none")
+    || c.kind === "accessory" || (c.kind === "mirror" && val("frame") === "metal") || (c.kind === "bath" && !!val("screen") && val("screen") !== "none");
+  return (
+    <>
+      {opts.groups.map((g) => {
+        const blocked = g.choices.filter((ch) => !ch.available);
+        return (
+          <section key={g.key} className="opt-group">
+            <h4>{g.label}</h4>
+            {g.help && <p className="muted small">{g.help}</p>}
+            <div className="seg sm wrap" role="radiogroup" aria-label={g.label}>
+              {g.choices.map((ch) => (
+                <button key={ch.value} role="radio" aria-checked={g.value === ch.value} disabled={!ch.available}
+                  className={`${g.value === ch.value ? "on" : ""} ${ch.available ? "" : "unavailable"}`}
+                  title={ch.available ? ch.label : `${ch.label}: ${ch.reason}`} onClick={() => pick(g.key, ch.value)}>{ch.label}</button>
+              ))}
+            </div>
+            {g.changed && <p className="opt-changed small">{g.changed}</p>}
+            {blocked.length > 0 && (
+              <details className="opt-why small">
+                <summary>Why {blocked.length === 1 ? "one choice isn't" : `${blocked.length} choices aren't`} available</summary>
+                <ul>{blocked.map((ch) => <li key={ch.value}><b>{ch.label}:</b> {ch.reason}.</li>)}</ul>
+              </details>
+            )}
+          </section>
+        );
+      })}
+      {hasMetal && (
+        <section>
+          <h4>{c.kind === "accessory" ? "Finish" : c.kind === "mirror" ? "Frame finish" : "Frame and fittings finish"}</h4>
+          <Swatches items={HANDLE_FINISHES} value={c.handleFinish} onPick={(k) => set({ handleFinish: k })} />
+        </section>
+      )}
+      {opts.components.length > 0 && (
+        <section className="opt-components">
+          <h4>{c.kind === "showerTray" ? "What this shower is made of" : "In the quote as"}</h4>
+          <ul className="small">{opts.components.map((x) => <li key={x}>{x}</li>)}</ul>
+          <p className="muted small">{c.source
+            ? "Drawn from this product's sizes. The details are typical, not the maker's exact design: check against the real item before ordering."
+            : "Generic parts drawn to typical UK sizes, not one retailer's product. Check sizes against the real items before ordering."}</p>
+        </section>
+      )}
+    </>
+  );
+}
+
+const HANDLE_PICS: Record<string, string> = {
+  bar: "M30 20v60M24 26h6M24 74h6",
+  knob: "M50 50m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0",
+  cup: "M30 44h40v12H30z",
+  none: "M20 80L80 20",
+};
+
+/**
+ * Choose a product's options with a live 3D preview. Clicking a product never places it: the
+ * product is only added when "Add to Room" is pressed (then you click in the room to put it down).
+ * The same panel changes a product that is already in the room.
+ */
+export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }: {
+  initial: ProductConfig;
+  editing?: boolean;
+  onAdd?: (c: ProductConfig) => void;
+  onSave?: (c: ProductConfig) => void;
+  onClose: () => void;
+}) {
+  const [c, setC] = useState<ProductConfig>(initial);
+  const [scene, setScene] = useState<SceneView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [opts, setOpts] = useState<ProductOptions | null>(null);
+  const info = kindInfo(c.kind);
+  const set = (p: Partial<ProductConfig>) => setC((x) => ({ ...x, ...p }));
+  // The preview shows the chosen colour, or plain white until one is chosen.
+  useEffect(() => {
+    let alive = true;
+    const t = setTimeout(() => {
+      const shown = { ...c, front: c.front || "front.white-matt", applianceFinish: c.applianceFinish || "appliance.steel" };
+      designApi.productPreview(shown, true)
+        .then((s) => { if (alive) { setScene(s); setError(null); } })
+        .catch((e) => alive && setError(errorText(e)));
+      designApi.productOptions(shown)
+        .then((o) => alive && setOpts(o.groups.length ? o : null))
+        .catch(() => alive && setOpts(null));
+    }, 150);
+    return () => { alive = false; clearTimeout(t); };
+  }, [JSON.stringify(c)]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const missing = needsVariant(c);
+  const go = () => (editing ? onSave?.(c) : onAdd?.(c));
+
+  return (
+    <Modal title={editing ? `Change the ${info.name.toLowerCase()}` : info.name} onClose={onClose} huge>
+      <div className="configurator">
+        <div className="cfg-preview">
+          <ProductPreview3D scene={scene} height={380} />
+          <p className="muted small center">Drag to turn it round.</p>
+          {error && <p className="problem">{error}</p>}
+        </div>
+        <div className="cfg-options">
+          {c.source && (
+            <section className="cfg-source">
+              <p><strong>{c.source.name}</strong></p>
+              <p className="muted small">{c.source.retailer} · code {c.source.code}. Shown at the sizes saved in My Catalogue. Change the colour or handles to match the real product as closely as you can; the room shows a simple model, not the retailer's own picture.</p>
+              {(c.widthMm !== initial.widthMm || c.depthMm !== initial.depthMm || c.heightMm !== initial.heightMm) && (
+                <p className="notice small">You've changed its size, so it no longer matches the real product's sizes.</p>
+              )}
+            </section>
+          )}
+          <section>
+            <h4>Size</h4>
+            <div className="width-chips">
+              {info.widths.map((w) => (
+                <button key={w} className={`chip ${c.widthMm === w ? "on" : ""}`} onClick={() => set({ widthMm: w })}>{w}</button>
+              ))}
+            </div>
+            <div className="grid3">
+              <LengthInput label={c.kind === "worktop" ? "Length" : "Width"} value={c.widthMm} width={80} onCommit={(v) => v && set({ widthMm: v })} />
+              <LengthInput label={c.kind === "worktop" ? "Thickness" : "Height"} value={c.heightMm} width={80} onCommit={(v) => v && set({ heightMm: v })} />
+              <LengthInput label="Depth" value={c.depthMm} width={80} onCommit={(v) => v && set({ depthMm: v })} />
+            </div>
+            {(info.wallMounted || c.mounting === "wall" || c.style === "wallHung" || c.style === "semiPedestal" || c.style === "countertop") && (
+              <LengthInput label="Height of the bottom above the floor" value={c.elevationMm} width={80} hint="Usually 1450 mm (about 540 mm above a worktop)"
+                onCommit={(v) => v != null && set({ elevationMm: v })} />
+            )}
+          </section>
+          {info.styles && (
+            <section>
+              <h4>Type</h4>
+              <Seg label="Type" value={c.style ?? ""} options={info.styles} onPick={(v) => set({
+                style: v,
+                elevationMm: c.kind === "toilet" ? (v === "wallHung" ? Math.max(0, 430 - c.heightMm) : 0)
+                  : c.kind === "basin" ? (v === "pedestal" ? 0 : v === "countertop" ? 720 : Math.max(0, 850 - c.heightMm)) : c.elevationMm,
+                mounting: c.kind === "toilet" || c.kind === "basin" ? (v === "wallHung" || v === "semiPedestal" ? "wall" : "floor") : c.mounting,
+                ...(c.kind === "wardrobe" && v === "sliding" ? { doors: Math.max(2, c.doors), drawers: 0, widthMm: Math.max(900, c.widthMm) } : {}),
+              })} />
+              {c.kind === "wardrobe" && c.style === "sliding" && <p className="small muted">Doors slide past each other on two tracks, with a finger grip instead of a handle. Any drawers sit behind the doors, so they aren't shown.</p>}
+            </section>
+          )}
+          {c.kind === "basin" && c.style === "countertop" && (
+            <section>
+              <h4>Bowl shape</h4>
+              <Seg label="Bowl shape" value={c.basin || "round"} options={[["round", "Round"], ["oval", "Oval"], ["square", "Soft square"]]} onPick={(v) => set({ basin: v })} />
+            </section>
+          )}
+          {info.mountings && (
+            <section>
+              <h4>Stands on</h4>
+              <Seg label="Mounting" value={c.mounting || "floor"} options={[["floor", "The floor"], ["wall", "Hangs on the wall"]]}
+                onPick={(v) => set({ mounting: v, elevationMm: v === "wall" ? Math.max(0, 850 - c.heightMm) : 0 })} />
+            </section>
+          )}
+          {info.basins && (
+            <section>
+              <h4>Basin</h4>
+              <Seg label="Basin" value={c.basin || "inset"} options={[["inset", "Basin forms the top"], ["countertop", "Bowl on a top"], ["none", "No basin"]]} onPick={(v) => set({ basin: v })} />
+            </section>
+          )}
+          {info.taps && (
+            <section>
+              <h4>Tap {c.tapIncluded ? <span className="muted small">(comes with this product)</span> : <span className="muted small">(an extra, not included)</span>}</h4>
+              <Seg label="Tap" value={c.tap || "none"} options={c.kind === "bath" ? [["none", "None"], ["pillars", "Pillar taps"], ["mixer", "Mixer"]] : [["none", "None"], ["mixer", "Mixer tap"], ["pillars", "Pillar taps"]]}
+                onPick={(v) => set({ tap: v, tapIncluded: c.tapIncluded && v === "mixer" })} />
+            </section>
+          )}
+          {info.wastes && c.style !== "quadrant" && (
+            <section>
+              <h4>Waste position</h4>
+              <Seg label="Waste position" value={c.waste || "centre"} options={[["centre", "Centre"], ["end", "End"], ["corner", "Corner"]]} onPick={(v) => set({ waste: v })} />
+            </section>
+          )}
+          {opts && <OptionGroups opts={opts} c={c} set={set} />}
+          {info.sanitary && (
+            <section className={missing && !info.hasFront ? "needs" : ""}>
+              <h4>{c.kind === "vanityUnit" ? "Basin colour" : "Colour"}</h4>
+              <Swatches items={SANITARY} value={c.sanitary ?? ""} onPick={(k) => set({ sanitary: k })} />
+            </section>
+          )}
+          {info.hasFront && (
+            <>
+              {c.kind !== "mirrorCabinet" && <section>
+                <h4>Door style</h4>
+                <Seg label="Door style" value={c.doorStyle} options={[["shaker", "Shaker (framed)"], ["slab", "Flat (slab)"]]} onPick={(v) => set({ doorStyle: v })} />
+              </section>}
+              <section className={missing ? "needs" : ""}>
+                <h4>Colour {missing && <span className="needs-tag">Please choose</span>}</h4>
+                <Swatches items={FRONTS} value={c.front} onPick={(k) => set({ front: k })} />
+              </section>
+            </>
+          )}
+          {(info.hasDoors || info.hasDrawers) && (
+            <section className="grid2">
+              {info.hasDoors && !(c.kind === "vanityUnit" && c.drawers > 0) && (
+                <div><h4>Doors</h4><Seg label="Doors" value={c.doors}
+                  options={Array.from({ length: info.maxDoors ?? 2 }, (_, i) => [i + 1, ["One", "Two", "Three", "Four"][i]] as [number, string])
+                    .filter(([n]) => !(c.kind === "wardrobe" && c.style === "sliding") || n >= 2)}
+                  onPick={(v) => set({ doors: v })} /></div>
+              )}
+              {info.hasDrawers && !(c.kind === "wardrobe" && c.style === "sliding") && (
+                <div><h4>Drawers</h4>
+                  <Seg label="Drawers" value={c.drawers}
+                    options={(info.drawerChoices
+                      ? info.drawerChoices.map((n) => [n, n === 0 ? (c.kind === "vanityUnit" ? "None (doors)" : "None") : String(n)])
+                      : c.kind === "drawerCabinet" ? [[2, "2"], [3, "3"], [4, "4"]] : [[0, "None"], [1, "One on top"]]) as [number, string][]}
+                    onPick={(v) => set({ drawers: v, doors: c.kind === "vanityUnit" && v === 0 && c.doors === 0 ? 2 : c.doors })} />
+                </div>
+              )}
+            </section>
+          )}
+          {info.hasFront && c.kind !== "mirrorCabinet" && (
+            <section>
+              <h4>Handles</h4>
+              <div className="handle-row">
+                {(["bar", "knob", "cup", "none", "separate"] as const).map((h) => (
+                  <button key={h} className={`type-tile sm ${c.handle === h ? "on" : ""}`} onClick={() => set({ handle: h })}
+                    title={h === "separate" ? "No handles: they're sold separately (e.g. IKEA PAX doors)" : h === "none" ? "Handleless: a finger grip along the edge" : undefined}>
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><path d={HANDLE_PICS[h === "separate" ? "none" : h]} /></svg>
+                    <span>{h === "bar" ? "Bar" : h === "knob" ? "Knob" : h === "cup" ? "Cup" : h === "none" ? "Finger grip" : "Sold separately"}</span>
+                  </button>
+                ))}
+              </div>
+              {c.handle !== "none" && c.handle !== "separate" && <Swatches items={HANDLE_FINISHES} value={c.handleFinish} onPick={(k) => set({ handleFinish: k })} />}
+            </section>
+          )}
+          {info.hasShelves && (
+            <section>
+              <h4>Shelves inside</h4>
+              <Seg label="Shelves" value={c.shelves} options={[[0, "None"], [1, "1"], [2, "2"], [3, "3"], [4, "4"]]} onPick={(v) => set({ shelves: v })} />
+            </section>
+          )}
+          {(info.hasWorktop || c.kind === "worktop") && (
+            <section>
+              <h4>Worktop</h4>
+              {info.hasWorktop && (
+                <label className="check"><input type="checkbox" checked={c.worktop} onChange={(e) => set({ worktop: e.target.checked })} /> Include a worktop on top</label>
+              )}
+              {(c.worktop || c.kind === "worktop") && <Swatches items={WORKTOPS} value={c.worktopFinish} onPick={(k) => set({ worktopFinish: k })} />}
+            </section>
+          )}
+          {info.appliance && !info.hasFront && (
+            <section className={missing ? "needs" : ""}>
+              <h4>Finish {missing && <span className="needs-tag">Please choose</span>}</h4>
+              <Swatches items={c.kind === "hob" ? APPLIANCE_FINISHES.filter((o) => o.key.includes("black")) : APPLIANCE_FINISHES} value={c.applianceFinish} onPick={(k) => set({ applianceFinish: k })} />
+            </section>
+          )}
+          {info.hasFront && info.room === "kitchen" && !["wallCabinet", "worktop"].includes(c.kind) && (
+            <label className="check"><input type="checkbox" checked={c.plinth} onChange={(e) => set({ plinth: e.target.checked })} /> Plinth along the bottom</label>
+          )}
+        </div>
+      </div>
+      <footer className="modal-foot pad">
+        {missing && <span className="muted small">Choose a {info.hasFront ? "colour" : "finish"} to continue.</span>}
+        <span className="spacer" />
+        <button className="btn" onClick={onClose}>Cancel</button>
+        <button className="btn primary" disabled={missing || !!error} onClick={go}>
+          {editing ? "Save changes" : "Add to Room"}
+        </button>
+      </footer>
+    </Modal>
+  );
+}
