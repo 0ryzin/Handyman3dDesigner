@@ -7,7 +7,7 @@
 //! Which choices suit which tray, and why, is decided here and shown to the person in plain words.
 
 use crate::options::{value, Builder, OptionGroup, ProductOptions};
-use crate::products::{rbx, Part, ProductConfig, Shape};
+use crate::products::{bx, rbx, Part, ProductConfig, Shape};
 
 /// Distance from the tray edge to the middle of the glass.
 const INSET: f64 = 25.0;
@@ -123,6 +123,22 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
         "Way in at the"
     };
     let side = b.group("side", side_label, "Seen from the front of the shower.", "left", vec![("left", "Left", ok()), ("right", "Right", ok())]);
+    // Where the waste can be: only positions this tray really allows. A tray's waste is moulded in;
+    // turning a rectangular tray round puts an end waste at the other end and a corner waste in the
+    // opposite corner, and a square tray can go in any of four ways. A centre waste, a quadrant
+    // tray's waste and a waste the retailer doesn't state stay where they are.
+    let stated = c.waste.as_str();
+    let square = w == d;
+    let positions: Vec<(&str, &str)> = match stated {
+        "end" if !quadrant => vec![("front", "End, at the front"), ("rear", "End, at the back")],
+        "corner" if !quadrant && square => vec![("frontRight", "Front right"), ("frontLeft", "Front left"), ("rearRight", "Back right"), ("rearLeft", "Back left")],
+        "corner" if !quadrant => vec![("frontRight", "Front right"), ("rearLeft", "Back left")],
+        _ => Vec::new(),
+    };
+    if !positions.is_empty() {
+        let help = if stated == "end" { "The tray can be fitted either way round." } else if square { "A square tray can be turned to put its waste in any corner." } else { "Turning the tray round moves its corner waste to the opposite corner." };
+        b.group("wastePos", "Waste position", help, positions[0].0, positions.into_iter().map(|(v, l)| (v, l, ok())).collect());
+    }
 
     // Enclosure types and what each needs.
     let rect_only = |what: &str| if quadrant { no(format!("A quadrant tray has a curved front, so {what} won't fit; choose a quadrant enclosure")) } else { ok() };
@@ -433,15 +449,32 @@ pub fn tray(c: &ProductConfig) -> Vec<Part> {
     out.push(quad("tray", s, outline.clone(), 0.0, h - 10.0));
     out.push(Part { name: "tray-rim".into(), material: s.into(), shape: Shape::Rim { outer: outline, inner: inner.clone(), y0: h - 10.0, y1: h } });
     out.push(Part { name: "tray-surface".into(), material: "sanitary.bowl".into(), shape: Shape::Recess { outline: inner, y_top: h + 0.2, profile: vec![(4.0, 0.98), (8.0, 0.96)] } });
+    let pos = value(g, "wastePos");
     let (wx, wz) = match c.waste.as_str() {
         "corner" if quadrant => (w.min(d) * 0.26, w.min(d) * 0.26),
+        "end" if pos == "rear" => (w / 2.0, 110.0),
         "end" => (w / 2.0, d - 110.0),
-        "corner" => (w - 120.0, d - 120.0),
+        "corner" => match pos.as_str() {
+            "frontLeft" => (120.0, d - 120.0),
+            "rearRight" => (w - 120.0, 120.0),
+            "rearLeft" => (120.0, 120.0),
+            _ => (w - 120.0, d - 120.0),
+        },
         _ if quadrant => (w * 0.42, d * 0.42),
         _ => (w / 2.0, d / 2.0),
     };
-    out.push(cyl("waste", "metal.chrome", [wx, h - 7.0, wz], 45.0, 1.2));
-    out.push(cyl("waste-grate", "shadow.gap", [wx, h - 5.6, wz], 30.0, 0.4));
+    // The waste: a chrome flange in a shallow dished seat, the dark drain opening, and a slotted
+    // cover standing just proud of it.
+    let ws = h - 9.5;
+    out.push(Part { name: "waste-seat".into(), material: "sanitary.bowl".into(), shape: Shape::Lathe { centre: [wx, wz], profile: vec![(70.0, h + 0.25), (58.0, h - 3.0), (48.0, ws + 0.3)] } });
+    out.push(Part { name: "waste".into(), material: "metal.chrome".into(), shape: Shape::Lathe { centre: [wx, wz], profile: vec![(36.0, ws), (48.0, ws), (48.0, ws + 1.0), (46.0, ws + 1.8), (38.0, ws + 1.8)] } });
+    out.push(cyl("waste-opening", "shadow.gap", [wx, ws - 0.6, wz], 37.0, 0.4));
+    out.push(Part { name: "waste-cover".into(), material: "metal.chrome".into(), shape: Shape::Lathe { centre: [wx, wz], profile: vec![(0.0, ws + 0.6), (33.0, ws + 0.6), (34.0, ws + 1.4), (32.0, ws + 2.2), (0.0, ws + 2.6)] } });
+    for k in 0..5 {
+        let z = wz - 20.0 + k as f64 * 10.0;
+        let half = (33.0_f64.powi(2) - (z - wz).powi(2)).max(0.0).sqrt() - 7.0;
+        out.push(bx(&format!("waste-slot{k}"), "shadow.gap", [wx - half, ws + 2.62, z - 1.6], [wx + half, ws + 2.8, z + 1.6]));
+    }
     if quadrant && right {
         mirror_all(&mut out, w);
     }
@@ -574,6 +607,21 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
         arc(out, "door-b", &glass, rd, t, deg(44.0), deg(69.0), y0 + 6.0, y1 - 4.0);
         arc(out, "top-rail", fm, rc - t / 2.0 - 5.0, 2.0 * t + 24.0, 0.0, deg(90.0), y1 - 6.0, y1 + 26.0);
         arc(out, "bottom-guide", fm, rc - t / 2.0 - 5.0, 2.0 * t + 18.0, 0.0, deg(90.0), y0, y0 + 14.0);
+        // The rails carry on, straight, over the straight panels of an offset or long-sided
+        // quadrant, to a bracket on each wall, so no rail stops short in mid-air.
+        let (rr, rw) = (rc - t / 2.0 - 5.0, t + 12.0);
+        let xs = cx + rr;
+        let zf = cz + rr;
+        if cz > 30.0 {
+            out.push(rbx("top-rail-side", fm, [xs - rw, y1 - 6.0, 0.0], [xs + rw, y1 + 26.0, cz], 3.0));
+            out.push(rbx("bottom-guide-side", fm, [xs - rw + 3.0, y0, 0.0], [xs + rw - 3.0, y0 + 14.0, cz], 2.0));
+        }
+        if cx > 30.0 {
+            out.push(rbx("top-rail-front", fm, [0.0, y1 - 6.0, zf - rw], [cx, y1 + 26.0, zf + rw], 3.0));
+            out.push(rbx("bottom-guide-front", fm, [0.0, y0, zf - rw + 3.0], [cx, y0 + 14.0, zf + rw - 3.0], 2.0));
+        }
+        out.push(rbx("top-rail-wall-bracket-side", fm, [xs - rw - 4.0, y1 - 14.0, 0.0], [xs + rw + 4.0, y1 + 34.0, 10.0], 3.0));
+        out.push(rbx("top-rail-wall-bracket-front", fm, [0.0, y1 - 14.0, zf - rw - 4.0], [10.0, y1 + 34.0, zf + rw + 4.0], 3.0));
         if framed {
             for (n, a) in [("post-a", 0.0), ("post-b", 90.0)] {
                 arc(out, n, fm, rc - t / 2.0 - 5.0, 2.0 * t + 24.0, deg(a - 2.0), deg(a + 2.0), y0, y1 + 26.0);
@@ -613,6 +661,22 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
         if !wall_right {
             pz(out, "side-panel-r", 0.0, zc - t / 2.0 - gap, w - INSET);
             wall_fix_z(out, "side-wall-channel-r", w - INSET);
+        }
+    }
+    // Where a side panel meets the front: a corner post (framed and semi-frameless enclosures) or
+    // two 90° glass clamps (frameless), so the panels are joined rather than just touching.
+    if !walk && !corner_entry {
+        for (k, open, x) in [("l", !wall_left, INSET), ("r", !wall_right, w - INSET)] {
+            if !open {
+                continue;
+            }
+            if framed || semi {
+                out.push(rbx(&format!("corner-post-{k}"), fm, [x - t / 2.0 - 6.0, y0, zc - t / 2.0 - 6.0], [x + t / 2.0 + 6.0, y1 + 2.0, zc + t / 2.0 + 6.0], 2.5));
+            } else {
+                for (i, y) in [y0 + 300.0, y1 - 300.0].into_iter().enumerate() {
+                    out.push(rbx(&format!("corner-clamp-{k}{i}"), fm, [x - t / 2.0 - 9.0, y - 26.0, zc - t / 2.0 - 9.0], [x + t / 2.0 + 9.0, y + 26.0, zc + t / 2.0 + 9.0], 4.0));
+                }
+            }
         }
     }
     let a = if wall_left { 0.0 } else { INSET - t / 2.0 };
@@ -661,8 +725,15 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
             let (f0, f1, s0, s1) = if door_left { (fb - half, fb, fa, fa + half) } else { (fa, fa + half, fb - half, fb) };
             px(out, "fixed-panel", f0, f1, zc - t - 8.0);
             px(out, "sliding-door", s0, s1, zc);
-            out.push(rbx("top-rail", fm, [fa, y1 - 4.0, zc - 1.5 * t - 18.0], [fb, y1 + 30.0, zc + t / 2.0 + 10.0], 3.0));
+            // The top rail runs the full width: from wall to wall in an alcove, or onto the corner
+            // post over a side panel, with an end cap at each end.
+            let (ra, rb) = (if wall_left { 0.0 } else { INSET - t / 2.0 - 6.0 }, if wall_right { w } else { w - INSET + t / 2.0 + 6.0 });
+            out.push(rbx("top-rail", fm, [ra, y1 - 4.0, zc - 1.5 * t - 18.0], [rb, y1 + 30.0, zc + t / 2.0 + 10.0], 3.0));
             out.push(rbx("bottom-guide", fm, [fa, y0, zc - 1.5 * t - 14.0], [fb, y0 + 10.0, zc + t / 2.0 + 6.0], 2.0));
+            for (k, x) in [("l", ra), ("r", rb)] {
+                let (x0, x1) = if k == "l" { (x, x + 8.0) } else { (x - 8.0, x) };
+                out.push(rbx(&format!("top-rail-end-{k}"), fm, [x0, y1 - 8.0, zc - 1.5 * t - 22.0], [x1, y1 + 34.0, zc + t / 2.0 + 14.0], 2.5));
+            }
             for (i, x) in [s0 + 120.0, s1 - 120.0].into_iter().enumerate() {
                 out.push(tube(&format!("roller{i}"), fm, [x, y1 - 40.0, zc + t / 2.0], [x, y1 - 40.0, zc + t / 2.0 + 14.0], 18.0));
             }
@@ -674,7 +745,8 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
             px(out, "leaf-1", fa + gap, fa + leaf - gap, zc);
             px(out, "leaf-2", fa + leaf + gap, fb - gap, zc);
             out.push(rbx("fold-hinge-strip", fm, [fa + leaf - 8.0, y0 + 40.0, zc - t / 2.0 - 4.0], [fa + leaf + 8.0, y1 - 40.0, zc + t / 2.0 + 4.0], 3.0));
-            out.push(rbx("top-track", fm, [fa, y1 - 2.0, zc - t / 2.0 - 10.0], [fb, y1 + 24.0, zc + t / 2.0 + 10.0], 3.0));
+            let (ra, rb) = (if wall_left { 0.0 } else { INSET - t / 2.0 - 6.0 }, if wall_right { w } else { w - INSET + t / 2.0 + 6.0 });
+            out.push(rbx("top-track", fm, [ra, y1 - 2.0, zc - t / 2.0 - 10.0], [rb, y1 + 24.0, zc + t / 2.0 + 10.0], 3.0));
             let (hinge_x, handle) = if door_left { (fb - 30.0, fa + 70.0) } else { (fa + 30.0, fb - 70.0) };
             hinges_x(out, "leaf", hinge_x, zc);
             handle_x(out, "leaf-handle", handle, zc);

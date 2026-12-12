@@ -867,6 +867,16 @@ fn item_problem(state: &State, b: &Built, item: &PlacedItem) -> Option<String> {
             ));
         }
     }
+    // Kitchen fit: a sink must suit the worktop and cabinet under it; at a corner, units mustn't
+    // stop each other's doors and drawers opening.
+    if item.config.kind == "sink" {
+        if let Some(p) = crate::kitchen::sink_problem(&state.items, item) {
+            return Some(p);
+        }
+    }
+    if let Some(p) = crate::kitchen::corner_problem(&state.items, item).or_else(|| crate::kitchen::blocks_other(&state.items, item)) {
+        return Some(p);
+    }
     // Doors that open into the room need their swing clear; windows shouldn't be covered by tall
     // or wall-mounted units.
     let Some(g) = &b.geometry else {
@@ -986,6 +996,8 @@ fn add_part_meshes(
                 let q = fr.plan(p[0], p[2]);
                 let along = (q[0] * fr.a[0] + q[1] * fr.a[1]) / 1000.0;
                 let across = (q[0] * fr.f[0] + q[1] * fr.f[1]) / 1000.0;
+                // The side length of an L-shaped corner worktop has its grain along its own length.
+                let (along, across) = if part.name.ends_with("-b") { (across, along) } else { (along, across) };
                 let (s, t) = if n[1].abs() > 0.5 { (along, across) } else if n[2].abs() > n[0].abs() { (along, p[1] / 1000.0) } else { (across, p[1] / 1000.0) };
                 out.extend([s as f32, t as f32]);
             }
@@ -1382,7 +1394,8 @@ fn scene_view(state: &State, b: &Built) -> Option<SceneView> {
         add_wall_parts(&mut view.materials, &mut view.meshes, &prefix, f, add);
     }
     for item in &state.items {
-        add_item_meshes(&mut view.materials, &mut view.meshes, item);
+        // Each product as it stands in this room: worktops joined at corners, cut out for sinks.
+        add_part_meshes(&mut view.materials, &mut view.meshes, item, crate::kitchen::parts_in_room(&state.items, item));
     }
     Some(view)
 }
@@ -2652,9 +2665,12 @@ mod tests {
                 // An L-shaped kitchen: a blind corner unit where wall C meets wall B.
                 (2, 0.0, "gen:baseCabinet:cornerRight:1000", None),
                 (2, 1000.0, "bq-jdgreta-sink-1000-white", None),
+                // A separate inset sink on the sink unit's worktop (wall 9 = "on the unit just placed").
+                (9, 0.0, "hw-snk5181", None),
                 (2, 2000.0, "wk-orlando-white-slab-base-600", None),
                 (2, 2600.0, "wk-madison-white-drawer-600", None),
                 (2, 3200.0, "wk-orlando-white-oven-600", None),
+                (9, 0.0, "hw-lam1804", None),
                 (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
                 (2, 600.0, "wk-madison-grey-wall-600", None),
                 (2, 1200.0, "ik-knoxhult-wall-60x75-white", None),
@@ -2666,6 +2682,22 @@ mod tests {
                 // Wall units on the side wall, meeting the L-shaped corner unit.
                 (1, 2000.0, "bq-stevia-wall-600", None),
                 (1, 1400.0, "ik-knoxhult-wall-60x75-white", None),
+            ]),
+            ("kitchen-l", 3600, 3000, Some("shop:wk-livingstone-grey-600"), None, vec![
+                // The other corner configuration: an L-shaped corner base unit with its own L worktop,
+                // runs on both walls meeting its ends, an undermount sink and a hob.
+                (2, 0.0, "gen:baseCabinet:lCornerRight:1000", None),
+                (2, 1000.0, "bq-jdgreta-sink-1000-white", None),
+                (9, 0.0, "hw-snk1027-sized", None),
+                (2, 2000.0, "wk-madison-white-drawer-600", None),
+                (2, 2600.0, "wk-orlando-white-oven-600", None),
+                (9, 0.0, "hw-lam1725", None),
+                (1, 1400.0, "wk-madison-grey-base-600", None),
+                (1, 800.0, "wk-orlando-white-slab-base-600", None),
+                (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
+                (2, 600.0, "bq-stevia-wall-600", None),
+                (2, 1200.0, "bq-stevia-wall-600", None),
+                (1, 1800.0, "bq-stevia-wall-600", None),
             ]),
             ("bathroom", 3000, 2600, Some("shop:wk-porto-grey-600"), Some("shop:bq-aquadry-white-marble"), vec![
                 (0, 0.0, "bq-shaftesbury-1700", None),
@@ -2709,6 +2741,35 @@ mod tests {
             // interface does (levelled legs, wall units' tops in line).
             let mut placed: Vec<(usize, f64, f64, crate::products::ProductConfig)> = Vec::new();
             for (wall, at, key, elev) in plan {
+                if wall == 9 {
+                    // A sink or hob on the worktop of the unit placed just before it.
+                    let host = v.items.last().map(|i| i.item.clone()).expect("a unit to stand on");
+                    let mut cfg = if key == "hw-snk1027-sized" {
+                        // Howdens doesn't give this undermount sink's size: a typical one, for the test.
+                        let mut sc = crate::products::defaults().into_iter().find(|d| d.kind == "sink").expect("sink");
+                        (sc.width_mm, sc.depth_mm, sc.height_mm) = (540, 440, 200);
+                        sc.style = "undermount".into();
+                        sc.worktop_finish.clear();
+                        sc
+                    } else {
+                        shop_config(key)
+                    };
+                    let hf = item_frame(&host);
+                    let (sw, sd) = (cfg.width_mm as f64, cfg.depth_mm as f64);
+                    let pos = if cfg.kind == "sink" {
+                        let (b0, b1) = crate::sink::bowl_zone(&cfg);
+                        hf.plan(hf.w / 2.0 - (b0 + b1) / 2.0 + sw / 2.0, ((600.0 - sd) / 2.0).max(40.0) + sd / 2.0)
+                    } else {
+                        hf.plan(hf.w / 2.0, 40.0 + sd / 2.0)
+                    };
+                    cfg.elevation_mm = crate::products::band(&host.config).1 as i64;
+                    let item = PlacedItem { id: String::new(), config: cfg, x_mm: pos[0], y_mm: pos[1], rotation_deg: host.rotation_deg };
+                    match apply(&c, p, Edit::AddItem { item }) {
+                        Ok(nv) => v = nv,
+                        Err(e) => println!("H3D-QA {name}: {key} on the worktop: {e}"),
+                    }
+                    continue;
+                }
                 let mut cfg = shop_config(key);
                 if let Some(e) = elev {
                     cfg.elevation_mm = e;

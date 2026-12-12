@@ -699,8 +699,14 @@ mod tests {
             // Mirrors and accessories without a depth are drawn at a typical depth (with a note).
             let thin = matches!(i.spec.kind.as_str(), "mirror" | "accessory");
             let complete = i.width_mm > 0 && i.height_mm > 0 && (i.depth_mm > 0 || thin);
-            if matches!(i.spec.kind.as_str(), "integrated" | "sink" | "hood") {
+            if matches!(i.spec.kind.as_str(), "integrated" | "hood") {
                 assert_eq!(fit.status, "catalogue-only", "{}", i.key);
+                continue;
+            }
+            // Sinks go on a worktop when their width and depth are known (the height is the bowl's depth).
+            if i.spec.kind == "sink" {
+                let sized = i.width_mm > 0 && i.depth_mm > 0;
+                assert_eq!(fit.status, if sized { "generated" } else { "needs-sizes" }, "{}: {}", i.key, fit.message);
                 continue;
             }
             if i.spec.kind == "surface" {

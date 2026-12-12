@@ -434,7 +434,7 @@ export interface OpeningSpec {
   options?: Record<string, string>;
 }
 
-export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "fridge"
+export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "sink" | "fridge"
   | "vanityUnit" | "toilet" | "basin" | "bath" | "showerTray" | "wardrobe" | "chestOfDrawers" | "bedsideTable"
   | "mirror" | "mirrorCabinet" | "bathroomWallCabinet" | "tallBathroomCabinet" | "towelRail" | "radiator" | "accessory";
 export interface ProductConfig {

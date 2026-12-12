@@ -35,14 +35,15 @@ export interface KindInfo {
 const W_STD = [150, 300, 400, 450, 500, 600, 800, 1000];
 
 export const KINDS: KindInfo[] = [
-  { kind: "baseCabinet", name: "Base cabinet", blurb: "Floor cabinet with a door, shelf and worktop", styles: [["", "Standard"], ["cornerLeft", "Corner unit (blank on the left)"], ["cornerRight", "Corner unit (blank on the right)"]], icon: "M15 30h70v8H15zM20 38h60v42H20zM22 80h56v6H22zM62 50v14", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: true, hasShelves: true, hasWorktop: true, appliance: false, wallMounted: false },
+  { kind: "baseCabinet", name: "Base cabinet", blurb: "Floor cabinet with a door, shelf and worktop", styles: [["", "Standard"], ["cornerLeft", "Corner unit (blank on the left)"], ["cornerRight", "Corner unit (blank on the right)"], ["lCornerLeft", "L-shaped corner unit (corner on the left)"], ["lCornerRight", "L-shaped corner unit (corner on the right)"]], icon: "M15 30h70v8H15zM20 38h60v42H20zM22 80h56v6H22zM62 50v14", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: true, hasShelves: true, hasWorktop: true, appliance: false, wallMounted: false },
   { kind: "wallCabinet", name: "Wall cabinet", blurb: "Cabinet fixed to the wall above the worktop", styles: [["", "Standard"], ["cornerLeft", "Corner unit (blank on the left)"], ["cornerRight", "Corner unit (blank on the right)"], ["lCornerLeft", "L-shaped corner unit (corner on the left)"], ["lCornerRight", "L-shaped corner unit (corner on the right)"]], icon: "M18 15h64v50H18zM50 15v50M44 52v8M56 52v8", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: true, hasWorktop: false, appliance: false, wallMounted: true },
   { kind: "tallCabinet", name: "Tall cabinet", blurb: "Full-height larder or storage cabinet", icon: "M28 8h44v78H28zM28 38h44M64 22v10M64 46v12M30 86h40v6H30z", widths: [300, 400, 450, 500, 600], hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: true, hasWorktop: false, appliance: false, wallMounted: false },
   { kind: "drawerCabinet", name: "Drawer cabinet", blurb: "Pan drawers under the worktop", icon: "M15 30h70v8H15zM20 38h60v42H20zM20 50h60M20 65h60M42 44h16M42 57h16M42 72h16", widths: [300, 400, 450, 500, 600, 800, 1000], hasFront: true, hasDoors: false, hasDrawers: true, hasShelves: false, hasWorktop: true, appliance: false, wallMounted: false },
-  { kind: "sinkCabinet", name: "Sink cabinet", blurb: "Base cabinet with an inset sink and tap", icon: "M15 34h70v6H15zM30 34h40M48 34V18h12v6M20 40h60v40H20zM50 40v40M44 52v10M56 52v10", widths: [500, 600, 800, 1000, 1200], hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: false, hasWorktop: true, appliance: false, wallMounted: false },
+  { kind: "sinkCabinet", name: "Sink cabinet", blurb: "Base cabinet for a sink (add the sink on its worktop)", icon: "M15 34h70v6H15zM30 34h40M48 34V18h12v6M20 40h60v40H20zM50 40v40M44 52v10M56 52v10", widths: [500, 600, 800, 1000, 1200], hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: false, hasWorktop: true, appliance: false, wallMounted: false },
   { kind: "ovenCabinet", name: "Oven housing", blurb: "Built-in single oven in a base cabinet", icon: "M15 26h70v8H15zM20 34h60v52H20zM24 38h52v8H24zM24 50h52v26H24zM30 54h40", widths: [600], hasFront: true, hasDoors: false, hasDrawers: false, hasShelves: false, hasWorktop: true, appliance: true, wallMounted: false },
   { kind: "worktop", name: "Worktop", blurb: "A length of worktop, cut to size", icon: "M8 45h84v10H8z", widths: [600, 1000, 1200, 1800, 2400, 3000, 3600], hasFront: false, hasDoors: false, hasDrawers: false, hasShelves: false, hasWorktop: false, appliance: false, wallMounted: false },
   { kind: "hob", name: "Hob", blurb: "Induction or ceramic hob set into the worktop", icon: "M12 42h76v10H12zM32 47a8 4 0 1 0 0.1 0M68 47a8 4 0 1 0 0.1 0", widths: [300, 600, 700, 800, 900], hasFront: false, hasDoors: false, hasDrawers: false, hasShelves: false, hasWorktop: false, appliance: true, wallMounted: false },
+  { kind: "sink", name: "Sink", blurb: "Inset, undermount or flush; sits in the worktop, which is cut out to suit it", styles: [["inset", "Inset (drop-in)"], ["undermount", "Undermount"], ["flush", "Flush-mounted"]], icon: "M10 40h80v8H10zM16 40c0 18 6 24 26 24s26-6 26-24M74 44h12M74 47h12M44 40V24h10v6", widths: [500, 600, 860, 950, 1000, 1160], hasFront: false, hasDoors: false, hasDrawers: false, hasShelves: false, hasWorktop: false, appliance: false, wallMounted: false },
   { kind: "fridge", name: "Fridge freezer", blurb: "Freestanding fridge freezer", icon: "M30 8h40v84H30zM30 50h40M62 20v20M62 58v16", widths: [550, 600, 700, 900], hasFront: false, hasDoors: false, hasDrawers: false, hasShelves: false, hasWorktop: false, appliance: true, wallMounted: false },
 ];
 
@@ -136,8 +137,20 @@ export function frame(x: number, y: number, rotDeg: number, w: number, d: number
   return { a, f, plan, corners: [plan(0, 0), plan(w, 0), plan(w, d), plan(0, d)] as [number, number][] };
 }
 
+/** Where a sink's bowls lie across its width (as the engine draws it): the drainer takes 42%. */
+export function sinkBowlZone(c: ProductConfig): [number, number] {
+  const w = c.widthMm;
+  const sides = c.options?.drainerSides ?? "";
+  let drainer = c.options?.drainer ?? "right";
+  if (c.style === "undermount" || sides === "none") drainer = "none";
+  else if (sides === "both" && drainer === "none") drainer = "right";
+  else if ((sides === "left" || sides === "right")) drainer = sides;
+  const dw = drainer === "none" ? 0 : Math.round(w * 0.42);
+  return drainer === "left" ? [dw, w] : drainer === "none" ? [0, w] : [0, w - dw];
+}
+
 /** An L-shaped corner wall unit fills a square in the corner. */
-export function isLCorner(c: ProductConfig): boolean { return c.kind === "wallCabinet" && (c.style === "lCornerLeft" || c.style === "lCornerRight"); }
+export function isLCorner(c: ProductConfig): boolean { return (c.kind === "wallCabinet" || c.kind === "baseCabinet") && (c.style === "lCornerLeft" || c.style === "lCornerRight"); }
 export function footprintDepth(c: ProductConfig): number {
   if (isLCorner(c)) return Math.max(c.depthMm, c.widthMm);
   return c.worktop && c.kind !== "worktop" ? Math.max(c.depthMm, 600) : c.depthMm;
@@ -216,6 +229,26 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
         const top = bodyTop(it.config) + (it.config.worktop ? 38 : 0);
         return { x, y, rot: it.rotationDeg, wall: null, patch: top !== c.elevationMm ? { elevationMm: Math.round(top) } : undefined, note: `set into the worktop of ${it.id}` };
       }
+    }
+  }
+  if (c.kind === "sink") {
+    // A sink sits in a worktop: over the base unit under the pointer, its bowl centred on that unit
+    // (or wherever along the worktop it's pointed, once more than 80 mm away), set back to the
+    // middle of the worktop's depth. The engine checks the cabinet under the bowl.
+    for (const it of items) {
+      if (it.id === ignore || !FLOOR_UNITS.includes(it.config.kind) || !it.config.worktop || isLCorner(it.config)) continue;
+      if (!pointIn(p, it.corners)) continue;
+      const fr = frame(it.xMm, it.yMm, it.rotationDeg, it.config.widthMm, it.depthMm);
+      const local = (p[0] - fr.plan(0, 0)[0]) * fr.a[0] + (p[1] - fr.plan(0, 0)[1]) * fr.a[1];
+      const [b0, b1] = sinkBowlZone(c);
+      const bowlMid = (b0 + b1) / 2;
+      // Where the bowl's centre goes along this unit.
+      let at = Math.abs(local - it.config.widthMm / 2) < 80 ? it.config.widthMm / 2 : local;
+      at = Math.max(Math.min(at, it.config.widthMm - (b1 - b0) / 2), (b1 - b0) / 2);
+      const z = Math.max(40, (600 - c.depthMm) / 2);
+      const [x, y] = fr.plan(at - bowlMid + c.widthMm / 2, z + c.depthMm / 2);
+      const top = bodyTop(it.config) + 38;
+      return { x, y, rot: it.rotationDeg, wall: null, patch: top !== c.elevationMm ? { elevationMm: Math.round(top) } : undefined, note: `set into the worktop over ${it.id}${at === it.config.widthMm / 2 ? " (bowl centred)" : ""}` };
     }
   }
   if (c.kind === "basin" && c.style === "countertop") {

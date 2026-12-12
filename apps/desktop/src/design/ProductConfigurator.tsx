@@ -199,11 +199,14 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
                 onPick={(v) => set({ tap: v, tapIncluded: c.tapIncluded && v === "mixer" })} />
             </section>
           )}
-          {info.wastes && c.style !== "quadrant" && (
+          {info.wastes && c.style !== "quadrant" && !c.source && (
             <section>
               <h4>Waste position</h4>
               <Seg label="Waste position" value={c.waste || "centre"} options={[["centre", "Centre"], ["end", "End"], ["corner", "Corner"]]} onPick={(v) => set({ waste: v })} />
             </section>
+          )}
+          {info.wastes && c.source && !opts?.groups.some((g) => g.key === "wastePos") && (
+            <p className="muted small">Waste: {c.waste === "end" ? "at one end" : c.waste === "corner" ? "in the corner" : c.waste ? "in the centre" : "where the retailer doesn't say; shown in the centre"}. It's moulded into this tray, so it can't be moved.</p>
           )}
           {opts && <OptionGroups opts={opts} c={c} set={set} />}
           {info.sanitary && (

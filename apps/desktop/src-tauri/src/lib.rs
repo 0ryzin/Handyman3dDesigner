@@ -13,6 +13,8 @@ mod extract;
 mod bathroom;
 mod furniture;
 mod fittings;
+mod kitchen;
+mod sink;
 mod fronts;
 mod options;
 mod openings_style;

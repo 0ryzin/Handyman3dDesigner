@@ -41,7 +41,7 @@ pub struct ProductOptions {
 /// Keys in a product's options that describe how the real product is built (checked against its
 /// photos): its front layout, base, cornice, basin or pan shape, and whether doors or handles come
 /// with it. They aren't choices in the configurator.
-pub const MODEL_DETAILS: &[&str] = &["fronts", "base", "top", "foot", "openBack", "shape", "pan", "doors", "body", "drawerH", "shelfY", "legMm"];
+pub const MODEL_DETAILS: &[&str] = &["fronts", "base", "top", "foot", "openBack", "shape", "pan", "doors", "body", "drawerH", "shelfY", "legMm", "sink", "drainerSides", "bowlCount", "wastes"];
 
 /// Builds option groups one after another, so later groups can depend on earlier answers.
 pub struct Builder<'a> {
@@ -95,6 +95,7 @@ fn lower_first(s: &str) -> String {
 pub fn for_config(c: &ProductConfig) -> ProductOptions {
     match c.kind.as_str() {
         "showerTray" => crate::shower::options(c),
+        "sink" => crate::sink::options(c),
         "mirror" | "mirrorCabinet" | "towelRail" | "radiator" | "accessory" | "bath" => crate::bathroom::options(c),
         _ => ProductOptions::default(),
     }

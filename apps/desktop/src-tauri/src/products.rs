@@ -15,6 +15,20 @@
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU8, Ordering};
 
+thread_local! {
+    /// A cut-out for a sink standing on this unit's worktop, set while its model is generated in a
+    /// room (see `generate_with_cutout`).
+    static CUTOUT: std::cell::Cell<Option<[f64; 4]>> = const { std::cell::Cell::new(None) };
+}
+
+/// A unit's model with a cut-out [x0, x1, z0, z1] in its worktop (for a sink standing on it).
+pub fn generate_with_cutout(c: &ProductConfig, cut: Option<[f64; 4]>) -> Vec<Part> {
+    CUTOUT.with(|k| k.set(cut));
+    let parts = generate(c);
+    CUTOUT.with(|k| k.set(None));
+    parts
+}
+
 /// How finely curves and rounded edges are drawn: 1 = Standard, 2 = High, 3 = Final render only
 /// (never used for the live design view, to keep it light on an ordinary laptop).
 static DETAIL: AtomicU8 = AtomicU8::new(1);
@@ -288,15 +302,6 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     }
-    // A kitchen sink on its own sits in the worktop over a sink cabinet.
-    if p.spec.as_ref().is_some_and(|s| s.kind == "sink") {
-        return Compatibility {
-            status: "catalogue-only".into(),
-            message: "Kitchen sink: it sits in the worktop over a sink cabinet, so place the sink cabinet in the room. It's listed here for the quote.".into(),
-            config: None,
-            notes: Vec::new(),
-        };
-    }
     let spec = p.spec.as_ref().filter(|s| !s.kind.is_empty());
     let kind = match spec {
         Some(s) => match defaults().iter().find(|c| c.kind == s.kind) {
@@ -314,7 +319,17 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         };
     };
     let kind = kind.as_str();
-    let (w, h, mut d) = (p.width_mm, p.height_mm, p.depth_mm);
+    let (w, mut h, mut d) = (p.width_mm, p.height_mm, p.depth_mm);
+    // A kitchen sink: its "height" here is the bowl's depth, when the retailer gives it.
+    let mut sink_notes = Vec::new();
+    if kind == "sink" && w > 0 && d > 0 && h == 0 {
+        let text = format!("{} {}", p.name, p.description).to_lowercase();
+        let stated = regex::Regex::new(r"bowl (\d{2,3}) ?mm deep").ok().and_then(|r| r.captures(&text)).and_then(|m| m[1].parse::<i64>().ok());
+        h = stated.unwrap_or(180);
+        if stated.is_none() {
+            sink_notes.push("The bowl's depth isn't given, so it's drawn 180 mm deep (typical).".to_string());
+        }
+    }
     // Retailers often give mirrors and small accessories as width × height only. Their depth hardly
     // matters for planning, so a typical one is used and the person is told.
     let mut assumed_depth = None;
@@ -510,6 +525,40 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             // Hung so the seat's top is about 430 mm above the floor.
             c.elevation_mm = (430 - c.height_mm).max(0);
         }
+        "sinkCabinet" => {
+            // Retailers' sink units are the cabinet only: the sink is a product of its own.
+            c.options.insert("sink".into(), "none".into());
+            notes.push("The cabinet only: add a sink (Sinks and taps) and place it on the worktop over it.".into());
+        }
+        "sink" => {
+            // How it's fitted and what it has, only as the product's own name says.
+            let n = p.name.to_lowercase();
+            c.style = if n.contains("undermount") {
+                "undermount"
+            } else if n.contains("flush") {
+                "flush"
+            } else {
+                if !n.contains("inset") {
+                    notes.push("The product doesn't say how it's fitted, so it's shown as an inset sink; change it if needed.".into());
+                }
+                "inset"
+            }
+            .into();
+            if n.contains("no drainer") {
+                c.options.insert("drainerSides".into(), "none".into());
+            } else if n.contains("reversible") {
+                c.options.insert("drainerSides".into(), "both".into());
+            }
+            if n.contains("1.5 bowl") || n.contains("one and a half") {
+                c.options.insert("bowlCount".into(), "1.5".into());
+            } else if n.contains("double bowl") || n.contains("2 bowl") {
+                c.options.insert("bowlCount".into(), "2".into());
+            } else if n.contains("single bowl") {
+                c.options.insert("bowlCount".into(), "1".into());
+            }
+            notes.append(&mut sink_notes);
+            notes.push("Place it on a worktop: the worktop is cut out to suit it. The tap is a generic one; choose the real tap separately.".into());
+        }
         _ => {}
     }
     c.source = Some(SourceRef {
@@ -614,6 +663,7 @@ pub fn kind_name(kind: &str) -> &'static str {
         "ovenCabinet" => "Oven housing with built-in oven",
         "worktop" => "Worktop",
         "hob" => "Hob",
+        "sink" => "Sink",
         "fridge" => "Fridge freezer",
         "vanityUnit" => "Vanity unit",
         "toilet" => "Toilet",
@@ -688,6 +738,11 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
         "hob" => {
             range("width", w, 280, 1000)?;
             range("depth", d, 400, 600)?;
+        }
+        "sink" => {
+            range("width", w, 300, 1300)?;
+            range("depth", d, 350, 560)?;
+            range("bowl depth", h, 100, 300)?;
         }
         "fridge" => {
             range("width", w, 450, 1000)?;
@@ -857,6 +912,16 @@ pub fn defaults() -> Vec<ProductConfig> {
     hob.worktop = false;
     hob.elevation_mm = (BASE_CARCASS_H + PLINTH + WORKTOP_T) as i64;
     hob.appliance_finish = "appliance.black-glass".into();
+    let mut sink = base("sink", 950, 0, 0, 0);
+    sink.height_mm = 180;
+    sink.depth_mm = 500;
+    sink.plinth = false;
+    sink.worktop = false;
+    sink.worktop_finish = String::new();
+    sink.style = "inset".into();
+    sink.elevation_mm = (BASE_CARCASS_H + PLINTH + WORKTOP_T) as i64;
+    let mut sink_unit = base("sinkCabinet", 1000, 2, 0, 0);
+    sink_unit.options.insert("sink".into(), "none".into());
     let mut fridge = base("fridge", 600, 0, 0, 0);
     fridge.height_mm = 1850;
     fridge.depth_mm = 650;
@@ -928,9 +993,10 @@ pub fn defaults() -> Vec<ProductConfig> {
         wall,
         tall,
         base("drawerCabinet", 600, 0, 3, 0),
-        base("sinkCabinet", 1000, 2, 0, 0),
+        sink_unit,
         worktop,
         hob,
+        sink,
         oven,
         fridge,
         vanity,
@@ -1149,7 +1215,7 @@ fn corner_fronts(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64
 
 /// Is this an L-shaped corner unit (a carcass along both walls of the corner)?
 pub fn is_l_corner(c: &ProductConfig) -> bool {
-    c.kind == "wallCabinet" && matches!(c.style.as_str(), "lCornerLeft" | "lCornerRight")
+    matches!(c.kind.as_str(), "wallCabinet" | "baseCabinet") && matches!(c.style.as_str(), "lCornerLeft" | "lCornerRight")
 }
 
 /// An L-shaped corner wall unit: a carcass `a` deep running along both walls of a corner (the
@@ -1192,6 +1258,83 @@ fn l_corner_wall(c: &ProductConfig, w: f64, a: f64, y0: f64, y1: f64) -> Vec<Par
         }
     }
     out.extend(b.into_iter().filter(|p| !p.name.contains("hinge")));
+    if c.style == "lCornerRight" {
+        crate::shower::mirror_all(&mut out, w);
+    }
+    out
+}
+
+/// An L-shaped corner base unit (a "corner base unit" with a folding pair of doors): a carcass
+/// `a` deep along both walls of a corner, filling a `w` × `w` square, doors meeting at the inside
+/// corner, a kickboard turning the corner, and its own L-shaped worktop: two lengths joined on a
+/// straight cut along the back length's front line (grain along each length), with the rounded
+/// front edge turning the inside corner. Drawn for the left-hand version (the side wall on the
+/// left); the right-hand one is its mirror image.
+fn l_corner_base(c: &ProductConfig, w: f64, a: f64, h: f64) -> Vec<Part> {
+    let mut out = Vec::new();
+    let m = c.carcass.as_str();
+    let s = w;
+    let k = a - DOOR_T;
+    let y0 = if c.plinth { leg_h(c) } else { 0.0 };
+    let y1 = h;
+    out.push(bx("back-a", m, [0.0, y0, 0.0], [s, y1, BACK]));
+    out.push(bx("back-b", m, [0.0, y0, BACK], [BACK, y1, s]));
+    out.push(rbx("end-a", m, [s - PANEL, y0, BACK], [s, y1, k], 1.0));
+    out.push(rbx("end-b", m, [BACK, y0, s - PANEL], [k, y1, s], 1.0));
+    for (nm, y) in [("base", y0), ("top", y1 - PANEL)] {
+        out.push(bx(&format!("{nm}-a"), m, [BACK, y, BACK], [s - PANEL, y + PANEL, k]));
+        out.push(bx(&format!("{nm}-b"), m, [BACK, y, k], [k, y + PANEL, s - PANEL]));
+    }
+    let mid = (y0 + y1) / 2.0;
+    out.push(bx("shelf-a", m, [BACK + 1.0, mid - PANEL / 2.0, BACK + 2.0], [s - PANEL - 1.0, mid + PANEL / 2.0, k - 20.0]));
+    out.push(bx("shelf-b", m, [BACK + 2.0, mid - PANEL / 2.0, k - 20.0], [k - 20.0, mid + PANEL / 2.0, s - PANEL - 1.0]));
+    // Doors: one along the back wall (with the handle, at the far end) and one along the side wall,
+    // hinged together at the inside corner so they fold open as a pair.
+    let mut plain = c.clone();
+    plain.handle = "separate".into();
+    front(&mut out, c, "door-a", k, s, y0, y1, k, HandleAt::Right);
+    let mut b = Vec::new();
+    front(&mut b, &plain, "door-b", k + DOOR_T, s, y0, y1, 0.0, HandleAt::Left);
+    for p in b.iter_mut() {
+        if let Shape::RoundedBox { min, max, .. } | Shape::Box { min, max } = &mut p.shape {
+            let (mn, mx) = (*min, *max);
+            *min = [k + mn[2], mn[1], mn[0]];
+            *max = [k + mx[2], mx[1], mx[0]];
+        } else if let Shape::Tube { from, to, .. } = &mut p.shape {
+            let (fa, ta) = (*from, *to);
+            *from = [k + fa[2], fa[1], fa[0]];
+            *to = [k + ta[2], ta[1], ta[0]];
+        }
+    }
+    out.extend(b.into_iter().filter(|p| !p.name.contains("hinge")));
+    out.push(rbx("door-fold-hinge", "metal.brushed-steel", [k - 2.0, y0 + 90.0, k - 2.0], [k + 4.0, y0 + 130.0, k + 4.0], 1.5));
+    out.push(rbx("door-fold-hinge-2", "metal.brushed-steel", [k - 2.0, y1 - 130.0, k - 2.0], [k + 4.0, y1 - 90.0, k + 4.0], 1.5));
+    if c.plinth {
+        // Kickboard 50 mm back from the doors, along both fronts, meeting in the inside corner.
+        let fm = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+        let pz = a - 66.0;
+        out.push(rbx("plinth", fm, [pz, 0.0, pz], [s, y0 - 2.0, pz + 16.0], 1.5));
+        out.push(rbx("plinth-b", fm, [pz, 0.0, pz + 16.0], [pz + 16.0, y0 - 2.0, s], 1.5));
+        for (i, (x, z)) in [(60.0, 60.0), (s - 60.0, 60.0), (60.0, s - 60.0), (pz - 40.0, pz - 40.0)].iter().enumerate() {
+            out.push(Part {
+                name: format!("leg{i}"),
+                material: "metal.black".into(),
+                shape: Shape::Lathe { centre: [*x, *z], profile: vec![(0.0, 0.0), (24.0, 0.0), (24.0, 0.0), (24.0, 4.0), (15.0, 9.0), (12.0, 10.0), (12.0, y0 - 16.0), (18.0, y0 - 14.0), (20.0, y0 - 6.0), (20.0, y0), (0.0, y0)] },
+            });
+        }
+    }
+    if c.worktop {
+        let wm = if c.worktop_finish.is_empty() { "worktop.oak" } else { c.worktop_finish.as_str() };
+        let (t0, t1) = (y1, y1 + WORKTOP_T);
+        let e = WORKTOP_D - WORKTOP_T / 2.0;
+        // The back length runs to the side wall; the side length butts against its front line.
+        out.push(bx("worktop", wm, [0.0, t0, 0.0], [s, t1, e]));
+        out.push(bx("worktop-b", wm, [0.0, t0, e], [e, t1, s]));
+        let ym = t0 + WORKTOP_T / 2.0;
+        out.push(Part { name: "worktop-edge".into(), material: wm.into(), shape: Shape::Tube { from: [s, ym, e], to: [e, ym, e], radius: WORKTOP_T / 2.0 } });
+        out.push(Part { name: "worktop-edge-b".into(), material: wm.into(), shape: Shape::Tube { from: [e, ym, e], to: [e, ym, s], radius: WORKTOP_T / 2.0 } });
+        out.push(bx("worktop-joint", "shadow.gap", [0.0, t1, e - 0.6], [e, t1 + 0.25, e + 0.6]));
+    }
     if c.style == "lCornerRight" {
         crate::shower::mirror_all(&mut out, w);
     }
@@ -1273,10 +1416,20 @@ fn worktop_with_cutout(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64,
     match cut {
         None => out.push(bx("worktop", m, [0.0, y0, 0.0], [w, y1, d])),
         Some([x0, x1, z0, z1]) => {
-            out.push(bx("worktop", m, [0.0, y0, 0.0], [x0, y1, d]));
-            out.push(bx("worktop-r", m, [x1, y0, 0.0], [w, y1, d]));
-            out.push(bx("worktop-back", m, [x0, y0, 0.0], [x1, y1, z0]));
-            out.push(bx("worktop-front", m, [x0, y0, z1], [x1, y1, d]));
+            // The pieces round the hole (a hole reaching an end of the unit leaves no piece there).
+            let (a, b) = (x0.max(0.0), x1.min(w));
+            if a > 0.5 {
+                out.push(bx("worktop", m, [0.0, y0, 0.0], [a, y1, d]));
+            }
+            if b < w - 0.5 {
+                out.push(bx("worktop-r", m, [b, y0, 0.0], [w, y1, d]));
+            }
+            if z0 > 0.5 {
+                out.push(bx("worktop-back", m, [a, y0, 0.0], [b, y1, z0]));
+            }
+            if z1 < d - 0.5 {
+                out.push(bx("worktop-front", m, [a, y0, z1], [b, y1, d]));
+            }
         }
     }
     out.push(Part { name: "worktop-edge".into(), material: m.into(), shape: Shape::Tube { from: [0.0, top + WORKTOP_T / 2.0, d], to: [w, top + WORKTOP_T / 2.0, d], radius: WORKTOP_T / 2.0 } });
@@ -1308,6 +1461,12 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
     let mut out = Vec::new();
     let fronts_z = d;
     match c.kind.as_str() {
+        "baseCabinet" if is_l_corner(c) => {
+            out = l_corner_base(c, w, d.min(w - 250.0), h);
+        }
+        "sink" => {
+            out = crate::sink::sink(c);
+        }
         "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "tallCabinet" => {
             let y0 = if c.plinth { leg_h(c) } else { 0.0 };
             let y1 = h;
@@ -1417,7 +1576,9 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                     }
                 }
             }
-            let sink = c.kind == "sinkCabinet" && c.worktop;
+            // A sink unit made before sinks became products of their own draws its built-in inset
+            // sink; new ones ("sink" = "none") leave the worktop for a sink placed on it.
+            let sink = c.kind == "sinkCabinet" && c.worktop && c.options.get("sink").map_or(true, |v| v != "none");
             // An inset sink: a bowl (and a drainer on wider units) set into a cut-out in the worktop.
             let bw = (w - 200.0).clamp(300.0, 800.0);
             let sx0 = (w - bw) / 2.0;
@@ -1425,7 +1586,7 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
             // cabinet is shallower than the worktop.
             let (sz0, sz1) = (90.0, 520.0_f64.min(d - 85.0).max(330.0));
             if c.kind != "tallCabinet" {
-                worktop_with_cutout(&mut out, c, w, y1, if sink { Some([sx0 + 6.0, sx0 + bw - 6.0, sz0 + 6.0, sz1 - 6.0]) } else { None });
+                worktop_with_cutout(&mut out, c, w, y1, if sink { Some([sx0 + 6.0, sx0 + bw - 6.0, sz0 + 6.0, sz1 - 6.0]) } else { CUTOUT.with(|k| k.get()) });
             }
             if sink {
                 let top = y1 + WORKTOP_T;
