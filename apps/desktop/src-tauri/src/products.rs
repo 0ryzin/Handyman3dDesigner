@@ -976,6 +976,8 @@ pub(crate) enum HandleAt {
     LowRight,
     /// Upright near the left edge, low.
     LowLeft,
+    /// In the middle of the front (knobs on small drawers).
+    Centre,
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -1001,8 +1003,11 @@ fn handle(
         HandleAt::LowRight => (x1 - inset, y0 + 140.0, true),
         HandleAt::LowLeft => (x0 + inset, y0 + 140.0, true),
         HandleAt::Top => ((x0 + x1) / 2.0, y1 - 45.0_f64.min((y1 - y0) / 2.0), false),
+        HandleAt::Centre => ((x0 + x1) / 2.0, (y0 + y1) / 2.0, false),
     };
     match c.handle.as_str() {
+        // A fixed panel: no handle and no grip.
+        "separate" => {}
         "none" => {
             // Handleless fronts: a finger-grip shadow line along the opening edge.
             let (a, b) = if upright {

@@ -247,14 +247,15 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
             <section>
               <h4>Handles</h4>
               <div className="handle-row">
-                {(["bar", "knob", "cup", "none"] as const).map((h) => (
-                  <button key={h} className={`type-tile sm ${c.handle === h ? "on" : ""}`} onClick={() => set({ handle: h })}>
-                    <svg viewBox="0 0 100 100" aria-hidden="true"><path d={HANDLE_PICS[h]} /></svg>
-                    <span>{h === "bar" ? "Bar" : h === "knob" ? "Knob" : h === "cup" ? "Cup" : "None"}</span>
+                {(["bar", "knob", "cup", "none", "separate"] as const).map((h) => (
+                  <button key={h} className={`type-tile sm ${c.handle === h ? "on" : ""}`} onClick={() => set({ handle: h })}
+                    title={h === "separate" ? "No handles: they're sold separately (e.g. IKEA PAX doors)" : h === "none" ? "Handleless: a finger grip along the edge" : undefined}>
+                    <svg viewBox="0 0 100 100" aria-hidden="true"><path d={HANDLE_PICS[h === "separate" ? "none" : h]} /></svg>
+                    <span>{h === "bar" ? "Bar" : h === "knob" ? "Knob" : h === "cup" ? "Cup" : h === "none" ? "Finger grip" : "Sold separately"}</span>
                   </button>
                 ))}
               </div>
-              {c.handle !== "none" && <Swatches items={HANDLE_FINISHES} value={c.handleFinish} onPick={(k) => set({ handleFinish: k })} />}
+              {c.handle !== "none" && c.handle !== "separate" && <Swatches items={HANDLE_FINISHES} value={c.handleFinish} onPick={(k) => set({ handleFinish: k })} />}
             </section>
           )}
           {info.hasShelves && (

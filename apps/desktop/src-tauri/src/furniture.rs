@@ -43,6 +43,39 @@ pub fn rounded_rect(x0: f64, z0: f64, x1: f64, z1: f64, r: f64) -> Vec<[f64; 2]>
     out
 }
 
+/// A rounded rectangle whose front corners (at `z1`) are elliptical arcs `frx` × `frz` and whose
+/// back corners have radius `br`: with large front arcs it is a D-shaped basin, with equal small
+/// ones a square-ish pan. Same 28 points as `rounded_rect`, so the two can be joined.
+pub fn shaped_rect(x0: f64, z0: f64, x1: f64, z1: f64, frx: f64, frz: f64, br: f64) -> Vec<[f64; 2]> {
+    let frx = frx.min((x1 - x0) / 2.0).max(0.0);
+    let frz = frz.min((z1 - z0) - br).max(0.0);
+    let br = br.min((x1 - x0) / 2.0).min((z1 - z0) / 2.0).max(0.0);
+    let mut out = Vec::new();
+    let corners = [
+        (x1 - frx, z1 - frz, frx, frz, 0.0),
+        (x0 + frx, z1 - frz, frx, frz, 90.0),
+        (x0 + br, z0 + br, br, br, 180.0),
+        (x1 - br, z0 + br, br, br, 270.0),
+    ];
+    for (cx, cz, rx, rz, start) in corners {
+        for k in 0..=6 {
+            let a = (start + k as f64 * 15.0_f64).to_radians();
+            out.push([cx + rx * a.cos(), cz + rz * a.sin()]);
+        }
+    }
+    out
+}
+
+/// A basin's outline in plan from its shape: "d" (straight back, curved front), "round"/"oval",
+/// or a soft rectangle.
+fn basin_outline(shape: &str, x0: f64, z0: f64, x1: f64, z1: f64, r: f64) -> Vec<[f64; 2]> {
+    match shape {
+        "d" => shaped_rect(x0, z0, x1, z1, (x1 - x0) * 0.48, (z1 - z0) * 0.72, 18.0),
+        "round" | "oval" => shaped_rect(x0, z0, x1, z1, (x1 - x0) * 0.5, (z1 - z0) * 0.5, (x1 - x0).min(z1 - z0) * 0.5),
+        _ => rounded_rect(x0, z0, x1, z1, r),
+    }
+}
+
 /// An ellipse in plan.
 pub fn ellipse(cx: f64, cz: f64, rx: f64, rz: f64) -> Vec<[f64; 2]> {
     (0..32)
@@ -201,7 +234,32 @@ pub(crate) fn gap_shadow(out: &mut Vec<Part>, x0: f64, x1: f64, y0: f64, y1: f64
 
 pub(crate) fn small_plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, h: f64) {
     let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
-    out.push(rbx("plinth", m, [10.0, 0.0, 30.0], [w - 10.0, h, d - 40.0], 1.5));
+    match c.options.get("base").map(String::as_str) {
+        // Slim legs (metal or wood) at the corners, the body standing clear of the floor.
+        Some("legs") | Some("woodLegs") => {
+            let mat = if c.options.get("base").is_some_and(|b| b == "legs") { "metal.black" } else { m };
+            for (i, (x, z)) in [(30.0, 30.0), (w - 30.0, 30.0), (30.0, d - 30.0), (w - 30.0, d - 30.0)].into_iter().enumerate() {
+                out.push(rbx(&format!("leg{i}"), mat, [x - 14.0, 0.0, z - 14.0], [x + 14.0, h, z + 14.0], 4.0));
+            }
+        }
+        // Turned feet under a moulded base rail (traditional furniture).
+        Some("feet") => {
+            out.push(rbx("base-rail", m, [0.0, h * 0.45, -2.0], [w, h, d + 6.0], 2.0));
+            for (i, (x, z)) in [(35.0, 40.0), (w - 35.0, 40.0), (35.0, d - 35.0), (w - 35.0, d - 35.0)].into_iter().enumerate() {
+                out.push(Part { name: format!("foot{i}"), material: m.into(), shape: Shape::Cylinder { base: [x, 0.0, z], radius: 22.0, height: h * 0.45 + 1.0 } });
+            }
+        }
+        // A plinth flush with the front (most flat-pack furniture).
+        _ => out.push(rbx("plinth", m, [10.0, 0.0, 30.0], [w - 10.0, h, d - 40.0], 1.5)),
+    }
+}
+
+/// A cornice standing proud along the top front and sides (`options["top"] == "crown"`).
+fn crown(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, h: f64) {
+    if c.options.get("top").is_some_and(|t| t == "crown") {
+        let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+        out.push(rbx("cornice", m, [-12.0, h - 45.0, 0.0], [w + 12.0, h, d + 14.0], 3.0));
+    }
 }
 
 pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
@@ -266,12 +324,45 @@ pub fn vanity_unit(c: &ProductConfig) -> Vec<Part> {
     out
 }
 
-/// Seat ring and closed lid on a pan whose rim is at `top - 20`, with hinge posts at the back.
-fn seat_and_lid(out: &mut Vec<Part>, cx: f64, z0: f64, z1: f64, half: f64, top: f64) {
-    out.push(prism("seat", "sanitary.seat", pan_outline(cx, z0, z1, half + 4.0), top - 20.0, top - 6.0, 1.0));
-    out.push(prism("lid", "sanitary.seat", pan_outline(cx, z0 + 6.0, z1 - 4.0, half - 2.0), top - 6.0, top + 12.0, 1.0));
+/// A toilet pan in plan for its shape: "square" (soft square, e.g. Lanzo, Santoro) or round.
+fn wc_outline(c: &ProductConfig, cx: f64, z0: f64, z1: f64, half: f64) -> Vec<[f64; 2]> {
+    if c.options.get("shape").is_some_and(|s| s == "square") {
+        shaped_rect(cx - half, z0, cx + half, z1, 75.0, 75.0, 30.0)
+    } else {
+        pan_outline(cx, z0, z1, half)
+    }
+}
+
+/// Seat ring and closed lid on a pan whose rim is at `top - 20`, with hinge posts at the back. Thin
+/// dark lines between the pan, seat and lid keep the three parts readable.
+fn seat_and_lid(out: &mut Vec<Part>, c: &ProductConfig, cx: f64, z0: f64, z1: f64, half: f64, top: f64) {
+    let seat = wc_outline(c, cx, z0, z1, half + 4.0);
+    out.push(prism("seat-gap", "shadow.gap", scaled(&seat, 0.97), top - 20.0, top - 17.5, 1.0));
+    out.push(prism("seat", "sanitary.seat", seat, top - 17.5, top - 8.0, 1.0));
+    let lid = wc_outline(c, cx, z0 + 6.0, z1 - 4.0, half - 2.0);
+    out.push(prism("lid-gap", "shadow.gap", scaled(&lid, 0.97), top - 8.0, top - 6.0, 1.0));
+    out.push(prism("lid", "sanitary.seat", lid, top - 6.0, top + 10.0, 1.0));
     for dx in [-half * 0.55, half * 0.55] {
         out.push(Part { name: format!("hinge{}", if dx < 0.0 { "-l" } else { "-r" }), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [cx + dx, top - 20.0, z0 - 4.0], radius: 9.0, height: 30.0 } });
+    }
+}
+
+/// The pan body from the floor to its rim: an open-back pan has a bowl on a narrower foot (the trap
+/// shows at the sides); a shrouded ("comfort", back-to-wall) pan is boxed in down to the floor.
+fn pan_body(out: &mut Vec<Part>, c: &ProductConfig, s: &str, outline: Vec<[f64; 2]>, bottom: f64, rim: f64, default_open: bool) {
+    let open = match c.options.get("pan").map(String::as_str) {
+        Some("open") => true,
+        Some("shrouded") => false,
+        _ => default_open,
+    };
+    if open && rim - bottom > 250.0 {
+        let band = 160.0;
+        out.push(prism("pan", s, outline.clone(), rim - band, rim, 0.9));
+        let back = outline.iter().map(|p| p[1]).fold(f64::INFINITY, f64::min);
+        let foot: Vec<[f64; 2]> = scaled(&outline, 0.62).into_iter().map(|p| [p[0], back + (p[1] - back) * 0.85]).collect();
+        out.push(prism("pan-foot", s, foot, bottom, rim - band + 2.0, 1.12));
+    } else {
+        out.push(prism("pan", s, outline, bottom, rim, 0.96));
     }
 }
 
@@ -281,12 +372,13 @@ pub fn toilet(c: &ProductConfig) -> Vec<Part> {
     let s = sanitary(c);
     let cx = w / 2.0;
     let half = (w / 2.0).min(190.0);
+    let square = c.options.get("shape").is_some_and(|x| x == "square");
     match c.style.as_str() {
         "wallHung" => {
             let bottom = c.elevation_mm.max(0) as f64;
             let top = bottom + h;
-            out.push(prism("pan", s, pan_outline(cx, 0.0, d, half), bottom, top - 20.0, 0.78));
-            seat_and_lid(&mut out, cx, 20.0, d + 5.0, half, top);
+            out.push(prism("pan", s, wc_outline(c, cx, 0.0, d, half), bottom, top - 20.0, 0.78));
+            seat_and_lid(&mut out, c, cx, 20.0, d + 5.0, half, top);
             // Flush plate on the wall above.
             out.push(rbx("flush-plate", "metal.chrome", [cx - 120.0, top + 380.0, 0.0], [cx + 120.0, top + 545.0, 9.0], 4.0));
             out.push(rbx("flush-button-l", "metal.chrome", [cx - 70.0, top + 425.0, 8.0], [cx - 6.0, top + 500.0, 13.0], 3.0));
@@ -294,18 +386,22 @@ pub fn toilet(c: &ProductConfig) -> Vec<Part> {
         }
         "backToWall" => {
             let top = h.min(SEAT + 20.0);
-            out.push(prism("pan", s, pan_outline(cx, 0.0, d, half), 0.0, top - 20.0, 0.8));
-            seat_and_lid(&mut out, cx, 30.0, d + 5.0, half, top);
+            pan_body(&mut out, c, s, wc_outline(c, cx, 0.0, d, half), 0.0, top - 20.0, false);
+            seat_and_lid(&mut out, c, cx, 30.0, d + 5.0, half, top);
         }
         _ => {
             // Close-coupled: pan in front, cistern on its back.
             let cistern_d = 180.0_f64.min(d * 0.3);
             let top = SEAT.min(h - 200.0).max(300.0);
-            out.push(prism("pan", s, pan_outline(cx, cistern_d * 0.6, d, half), 0.0, top - 20.0, 0.75));
-            seat_and_lid(&mut out, cx, cistern_d + 10.0, d + 5.0, half, top);
-            out.push(prism("cistern", s, rounded_rect(cx - half, 10.0, cx + half, cistern_d, 20.0), top - 40.0, h - 20.0, 1.0));
-            out.push(prism("cistern-lid", s, rounded_rect(cx - half - 5.0, 5.0, cx + half + 5.0, cistern_d + 6.0, 22.0), h - 20.0, h, 1.0));
+            pan_body(&mut out, c, s, wc_outline(c, cx, cistern_d * 0.6, d, half), 0.0, top - 20.0, true);
+            seat_and_lid(&mut out, c, cx, cistern_d + 10.0, d + 5.0, half, top);
+            let r = if square { 14.0 } else { 45.0 };
+            out.push(prism("cistern", s, rounded_rect(cx - half, 10.0, cx + half, cistern_d, r), top - 40.0, h - 20.0, 1.0));
+            out.push(prism("cistern-lid-gap", "shadow.gap", rounded_rect(cx - half + 2.0, 12.0, cx + half - 2.0, cistern_d - 2.0, r), h - 21.0, h - 19.0, 1.0));
+            out.push(prism("cistern-lid", s, rounded_rect(cx - half - 3.0, 7.0, cx + half + 3.0, cistern_d + 4.0, r + 2.0), h - 19.0, h, 1.0));
+            // Dual flush button.
             out.push(cyl("flush-button", "metal.chrome", [cx, h, cistern_d / 2.0 + 5.0], 22.0, 4.0));
+            out.push(bx("flush-split", "shadow.gap", [cx - 0.8, h + 3.9, cistern_d / 2.0 - 15.0], [cx + 0.8, h + 4.4, cistern_d / 2.0 + 25.0]));
         }
     }
     out
@@ -340,8 +436,9 @@ pub fn basin(c: &ProductConfig) -> Vec<Part> {
         return out;
     }
     let depth = (bowl_h - 35.0).max(60.0);
-    let outer = rounded_rect(0.0, 0.0, w, d, r);
-    let inner = rounded_rect(48.0, 95.0, w - 48.0, d - 28.0, (r - 20.0).max(40.0));
+    let shape = c.options.get("shape").map(String::as_str).unwrap_or("");
+    let outer = basin_outline(shape, 0.0, 0.0, w, d, r);
+    let inner = basin_outline(shape, 48.0, 95.0, w - 48.0, d - 28.0, (r - 20.0).max(40.0));
     out.push(prism("basin", s, outer.clone(), top - bowl_h, top - depth - 2.0, 0.78));
     out.push(rim("basin-rim", s, outer, inner.clone(), top - depth - 2.0, top));
     bowl(&mut out, inner, top, depth);
@@ -408,11 +505,18 @@ pub fn wardrobe(c: &ProductConfig) -> Vec<Part> {
     }
     let mut out = Vec::new();
     let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
-    let foot = 70.0;
+    let foot = c.options.get("foot").and_then(|f| f.parse::<f64>().ok()).unwrap_or(70.0).clamp(0.0, 400.0);
     let bd = d - DOOR_T;
     carcass(&mut out, c, w, bd, foot, h, 1);
     small_plinth(&mut out, c, w, bd, foot);
     gap_shadow(&mut out, 0.0, w, foot, h, bd);
+    let crowned = c.options.get("top").is_some_and(|t| t == "crown");
+    let ftop = if crowned { h - 45.0 } else { h };
+    crown(&mut out, c, w, bd, h);
+    if let Some(cells) = crate::fronts::for_config(c, 0.0, w, foot, ftop) {
+        crate::fronts::draw(&mut out, c, &cells, bd);
+        return out;
+    }
     let mut y = foot;
     if c.drawers > 0 {
         let dh = 180.0 * c.drawers as f64;
@@ -464,13 +568,17 @@ pub fn sliding_wardrobe(c: &ProductConfig) -> Vec<Part> {
 pub fn chest(c: &ProductConfig) -> Vec<Part> {
     let mut out = Vec::new();
     let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
-    let foot = 60.0;
+    let foot = c.options.get("foot").and_then(|f| f.parse::<f64>().ok()).unwrap_or(60.0).clamp(0.0, 400.0);
     let bd = d - DOOR_T;
     carcass(&mut out, c, w, bd, foot, h - 20.0, 0);
     small_plinth(&mut out, c, w, bd, foot);
     let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
     out.push(rbx("top-board", m, [-5.0, h - 20.0, 0.0], [w + 5.0, h, d + 5.0], 3.0));
     gap_shadow(&mut out, 0.0, w, foot, h - 20.0, bd);
+    if let Some(cells) = crate::fronts::for_config(c, 0.0, w, foot, h - 20.0) {
+        crate::fronts::draw(&mut out, c, &cells, bd);
+        return out;
+    }
     if c.style == "twoColumns" && w >= 700.0 {
         // Two small drawers side by side at the top, full-width drawers below (e.g. 2 + 4 = 6).
         let rows = c.drawers.max(3) - 2;

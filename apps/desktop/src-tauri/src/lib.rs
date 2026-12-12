@@ -10,6 +10,7 @@ mod engine;
 mod extract;
 mod bathroom;
 mod furniture;
+mod fronts;
 mod options;
 mod shower;
 mod images;

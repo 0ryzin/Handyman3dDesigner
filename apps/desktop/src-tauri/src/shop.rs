@@ -727,6 +727,23 @@ mod tests {
     }
 
     #[test]
+    fn every_front_layout_fits_and_matches_the_door_and_drawer_counts() {
+        let mut n = 0;
+        for e in items() {
+            let Some(line) = e.spec.options.get("fronts") else { continue };
+            let c0 = crate::catalogue::test_conn();
+            let prod = add_to_catalogue(&c0, &e.key).expect("add");
+            let cfg = crate::products::from_catalogue(&prod).config.expect("config");
+            let cells = crate::fronts::layout(line, 0.0, cfg.width_mm as f64, 0.0, cfg.height_mm as f64 - 100.0).unwrap_or_else(|x| panic!("{}: {x}", e.key));
+            assert_eq!(crate::fronts::counts(&cells), (cfg.doors, cfg.drawers), "{}: the layout's doors and drawers differ from the product's", e.key);
+            let parts = crate::products::generate(&cfg);
+            assert!(parts.iter().any(|p| p.name.starts_with("front")), "{}: the layout wasn't used", e.key);
+            n += 1;
+        }
+        assert!(n >= 5, "{n}");
+    }
+
+    #[test]
     fn every_shop_product_can_be_added_to_the_catalogue() {
         let c = crate::catalogue::test_conn();
         for i in items() {

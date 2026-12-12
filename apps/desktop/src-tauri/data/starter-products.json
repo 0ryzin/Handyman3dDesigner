@@ -831,9 +831,13 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "none"
+    "tap": "none",
+    "options": {
+     "shape": "d"
+    }
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -866,9 +870,13 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "none"
+    "tap": "none",
+    "options": {
+     "shape": "d"
+    }
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -901,9 +909,13 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "none"
+    "tap": "none",
+    "options": {
+     "shape": "rect"
+    }
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -936,9 +948,13 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "none"
+    "tap": "none",
+    "options": {
+     "shape": "rect"
+    }
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -971,9 +987,13 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "none"
+    "tap": "none",
+    "options": {
+     "shape": "d"
+    }
    },
    "checkedOn": "2026-12-10",
    "note": ""
@@ -1006,9 +1026,13 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "none"
+    "tap": "none",
+    "options": {
+     "shape": "d"
+    }
    },
    "checkedOn": "2026-12-10",
    "note": "Hung so its top is 850 mm above the floor (a common height); change it if needed."
@@ -1309,8 +1333,10 @@
      "height": "verified",
      "depth": "verified",
      "price": "missing",
-     "colour": "verified"
-    }
+     "colour": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "The UK price was not shown when checked.",
@@ -2708,6 +2734,9 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
+    },
+    "options": {
+     "shape": "square"
     }
    }
   },
@@ -2976,6 +3005,9 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified"
+    },
+    "options": {
+     "shape": "square"
     }
    }
   },
@@ -5634,7 +5666,7 @@
     "kind": "wardrobe",
     "doors": 3,
     "drawers": 0,
-    "doorStyle": "slab",
+    "doorStyle": "shaker",
     "handle": "bar",
     "front": "front.white-matt",
     "status": {
@@ -5646,7 +5678,11 @@
      "doors": "verified",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {
+     "fronts": "door|mirror.n|door"
     }
    },
    "checkedOn": "2026-12-11",
@@ -5674,7 +5710,7 @@
     "kind": "wardrobe",
     "doors": 2,
     "drawers": 0,
-    "doorStyle": "slab",
+    "doorStyle": "shaker",
     "handle": "bar",
     "front": "front.white-matt",
     "status": {
@@ -5686,8 +5722,10 @@
      "doors": "verified",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
-    }
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height.",
@@ -5715,7 +5753,7 @@
     "doors": 3,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "knob",
     "front": "front.white-matt",
     "status": {
      "width": "verified",
@@ -5726,8 +5764,10 @@
      "doors": "verified",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
-    }
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height.",
@@ -5755,7 +5795,7 @@
     "doors": 2,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "knob",
     "front": "front.oak",
     "status": {
      "width": "verified",
@@ -5766,7 +5806,11 @@
      "doors": "verified",
      "drawers": "verified",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {
+     "fronts": "door|door / 380: drawer,drawer"
     }
    },
    "checkedOn": "2026-12-11",
@@ -5792,10 +5836,10 @@
    "summary": "Wardrobe with 2 hinged doors.",
    "spec": {
     "kind": "wardrobe",
-    "doors": 2,
-    "drawers": 0,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doors": 3,
+    "drawers": 2,
+    "doorStyle": "shaker",
+    "handle": "knob",
     "front": "front.white-matt",
     "status": {
      "width": "verified",
@@ -5806,7 +5850,14 @@
      "doors": "uncertain",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {
+     "fronts": "door|mirror.n|door / 260: drawer|drawer",
+     "base": "feet",
+     "top": "crown",
+     "foot": "110"
     }
    },
    "checkedOn": "2026-12-11",
@@ -5834,8 +5885,8 @@
     "kind": "wardrobe",
     "doors": 2,
     "drawers": 0,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "knob",
     "front": "front.off-white",
     "status": {
      "width": "verified",
@@ -5846,7 +5897,11 @@
      "doors": "verified",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {
+     "top": "crown"
     }
    },
    "checkedOn": "2026-12-11",
@@ -5872,10 +5927,10 @@
    "summary": "Wardrobe with 2 hinged doors.",
    "spec": {
     "kind": "wardrobe",
-    "doors": 2,
-    "drawers": 0,
+    "doors": 1,
+    "drawers": 3,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.walnut",
     "status": {
      "width": "verified",
@@ -5886,7 +5941,14 @@
      "doors": "uncertain",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {
+     "fronts": "590~slide | open, drawer@180, drawer@180, drawer@180",
+     "base": "legs",
+     "foot": "160",
+     "openBack": "front.navy"
     }
    },
    "checkedOn": "2026-12-11",
@@ -5914,8 +5976,8 @@
     "kind": "wardrobe",
     "doors": 2,
     "drawers": 0,
-    "doorStyle": "shaker",
-    "handle": "bar",
+    "doorStyle": "slab",
+    "handle": "none",
     "front": "front.white-matt",
     "status": {
      "width": "verified",
@@ -5926,7 +5988,11 @@
      "doors": "verified",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {
+     "fronts": "door|200~strip|door"
     }
    },
    "checkedOn": "2026-12-11",
@@ -5955,7 +6021,7 @@
     "doors": 2,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.white-matt",
     "status": {
      "width": "verified",
@@ -5966,8 +6032,10 @@
      "doors": "uncertain",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
-    }
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. The listing doesn't give the number of doors: shown with 2.",
@@ -5995,7 +6063,7 @@
     "doors": 4,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.white-matt",
     "status": {
      "width": "verified",
@@ -6006,8 +6074,10 @@
      "doors": "uncertain",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
-    }
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. The listing doesn't give the number of doors: shown with 4.",
@@ -6035,7 +6105,7 @@
     "doors": 4,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.graphite",
     "status": {
      "width": "verified",
@@ -6046,8 +6116,10 @@
      "doors": "uncertain",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
-    }
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. The listing doesn't give the number of doors: shown with 4.",
@@ -6075,7 +6147,7 @@
     "doors": 2,
     "drawers": 0,
     "doorStyle": "shaker",
-    "handle": "bar",
+    "handle": "separate",
     "front": "front.white-matt",
     "status": {
      "width": "verified",
@@ -6086,8 +6158,10 @@
      "doors": "uncertain",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "doorStyle": "uncertain"
-    }
+     "doorStyle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. The listing doesn't give the number of doors: shown with 2.",
@@ -17958,7 +18032,12 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "style": "verified"
+     "style": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "shape": "round",
+     "pan": "open"
     }
    },
    "note": "Sizes and code from the product page. Sold by B&Q.",
@@ -20734,7 +20813,12 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified",
-     "style": "verified"
+     "style": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "shape": "square",
+     "pan": "open"
     }
    },
    "checkedOn": "2026-12-11",
@@ -20767,7 +20851,12 @@
      "depth": "uncertain",
      "price": "missing",
      "colour": "verified",
-     "style": "verified"
+     "style": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "shape": "square",
+     "pan": "shrouded"
     }
    },
    "checkedOn": "2026-12-11",
@@ -23174,8 +23263,11 @@
      "colour": "verified",
      "doors": "verified",
      "drawers": "verified",
-     "handle": "uncertain"
-    }
+     "handle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {},
+    "metal": "metal.black"
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes and door count from the product page. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q.",
@@ -23291,8 +23383,13 @@
      "colour": "verified",
      "doors": "verified",
      "drawers": "verified",
-     "handle": "uncertain"
-    }
+     "handle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {
+     "fronts": "door | door, drawer@190, drawer@190"
+    },
+    "metal": "metal.black"
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes, doors and drawers from the product page. No price recorded. Sold by B&Q.",
@@ -23329,8 +23426,11 @@
      "price": "missing",
      "colour": "verified",
      "doors": "verified",
-     "handle": "uncertain"
-    }
+     "handle": "uncertain",
+     "layout": "verified"
+    },
+    "options": {},
+    "metal": "metal.black"
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes and door count from the product page. Doors drawn as mirror; the white frame around the mirror isn't drawn.",
@@ -23368,8 +23468,11 @@
      "colour": "verified",
      "doors": "verified",
      "drawers": "verified",
-     "handle": "verified"
-    }
+     "handle": "verified",
+     "layout": "verified"
+    },
+    "options": {},
+    "metal": "metal.brushed-steel"
    },
    "checkedOn": "2026-12-11",
    "note": "Sizes, doors and handles from the product page. No price recorded. Sold by B&Q.",
