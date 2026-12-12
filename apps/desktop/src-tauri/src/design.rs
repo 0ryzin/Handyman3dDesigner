@@ -2664,7 +2664,7 @@ mod tests {
             ("kitchen", 4200, 3200, Some("shop:wk-livingstone-grey-600"), None, vec![
                 // An L-shaped kitchen: a blind corner unit where wall C meets wall B.
                 (2, 0.0, "gen:baseCabinet:cornerRight:1000", None),
-                (2, 1000.0, "hw-rkc8330", None),
+                (2, 1000.0, "gen:sinkCabinet::600", None),
                 // A separate inset sink on the sink unit's worktop (wall 9 = "on the unit just placed").
                 (9, 0.0, "hw-snk5181", None),
                 (2, 1600.0, "wk-orlando-white-slab-base-600", None),
@@ -2687,7 +2687,7 @@ mod tests {
                 // The other corner configuration: an L-shaped corner base unit with its own L worktop,
                 // runs on both walls meeting its ends, an undermount sink and a hob.
                 (2, 0.0, "gen:baseCabinet:lCornerRight:1000", None),
-                (2, 1000.0, "hw-rkc1336", None),
+                (2, 1000.0, "gen:sinkCabinet::1000", None),
                 (9, 0.0, "hw-snk1027-sized", None),
                 (2, 2000.0, "wk-madison-white-drawer-600", None),
                 (2, 2600.0, "wk-orlando-white-oven-600", None),
