@@ -2558,6 +2558,106 @@ mod tests {
         println!("H3D-MODEL-DUMP {} products, {} models", index.len(), seen.len());
     }
 
+    /// Where a product lands when dropped against wall `wall`, `from_start` mm along it: the same
+    /// rule as the interface's snapping (flush against the wall, facing into the room).
+    fn snap_to_wall(v: &DesignView, wall: usize, from_start: f64, config: crate::products::ProductConfig) -> PlacedItem {
+        let w = &v.room.as_ref().expect("room").walls[wall];
+        let len = ((w.end[0] - w.start[0]).powi(2) + (w.end[1] - w.start[1]).powi(2)).sqrt();
+        let u = [(w.end[0] - w.start[0]) / len, (w.end[1] - w.start[1]) / len];
+        let n = [-w.outward[0], -w.outward[1]];
+        let d = crate::products::footprint_depth(&config);
+        let sc = from_start + config.width_mm as f64 / 2.0;
+        let rot = n[0].atan2(-n[1]).to_degrees();
+        PlacedItem {
+            id: String::new(),
+            x_mm: w.start[0] + u[0] * sc + n[0] * d / 2.0,
+            y_mm: w.start[1] + u[1] * sc + n[1] * d / 2.0,
+            rotation_deg: rot,
+            config,
+        }
+    }
+
+    fn shop_config(key: &str) -> crate::products::ProductConfig {
+        let c0 = crate::catalogue::test_conn();
+        let prod = crate::shop::add_to_catalogue(&c0, key).expect("add");
+        crate::products::from_catalogue(&prod).config.unwrap_or_else(|| panic!("{key} has no model"))
+    }
+
+    /// The three representative rooms for the visual review (kitchen, bathroom, bedroom), made from
+    /// real catalogue products placed the way the interface places them. Placement problems are
+    /// printed, not hidden.
+    #[test]
+    #[ignore]
+    fn print_qa_rooms() {
+        type Plan<'a> = Vec<(usize, f64, &'a str, Option<i64>)>;
+        let rooms: Vec<(&str, i64, i64, Option<&str>, Option<&str>, Plan)> = vec![
+            ("kitchen", 4200, 3200, Some("shop:wk-livingstone-grey-600"), None, vec![
+                (2, 0.0, "wk-universal-tower-600", None),
+                (2, 600.0, "wk-orlando-white-oven-600", None),
+                (2, 1200.0, "wk-madison-white-drawer-600", None),
+                (2, 1800.0, "wk-orlando-white-slab-base-600", None),
+                (2, 2400.0, "bq-jdgreta-sink-1000-white", None),
+                (2, 3400.0, "bq-stevia-matt-blue-base-800", None),
+                (2, 1200.0, "wk-madison-grey-wall-600", None),
+                (2, 1800.0, "ik-knoxhult-wall-60x75-white", None),
+                (2, 2400.0, "bq-stevia-wall-600", None),
+                (2, 3000.0, "wk-madison-grey-narrow-wall-600", None),
+                (1, 0.0, "wk-madison-grey-base-600", None),
+                (1, 600.0, "ik-knoxhult-120-white-frame", None),
+            ]),
+            ("bathroom", 3000, 2600, Some("shop:wk-porto-grey-600"), Some("shop:bq-aquadry-white-marble"), vec![
+                (0, 0.0, "bq-shaftesbury-1700", None),
+                (1, 1200.0, "bq-cl-lanzo-cc", None),
+                (1, 300.0, "bq-vito-semi-550", None),
+                (2, 150.0, "ik-hemnes-orrsjon-62-tap", None),
+                (2, 2100.0, "bq-balterley-sq-900", None),
+                (3, 300.0, "wk-kerala-square-wh", None),
+                (3, 1300.0, "wk-lakemoor-gloss-white-std-600", None),
+            ]),
+            ("bedroom", 4000, 3600, Some("shop:bq-albury-oak-7"), None, vec![
+                (2, 200.0, "ik-gullaberg-wardrobe", None),
+                (2, 1600.0, "ik-pax-forsand-200", None),
+                (0, 300.0, "ik-brimnes-chest-4", None),
+                (0, 1300.0, "ik-radmanso-6", None),
+                (3, 600.0, "ik-tonstad-bedside", None),
+                (3, 2600.0, "ik-radmanso-bedside", None),
+            ]),
+        ];
+        for (name, w, d, floor, walls, plan) in rooms {
+            let (c, p) = setup();
+            let mut r = rect(w, d);
+            r.room_type = if name == "bedroom" { "bedroom".into() } else if name == "bathroom" { "bathroom".into() } else { "kitchen".into() };
+            let mut v = apply(&c, p, Edit::CreateRoom { recipe: r }).expect("room");
+            if let Some(f) = floor {
+                v = apply(&c, p, Edit::SetFinish { target: "floor".into(), key: f.into() }).expect("floor");
+            }
+            if let Some(f) = walls {
+                v = apply(&c, p, Edit::SetWallBand { target: "walls".into(), key: f.into(), height_mm: 2000 }).expect("band");
+            }
+            let mut door = door(if name == "kitchen" { 0 } else { 3 });
+            door.from = "right".into();
+            door.distance_mm = 200;
+            if name == "bathroom" {
+                door.wall = 3;
+                door.distance_mm = 1950;
+            }
+            v = apply(&c, p, Edit::SetOpening { opening: door }).unwrap_or(v);
+            for (wall, at, key, elev) in plan {
+                let mut cfg = shop_config(key);
+                if let Some(e) = elev {
+                    cfg.elevation_mm = e;
+                }
+                let item = snap_to_wall(&v, wall, at, cfg);
+                match apply(&c, p, Edit::AddItem { item }) {
+                    Ok(nv) => v = nv,
+                    Err(e) => println!("H3D-QA {name}: {key} on wall {wall} at {at} mm: {e}"),
+                }
+            }
+            let v = get(&c, p).expect("view");
+            println!("H3D-FIXTURE qa-{name} {}", serde_json::to_string(&v).expect("json"));
+        }
+    }
+
     #[test]
     #[ignore]
     fn print_design_fixtures() {

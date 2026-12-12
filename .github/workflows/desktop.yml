@@ -56,7 +56,7 @@ jobs:
 
       - name: Print sample room output for interface checks
         working-directory: apps/desktop/src-tauri
-        run: cargo test --release print_design_fixtures -- --ignored --nocapture
+        run: cargo test --release print_ -- --ignored --nocapture
 
       - name: Write every Shop product's model for the visual review
         working-directory: apps/desktop/src-tauri
