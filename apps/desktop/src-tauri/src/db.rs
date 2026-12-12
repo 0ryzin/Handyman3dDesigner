@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 8;
+pub const LATEST_SCHEMA: i32 = 9;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -261,7 +261,13 @@ ALTER TABLE basket_items ADD COLUMN supplied INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE basket_items ADD COLUMN price_entered INTEGER NOT NULL DEFAULT 0;
 ";
 
-pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8)];
+/// V9: a basket line for a floor or wall material can follow the room (its quantity is worked out
+/// from the room's measurements and updates when they change, until the person sets it by hand).
+const V9: &str = "
+ALTER TABLE basket_items ADD COLUMN follows_room INTEGER NOT NULL DEFAULT 0;
+";
+
+pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";

@@ -210,6 +210,8 @@ export interface BasketItem {
   category: string;
   /** How many of this product are placed in the room. */
   placed: number;
+  /** A floor or wall material whose quantity follows the room. */
+  followsRoom: boolean;
 }
 
 /** A product placed in the room that isn't in the basket (not in the total). */
@@ -330,6 +332,8 @@ export const api = {
   /** Makes sure the basket holds at least `quantity` (never a second line). */
   basketEnsure: (projectId: number, productId: number, quantity: number) =>
     changed(invoke<Basket>("basket_ensure_quantity", { projectId, productId, quantity })),
+  /** Adds a floor or wall material with the quantity the room needs; it then follows the room. */
+  basketAddMaterial: (projectId: number, productId: number, quantity: number) => changed(invoke<Basket>("basket_add_material", { projectId, productId, quantity })),
   setBasketSupplied: (itemId: number, supplied: boolean) => changed(invoke<Basket>("set_basket_supplied", { itemId, supplied })),
   setBasketPrice: (itemId: number, pence: number) => changed(invoke<Basket>("set_basket_price", { itemId, pence })),
   basketCount: (projectId: number) => invoke<number>("basket_count", { projectId }),
@@ -534,6 +538,14 @@ export interface MaterialView { key: string; name: string; color: [number, numbe
 export interface MeshView { id: string; material: number; positions: number[]; normals: number[]; uvs: number[]; indices: number[] }
 export interface SceneView { materials: MaterialView[]; meshes: MeshView[]; camera: [[number, number, number], [number, number, number]] | null }
 export interface DesignView { room: RoomView | null; items: ItemView[]; scene: SceneView | null; undo: string | null; redo: string | null; savedAt: number }
+export interface MaterialPiece { place: string; wMm: number; hMm: number }
+export interface MaterialBoard { wMm: number; hMm: number; cuts: [number, number, string][]; leftMm: number; reused: boolean }
+export interface MaterialLine {
+  key: string; name: string; retailer: string; code: string; kind: "floor" | "panels" | "tiles";
+  surfaces: string[]; areaM2: number; fullPieces: number; cutPieces: MaterialPiece[]; piecesToBuy: number;
+  packs: number | null; buyQty: number; buyUnit: string; unitPricePence: number; totalPence: number;
+  wasteM2: number; allowance: number; notes: string[]; boards: MaterialBoard[];
+}
 export interface OpeningType { kind: OpeningSpec["kind"]; name: string; widthMm: number; heightMm: number; sillMm: number }
 
 export const designApi = {
@@ -547,6 +559,8 @@ export const designApi = {
   redo: (projectId: number) => changed(invoke<DesignView>("design_redo", { projectId })),
   openingTypes: () => invoke<OpeningType[]>("opening_types"),
   productDefaults: () => invoke<ProductConfig[]>("product_defaults"),
+  /** Floor and wall material quantities for the room (pieces, cuts, packs, cost, Smart Cut). */
+  materials: (projectId: number) => invoke<MaterialLine[]>("design_materials", { projectId }),
   setDetail: (level: number) => invoke<void>("set_detail", { level }),
   productOptions: (config: ProductConfig) => invoke<ProductOptions>("product_options", { config }),
   productPreview: (config: ProductConfig, context = false) => invoke<SceneView>("product_preview", { config, context }),

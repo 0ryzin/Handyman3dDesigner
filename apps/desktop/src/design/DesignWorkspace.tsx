@@ -20,6 +20,7 @@ import { LengthInput, mmText } from "./units";
 import { NavMode, OpeningDrag, Picked, Placing, Quality, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
 import { OpeningPanel } from "./OpeningPanel";
 import { addPlacedToBasket } from "../components/BasketPanel";
+import { MaterialsPanel } from "./MaterialsPanel";
 
 function savedText(at: number): string {
   if (!at) return "";
@@ -502,6 +503,11 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
             <p className="muted small">Floor area {room.areaM2.toFixed(2)} m²</p>
             {room.notes.map((n, i) => <p key={i} className="notice small">{n}</p>)}
             <button className="link small" onClick={() => setDialog({ kind: "restart" })}>Start again with a different shape…</button>
+          </section>
+
+          <section className="d-card">
+            <h3>Materials and quantities</h3>
+            <MaterialsPanel projectId={project.id} version={view?.savedAt} />
           </section>
 
           <section className="d-card">

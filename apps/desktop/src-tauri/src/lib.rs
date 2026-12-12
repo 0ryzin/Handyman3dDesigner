@@ -2,6 +2,7 @@
 
 mod accessories;
 mod basket;
+mod materials;
 mod candidates;
 mod capture;
 mod catalogue;
@@ -447,6 +448,11 @@ fn basket_ensure_quantity(db: State<'_, Db>, project_id: i64, product_id: i64, q
 }
 
 #[tauri::command]
+fn basket_add_material(db: State<'_, Db>, project_id: i64, product_id: i64, quantity: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::add_material(c, project_id, product_id, quantity))
+}
+
+#[tauri::command]
 fn set_basket_supplied(db: State<'_, Db>, item_id: i64, supplied: bool) -> Result<basket::Basket, String> {
     with_db(&db, |c| basket::set_supplied(c, item_id, supplied))
 }
@@ -506,6 +512,11 @@ fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
 }
 
 // ---- Room design
+
+#[tauri::command]
+fn design_materials(db: State<'_, Db>, project_id: i64) -> Result<Vec<materials::MaterialLine>, String> {
+    with_db(&db, |c| Ok(design::get(c, project_id)?.room.map(|r| materials::for_room(&r)).unwrap_or_default()))
+}
 
 #[tauri::command]
 fn design_get(db: State<'_, Db>, project_id: i64) -> Result<design::DesignView, String> {
@@ -747,8 +758,10 @@ pub fn run() {
             basket_count,
             basket_ensure_quantity,
             set_basket_supplied,
+            basket_add_material,
             set_basket_price,
             design_get,
+            design_materials,
             design_preview,
             design_apply,
             design_undo,

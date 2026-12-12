@@ -2228,6 +2228,45 @@ mod tests {
     }
 
     #[test]
+    fn floor_and_wall_panel_quantities_follow_the_room() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3450) }).expect("create");
+        apply(&c, p, Edit::SetFinish { target: "floor".into(), key: "shop:wk-hayfield-grey-oak-8".into() }).expect("floor");
+        let v = apply(&c, p, Edit::SetFinish { target: "walls".into(), key: "shop:bq-aquadry-white-marble".into() }).expect("walls");
+        let m = crate::materials::for_room(v.room.as_ref().expect("room"));
+        let floor = m.iter().find(|l| l.kind == "floor").expect("floor line");
+        // 13.8 m² + 10% = 15.18 m² in 2.22 m² packs → 7 packs.
+        assert_eq!((floor.packs, floor.buy_unit.as_str()), (Some(7), "pack"));
+        assert!(floor.full_pieces > 0 && !floor.cut_pieces.is_empty());
+        let panels = m.iter().find(|l| l.kind == "panels").expect("panel line");
+        // Walls 4000, 3450, 4000, 3450 with 1000 mm panels: 14 whole + two 450 mm strips, and Smart
+        // Cut takes both strips from one panel → 15 panels.
+        assert_eq!(panels.full_pieces, 14);
+        assert_eq!(panels.cut_pieces.len(), 2);
+        assert_eq!(panels.pieces_to_buy, 15);
+        assert_eq!(panels.total_pence, 15 * 11000);
+        // In the basket, the panels follow the room: a wider room updates the quantity and total.
+        let pid = crate::shop::add_to_catalogue(&c, "bq-aquadry-white-marble").expect("add").id;
+        let b = crate::basket::add_material(&c, p, pid, panels.buy_qty).expect("basket");
+        assert_eq!((b.items[0].quantity, b.items[0].follows_room, b.total_pence), (15, true, 15 * 11000));
+        let mut o = rect(5000, 3450).outline;
+        if let Outline::Rectangle { ref mut width_mm, .. } = o {
+            *width_mm = 5000;
+        }
+        let v = apply(&c, p, Edit::SetOutline { outline: o }).expect("wider");
+        let m = crate::materials::for_room(v.room.as_ref().expect("room"));
+        assert!(m.iter().find(|l| l.kind == "floor").expect("floor").packs.expect("packs") > 7);
+        let want = m.iter().find(|l| l.kind == "panels").expect("panels").buy_qty;
+        assert_eq!(want, 17, "5000 + 3450 + 5000 + 3450: 16 whole + one panel for both 450 mm strips");
+        let b = crate::basket::get_basket(&c, p).expect("basket");
+        assert_eq!((b.items[0].quantity, b.total_pence), (17, 17 * 11000));
+        // Setting the quantity by hand stops it following.
+        let b = crate::basket::set_quantity(&c, b.items[0].id, 20).expect("qty");
+        assert!(!b.items[0].follows_room);
+        assert_eq!(b.items[0].quantity, 20);
+    }
+
+    #[test]
     fn shop_prices_count_as_checked_only_when_read_on_the_page() {
         use crate::basket;
         let (c, p) = setup();

@@ -118,7 +118,8 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
                   </span>
                 ) : <button className="link" onClick={() => setPricing({ id: i.id, text: i.unitPricePence ? (i.unitPricePence / 100).toFixed(2) : "" })}>{i.priceStatus === "none" ? "Enter price" : "Change price"}</button>}
               </span>
-              <span className="muted small">{i.placed > 0 ? `${i.placed} placed in the room` : "Not placed in the room"}{i.placed > i.quantity && <span className="warn-text"> · the room has more than the basket</span>}</span>
+              {i.followsRoom && <span className="small ok">Quantity follows the room's measurements (changing it here stops that)</span>}
+              <span className="muted small">{i.followsRoom ? "Floor or wall material" : i.placed > 0 ? `${i.placed} placed in the room` : "Not placed in the room"}{i.placed > i.quantity && <span className="warn-text"> · the room has more than the basket</span>}</span>
               {i.productId == null && <span className="small warn-text">No longer in the catalogue. This is your saved copy.</span>}
               {i.priceChanged && i.currentPricePence != null && (
                 <span className="small warn-text">

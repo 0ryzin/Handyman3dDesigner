@@ -37,6 +37,8 @@ pub struct BasketItem {
     pub category: String,
     /// How many of this product are placed in the project's room.
     pub placed: i64,
+    /// A floor or wall material whose quantity follows the room's measurements.
+    pub follows_room: bool,
 }
 
 /// A product placed in the room that isn't in the basket yet.
@@ -125,12 +127,13 @@ fn row(r: &Row<'_>) -> rusqlite::Result<BasketItem> {
         price_status: price_status.into(),
         category: r.get::<_, Option<String>>(20)?.unwrap_or_default(),
         placed: 0,
+        follows_room: r.get::<_, i64>(21)? != 0,
     })
 }
 
 const SELECT: &str = "SELECT b.id, b.project_id, b.product_id, b.retailer, b.name, b.code, b.product_url, b.image_file,
         b.width_mm, b.height_mm, b.depth_mm, b.unit_price_pence, b.currency, b.price_verified, b.quantity, p.price_pence,
-        b.supplied, b.price_entered, p.source, p.spec, p.category
+        b.supplied, b.price_entered, p.source, p.spec, p.category, b.follows_room
     FROM basket_items b LEFT JOIN products p ON p.id = b.product_id";
 
 /// The products placed in the project's room, counted by catalogue product (or Shop entry).
@@ -153,7 +156,41 @@ fn placed_counts(c: &Connection, project_id: i64) -> Vec<(i64, String, crate::pr
     out
 }
 
+/// Brings material lines that follow the room up to date with the room's quantities.
+fn sync_materials(c: &Connection, project_id: i64) {
+    let lines: Vec<(i64, i64, String)> = c
+        .prepare("SELECT b.id, b.quantity, COALESCE(p.shop_key, '') FROM basket_items b LEFT JOIN products p ON p.id = b.product_id WHERE b.project_id = ?1 AND b.follows_room = 1")
+        .and_then(|mut st| st.query_map(params![project_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?.collect::<Result<Vec<_>, _>>())
+        .unwrap_or_default();
+    if lines.is_empty() {
+        return;
+    }
+    let Ok(view) = crate::design::get(c, project_id) else { return };
+    let Some(room) = view.room else { return };
+    let mats = crate::materials::for_room(&room);
+    for (id, qty, key) in lines {
+        if let Some(m) = mats.iter().find(|m| m.key == key) {
+            if m.buy_qty > 0 && m.buy_qty != qty {
+                let _ = c.execute("UPDATE basket_items SET quantity = ?1 WHERE id = ?2", params![m.buy_qty.min(MAX_QTY), id]);
+            }
+        }
+    }
+}
+
+/// Adds a floor or wall material with the quantity the room needs; the line then follows the room.
+pub fn add_material(c: &Connection, project_id: i64, product_id: i64, quantity: i64) -> Result<Basket, String> {
+    let quantity = quantity.clamp(1, MAX_QTY);
+    ensure_quantity(c, project_id, product_id, 1)?;
+    c.execute(
+        "UPDATE basket_items SET quantity = ?1, follows_room = 1 WHERE project_id = ?2 AND product_id = ?3",
+        params![quantity, project_id, product_id],
+    )
+    .map_err(es)?;
+    get_basket(c, project_id)
+}
+
 pub fn get_basket(c: &Connection, project_id: i64) -> Result<Basket, String> {
+    sync_materials(c, project_id);
     let mut st = c
         .prepare(&format!("{SELECT} WHERE b.project_id = ?1 ORDER BY b.added_at, b.id"))
         .map_err(es)?;
@@ -282,6 +319,8 @@ fn project_of(c: &Connection, item_id: i64) -> Result<i64, String> {
 }
 
 pub fn set_quantity(c: &Connection, item_id: i64, quantity: i64) -> Result<Basket, String> {
+    // Setting a quantity by hand stops a material line following the room.
+    let _ = c.execute("UPDATE basket_items SET follows_room = 0 WHERE id = ?1", params![item_id]);
     if !(1..=MAX_QTY).contains(&quantity) {
         return Err(format!("The quantity must be between 1 and {MAX_QTY}."));
     }
