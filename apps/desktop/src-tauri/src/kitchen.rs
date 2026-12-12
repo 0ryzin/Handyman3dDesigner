@@ -253,7 +253,7 @@ pub fn sink_problem(items: &[PlacedItem], s: &PlacedItem) -> Option<String> {
     // Every corner of the sink must be over a worktop.
     let on_worktop = |x: f64, z: f64| {
         let p = fs.plan(x, z);
-        units.iter().any(|u| {
+        units.iter().copied().any(|u| {
             let q = fr(u).local(p);
             level(u) && q[0] > -1.0 && q[0] < u.config.width_mm as f64 + 1.0 && q[1] > -1.0 && q[1] < WORKTOP_D + 1.0
         })
@@ -268,9 +268,9 @@ pub fn sink_problem(items: &[PlacedItem], s: &PlacedItem) -> Option<String> {
     // The bowls need a cabinet with room under the worktop: a sink unit or a base unit with doors.
     let (b0, b1) = sink_bowl_zone(&s.config);
     let mid = fs.plan((b0 + b1) / 2.0, d / 2.0);
-    let host = units.iter().find(|u| {
+    let host = units.iter().copied().find(|u| {
         let q = fr(u).local(mid);
-        level(u) && q[0] >= 0.0 && q[0] <= u.config.width_mm as f64 && q[1] >= 0.0 && q[1] <= WORKTOP_D
+        level(*u) && q[0] >= 0.0 && q[0] <= u.config.width_mm as f64 && q[1] >= 0.0 && q[1] <= WORKTOP_D
     });
     let Some(host) = host else {
         return Some("The sink's bowl has to be over a cabinet.".into());
@@ -393,7 +393,9 @@ mod tests {
 
     #[test]
     fn worktops_meet_in_a_mitred_corner_for_any_widths() {
-        for (wa, wb) in [(1000, 600), (1200, 500), (900, 800)] {
+        // A blind corner unit needs room for its door plus a 50 mm filler beside the other run,
+        // so it is 1000 mm or more (a 900 one is flagged, below).
+        for (wa, wb) in [(1000, 600), (1200, 500), (1000, 800)] {
             let (a, b) = corner(wa, wb);
             let items = vec![a.clone(), b.clone()];
             assert!(butts(&a, &b).is_some(), "B butts against A ({wa}/{wb})");
@@ -418,6 +420,13 @@ mod tests {
             // A blind corner unit leaves room for doors and handles.
             assert_eq!(corner_problem(&items, &a), None, "{wa}/{wb}");
         }
+    }
+
+    #[test]
+    fn a_narrow_blind_corner_without_a_filler_is_flagged() {
+        let (a, b) = corner(900, 600);
+        let items = vec![a.clone(), b];
+        assert!(corner_problem(&items, &a).is_some_and(|m| m.contains("filler")));
     }
 
     #[test]
@@ -459,9 +468,9 @@ mod tests {
         let parts = parts_in_room(&items, &host);
         assert!(parts.iter().any(|p| p.name == "worktop-back") && parts.iter().any(|p| p.name == "worktop-front"), "a cut-out in the host worktop");
         // Undermount on the default oak (solid wood) is fine; on a laminate it's refused.
-        let mut u = s.clone();
-        u.config.style = "undermount".into();
         items.pop();
+        let mut u = sink_on(&items, &host, "undermount", 540);
+        u.config.depth_mm = 440;
         items.push(u.clone());
         assert_eq!(sink_problem(&items, &u), None);
         items[0].config.worktop_finish = "worktop.laminate-white".into();

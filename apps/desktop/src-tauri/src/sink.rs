@@ -244,6 +244,7 @@ mod tests {
         assert_eq!(value(&options(&c).groups, "bowls"), "1");
         // The drainer side moves the bowls.
         let mut l = sink_cfg("inset");
+        l.width_mm = 1160;
         l.options.insert("drainer".into(), "left".into());
         assert!(bowl_zone(&l).0 > 100.0 && bowl_zone(&sink_cfg("inset")).0 < 1.0);
         assert_eq!(sink(&l).iter().filter(|p| p.name.starts_with("sink-bowl")).count(), 1);
