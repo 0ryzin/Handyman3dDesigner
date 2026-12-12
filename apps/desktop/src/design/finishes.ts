@@ -14,7 +14,10 @@ type Tex =
   | { kind: "carpet"; color: string }
   | { kind: "vinyl"; color: string; mottle: string }
   | { kind: "panel"; color: string; groove: number; grooveColor: string; slats?: boolean }
-  | { kind: "stone"; color: string; vein: string; sheet: number };
+  | { kind: "stone"; color: string; vein: string; sheet: number }
+  | { kind: "quartz"; color: string; fleck: string; sparkle?: boolean }
+  | { kind: "granite"; colors: string[]; base: string }
+  | { kind: "veneer"; colors: string[]; grain: string };
 
 export interface Finish {
   key: string;
@@ -72,11 +75,13 @@ export const FINISHES: Finish[] = [
   F("wall", "Bathroom wall panels", "wall.panel-grey-stone", "Grey stone bathroom panels", 0.35, { kind: "stone", color: "#8F8E8B", vein: "#6E6D6A", sheet: 1000 }, ["bathroom"]),
 
   // ---- Product surfaces with a pattern (plain colours come from the product generator)
-  F("product", "Worktops", "worktop.oak", "Solid oak", 0.45, { kind: "planks", colors: ["#B08354", "#B98C5B", "#A77B4D", "#B58757"], plankW: 45, plankL: 900, seam: "#8A6440" }),
-  F("product", "Worktops", "worktop.white-quartz", "White quartz", 0.2, { kind: "vinyl", color: "#EEECE8", mottle: "#E2DFDA" }),
-  F("product", "Worktops", "worktop.black-granite", "Black granite", 0.25, { kind: "carpet", color: "#2A2A2C" }),
+  F("product", "Worktops", "worktop.oak", "Solid oak", 0.45, { kind: "planks", colors: ["#B08354", "#B98C5B", "#A77B4D", "#B58757"], plankW: 40, plankL: 1700, seam: "#9C744A" }),
+  F("product", "Worktops", "worktop.white-quartz", "White quartz", 0.18, { kind: "quartz", color: "#EEECE8", fleck: "#C9C5BF", sparkle: false }),
+  F("product", "Worktops", "worktop.black-granite", "Black granite", 0.22, { kind: "granite", base: "#202022", colors: ["#3A3A3D", "#55555A", "#141416", "#6B6A66"] }),
   F("product", "Worktops", "worktop.grey-concrete", "Concrete effect", 0.7, { kind: "vinyl", color: "#9B9995", mottle: "#8D8B87" }),
-  F("product", "Fronts", "front.oak", "Oak effect", 0.55, { kind: "planks", colors: ["#B88F62", "#C09868", "#B08759"], plankW: 120, plankL: 2400, seam: "#B88F62" }),
+  F("product", "Fronts", "front.oak", "Oak effect", 0.55, { kind: "veneer", colors: ["#B88F62", "#C09868", "#B08759"], grain: "#8E6A45" }),
+  F("product", "Fronts", "front.walnut", "Walnut effect", 0.5, { kind: "veneer", colors: ["#6F4E37", "#76533A", "#684832"], grain: "#4A3324" }),
+  F("product", "Fronts", "carcass.oak", "Oak carcass", 0.6, { kind: "veneer", colors: ["#B88F62", "#BD9466"], grain: "#8E6A45" }),
 ];
 
 export const finishByKey = new Map(FINISHES.map((f) => [f.key, f]));
@@ -122,6 +127,11 @@ function rng(seed: number) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
 
+function rgba(hex: string, a: number): string {
+  const c = new THREE.Color(hex);
+  return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`;
+}
+
 function shade(hex: string, k: number): string {
   const c = new THREE.Color(hex);
   const hsl = { h: 0, s: 0, l: 0 };
@@ -132,7 +142,7 @@ function shade(hex: string, k: number): string {
 
 interface Drawn { color: HTMLCanvasElement; bump: HTMLCanvasElement | null; sizeMm: number }
 
-const PX = 512;
+const PX = 1024;
 
 function canvas(): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
@@ -142,6 +152,7 @@ function canvas(): [HTMLCanvasElement, CanvasRenderingContext2D] {
 }
 
 function noise(g: CanvasRenderingContext2D, amount: number, r: () => number, dark = "#000", light = "#fff", n = 2600) {
+  n = Math.round(n * (PX / 512) ** 2);
   for (let i = 0; i < n; i++) {
     g.globalAlpha = amount * r();
     g.fillStyle = r() > 0.5 ? dark : light;
@@ -150,23 +161,160 @@ function noise(g: CanvasRenderingContext2D, amount: number, r: () => number, dar
   g.globalAlpha = 1;
 }
 
-function veins(g: CanvasRenderingContext2D, color: string, r: () => number, count: number, width = 1.5) {
-  g.strokeStyle = color;
-  for (let i = 0; i < count; i++) {
-    g.globalAlpha = 0.25 + r() * 0.45;
-    g.lineWidth = width * (0.5 + r());
+/** Draws something four more times shifted by one repeat, so shapes crossing an edge carry on
+ * across the join and the texture repeats without a visible seam. */
+function wrapped(g: CanvasRenderingContext2D, paint: () => void) {
+  for (const [dx, dy] of [[0, 0], [PX, 0], [-PX, 0], [0, PX], [0, -PX]]) {
+    g.save();
+    g.translate(dx, dy);
+    paint();
+    g.restore();
+  }
+}
+
+/**
+ * Wood grain in a board from (x, y), `len` long along x and `h` wide: fine fibre lines that
+ * wander gently along the board, the odd "cathedral" arch of the growth rings and a rare small
+ * knot, at the scale of real timber (`pxPerMm` canvas pixels per millimetre).
+ */
+function woodGrain(g: CanvasRenderingContext2D, x: number, y: number, len: number, h: number, base: string, r: () => number, pxPerMm: number) {
+  const lines = Math.max(8, Math.round(h / (pxPerMm * 1.4)));
+  // Gentle light-to-dark across the board.
+  const grad = g.createLinearGradient(0, y, 0, y + h);
+  grad.addColorStop(0, shade(base, 0.04));
+  grad.addColorStop(0.5, shade(base, -0.03));
+  grad.addColorStop(1, shade(base, 0.03));
+  g.fillStyle = grad;
+  g.fillRect(x, y, len, h);
+  const phase = r() * 10;
+  for (let i = 0; i < lines; i++) {
+    const gy = y + (i + r() * 0.8) * (h / lines);
+    const dark = r() < 0.6;
+    g.strokeStyle = shade(base, dark ? -0.16 - r() * 0.16 : 0.08 + r() * 0.08);
+    g.globalAlpha = 0.3 + r() * 0.4;
+    g.lineWidth = Math.max(0.6, pxPerMm * (0.2 + r() * 0.6));
     g.beginPath();
-    let x = r() * PX;
-    let y = r() * PX;
-    g.moveTo(x, y);
-    for (let k = 0; k < 14; k++) {
-      x += (r() - 0.3) * 70;
-      y += (r() - 0.5) * 50;
-      g.lineTo(x, y);
+    const amp = h * 0.04 * (0.3 + r());
+    const wl = len * (0.4 + r() * 0.6);
+    for (let t = 0; t <= len; t += Math.max(4, len / 60)) {
+      const yy = gy + Math.sin((t / wl) * Math.PI * 2 + phase + i * 0.15) * amp;
+      if (t === 0) g.moveTo(x + t, yy); else g.lineTo(x + t, yy);
     }
     g.stroke();
   }
+  // Pores: short dark dashes along the grain.
+  g.fillStyle = shade(base, -0.3);
+  for (let i = 0, n = Math.round((len * h) / 260); i < n; i++) {
+    g.globalAlpha = 0.15 + r() * 0.2;
+    g.fillRect(x + r() * len, y + r() * h, 2 + r() * 6, 0.8);
+  }
   g.globalAlpha = 1;
+  // Cathedral grain: nested arches pointing along the board.
+  if (r() < 0.55) {
+    const cx = x + len * (0.25 + r() * 0.5);
+    const cy = y + h * (0.3 + r() * 0.4);
+    for (let k = 0; k < 6; k++) {
+      const rx = len * (0.08 + k * 0.05);
+      const ry = h * (0.12 + k * 0.07);
+      g.strokeStyle = shade(base, -0.2);
+      g.globalAlpha = 0.3;
+      g.lineWidth = Math.max(0.7, pxPerMm * 0.5);
+      g.beginPath();
+      g.moveTo(cx - rx * 1.6, cy - ry);
+      g.quadraticCurveTo(cx + rx, cy, cx - rx * 1.6, cy + ry);
+      g.stroke();
+    }
+  }
+  // A rare small knot.
+  if (r() < 0.08) {
+    const kx = x + len * (0.15 + r() * 0.7);
+    const ky = y + h * (0.3 + r() * 0.4);
+    const kr = Math.max(2, pxPerMm * (4 + r() * 6));
+    const rg = g.createRadialGradient(kx, ky, 0, kx, ky, kr);
+    rg.addColorStop(0, shade(base, -0.45));
+    rg.addColorStop(0.6, shade(base, -0.25));
+    rg.addColorStop(1, base);
+    g.globalAlpha = 0.85;
+    g.fillStyle = rg;
+    g.beginPath();
+    g.ellipse(kx, ky, kr * 1.6, kr, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.globalAlpha = 1;
+}
+
+/** Marble: a cloudy base and soft veins (a blurred halo under a fine, darker core) that branch. */
+function marble(g: CanvasRenderingContext2D, base: string, vein: string, r: () => number, count: number, scale = 1) {
+  g.fillStyle = base;
+  g.fillRect(0, 0, PX, PX);
+  wrapped(g, () => {
+    for (let i = 0; i < 26; i++) {
+      const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+      const x = r() * PX, y = r() * PX, rad = (80 + r() * 260) * scale;
+      const cl = shade(base, (r() - 0.5) * 0.05);
+      rg.addColorStop(0, rgba(cl, 0.35));
+      rg.addColorStop(1, rgba(cl, 0));
+      g.save();
+      g.translate(x, y);
+      g.scale(rad, rad * (0.4 + r() * 0.6));
+      g.globalAlpha = 1;
+      g.fillStyle = rg;
+      g.beginPath();
+      g.arc(0, 0, 1, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+    }
+  });
+  const paths: { pts: [number, number][]; w: number }[] = [];
+  for (let i = 0; i < count; i++) {
+    let x = r() * PX, y = r() * PX;
+    let ang = -0.6 + (r() - 0.5) * 0.9;
+    const pts: [number, number][] = [[x, y]];
+    const steps = 8 + Math.floor(r() * 10);
+    for (let k = 0; k < steps; k++) {
+      ang += (r() - 0.5) * 0.7;
+      const step = (40 + r() * 70) * scale;
+      x += Math.cos(ang) * step;
+      y += Math.sin(ang) * step;
+      pts.push([x, y]);
+    }
+    paths.push({ pts, w: (0.6 + r() * 1.8) * scale });
+    // A fine branch off the vein.
+    if (r() < 0.6) {
+      const at = pts[Math.floor(r() * pts.length)];
+      let bx = at[0], by = at[1], ba = ang + (r() < 0.5 ? 1 : -1) * (0.6 + r() * 0.6);
+      const bp: [number, number][] = [[bx, by]];
+      for (let k = 0; k < 4; k++) { ba += (r() - 0.5) * 0.6; bx += Math.cos(ba) * 40 * scale; by += Math.sin(ba) * 40 * scale; bp.push([bx, by]); }
+      paths.push({ pts: bp, w: 0.5 * scale });
+    }
+  }
+  const stroke = (pts: [number, number][]) => {
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (let k = 1; k < pts.length - 1; k++) {
+      const mx = (pts[k][0] + pts[k + 1][0]) / 2, my = (pts[k][1] + pts[k + 1][1]) / 2;
+      g.quadraticCurveTo(pts[k][0], pts[k][1], mx, my);
+    }
+    g.stroke();
+  };
+  wrapped(g, () => {
+    g.lineCap = "round";
+    g.lineJoin = "round";
+    for (const p of paths) {
+      g.filter = "blur(5px)";
+      g.strokeStyle = vein;
+      g.globalAlpha = 0.3;
+      g.lineWidth = p.w * 6;
+      stroke(p.pts);
+      g.filter = "none";
+      g.globalAlpha = 0.75;
+      g.lineWidth = p.w;
+      g.strokeStyle = shade(vein, -0.15);
+      stroke(p.pts);
+    }
+  });
+  g.globalAlpha = 1;
+  g.filter = "none";
 }
 
 function draw(f: Finish): Drawn {
@@ -194,35 +342,25 @@ function draw(f: Finish): Drawn {
       let x = -r() * t.plankL * s;
       while (x < PX) {
         const len = t.plankL * s * (0.7 + r() * 0.3);
-        const base = t.colors[Math.floor(r() * t.colors.length)];
-        g.fillStyle = base;
-        g.fillRect(x, y, len, h);
-        // grain
-        for (let k = 0; k < 9; k++) {
-          g.strokeStyle = shade(base, (r() - 0.5) * 0.18);
-          g.globalAlpha = 0.35;
-          g.lineWidth = 1 + r() * 1.5;
-          g.beginPath();
-          const gy = y + r() * h;
-          g.moveTo(x, gy);
-          g.bezierCurveTo(x + len * 0.3, gy + (r() - 0.5) * 6, x + len * 0.7, gy + (r() - 0.5) * 6, x + len, gy + (r() - 0.5) * 4);
-          g.stroke();
-        }
-        g.globalAlpha = 1;
+        const base = shade(t.colors[Math.floor(r() * t.colors.length)], (r() - 0.5) * 0.06);
+        woodGrain(g, x, y, len, h, base, r, s);
+        // A fine bevel line at the plank's end.
+        g.globalAlpha = 0.7;
         g.fillStyle = t.seam;
-        g.fillRect(x, y, 1.2, h);
+        g.fillRect(x, y, Math.max(1, s * 0.8), h);
+        g.globalAlpha = 1;
         bg.fillStyle = "#555";
-        bg.fillRect(x, y, 1.5, h);
+        bg.fillRect(x, y, Math.max(1.5, s * 1.2), h);
         x += len;
       }
       g.fillStyle = t.seam;
-      g.globalAlpha = 0.8;
-      g.fillRect(0, y, PX, 1.2);
+      g.globalAlpha = 0.7;
+      g.fillRect(0, y, PX, Math.max(1, s * 0.8));
       g.globalAlpha = 1;
       bg.fillStyle = "#555";
-      bg.fillRect(0, y, PX, 1.5);
+      bg.fillRect(0, y, PX, Math.max(1.5, s * 1.2));
     }
-    noise(g, 0.04, r);
+    noise(g, 0.025, r);
     bump = b;
   } else if (t.kind === "herringbone") {
     // Blocks laid in a zigzag: each run steps diagonally by one block width, and runs repeat one
@@ -296,6 +434,14 @@ function draw(f: Finish): Drawn {
     bg.fillStyle = "#3a3a3a";
     bg.fillRect(0, 0, PX, PX);
     const j = Math.max(1, t.joint);
+    // Marble-effect tiles: the veining runs across the tiles (drawn once, then cut by the grout).
+    let marbleSheet: HTMLCanvasElement | null = null;
+    if (t.veins) {
+      const [mc, mg] = canvas();
+      marble(mg, t.color, t.veins, r, 9, 0.8);
+      marbleSheet = mc;
+    }
+    const bevel = Math.max(1, 1.5 * Math.min(sx, sy));
     for (let row = 0; row < rowsEven; row++) {
       const off = t.bond === "brick" && row % 2 ? t.w / 2 : 0;
       for (let col = -1; col <= cols; col++) {
@@ -303,14 +449,34 @@ function draw(f: Finish): Drawn {
         const y0 = (row * t.h + j / 2) * sy;
         const w = (t.w - j) * sx;
         const h = (t.h - j) * sy;
-        g.fillStyle = shade(t.color, (r() - 0.5) * t.vary * 2);
-        g.fillRect(x0, y0, w, h);
-        bg.fillStyle = "#ffffff";
+        if (marbleSheet) {
+          g.drawImage(marbleSheet, x0, y0, w, h, x0, y0, w, h);
+          g.globalAlpha = 0.12;
+          g.fillStyle = shade(t.color, (r() - 0.5) * t.vary * 4);
+          g.fillRect(x0, y0, w, h);
+          g.globalAlpha = 1;
+        } else {
+          // Each tile a touch different, with a soft sheen across its face.
+          const tg = g.createLinearGradient(x0, y0, x0 + w, y0 + h);
+          const tc = shade(t.color, (r() - 0.5) * t.vary * 2);
+          tg.addColorStop(0, shade(tc, 0.02));
+          tg.addColorStop(1, shade(tc, -0.02));
+          g.fillStyle = tg;
+          g.fillRect(x0, y0, w, h);
+        }
+        // Rounded (cushion) edge: a thin darker rim in colour, and a sloped edge in the relief.
+        g.strokeStyle = shade(t.color, -0.12);
+        g.globalAlpha = 0.35;
+        g.lineWidth = 1;
+        g.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1);
+        g.globalAlpha = 1;
+        bg.fillStyle = "#b8b8b8";
         bg.fillRect(x0, y0, w, h);
+        bg.fillStyle = "#ffffff";
+        bg.fillRect(x0 + bevel, y0 + bevel, w - 2 * bevel, h - 2 * bevel);
       }
     }
-    if (t.veins) veins(g, t.veins, r, 10);
-    noise(g, 0.03, r);
+    noise(g, 0.02, r);
     bump = b;
     // Non-square repeats: stretch is corrected by the material's repeat (see material()).
     (c as HTMLCanvasElement & { aspect?: [number, number] }).aspect = [wMm, hMm];
@@ -363,11 +529,46 @@ function draw(f: Finish): Drawn {
     }
     noise(g, 0.03, r);
     bump = b;
-  } else {
+  } else if (t.kind === "quartz") {
+    // Engineered quartz: an even base with fine flecks (and a faint sparkle on some).
     g.fillStyle = t.color;
     g.fillRect(0, 0, PX, PX);
-    veins(g, t.vein, r, 16, 2.2);
-    veins(g, shade(t.vein, 0.2), r, 20, 0.8);
+    noise(g, 0.06, r, shade(t.color, -0.2), shade(t.color, 0.1), 9000);
+    noise(g, 0.25, r, t.fleck, t.fleck, t.sparkle ? 1200 : 600);
+    if (t.sparkle) noise(g, 0.5, r, "#fff", "#fff", 500);
+    size = 600;
+  } else if (t.kind === "granite") {
+    // Granite: coarse mixed crystals of a few colours on a dark base.
+    g.fillStyle = t.base;
+    g.fillRect(0, 0, PX, PX);
+    for (let i = 0; i < 26000; i++) {
+      g.globalAlpha = 0.3 + r() * 0.6;
+      g.fillStyle = t.colors[Math.floor(r() * t.colors.length)];
+      const sz = 1 + r() * 3.5;
+      g.beginPath();
+      g.ellipse(r() * PX, r() * PX, sz, sz * (0.5 + r() * 0.5), r() * Math.PI, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    size = 500;
+  } else if (t.kind === "veneer") {
+    // Wood veneer on doors and panels: straight grain running up the board.
+    const s = PX / 600;
+    size = 600;
+    let x = 0;
+    while (x < PX) {
+      const wv = (90 + r() * 70) * s;
+      const base = t.colors[Math.floor(r() * t.colors.length)];
+      g.save();
+      g.translate(x + wv, 0);
+      g.rotate(Math.PI / 2);
+      woodGrain(g, 0, 0, PX, wv, base, r, s);
+      g.restore();
+      x += wv;
+    }
+    noise(g, 0.02, r);
+  } else {
+    marble(g, t.color, t.vein, r, 7, 1);
     size = t.sheet;
     const [b, bg] = canvas();
     bg.fillStyle = "#fff";

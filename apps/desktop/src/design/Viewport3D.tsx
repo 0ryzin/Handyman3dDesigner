@@ -121,7 +121,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     renderer.toneMappingExposure = 0.9;
     renderer.localClippingEnabled = true;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
     renderer.domElement.className = "viewport-canvas";
 
@@ -130,7 +130,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     world.environment = envTex;
-    world.environmentIntensity = 0.55;
+    world.environmentIntensity = 0.7;
 
     const hemi = new THREE.HemisphereLight("#ffffff", "#d8d0c4", 1.2);
     world.add(hemi);
@@ -626,7 +626,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       // Floors and wall finishes from the library get drawn textures; everything else uses the engine's colours.
       const lib = def && !glass && m.uvs?.length ? finishMaterial(def.key, aniso) : null;
       // Products get real-world materials (ceramic, chrome, glass…); the room keeps its own.
-      const mat = lib ?? (parts[0] === "item" ? productMaterial(def) : null) ?? new THREE.MeshStandardMaterial({
+      const realMaterial = parts[0] === "item" || (!!def && /^(glass|metal|front|sanitary)\./.test(def.key));
+      const mat = lib ?? (realMaterial ? productMaterial(def) : null) ?? new THREE.MeshStandardMaterial({
         color: def ? new THREE.Color().setRGB(def.color[0], def.color[1], def.color[2], THREE.LinearSRGBColorSpace) : new THREE.Color("#cccccc"),
         roughness: def?.roughness ?? 0.8,
         metalness: def?.metalness ?? 0,

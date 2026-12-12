@@ -24,13 +24,25 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
     return physical({ roughness: matt ? 0.45 : 0.12, metalness: 0, clearcoat: matt ? 0.1 : 1, clearcoatRoughness: 0.06, envMapIntensity: 1.1 });
   }
   if (key === "sanitary.seat") return physical({ roughness: 0.28, clearcoat: 0.5, clearcoatRoughness: 0.2 });
-  if (key === "metal.chrome") return physical({ roughness: 0.05, metalness: 1, envMapIntensity: 1.3 });
-  if (key === "metal.brushed-steel" || key === "appliance.steel" || key === "sink.bowl") return physical({ roughness: 0.32, metalness: 1, envMapIntensity: 1.0 });
+  // Metals behave like the real finishes: polished chrome mirrors the room, brushed steel and
+  // brushed brass blur it along the brushing, black fittings are powder-coated (not mirror-like).
+  if (key === "metal.chrome") return physical({ roughness: 0.04, metalness: 1, envMapIntensity: 1.5 });
+  if (key === "metal.brushed-steel" || key === "appliance.steel" || key === "sink.bowl") return physical({ roughness: 0.3, metalness: 1, anisotropy: 0.6, envMapIntensity: 1.1 });
+  if (key === "metal.brass") return physical({ color: new THREE.Color("#B8925A").convertSRGBToLinear(), roughness: 0.3, metalness: 1, anisotropy: 0.4, envMapIntensity: 1.1 });
+  if (key === "metal.black" || key === "metal.anthracite") return physical({ roughness: 0.48, metalness: 0.25, clearcoat: 0.15, clearcoatRoughness: 0.5 });
   if (key.startsWith("metal.")) return physical({ roughness: def?.roughness ?? 0.4, metalness: def?.metalness ?? 0.8 });
   if (key.startsWith("glass.")) {
-    // Plain transparency (not transmission) so it stays quick on laptop graphics.
+    // Glass you can see through, with the faint green of real glass and strong reflections at
+    // grazing angles so panels and their edges read as glass. Plain transparency (not
+    // transmission) so it stays quick on laptop graphics. Frosted glass is milky and diffuse.
     const frosted = key.includes("frosted");
-    return physical({ roughness: frosted ? 0.5 : 0.03, metalness: 0, transparent: true, opacity: frosted ? 0.62 : key.includes("tinted") ? 0.5 : 0.22, depthWrite: false, envMapIntensity: 1.4, side: THREE.DoubleSide });
+    const tinted = key.includes("tinted");
+    return physical({
+      color: frosted ? new THREE.Color("#F3F6F5") : tinted ? color : new THREE.Color("#DCEBE6"),
+      roughness: frosted ? 0.55 : 0.02, metalness: 0, transparent: true,
+      opacity: frosted ? 0.7 : tinted ? 0.5 : 0.16, depthWrite: false, envMapIntensity: frosted ? 0.6 : 2.2,
+      specularIntensity: 1, ior: 1.5, side: THREE.DoubleSide,
+    });
   }
   if (key.includes("gloss") || key === "appliance.black-glass" || key === "appliance.oven-glass") return physical({ roughness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.08 });
   return new THREE.MeshStandardMaterial({ color, roughness: def?.roughness ?? 0.6, metalness: def?.metalness ?? 0 });
