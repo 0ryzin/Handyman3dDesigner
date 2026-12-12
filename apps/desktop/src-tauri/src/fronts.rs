@@ -129,6 +129,11 @@ pub fn for_config(c: &ProductConfig, x0: f64, x1: f64, y0: f64, y1: f64) -> Opti
 
 /// Draws the cells on the front plane `z` (the carcass front).
 pub fn draw(out: &mut Vec<Part>, c: &ProductConfig, cells: &[Cell], z: f64) {
+    // The dark line between fronts sits behind each front only, so open shelves show their inside.
+    out.retain(|p| p.name != "front-gaps");
+    for (i, cell) in cells.iter().enumerate().filter(|(_, c)| c.kind != "open") {
+        out.push(bx(&format!("front{i}-gap"), "shadow.gap", [cell.x0 + 1.0, cell.y0 + 1.0, z - 1.5], [cell.x1 - 1.0, cell.y1 - 1.0, z - 0.2]));
+    }
     // Hinges: given ones are kept; otherwise doors next to each other in a row open from the
     // middle, and a single door opens from its left edge.
     let doors: Vec<usize> = (0..cells.len()).filter(|&i| is_door(&cells[i].kind)).collect();
