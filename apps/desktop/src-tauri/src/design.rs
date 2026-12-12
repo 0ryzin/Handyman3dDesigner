@@ -283,10 +283,10 @@ fn apply_edit(s: &mut State, e: &Edit) {
             // Keep doors, windows and per-wall finishes on the same walls.
             let map = |i: usize| wall_map.get(i).copied().unwrap_or(Some(i));
             for o in s.openings.iter_mut() {
-                o.wall = map(o.wall).flatten().unwrap_or(ORPHAN_WALL);
+                o.wall = map(o.wall).unwrap_or(ORPHAN_WALL);
             }
-            s.wall_overrides = std::mem::take(&mut s.wall_overrides).into_iter().filter_map(|(i, k)| map(i).flatten().map(|j| (j, k))).collect();
-            s.band_overrides = std::mem::take(&mut s.band_overrides).into_iter().filter_map(|(i, b)| map(i).flatten().map(|j| (j, b))).collect();
+            s.wall_overrides = std::mem::take(&mut s.wall_overrides).into_iter().filter_map(|(i, k)| map(i).map(|j| (j, k))).collect();
+            s.band_overrides = std::mem::take(&mut s.band_overrides).into_iter().filter_map(|(i, b)| map(i).map(|j| (j, b))).collect();
             // The engine puts corner 1 at the origin with wall A along +x: move products with the
             // room so they stay where they were relative to the walls.
             if points.len() >= 2 {
