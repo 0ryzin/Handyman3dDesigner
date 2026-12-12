@@ -403,6 +403,9 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
 }
 
 pub fn wardrobe(c: &ProductConfig) -> Vec<Part> {
+    if c.style == "sliding" {
+        return sliding_wardrobe(c);
+    }
     let mut out = Vec::new();
     let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
     let foot = 70.0;
@@ -417,6 +420,44 @@ pub fn wardrobe(c: &ProductConfig) -> Vec<Part> {
         y += dh;
     }
     doors(&mut out, c, 0.0, w, y, h, bd, c.doors.clamp(1, 4), "door");
+    out
+}
+
+/// A wardrobe with sliding doors: overlapping panels on two tracks, a head rail and a floor track
+/// across the front, and a finger grip on each panel's free edge instead of a handle.
+/// Internal drawers (if any) sit behind the doors, so they aren't drawn.
+pub fn sliding_wardrobe(c: &ProductConfig) -> Vec<Part> {
+    let mut out = Vec::new();
+    let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
+    let foot = 70.0;
+    let tracks = 60.0; // depth taken by the two door tracks in front of the carcass
+    let bd = (d - tracks).max(200.0);
+    carcass(&mut out, c, w, bd, foot, h, 1);
+    small_plinth(&mut out, c, w, bd, foot);
+    let mat = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+    let metal = if c.handle_finish.is_empty() { "metal.steel" } else { c.handle_finish.as_str() };
+    let (rail_h, track_h) = (45.0, 18.0);
+    out.push(rbx("head-rail", metal, [0.0, h - rail_h, bd], [w, h, d], 2.0));
+    out.push(rbx("floor-track", metal, [0.0, 0.0, bd], [w, track_h, d], 2.0));
+    let n = c.doors.clamp(2, 4) as f64;
+    let overlap = 40.0;
+    let pw = (w - 8.0 + overlap * (n - 1.0)) / n;
+    let (y0, y1) = (track_h + 4.0, h - rail_h - 4.0);
+    for i in 0..n as usize {
+        let x0 = 4.0 + i as f64 * (pw - overlap);
+        let x1 = x0 + pw;
+        // Alternate panels run on the back and front tracks.
+        let z = if i % 2 == 0 { bd + 6.0 } else { bd + 6.0 + 26.0 };
+        let name = format!("slider{i}");
+        out.push(rbx(&name, mat, [x0, y0, z], [x1, y1, z + DOOR_T], 2.0));
+        // Thin metal edge profiles: what makes a sliding door read as one.
+        out.push(rbx(&format!("{name}-edge-l"), metal, [x0, y0, z - 1.0], [x0 + 16.0, y1, z + DOOR_T + 2.0], 1.5));
+        out.push(rbx(&format!("{name}-edge-r"), metal, [x1 - 16.0, y0, z - 1.0], [x1, y1, z + DOOR_T + 2.0], 1.5));
+        // Finger grip on the edge that isn't hidden behind a neighbour.
+        let gx = if i == 0 { x0 + 20.0 } else { x1 - 32.0 };
+        let gy = (y0 + y1) / 2.0;
+        out.push(bx(&format!("{name}-grip"), "shadow.gap", [gx, gy - 150.0, z + DOOR_T + 1.5], [gx + 12.0, gy + 150.0, z + DOOR_T + 2.6]));
+    }
     out
 }
 
@@ -475,6 +516,26 @@ pub fn generate(c: &ProductConfig) -> Option<Vec<Part>> {
 #[cfg(test)]
 mod tests {
     use crate::products::{defaults, generate, part_mesh, validate};
+
+    #[test]
+    fn sliding_wardrobes_overlap_inside_their_footprint() {
+        let mut c = defaults().into_iter().find(|c| c.kind == "wardrobe").expect("wardrobe");
+        (c.width_mm, c.height_mm, c.depth_mm, c.doors, c.drawers) = (1180, 1990, 550, 2, 0);
+        c.style = "sliding".into();
+        let parts = wardrobe(&c);
+        let sliders: Vec<_> = parts.iter().filter(|p| p.name.starts_with("slider") && !p.name.contains('-')).collect();
+        assert_eq!(sliders.len(), 2);
+        assert!(!parts.iter().any(|p| p.name.contains("handle")), "sliding doors have grips, not handles");
+        for p in &parts {
+            let (a, b) = match &p.shape {
+                Shape::Box { min, max } | Shape::RoundedBox { min, max, .. } => (min, max),
+                _ => continue,
+            };
+            assert!(a[0] >= -10.0 && b[0] <= 1190.0 && a[1] >= -1.0 && b[1] <= 1991.0 && b[2] <= 551.0, "{} outside the wardrobe", p.name);
+        }
+        c.doors = 3;
+        assert_eq!(wardrobe(&c).iter().filter(|p| p.name.starts_with("slider") && !p.name.contains('-')).count(), 3);
+    }
 
     #[test]
     fn chests_have_as_many_drawer_fronts_as_drawers() {

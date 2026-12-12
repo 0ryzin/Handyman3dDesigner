@@ -23321,7 +23321,7 @@
     "drawers": 0,
     "doorStyle": "slab",
     "handle": "bar",
-    "front": "front.white-matt",
+    "front": "glass.mirror",
     "status": {
      "width": "verified",
      "height": "verified",
@@ -23333,7 +23333,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Sizes and door count from the product page. The doors are mirrored; the mirror isn't drawn, so they show as plain white doors. No price recorded. Sold by B&Q.",
+   "note": "Sizes and door count from the product page. Doors drawn as mirror; the white frame around the mirror isn't drawn.",
    "family": "bq-atomia-mirrored-750",
    "variantLabel": "Matt white"
   },
@@ -24706,7 +24706,7 @@
    "widthMm": 780,
    "heightMm": 1240,
    "depthMm": 460,
-   "pricePence": 12500,
+   "pricePence": 12900,
    "colour": "White/frosted glass",
    "finish": "",
    "material": "",
@@ -24722,7 +24722,7 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "drawers": "verified",
      "style": "uncertain",
@@ -24730,9 +24730,89 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "IKEA lists sizes as width x depth x height. The frosted glass drawer front is drawn as a plain white front. The price was read from a dated page copy; the app's page check confirms it.",
+   "note": "IKEA lists sizes as width x depth x height. The frosted glass drawer front is drawn as a plain white front. Price as shown on IKEA's product page when the app's build machine checked it on 11 Dec 2026.",
    "family": "ikea-brimnes-4",
    "variantLabel": "White"
+  },
+  {
+   "key": "ik-hauga-sliding-white",
+   "retailer": "IKEA",
+   "room": "bedroom",
+   "category": "Wardrobes",
+   "name": "HAUGA Wardrobe with sliding doors, white, 118x55x199 cm",
+   "code": "604.569.16",
+   "url": "https://www.ikea.com/gb/en/p/hauga-wardrobe-with-sliding-doors-white-60456916/",
+   "widthMm": 1180,
+   "heightMm": 1990,
+   "depthMm": 550,
+   "pricePence": 27900,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Wardrobe with two sliding doors, a clothes rail and shelves; sliding doors need no room to open.",
+   "spec": {
+    "kind": "wardrobe",
+    "style": "sliding",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified",
+     "style": "verified",
+     "handle": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-12",
+   "note": "IKEA lists sizes as width x depth x height. The price was read from a dated page copy; the app's page check confirms it.",
+   "family": "ikea-hauga-sliding",
+   "variantLabel": "White"
+  },
+  {
+   "key": "ik-hauga-sliding-grey",
+   "retailer": "IKEA",
+   "room": "bedroom",
+   "category": "Wardrobes",
+   "name": "HAUGA Wardrobe with sliding doors, grey, 118x55x199 cm",
+   "code": "604.072.71",
+   "url": "https://www.ikea.com/gb/en/p/hauga-wardrobe-with-sliding-doors-grey-60407271/",
+   "widthMm": 1180,
+   "heightMm": 1990,
+   "depthMm": 550,
+   "pricePence": 25000,
+   "colour": "Grey",
+   "finish": "",
+   "material": "",
+   "summary": "Wardrobe with two sliding doors, a clothes rail and shelves; sliding doors need no room to open.",
+   "spec": {
+    "kind": "wardrobe",
+    "style": "sliding",
+    "doors": 2,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.dust-grey",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "uncertain",
+     "colour": "verified",
+     "doors": "verified",
+     "style": "verified",
+     "handle": "uncertain"
+    }
+   },
+   "checkedOn": "2026-12-12",
+   "note": "IKEA lists sizes as width x depth x height. The price was read from a dated page copy; the app's page check confirms it.",
+   "family": "ikea-hauga-sliding",
+   "variantLabel": "Grey"
   }
  ]
 }

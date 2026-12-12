@@ -738,6 +738,17 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("width", w, 300, 3000)?;
             range("height", h, 800, 2600)?;
             range("depth", d, 300, 800)?;
+            if c.style == "sliding" {
+                if c.doors < 2 {
+                    return Err("Sliding wardrobes have at least two doors: one slides behind the other.".into());
+                }
+                if w < 900 {
+                    return Err("Sliding doors need a wardrobe at least 900 mm wide (each door has to cover half of it). Choose hinged doors for a narrower one.".into());
+                }
+                if d < 450 {
+                    return Err("A sliding wardrobe needs at least 450 mm depth: the two door tracks take about 60 mm in front of the hanging space.".into());
+                }
+            }
         }
         "chestOfDrawers" | "bedsideTable" => {
             range("width", w, 250, 2000)?;

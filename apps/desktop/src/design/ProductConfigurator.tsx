@@ -168,7 +168,9 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
                 elevationMm: c.kind === "toilet" ? (v === "wallHung" ? Math.max(0, 430 - c.heightMm) : 0)
                   : c.kind === "basin" ? (v === "pedestal" ? 0 : v === "countertop" ? 720 : Math.max(0, 850 - c.heightMm)) : c.elevationMm,
                 mounting: c.kind === "toilet" || c.kind === "basin" ? (v === "wallHung" || v === "semiPedestal" ? "wall" : "floor") : c.mounting,
+                ...(c.kind === "wardrobe" && v === "sliding" ? { doors: Math.max(2, c.doors), drawers: 0, widthMm: Math.max(900, c.widthMm) } : {}),
               })} />
+              {c.kind === "wardrobe" && c.style === "sliding" && <p className="small muted">Doors slide past each other on two tracks, with a finger grip instead of a handle. Any drawers sit behind the doors, so they aren't shown.</p>}
             </section>
           )}
           {c.kind === "basin" && c.style === "countertop" && (
@@ -226,10 +228,11 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
             <section className="grid2">
               {info.hasDoors && !(c.kind === "vanityUnit" && c.drawers > 0) && (
                 <div><h4>Doors</h4><Seg label="Doors" value={c.doors}
-                  options={Array.from({ length: info.maxDoors ?? 2 }, (_, i) => [i + 1, ["One", "Two", "Three", "Four"][i]] as [number, string])}
+                  options={Array.from({ length: info.maxDoors ?? 2 }, (_, i) => [i + 1, ["One", "Two", "Three", "Four"][i]] as [number, string])
+                    .filter(([n]) => !(c.kind === "wardrobe" && c.style === "sliding") || n >= 2)}
                   onPick={(v) => set({ doors: v })} /></div>
               )}
-              {info.hasDrawers && (
+              {info.hasDrawers && !(c.kind === "wardrobe" && c.style === "sliding") && (
                 <div><h4>Drawers</h4>
                   <Seg label="Drawers" value={c.drawers}
                     options={(info.drawerChoices
