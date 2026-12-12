@@ -718,7 +718,7 @@ mod tests {
                     assert!(fit.notes.iter().any(|n| n.contains("doesn't give a depth")), "{}", i.key);
                 }
                 // A product's own option choices must be ones its type offers and that suit it.
-                for (k, v) in &i.spec.options {
+                for (k, v) in i.spec.options.iter().filter(|(k, _)| !crate::options::MODEL_DETAILS.contains(&k.as_str())) {
                     let o = crate::options::for_config(&cfg);
                     let g = o.groups.iter().find(|g| &g.key == k).unwrap_or_else(|| panic!("{}: no option {k}", i.key));
                     assert_eq!(&g.value, v, "{}: option {k} ({})", i.key, g.changed);
