@@ -403,7 +403,14 @@ pub fn toilet(c: &ProductConfig) -> Vec<Part> {
         "wallHung" => {
             let bottom = c.elevation_mm.max(0) as f64;
             let top = bottom + h;
-            out.push(prism("pan", s, wc_outline(c, cx, 0.0, d, half), bottom, top - 20.0, 0.78));
+            // A wall-hung pan: a full-size bowl at the top, and below it the body sweeping back to the
+            // wall, so its underside rises towards the front; only the part at the wall reaches down.
+            let outline = wc_outline(c, cx, 0.0, d, half);
+            let split = (top - 20.0 - 170.0).max(bottom + 40.0);
+            out.push(prism("pan", s, outline.clone(), split, top - 20.0, 0.9));
+            let back: Vec<[f64; 2]> = scaled(&outline, 0.86).into_iter().map(|p| [p[0], p[1] * 0.62]).collect();
+            out.push(prism("pan-body", s, back.clone(), (bottom + 60.0).min(split - 20.0), split + 2.0, 0.9));
+            out.push(prism("pan-base", s, scaled(&back, 0.9).into_iter().map(|p| [p[0], p[1] * 0.7]).collect(), bottom, (bottom + 62.0).min(split - 18.0), 0.92));
             seat_and_lid(&mut out, c, cx, 20.0, d + 5.0, half, top);
             // Flush plate on the wall above.
             out.push(rbx("flush-plate", "metal.chrome", [cx - 120.0, top + 380.0, 0.0], [cx + 120.0, top + 545.0, 9.0], 4.0));

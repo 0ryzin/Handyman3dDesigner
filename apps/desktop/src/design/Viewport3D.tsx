@@ -921,7 +921,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         scene.environmentIntensity = (scene.environmentIntensity ?? 1) * 0.8;
         if (sunL) sunL.intensity *= 1.15;
         if (lampL) lampL.intensity *= 2.6;
-        r.toneMappingExposure *= 1.12;
+        r.toneMappingExposure *= 1.04;
         cam.aspect = W / H;
         cam.updateProjectionMatrix();
         const composer = new EffectComposer(r);
@@ -1124,46 +1124,42 @@ function buildExtras(extras: THREE.Group, room: RoomView) {
 
 /** A three-quarter view from the front-left (the wall A side), high enough to see into the room. */
 /**
- * An eye-level shot like an interior photographer's: standing near the wall opposite the busiest
- * wall (the one with the most furniture against it), a little to one side, camera held level so
- * upright edges stay upright, with the frame shifted down (a "shift lens") to take in the worktops
- * and floor rather than the ceiling.
+ * An eye-level shot like an interior photographer's: standing in the corner of the room farthest
+ * from the furniture, looking across at it, camera held level so upright edges stay upright, wide
+ * enough to take in everything that has been placed, with the frame shifted down (a "shift lens")
+ * to show the floor and worktops rather than the ceiling.
  */
 function eyeShot(room: RoomView, items: ItemView[], aspect: number, ceiling: number): { pos: THREE.Vector3; target: THREE.Vector3; fov: number; shift: number } {
-  let best = -1, bestScore = -1;
-  room.walls.forEach((w, i) => {
-    const len = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]) || 1;
-    const n = [-w.outward[0], -w.outward[1]];
-    let score = len * 0.05;
-    for (const it of items) {
-      const t = (it.xMm - w.start[0]) * n[0] + (it.yMm - w.start[1]) * n[1];
-      if (t > 0 && t < it.depthMm / 2 + 120) score += it.config.widthMm * (it.config.heightMm > 1500 ? 1.3 : 1);
-    }
-    if (score > bestScore) { bestScore = score; best = i; }
-  });
-  const w = room.walls[Math.max(0, best)];
-  const len = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]) || 1;
-  const u = [(w.end[0] - w.start[0]) / len, (w.end[1] - w.start[1]) / len];
-  const n = [-w.outward[0], -w.outward[1]];
-  // How far the room reaches away from that wall.
-  const reach = Math.max(...room.corners.map((q) => (q[0] - w.start[0]) * n[0] + (q[1] - w.start[1]) * n[1]));
-  const back = Math.max(1600, reach - 250);
-  const side = len * 0.16;
-  const mid = len / 2;
-  const camPlan: [number, number] = [w.start[0] + u[0] * (mid + side) + n[0] * back, w.start[1] + u[1] * (mid + side) + n[1] * back];
-  const aimPlan: [number, number] = [w.start[0] + u[0] * (mid - side * 0.35) + n[0] * 300, w.start[1] + u[1] * (mid - side * 0.35) + n[1] * 300];
-  const camH = Math.min(1.45, ceiling - 0.6);
-  const pos = toScene(camPlan, camH);
-  const target = toScene(aimPlan, camH);
-  // Wide enough to take in the wall (a 24–28 mm lens on a full-frame camera), not wider.
-  const dist = back / 1000;
-  const hFov = Math.min(80, Math.max(66, (2 * Math.atan((len / 2000 + 0.3) / dist) * 180) / Math.PI));
+  const pts = items.flatMap((it) => it.corners);
+  const weight = items.map((it) => it.config.widthMm);
+  const total = weight.reduce((a, b) => a + b, 0) || 1;
+  const area = room.corners;
+  const mid = area.reduce((a, q) => [a[0] + q[0] / area.length, a[1] + q[1] / area.length], [0, 0]);
+  const centre: [number, number] = items.length
+    ? [items.reduce((a, it, i) => a + it.xMm * weight[i], 0) / total, items.reduce((a, it, i) => a + it.yMm * weight[i], 0) / total]
+    : mid;
+  // Candidate standing points: each corner, 350 mm in towards the middle of the room, not inside
+  // a product. The one farthest from the furniture sees most of it.
+  const inside = (p: [number, number]) => items.some((it) => pointIn(p, it.corners));
+  const spots = area
+    .map((q) => { const dx = mid[0] - q[0], dy = mid[1] - q[1], l = Math.hypot(dx, dy) || 1; return [q[0] + (dx / l) * 420, q[1] + (dy / l) * 420] as [number, number]; })
+    .filter((p) => !inside(p));
+  const from = (spots.length ? spots : [mid]).reduce((best, p) => (Math.hypot(p[0] - centre[0], p[1] - centre[1]) > Math.hypot(best[0] - centre[0], best[1] - centre[1]) ? p : best));
+  const camH = Math.min(1.4, ceiling - 0.6);
+  const pos = toScene(from, camH);
+  // Look towards the furniture, turned so the widest spread of it sits in the middle of the frame.
+  const look = Math.atan2(centre[1] - from[1], centre[0] - from[0]);
+  const angles = pts.map((q) => { let a = Math.atan2(q[1] - from[1], q[0] - from[0]) - look; while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; });
+  const lo = Math.min(-0.5, ...angles), hi = Math.max(0.5, ...angles);
+  const yaw = look + (lo + hi) / 2;
+  const target = toScene([from[0] + Math.cos(yaw) * 1000, from[1] + Math.sin(yaw) * 1000], camH);
+  const hFov = Math.min(84, Math.max(62, ((hi - lo) * 180) / Math.PI * 1.06));
   const fov = (2 * Math.atan(Math.tan((hFov * Math.PI) / 360) / aspect) * 180) / Math.PI;
-  // Centre of the frame about 1.1 m up the far wall: shift = how far down to slide the frame, as a
-  // fraction of its height.
-  const drop = Math.atan((camH - 1.1) / dist);
+  // Centre of the frame about 1 m up, at the distance of the furniture.
+  const dist = Math.max(1.2, Math.hypot(centre[0] - from[0], centre[1] - from[1]) / 1000);
+  const drop = Math.atan((camH - 1.0) / dist);
   const shift = Math.tan(drop) / Math.tan((fov * Math.PI) / 360) / 2;
-  return { pos, target, fov, shift: Math.max(0, Math.min(0.25, shift)) };
+  return { pos, target, fov, shift: Math.max(0, Math.min(0.22, shift)) };
 }
 
 function fitView(box: THREE.Box3): [THREE.Vector3, THREE.Vector3] {
