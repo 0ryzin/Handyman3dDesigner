@@ -296,7 +296,7 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
         let mut pieces = Vec::new();
         for r in regions {
             let h = r.y1 - r.y0;
-            let n = (r.len / pw - 1e-9).floor().max(0.0) as i64;
+            let n = (r.len / pw + 1e-9).floor().max(0.0) as i64;
             let rem = r.len - n as f64 * pw;
             l.full_pieces += n;
             for _ in 0..n {
@@ -321,7 +321,10 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
         if reused > 0 {
             l.notes.push(format!("Smart Cut: {reused} offcut{} reused for other walls, so {} panel{} instead of {}.", if reused == 1 { " is" } else { "s are" }, l.pieces_to_buy, if l.pieces_to_buy == 1 { "" } else { "s" }, pieces.len()));
         }
-        if item.name.to_lowercase().contains("kit") {
+        // "Aquadry 1 panel … kit" is one panel; other kits don't say how many panels they hold.
+        let lower = item.name.to_lowercase();
+        let one_panel = lower.contains("1 panel ") || lower.contains("single panel");
+        if lower.contains("kit") && !one_panel {
             l.buy_qty = l.pieces_to_buy;
             l.buy_unit = "panel".into();
             l.unit_price_pence = 0;
