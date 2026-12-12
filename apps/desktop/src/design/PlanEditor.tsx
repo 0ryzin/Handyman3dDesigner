@@ -71,10 +71,24 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
   const toW = (v: P): P => { const x = v[0], y = -v[1]; return [x * c + y * s, -x * s + y * c]; };
 
   const thick = room.walls.map((w) => w.thicknessMm || 100);
-  const outs = room.walls.map((w, i) => {
-    const d = sub(pts[(i + 1) % n], pts[i]);
-    const o: P = w.outward[0] === 0 && w.outward[1] === 0 ? unit([d[1], -d[0]]) : w.outward as P;
-    return o;
+  // Outward side of each wall, from the way round the corners go (so it follows a dragged corner).
+  const area = pts.reduce((a, p, i) => a + p[0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * p[1], 0);
+  const outs = pts.map((p, i) => {
+    const d = unit(sub(pts[(i + 1) % n], p));
+    return (area >= 0 ? [d[1], -d[0]] : [-d[1], d[0]]) as P;
+  });
+  /** Outside corner where the outer faces of wall i-1 and wall i meet (mitred). */
+  const outer = pts.map((p, i) => {
+    const j = (i + n - 1) % n;
+    const [o1, o2] = [outs[j], outs[i]];
+    const [t1, t2] = [thick[j], thick[i]];
+    const d1 = unit(sub(p, pts[j])), d2 = unit(sub(pts[(i + 1) % n], p));
+    const a1 = add(p, o1, t1), a2 = add(p, o2, t2);
+    const den = d1[0] * d2[1] - d1[1] * d2[0];
+    if (Math.abs(den) < 1e-6) return a2;
+    const k = ((a2[0] - a1[0]) * d2[1] - (a2[1] - a1[1]) * d2[0]) / den;
+    const q = add(a1, d1, k);
+    return len(sub(q, p)) > 4 * Math.max(t1, t2) ? a2 : q;
   });
   // Fit the room (with room for the length labels), then zoom and pan.
   const vb = useMemo(() => {
@@ -190,8 +204,7 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
         <polygon className="plan-floor" points={poly} />
         {room.walls.map((w, i) => {
           const a = pts[i], b = pts[(i + 1) % n];
-          const o = outs[i], t = thick[i];
-          const q = [a, b, add(b, o, t), add(a, o, t)].map(toV).map((v) => v.join(",")).join(" ");
+          const q = [a, b, outer[(i + 1) % n], outer[i]].map(toV).map((v) => v.join(",")).join(" ");
           return <polygon key={`w${i}`} points={q} className={`plan-wall ${selWall === i ? "sel" : ""}`}
             onPointerDown={(e) => { e.stopPropagation(); onSelect({ kind: "wall", index: i }); setSelCorner(null); }}><title>{`Wall ${w.label}`}</title></polygon>;
         })}
@@ -235,7 +248,10 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
         {room.walls.map((w, i) => {
           const a = pts[i], b = pts[(i + 1) % n];
           const L = Math.round(len(sub(b, a)));
-          const m = toV(add(add(a, sub(b, a), 0.5), outs[i], thick[i] + 260));
+          // Put the length label clear of the wall, whichever way the wall runs on screen.
+          const ov = unit(sub(toV(outs[i]), toV([0, 0])));
+          const clear = Math.abs(ov[0]) * 52 * px + Math.abs(ov[1]) * 15 * px + 10 * px;
+          const m = toV(add(add(a, sub(b, a), 0.5), outs[i], thick[i] + clear));
           const lw = toV(add(add(a, sub(b, a), 0.5), outs[i], -230));
           return (
             <g key={`d${i}`}>
@@ -254,7 +270,7 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
                     }} onBlur={() => setTyping(null)} />
                 </foreignObject>
               ) : (
-                <g className="plan-len" onPointerDown={(e) => { e.stopPropagation(); onSelect({ kind: "wall", index: i }); setTyping(i); }}>
+                <g className="plan-len" onPointerDown={(e) => e.stopPropagation()} onClick={() => { onSelect({ kind: "wall", index: i }); setSelCorner(null); setTyping(i); }}>
                   <rect x={m[0] - 48 * px} y={m[1] - 11 * px} width={96 * px} height={22 * px} rx={4 * px} />
                   <text x={m[0]} y={m[1]} fontSize={fs} textAnchor="middle" dominantBaseline="middle">{mmText(L)}</text>
                   <title>Click to type a new length</title>
