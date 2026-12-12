@@ -35,8 +35,8 @@ export interface KindInfo {
 const W_STD = [150, 300, 400, 450, 500, 600, 800, 1000];
 
 export const KINDS: KindInfo[] = [
-  { kind: "baseCabinet", name: "Base cabinet", blurb: "Floor cabinet with a door, shelf and worktop", icon: "M15 30h70v8H15zM20 38h60v42H20zM22 80h56v6H22zM62 50v14", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: true, hasShelves: true, hasWorktop: true, appliance: false, wallMounted: false },
-  { kind: "wallCabinet", name: "Wall cabinet", blurb: "Cabinet fixed to the wall above the worktop", icon: "M18 15h64v50H18zM50 15v50M44 52v8M56 52v8", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: true, hasWorktop: false, appliance: false, wallMounted: true },
+  { kind: "baseCabinet", name: "Base cabinet", blurb: "Floor cabinet with a door, shelf and worktop", styles: [["", "Standard"], ["cornerLeft", "Corner unit (blank on the left)"], ["cornerRight", "Corner unit (blank on the right)"]], icon: "M15 30h70v8H15zM20 38h60v42H20zM22 80h56v6H22zM62 50v14", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: true, hasShelves: true, hasWorktop: true, appliance: false, wallMounted: false },
+  { kind: "wallCabinet", name: "Wall cabinet", blurb: "Cabinet fixed to the wall above the worktop", styles: [["", "Standard"], ["cornerLeft", "Corner unit (blank on the left)"], ["cornerRight", "Corner unit (blank on the right)"]], icon: "M18 15h64v50H18zM50 15v50M44 52v8M56 52v8", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: true, hasWorktop: false, appliance: false, wallMounted: true },
   { kind: "tallCabinet", name: "Tall cabinet", blurb: "Full-height larder or storage cabinet", icon: "M28 8h44v78H28zM28 38h44M64 22v10M64 46v12M30 86h40v6H30z", widths: [300, 400, 450, 500, 600], hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: true, hasWorktop: false, appliance: false, wallMounted: false },
   { kind: "drawerCabinet", name: "Drawer cabinet", blurb: "Pan drawers under the worktop", icon: "M15 30h70v8H15zM20 38h60v42H20zM20 50h60M20 65h60M42 44h16M42 57h16M42 72h16", widths: [300, 400, 450, 500, 600, 800, 1000], hasFront: true, hasDoors: false, hasDrawers: true, hasShelves: false, hasWorktop: true, appliance: false, wallMounted: false },
   { kind: "sinkCabinet", name: "Sink cabinet", blurb: "Base cabinet with an inset sink and tap", icon: "M15 34h70v6H15zM30 34h40M48 34V18h12v6M20 40h60v40H20zM50 40v40M44 52v10M56 52v10", widths: [500, 600, 800, 1000, 1200], hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: false, hasWorktop: true, appliance: false, wallMounted: false },
@@ -152,6 +152,11 @@ const FLOOR_UNITS = ["baseCabinet", "drawerCabinet", "sinkCabinet", "ovenCabinet
 const TOP_LINE_UNITS = ["wallCabinet", "tallCabinet"];
 /** A floor unit's leg height (150 mm unless levelled). */
 export function legMm(c: ProductConfig): number { const v = Number(c.options?.legMm); return Number.isFinite(v) && v > 0 ? v : 150; }
+/** Bottom and top of a product above the floor (with its worktop). */
+function band(c: ProductConfig): [number, number] {
+  const b = c.elevationMm || 0;
+  return [b, b + c.heightMm + (c.worktop && c.kind !== "worktop" ? 38 : 0)];
+}
 /** The top of a unit's body (not its worktop) above the floor. */
 function bodyTop(c: ProductConfig): number { return (c.elevationMm || 0) + c.heightMm; }
 /** The surface a countertop basin stands on: a vanity's top or a base unit's worktop. */
@@ -234,15 +239,31 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
     if (dist >= bestDist) continue;
     const r = (Math.atan2(n[0], -n[1]) * 180) / Math.PI;
     let sc = Math.max(w / 2, Math.min(len - w / 2, s));
-    // Butt up to a neighbour standing against the same wall.
-    for (const it of items) {
-      if (it.id === ignore || Math.abs(((it.rotationDeg - r) % 360 + 540) % 360 - 180) > 1) continue;
-      const along = it.corners.map((q) => (q[0] - wall.start[0]) * u[0] + (q[1] - wall.start[1]) * u[1]);
-      const s0 = Math.min(...along);
-      const s1 = Math.max(...along);
-      if (Math.abs(sc - w / 2 - s1) < 90) sc = s1 + w / 2;
-      else if (Math.abs(sc + w / 2 - s0) < 90) sc = s0 - w / 2;
+    // Butt up to anything in the way along this wall at the same height: a neighbour against the
+    // same wall, or the end of a run on the next wall reaching into the corner (so a unit meets
+    // a corner unit's front instead of overlapping it).
+    const [lo, hi] = band(c);
+    const obstacles = items
+      .filter((it) => it.id !== ignore)
+      .filter((it) => { const [a, b] = band(it.config); return b - lo > 1 && hi - a > 1; })
+      .map((it) => {
+        const along = it.corners.map((q) => (q[0] - wall.start[0]) * u[0] + (q[1] - wall.start[1]) * u[1]);
+        const from = it.corners.map((q) => (q[0] - wall.start[0]) * n[0] + (q[1] - wall.start[1]) * n[1]);
+        return { s0: Math.min(...along), s1: Math.max(...along), f0: Math.min(...from), f1: Math.max(...from) };
+      })
+      .filter((o) => o.f0 < d - 1 && o.f1 > 1);
+    for (const o of obstacles) {
+      if (Math.abs(sc - w / 2 - o.s1) < 90) sc = o.s1 + w / 2;
+      else if (Math.abs(sc + w / 2 - o.s0) < 90) sc = o.s0 - w / 2;
     }
+    for (const o of obstacles) {
+      // Still overlapping: move to whichever side is nearer.
+      if (sc + w / 2 > o.s0 + 1 && sc - w / 2 < o.s1 - 1) {
+        const right = o.s1 + w / 2, left = o.s0 - w / 2;
+        sc = Math.abs(right - sc) < Math.abs(left - sc) && right <= len - w / 2 ? right : left >= w / 2 ? left : right;
+      }
+    }
+    sc = Math.max(w / 2, Math.min(len - w / 2, sc));
     const off = d / 2;
     bestDist = dist;
     const neighbours = items

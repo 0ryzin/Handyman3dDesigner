@@ -1074,6 +1074,32 @@ fn handle(
     }
 }
 
+/// A blind corner unit ("cornerLeft"/"cornerRight": the blank part on that side, hidden by the
+/// run of units on the other wall): a fixed blank panel across the hidden part, and one door on
+/// the open part. Returns false when the cabinet isn't a corner unit.
+#[allow(clippy::too_many_arguments)]
+fn corner_fronts(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64, y1: f64, fz: f64, low_handles: bool) -> bool {
+    let left = match c.style.as_str() {
+        "cornerLeft" => true,
+        "cornerRight" => false,
+        _ => return false,
+    };
+    // The hidden part is as wide as the other run is deep (plus a small filler).
+    let blank = (d + 20.0).min(w - 300.0).max(0.0);
+    let (b0, b1, d0, d1) = if left { (0.0, blank, blank, w) } else { (w - blank, w, 0.0, w - blank) };
+    let mut flat = c.clone();
+    flat.handle = "separate".into();
+    front(out, &flat, "corner-blank", b0, b1, y0, y1, fz, HandleAt::Left);
+    let at = match (left, low_handles) {
+        (true, false) => HandleAt::Left,
+        (true, true) => HandleAt::LowLeft,
+        (false, false) => HandleAt::Right,
+        (false, true) => HandleAt::LowRight,
+    };
+    front(out, c, "door0", d0, d1, y0, y1, fz, at);
+    true
+}
+
 /// Carcass: sides, base, top, back and shelves of a cabinet whose body spans `[y0, y1]`.
 pub(crate) fn carcass(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64, y1: f64, shelves: u32) {
     let m = c.carcass.as_str();
@@ -1123,6 +1149,11 @@ fn plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64) {
 }
 
 fn worktop(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64) {
+    worktop_with_cutout(out, c, w, top, None);
+}
+
+/// The worktop, optionally with a rectangular cut-out [x0, x1, z0, z1] (for an inset sink).
+fn worktop_with_cutout(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64, cut: Option<[f64; 4]>) {
     if !c.worktop {
         return;
     }
@@ -1133,8 +1164,17 @@ fn worktop(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64) {
     };
     // Square-cut ends so the worktops of units standing side by side meet without a groove and
     // read as one length; a slightly rounded front edge (a separate strip) as on real worktops.
-    out.push(bx("worktop", m, [0.0, top, 0.0], [w, top + WORKTOP_T, WORKTOP_D - WORKTOP_T / 2.0]));
-    out.push(Part { name: "worktop-edge".into(), material: m.into(), shape: Shape::Tube { from: [0.0, top + WORKTOP_T / 2.0, WORKTOP_D - WORKTOP_T / 2.0], to: [w, top + WORKTOP_T / 2.0, WORKTOP_D - WORKTOP_T / 2.0], radius: WORKTOP_T / 2.0 } });
+    let (y0, y1, d) = (top, top + WORKTOP_T, WORKTOP_D - WORKTOP_T / 2.0);
+    match cut {
+        None => out.push(bx("worktop", m, [0.0, y0, 0.0], [w, y1, d])),
+        Some([x0, x1, z0, z1]) => {
+            out.push(bx("worktop", m, [0.0, y0, 0.0], [x0, y1, d]));
+            out.push(bx("worktop-r", m, [x1, y0, 0.0], [w, y1, d]));
+            out.push(bx("worktop-back", m, [x0, y0, 0.0], [x1, y1, z0]));
+            out.push(bx("worktop-front", m, [x0, y0, z1], [x1, y1, d]));
+        }
+    }
+    out.push(Part { name: "worktop-edge".into(), material: m.into(), shape: Shape::Tube { from: [0.0, top + WORKTOP_T / 2.0, d], to: [w, top + WORKTOP_T / 2.0, d], radius: WORKTOP_T / 2.0 } });
 }
 
 /// Builds the parts of a product.
@@ -1251,7 +1291,9 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                 } else {
                     c.doors
                 };
-                if doors > 0 && y - y0 > 60.0 {
+                if c.kind == "baseCabinet" && corner_fronts(&mut out, c, w, d, y0, y, fz, false) {
+                    // A blind corner unit: drawn above.
+                } else if doors > 0 && y - y0 > 60.0 {
                     let tall = c.kind == "tallCabinet" && y - y0 > 1400.0;
                     // Tall cabinets get an upper and lower door on each side.
                     let splits: Vec<(f64, f64)> = if tall {
@@ -1270,26 +1312,48 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                     }
                 }
             }
+            let sink = c.kind == "sinkCabinet" && c.worktop;
+            // An inset sink: a bowl (and a drainer on wider units) set into a cut-out in the worktop.
+            let bw = (w - 200.0).clamp(300.0, 800.0);
+            let sx0 = (w - bw) / 2.0;
+            let (sz0, sz1) = (90.0, 520.0);
             if c.kind != "tallCabinet" {
-                worktop(&mut out, c, w, y1);
+                worktop_with_cutout(&mut out, c, w, y1, if sink { Some([sx0 + 6.0, sx0 + bw - 6.0, sz0 + 6.0, sz1 - 6.0]) } else { None });
             }
-            if c.kind == "sinkCabinet" && c.worktop {
-                // Inset stainless sink with a tap behind it.
+            if sink {
                 let top = y1 + WORKTOP_T;
-                let bw = (w - 200.0).clamp(300.0, 800.0);
-                let x0 = (w - bw) / 2.0;
-                out.push(bx("sink-rim", "metal.brushed-steel", [x0, top, 90.0], [x0 + bw, top + 3.0, 520.0]));
-                out.push(bx("sink-bowl", "sink.bowl", [x0 + 30.0, top + 3.0, 120.0], [x0 + bw - 30.0, top + 3.5, 490.0]));
-                out.push(Part {
-                    name: "tap".into(),
-                    material: "metal.chrome".into(),
-                    shape: Shape::Cylinder {
-                        base: [w / 2.0, top, 55.0],
-                        radius: 16.0,
-                        height: 280.0,
-                    },
-                });
-                out.push(bx("tap-spout", "metal.chrome", [w / 2.0 - 10.0, top + 255.0, 55.0], [w / 2.0 + 10.0, top + 275.0, 230.0]));
+                let steel = "metal.brushed-steel";
+                // Rim round the cut-out.
+                out.push(bx("sink-rim-back", steel, [sx0, top, sz0], [sx0 + bw, top + 2.0, sz0 + 18.0]));
+                out.push(bx("sink-rim-front", steel, [sx0, top, sz1 - 18.0], [sx0 + bw, top + 2.0, sz1]));
+                out.push(bx("sink-rim-l", steel, [sx0, top, sz0 + 18.0], [sx0 + 18.0, top + 2.0, sz1 - 18.0]));
+                out.push(bx("sink-rim-r", steel, [sx0 + bw - 18.0, top, sz0 + 18.0], [sx0 + bw, top + 2.0, sz1 - 18.0]));
+                // Bowl on the left, drainer on the right when there's room for both.
+                let drainer = bw >= 700.0;
+                let bowl_w = if drainer { bw * 0.55 } else { bw - 36.0 };
+                let bx0 = sx0 + 18.0;
+                let bowl = crate::furniture::rounded_rect(bx0, sz0 + 18.0, bx0 + bowl_w, sz1 - 18.0, 30.0);
+                out.push(Part { name: "sink-bowl".into(), material: "sink.bowl".into(), shape: Shape::Recess { outline: bowl, y_top: top + 0.5, profile: vec![(20.0, 0.99), (170.0, 0.96), (190.0, 0.9)] } });
+                let cx = bx0 + bowl_w / 2.0;
+                out.push(Part { name: "sink-waste".into(), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [cx, top - 189.0, (sz0 + sz1) / 2.0], radius: 45.0, height: 1.5 } });
+                if drainer {
+                    let dx0 = bx0 + bowl_w + 12.0;
+                    out.push(bx("sink-drainer", steel, [dx0, top, sz0 + 18.0], [sx0 + bw - 18.0, top + 1.0, sz1 - 18.0]));
+                    for i in 0..6 {
+                        let z = sz0 + 60.0 + i as f64 * ((sz1 - sz0 - 120.0) / 5.0);
+                        out.push(bx(&format!("sink-drainer-groove{i}"), "shadow.gap", [dx0 + 30.0, top + 1.0, z - 2.0], [sx0 + bw - 50.0, top + 1.3, z + 2.0]));
+                    }
+                } else {
+                    out.push(bx("sink-gap", steel, [bx0 + bowl_w, top, sz0 + 18.0], [sx0 + bw - 18.0, top + 1.0, sz1 - 18.0]));
+                }
+                // A swan-neck mixer tap behind the bowl.
+                let tz = sz0 - 35.0;
+                out.push(Part { name: "tap-base".into(), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [cx, top, tz], radius: 26.0, height: 10.0 } });
+                out.push(Part { name: "tap-body".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, top + 10.0, tz], to: [cx, top + 300.0, tz], radius: 14.0 } });
+                out.push(Part { name: "tap-neck".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, top + 300.0, tz], to: [cx, top + 330.0, tz + 60.0], radius: 11.0 } });
+                out.push(Part { name: "tap-spout".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, top + 330.0, tz + 60.0], to: [cx, top + 300.0, tz + 190.0], radius: 11.0 } });
+                out.push(Part { name: "tap-outlet".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, top + 300.0, tz + 190.0], to: [cx, top + 260.0, tz + 200.0], radius: 10.0 } });
+                out.push(Part { name: "tap-lever".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx + 14.0, top + 150.0, tz], to: [cx + 70.0, top + 165.0, tz], radius: 6.0 } });
             }
         }
         "wallCabinet" => {
@@ -1297,7 +1361,9 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
             carcass(&mut out, c, w, d - DOOR_T, y0, y1, c.shelves);
             let fz = d - DOOR_T;
             let doors = c.doors.max(1);
-            if doors == 1 {
+            if corner_fronts(&mut out, c, w, d, y0, y1, fz, true) {
+                // A blind corner wall unit: drawn above.
+            } else if doors == 1 {
                 front(&mut out, c, "door0", 0.0, w, y0, y1, fz, HandleAt::LowLeft);
             } else {
                 front(&mut out, c, "door0-l", 0.0, w / 2.0, y0, y1, fz, HandleAt::LowRight);

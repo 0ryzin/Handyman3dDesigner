@@ -2594,6 +2594,15 @@ mod tests {
     }
 
     fn shop_config(key: &str) -> crate::products::ProductConfig {
+        // "gen:kind:style:width": a home-made unit (e.g. a blind corner unit) rather than a Shop product.
+        if let Some(rest) = key.strip_prefix("gen:") {
+            let parts: Vec<&str> = rest.split(':').collect();
+            let mut c = crate::products::defaults().into_iter().find(|c| c.kind == parts[0]).expect("kind");
+            c.style = parts[1].into();
+            c.width_mm = parts[2].parse().expect("width");
+            c.front = "front.white-matt".into();
+            return c;
+        }
         let c0 = crate::catalogue::test_conn();
         let prod = crate::shop::add_to_catalogue(&c0, key).expect("add");
         crate::products::from_catalogue(&prod).config.unwrap_or_else(|| panic!("{key} has no model"))
@@ -2608,18 +2617,20 @@ mod tests {
         type Plan<'a> = Vec<(usize, f64, &'a str, Option<i64>)>;
         let rooms: Vec<(&str, i64, i64, Option<&str>, Option<&str>, Plan)> = vec![
             ("kitchen", 4200, 3200, Some("shop:wk-livingstone-grey-600"), None, vec![
-                (2, 0.0, "wk-universal-tower-600", None),
-                (2, 600.0, "wk-orlando-white-oven-600", None),
-                (2, 1200.0, "wk-madison-white-drawer-600", None),
-                (2, 1800.0, "wk-orlando-white-slab-base-600", None),
-                (2, 2400.0, "bq-jdgreta-sink-1000-white", None),
-                (2, 3400.0, "bq-stevia-matt-blue-base-800", None),
-                (2, 1200.0, "wk-madison-grey-wall-600", None),
-                (2, 1800.0, "ik-knoxhult-wall-60x75-white", None),
-                (2, 2400.0, "bq-stevia-wall-600", None),
-                (2, 3000.0, "wk-madison-grey-narrow-wall-600", None),
-                (1, 0.0, "wk-madison-grey-base-600", None),
-                (1, 600.0, "ik-knoxhult-120-white-frame", None),
+                // An L-shaped kitchen: a blind corner unit where wall C meets wall B.
+                (2, 0.0, "gen:baseCabinet:cornerRight:1000", None),
+                (2, 1000.0, "bq-jdgreta-sink-1000-white", None),
+                (2, 2000.0, "wk-orlando-white-slab-base-600", None),
+                (2, 2600.0, "wk-madison-white-drawer-600", None),
+                (2, 3200.0, "wk-orlando-white-oven-600", None),
+                (2, 0.0, "gen:wallCabinet:cornerRight:600", None),
+                (2, 600.0, "wk-madison-grey-wall-600", None),
+                (2, 1200.0, "ik-knoxhult-wall-60x75-white", None),
+                (2, 1800.0, "bq-stevia-wall-600", None),
+                (2, 2400.0, "wk-madison-grey-narrow-wall-600", None),
+                (1, 2000.0, "wk-madison-grey-base-600", None),
+                (1, 1200.0, "bq-stevia-matt-blue-base-800", None),
+                (1, 600.0, "wk-universal-tower-600", None),
             ]),
             ("bathroom", 3000, 2600, Some("shop:wk-porto-grey-600"), Some("shop:bq-aquadry-white-marble"), vec![
                 (0, 0.0, "bq-shaftesbury-1700", None),
