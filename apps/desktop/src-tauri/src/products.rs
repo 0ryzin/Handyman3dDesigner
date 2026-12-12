@@ -1131,7 +1131,10 @@ fn worktop(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64) {
     } else {
         c.worktop_finish.as_str()
     };
-    out.push(rbx("worktop", m, [0.0, top, 0.0], [w, top + WORKTOP_T, WORKTOP_D], 3.0));
+    // Square-cut ends so the worktops of units standing side by side meet without a groove and
+    // read as one length; a slightly rounded front edge (a separate strip) as on real worktops.
+    out.push(bx("worktop", m, [0.0, top, 0.0], [w, top + WORKTOP_T, WORKTOP_D - WORKTOP_T / 2.0]));
+    out.push(Part { name: "worktop-edge".into(), material: m.into(), shape: Shape::Tube { from: [0.0, top + WORKTOP_T / 2.0, WORKTOP_D - WORKTOP_T / 2.0], to: [w, top + WORKTOP_T / 2.0, WORKTOP_D - WORKTOP_T / 2.0], radius: WORKTOP_T / 2.0 } });
 }
 
 /// Builds the parts of a product.
@@ -1211,14 +1214,14 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                 }
                 for i in 0..4 {
                     let x = w / 2.0 - 120.0 + i as f64 * 80.0;
+                    // Round control knobs standing off the control strip, each with a pointer.
+                    let cy = oven_top - 46.0;
                     out.push(Part {
                         name: format!("oven-knob{i}"),
                         material: "metal.brushed-steel".into(),
-                        shape: Shape::Box {
-                            min: [x - 14.0, oven_top - 60.0, fz + 22.0],
-                            max: [x + 14.0, oven_top - 32.0, fz + 40.0],
-                        },
+                        shape: Shape::Tube { from: [x, cy, fz + 22.0], to: [x, cy, fz + 40.0], radius: 15.0 },
                     });
+                    out.push(bx(&format!("oven-knob{i}-mark"), "shadow.gap", [x - 1.2, cy + 4.0, fz + 40.0], [x + 1.2, cy + 13.0, fz + 40.6]));
                 }
                 if oven_bottom - y0 > 80.0 {
                     front(&mut out, c, "drawer0", 0.0, w, y0, oven_bottom - 2.0, fz, HandleAt::Top);

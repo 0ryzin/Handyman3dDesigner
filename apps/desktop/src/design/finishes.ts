@@ -252,7 +252,7 @@ function marble(g: CanvasRenderingContext2D, base: string, vein: string, r: () =
       const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
       const x = r() * PX, y = r() * PX, rad = (80 + r() * 260) * scale;
       const cl = shade(base, (r() - 0.5) * 0.05);
-      rg.addColorStop(0, rgba(cl, 0.35));
+      rg.addColorStop(0, rgba(cl, 0.22));
       rg.addColorStop(1, rgba(cl, 0));
       g.save();
       g.translate(x, y);
@@ -280,7 +280,7 @@ function marble(g: CanvasRenderingContext2D, base: string, vein: string, r: () =
     }
     paths.push({ pts, w: (0.6 + r() * 1.8) * scale });
     // A fine branch off the vein.
-    if (r() < 0.6) {
+    if (r() < 0.35) {
       const at = pts[Math.floor(r() * pts.length)];
       let bx = at[0], by = at[1], ba = ang + (r() < 0.5 ? 1 : -1) * (0.6 + r() * 0.6);
       const bp: [number, number][] = [[bx, by]];
@@ -303,11 +303,11 @@ function marble(g: CanvasRenderingContext2D, base: string, vein: string, r: () =
     for (const p of paths) {
       g.filter = "blur(5px)";
       g.strokeStyle = vein;
-      g.globalAlpha = 0.3;
+      g.globalAlpha = 0.2;
       g.lineWidth = p.w * 6;
       stroke(p.pts);
       g.filter = "none";
-      g.globalAlpha = 0.75;
+      g.globalAlpha = 0.5;
       g.lineWidth = p.w;
       g.strokeStyle = shade(vein, -0.15);
       stroke(p.pts);
@@ -330,7 +330,8 @@ function draw(f: Finish): Drawn {
     size = 600;
   } else if (t.kind === "planks") {
     // Planks in staggered rows; the repeat holds several rows so the pattern doesn't look tiled.
-    const rows = Math.max(4, Math.round(1200 / t.plankW));
+    // About 2.4 m square, so the repeat isn't noticeable across a room.
+    const rows = Math.max(4, Math.round(2400 / t.plankW));
     size = rows * t.plankW;
     const s = PX / size;
     const [b, bg] = canvas();
@@ -438,7 +439,7 @@ function draw(f: Finish): Drawn {
     let marbleSheet: HTMLCanvasElement | null = null;
     if (t.veins) {
       const [mc, mg] = canvas();
-      marble(mg, t.color, t.veins, r, 9, 0.8);
+      marble(mg, t.color, t.veins, r, 6, 0.8);
       marbleSheet = mc;
     }
     const bevel = Math.max(1, 1.5 * Math.min(sx, sy));
@@ -568,7 +569,7 @@ function draw(f: Finish): Drawn {
     }
     noise(g, 0.02, r);
   } else {
-    marble(g, t.color, t.vein, r, 7, 1);
+    marble(g, t.color, t.vein, r, 5, 1);
     size = t.sheet;
     const [b, bg] = canvas();
     bg.fillStyle = "#fff";
