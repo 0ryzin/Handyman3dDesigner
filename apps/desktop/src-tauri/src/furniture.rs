@@ -169,6 +169,36 @@ pub(crate) fn tap_for(out: &mut Vec<Part>, c: &ProductConfig, x: f64, y: f64, z:
     }
 }
 
+/// A basin bowl's section: a smooth curve (a quarter ellipse) from the rim, nearly upright, down to
+/// a floor `end` the size of the rim. Enough rings that the curve shows no steps.
+fn bowl_profile(depth: f64, end: f64) -> Vec<(f64, f64)> {
+    let n = match crate::products::detail() {
+        3 => 18,
+        2 => 12,
+        _ => 8,
+    };
+    (1..=n)
+        .map(|i| {
+            let t = i as f64 / n as f64;
+            (depth * t, end + (1.0 - end) * (1.0 - t * t).max(0.0).sqrt())
+        })
+        .collect()
+}
+
+/// A bath tub's section: sides sloping gently and straight, rounding into the floor near the bottom.
+fn tub_profile(depth: f64, end: f64) -> Vec<(f64, f64)> {
+    let mut p: Vec<(f64, f64)> = vec![(depth * 0.08, 1.0 - (1.0 - end) * 0.08)];
+    let n = 6;
+    for i in 0..=n {
+        let a = std::f64::consts::FRAC_PI_2 * i as f64 / n as f64;
+        // The last 20% of the depth turns from the slope into the floor.
+        let t = 0.8 + 0.2 * a.sin();
+        let k = 0.75 + 0.25 * (1.0 - a.cos());
+        p.push((depth * t, 1.0 - (1.0 - end) * k));
+    }
+    p
+}
+
 /// A ceramic bowl sunk into a surface at `top`: curved sides, a plug waste and an overflow slot.
 fn bowl(out: &mut Vec<Part>, outline: Vec<[f64; 2]>, top: f64, depth: f64) {
     let cx = outline.iter().map(|p| p[0]).sum::<f64>() / outline.len() as f64;
@@ -180,7 +210,7 @@ fn bowl(out: &mut Vec<Part>, outline: Vec<[f64; 2]>, top: f64, depth: f64) {
         shape: Shape::Recess {
             outline,
             y_top: top + 0.4,
-            profile: vec![(depth * 0.18, 0.96), (depth * 0.45, 0.86), (depth * 0.75, 0.68), (depth, 0.45)],
+            profile: bowl_profile(depth, 0.45),
         },
     });
     crate::fittings::waste(out, "basin-waste", cx, top - depth + 0.4, cz, 21.0);
@@ -425,7 +455,7 @@ pub fn basin(c: &ProductConfig) -> Vec<Part> {
         out.push(Part {
             name: "basin-bowl".into(),
             material: "sanitary.bowl".into(),
-            shape: Shape::Recess { outline: inner, y_top: top + 0.4, profile: vec![(depth * 0.3, 0.92), (depth * 0.65, 0.72), (depth, 0.4)] },
+            shape: Shape::Recess { outline: inner, y_top: top + 0.4, profile: bowl_profile(depth, 0.4) },
         });
         crate::fittings::waste(&mut out, "basin-waste", w / 2.0, top - depth + 0.4, d / 2.0, 22.0);
         tap_for(&mut out, c, w / 2.0, e, -60.0, 150.0);
@@ -470,7 +500,7 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
             shape: Shape::Recess {
                 outline: rounded_rect(55.0, 55.0, w - 55.0, d - 55.0, d * 0.4),
                 y_top: h + 0.4,
-                profile: vec![(60.0, 0.97), ((h - 60.0) * 0.6, 0.9), (h - 140.0, 0.8)],
+                profile: tub_profile(h - 140.0, 0.8),
             },
         });
         crate::fittings::waste(&mut out, "waste", w / 2.0, 141.5, d / 2.0, 32.0);
@@ -483,7 +513,7 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
         out.push(Part {
             name: "tub-inside".into(),
             material: "sanitary.bowl".into(),
-            shape: Shape::Recess { outline: inner, y_top: h + 0.4, profile: vec![(40.0, 0.98), (h * 0.5, 0.93), (h - 70.0, 0.86)] },
+            shape: Shape::Recess { outline: inner, y_top: h + 0.4, profile: tub_profile(h - 70.0, 0.86) },
         });
         // Panels sit under the rim's lip, inside the bath's own size; a plinth recess at the foot.
         let panels = c.options.get("panels").map(String::as_str).unwrap_or("front");
