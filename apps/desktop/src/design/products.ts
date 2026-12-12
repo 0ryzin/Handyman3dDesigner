@@ -140,7 +140,53 @@ export function footprintDepth(c: ProductConfig): number {
   return c.worktop && c.kind !== "worktop" ? Math.max(c.depthMm, 600) : c.depthMm;
 }
 
-export interface Snap { x: number; y: number; rot: number; wall: string | null }
+export interface Snap {
+  x: number; y: number; rot: number; wall: string | null;
+  /** Changes that line it up with its neighbours (legs levelled, wall units' tops lined up, sitting on a unit). */
+  patch?: Partial<ProductConfig>;
+  /** What was lined up, in plain words (shown while placing). */
+  note?: string;
+}
+
+const FLOOR_UNITS = ["baseCabinet", "drawerCabinet", "sinkCabinet", "ovenCabinet"];
+const TOP_LINE_UNITS = ["wallCabinet", "tallCabinet"];
+/** A floor unit's leg height (150 mm unless levelled). */
+export function legMm(c: ProductConfig): number { const v = Number(c.options?.legMm); return Number.isFinite(v) && v > 0 ? v : 150; }
+/** The top of a unit's body (not its worktop) above the floor. */
+function bodyTop(c: ProductConfig): number { return (c.elevationMm || 0) + c.heightMm; }
+/** The surface a countertop basin stands on: a vanity's top or a base unit's worktop. */
+function surfaceTop(c: ProductConfig): number | null {
+  if (c.kind === "vanityUnit") return c.basin === "none" || !c.basin ? bodyTop(c) + 20 : null;
+  if (FLOOR_UNITS.includes(c.kind) && c.worktop) return bodyTop(c) + 38;
+  return null;
+}
+
+/**
+ * Lines a product up with the units next to it on the same wall, as a fitter would:
+ * floor units are levelled on their adjustable legs (within 80 mm) so tops and worktops run
+ * through; wall units hang with their tops in line with the wall or tall units beside them.
+ */
+function alignWithNeighbours(c: ProductConfig, sc: number, w: number, neighbours: { item: ItemView; s0: number; s1: number }[]): { patch?: Partial<ProductConfig>; note?: string } {
+  const touching = neighbours.filter((n) => Math.abs(n.s1 - (sc - w / 2)) < 2 || Math.abs(n.s0 - (sc + w / 2)) < 2);
+  if (FLOOR_UNITS.includes(c.kind) && c.plinth) {
+    const n = touching.find((t) => FLOOR_UNITS.includes(t.item.config.kind) && t.item.config.plinth);
+    if (!n) return {};
+    const delta = bodyTop(n.item.config) - bodyTop(c);
+    if (Math.abs(delta) < 0.5) return { note: "level with the unit next to it" };
+    const leg = legMm(c) + delta;
+    if (Math.abs(delta) > 80 || leg < 80 || leg > 250) return { note: `${Math.round(Math.abs(delta))} mm ${delta > 0 ? "lower" : "higher"} than the unit next to it (too much to level on its legs)` };
+    return { patch: { heightMm: c.heightMm + delta, options: { ...(c.options ?? {}), legMm: String(Math.round(leg)) } }, note: `levelled with the unit next to it (legs ${Math.round(leg)} mm)` };
+  }
+  if (c.kind === "wallCabinet") {
+    const n = touching.find((t) => TOP_LINE_UNITS.includes(t.item.config.kind)) ?? neighbours.find((t) => t.item.config.kind === "wallCabinet");
+    if (!n) return {};
+    const elev = bodyTop(n.item.config) - c.heightMm;
+    if (Math.abs(elev - c.elevationMm) < 0.5) return { note: "top in line with the wall units" };
+    if (elev < 1000) return {};
+    return { patch: { elevationMm: Math.round(elev) }, note: "top in line with the units beside it" };
+  }
+  return {};
+}
 
 /**
  * Where a product goes when dropped near `p` (plan mm): against the nearest wall within reach,
@@ -156,8 +202,21 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
       if (pointIn(p, it.corners)) {
         const fr = frame(it.xMm, it.yMm, it.rotationDeg, it.config.widthMm, it.depthMm);
         const [x, y] = fr.plan(it.config.widthMm / 2, 40 + d / 2);
-        return { x, y, rot: it.rotationDeg, wall: null };
+        const top = bodyTop(it.config) + (it.config.worktop ? 38 : 0);
+        return { x, y, rot: it.rotationDeg, wall: null, patch: top !== c.elevationMm ? { elevationMm: Math.round(top) } : undefined, note: `set into the worktop of ${it.id}` };
       }
+    }
+  }
+  if (c.kind === "basin" && c.style === "countertop") {
+    // A countertop basin stands on a vanity unit's top (or a worktop), centred, near the back.
+    for (const it of items) {
+      if (it.id === ignore) continue;
+      const top = surfaceTop(it.config);
+      if (top == null || !pointIn(p, it.corners)) continue;
+      const fr = frame(it.xMm, it.yMm, it.rotationDeg, it.config.widthMm, it.depthMm);
+      const back = Math.max(60, Math.min(it.depthMm - d, 90));
+      const [x, y] = fr.plan(it.config.widthMm / 2, back + d / 2);
+      return { x, y, rot: it.rotationDeg, wall: null, patch: { elevationMm: Math.round(top) }, note: `standing on ${it.id}` };
     }
   }
   let best: Snap | null = null;
@@ -186,7 +245,16 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
     }
     const off = d / 2;
     bestDist = dist;
-    best = { x: wall.start[0] + u[0] * sc + n[0] * off, y: wall.start[1] + u[1] * sc + n[1] * off, rot: r, wall: wall.label };
+    const neighbours = items
+      .filter((it) => it.id !== ignore && Math.abs(((it.rotationDeg - r) % 360 + 540) % 360 - 180) <= 1)
+      .map((it) => {
+        const along = it.corners.map((q) => (q[0] - wall.start[0]) * u[0] + (q[1] - wall.start[1]) * u[1]);
+        const from = it.corners.map((q) => (q[0] - wall.start[0]) * n[0] + (q[1] - wall.start[1]) * n[1]);
+        return { item: it, s0: Math.min(...along), s1: Math.max(...along), back: Math.min(...from) };
+      })
+      .filter((x) => x.back < 5);
+    const al = alignWithNeighbours(c, sc, w, neighbours);
+    best = { x: wall.start[0] + u[0] * sc + n[0] * off, y: wall.start[1] + u[1] * sc + n[1] * off, rot: r, wall: wall.label, ...al };
   }
   return best ?? { x: p[0], y: p[1], rot, wall: null };
 }

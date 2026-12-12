@@ -40,6 +40,12 @@ pub fn detail() -> u8 {
 
 /// Standard UK kitchen sizes (mm).
 pub const PLINTH: f64 = 150.0;
+
+/// Leg (plinth) height of a floor-standing kitchen unit: 150 mm unless it was levelled with its
+/// neighbours (adjustable legs, as a fitter would set them), kept in `options["legMm"]`.
+pub fn leg_h(c: &ProductConfig) -> f64 {
+    c.options.get("legMm").and_then(|v| v.parse::<f64>().ok()).map(|v| v.clamp(50.0, 300.0)).unwrap_or(PLINTH)
+}
 pub const BASE_CARCASS_H: f64 = 720.0;
 pub const BASE_DEPTH: f64 = 575.0;
 pub const WORKTOP_T: f64 = 38.0;
@@ -1098,7 +1104,8 @@ fn plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64) {
         c.front.as_str()
     };
     // Kickboard set back 50 mm from the front; legs behind it.
-    out.push(rbx("plinth", m, [0.0, 0.0, d - 66.0], [w, PLINTH - 2.0, d - 50.0], 1.5));
+    let leg = leg_h(c);
+    out.push(rbx("plinth", m, [0.0, 0.0, d - 66.0], [w, leg - 2.0, d - 50.0], 1.5));
     for (i, (x, z)) in [(60.0, 60.0), (w - 60.0, 60.0), (60.0, d - 110.0), (w - 60.0, d - 110.0)]
         .iter()
         .enumerate()
@@ -1109,7 +1116,7 @@ fn plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64) {
             shape: Shape::Cylinder {
                 base: [*x, 0.0, *z],
                 radius: 18.0,
-                height: PLINTH,
+                height: leg,
             },
         });
     }
@@ -1154,7 +1161,7 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
     let fronts_z = d;
     match c.kind.as_str() {
         "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "tallCabinet" => {
-            let y0 = if c.plinth { PLINTH } else { 0.0 };
+            let y0 = if c.plinth { leg_h(c) } else { 0.0 };
             let y1 = h;
             let shelves = if c.kind == "baseCabinet" || c.kind == "tallCabinet" {
                 c.shelves

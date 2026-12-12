@@ -41,7 +41,7 @@ pub struct ProductOptions {
 /// Keys in a product's options that describe how the real product is built (checked against its
 /// photos): its front layout, base, cornice, basin or pan shape, and whether doors or handles come
 /// with it. They aren't choices in the configurator.
-pub const MODEL_DETAILS: &[&str] = &["fronts", "base", "top", "foot", "openBack", "shape", "pan", "doors", "body", "drawerH", "shelfY"];
+pub const MODEL_DETAILS: &[&str] = &["fronts", "base", "top", "foot", "openBack", "shape", "pan", "doors", "body", "drawerH", "shelfY", "legMm"];
 
 /// Builds option groups one after another, so later groups can depend on earlier answers.
 pub struct Builder<'a> {

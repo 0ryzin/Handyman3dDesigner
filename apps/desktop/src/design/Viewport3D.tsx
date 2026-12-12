@@ -418,7 +418,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const s = snapItem(p, gh.config, gh.rot, props.current.room, props.current.placed, gh.moving);
       gh.snap = s;
       gh.group.visible = true;
-      gh.group.position.set(s.x / 1000, 0, -s.y / 1000);
+      // Raised or lowered when it lines up with a neighbour (e.g. levelled legs, wall units' tops).
+      const lift = s.patch ? ((s.patch.elevationMm ?? gh.config.elevationMm) - gh.config.elevationMm + ((s.patch.heightMm ?? gh.config.heightMm) - gh.config.heightMm)) / 1000 : 0;
+      gh.group.position.set(s.x / 1000, lift, -s.y / 1000);
       gh.group.rotation.y = (s.rot * Math.PI) / 180;
       // Red if it obviously can't stand there (outside the room); the engine makes the final check.
       // Checked 1 mm inside its outline (as the engine does), so a unit pushed flush against a wall
@@ -431,7 +433,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         if (m?.emissive) { m.emissive.set(bad ? "#C0392B" : "#568F72"); m.emissiveIntensity = 0.35; }
       });
       if (readout.current) {
-        readout.current.textContent = bad ? "It won't fit here" : s.wall ? `Against wall ${s.wall} · click to put it here` : "Click to put it here";
+        readout.current.textContent = bad ? "It won't fit here" : s.wall ? `✓ Snapped flush to wall ${s.wall}${s.note ? ` · ${s.note}` : ""} · click to put it here` : s.note ? `✓ ${s.note[0].toUpperCase()}${s.note.slice(1)} · click to put it here` : "Click to put it here";
         readout.current.style.display = "block";
       }
       render();

@@ -977,12 +977,28 @@ fn add_part_meshes(
             let dy = fr.a[1] * n[0] + fr.f[1] * n[2];
             normals.extend([dx as f32, n[1] as f32, -dy as f32]);
         }
+        // Worktops: the grain runs along the run of units and carries on from one unit's worktop
+        // to the next (texture placed by position along the wall, not per unit), so a run of
+        // separate units reads as one continuous worktop.
+        let uvs: Vec<f32> = if part.material.starts_with("worktop.") {
+            let mut out = Vec::with_capacity(pos.len() * 2);
+            for (p, n) in pos.iter().zip(&nor) {
+                let q = fr.plan(p[0], p[2]);
+                let along = (q[0] * fr.a[0] + q[1] * fr.a[1]) / 1000.0;
+                let across = (q[0] * fr.f[0] + q[1] * fr.f[1]) / 1000.0;
+                let (s, t) = if n[1].abs() > 0.5 { (along, across) } else if n[2].abs() > n[0].abs() { (along, p[1] / 1000.0) } else { (across, p[1] / 1000.0) };
+                out.extend([s as f32, t as f32]);
+            }
+            out
+        } else {
+            uv.iter().flatten().map(|v| *v as f32).collect()
+        };
         meshes.push(MeshView {
             id: format!("item:{}:{}", item.id, part.name),
             material: mat,
             positions,
             normals,
-            uvs: uv.iter().flatten().map(|v| *v as f32).collect(),
+            uvs,
             indices: idx,
         });
     }
@@ -2611,12 +2627,13 @@ mod tests {
                 (1, 300.0, "bq-vito-semi-550", None),
                 (2, 150.0, "ik-hemnes-orrsjon-62-tap", None),
                 (2, 2100.0, "bq-balterley-sq-900", None),
-                (3, 300.0, "wk-kerala-square-wh", None),
+                (3, 700.0, "wk-kerala-square-wh", None),
                 (3, 1300.0, "wk-lakemoor-gloss-white-std-600", None),
+                (3, 1300.0, "wk-concept-oval-ct-600", Some(840)),
             ]),
             ("bedroom", 4000, 3600, Some("shop:bq-albury-oak-7"), None, vec![
                 (2, 200.0, "ik-gullaberg-wardrobe", None),
-                (2, 1600.0, "ik-pax-forsand-200", None),
+                (2, 1500.0, "ik-pax-forsand-200", None),
                 (0, 300.0, "ik-brimnes-chest-4", None),
                 (0, 1300.0, "ik-radmanso-6", None),
                 (3, 600.0, "ik-tonstad-bedside", None),
@@ -2634,7 +2651,7 @@ mod tests {
             if let Some(f) = walls {
                 v = apply(&c, p, Edit::SetWallBand { target: "walls".into(), key: f.into(), height_mm: 2000 }).expect("band");
             }
-            let mut door = door(if name == "kitchen" { 0 } else { 3 });
+            let mut door = door(if name == "kitchen" { 0 } else if name == "bedroom" { 1 } else { 3 });
             door.from = "right".into();
             door.distance_mm = 200;
             if name == "bathroom" {
@@ -2642,11 +2659,37 @@ mod tests {
                 door.distance_mm = 1950;
             }
             v = apply(&c, p, Edit::SetOpening { opening: door }).unwrap_or(v);
+            // What's already on each wall: (wall, from, to, config), to line new units up the way the
+            // interface does (levelled legs, wall units' tops in line).
+            let mut placed: Vec<(usize, f64, f64, crate::products::ProductConfig)> = Vec::new();
             for (wall, at, key, elev) in plan {
                 let mut cfg = shop_config(key);
                 if let Some(e) = elev {
                     cfg.elevation_mm = e;
                 }
+                let floor_unit = |k: &str| matches!(k, "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet");
+                let (s0, s1) = (at, at + cfg.width_mm as f64);
+                let touching = |p: &&(usize, f64, f64, crate::products::ProductConfig)| p.0 == wall && ((p.2 - s0).abs() < 2.0 || (p.1 - s1).abs() < 2.0);
+                if floor_unit(&cfg.kind) && cfg.plinth {
+                    if let Some(n) = placed.iter().filter(touching).find(|p| floor_unit(&p.3.kind) && p.3.plinth) {
+                        let delta = (n.3.elevation_mm + n.3.height_mm) - (cfg.elevation_mm + cfg.height_mm);
+                        let leg = crate::products::leg_h(&cfg) + delta as f64;
+                        if delta != 0 && delta.abs() <= 80 && (80.0..=250.0).contains(&leg) {
+                            cfg.height_mm += delta;
+                            cfg.options.insert("legMm".into(), format!("{}", leg.round()));
+                        }
+                    }
+                }
+                if cfg.kind == "wallCabinet" {
+                    let n = placed.iter().filter(touching).find(|p| matches!(p.3.kind.as_str(), "wallCabinet" | "tallCabinet")).or_else(|| placed.iter().find(|p| p.0 == wall && p.3.kind == "wallCabinet"));
+                    if let Some(n) = n {
+                        let e = n.3.elevation_mm + n.3.height_mm - cfg.height_mm;
+                        if e >= 1000 {
+                            cfg.elevation_mm = e;
+                        }
+                    }
+                }
+                placed.push((wall, s0, s1, cfg.clone()));
                 let item = snap_to_wall(&v, wall, at, cfg);
                 match apply(&c, p, Edit::AddItem { item }) {
                     Ok(nv) => v = nv,

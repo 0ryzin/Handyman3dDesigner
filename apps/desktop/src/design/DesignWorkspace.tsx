@@ -185,13 +185,14 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
   const addAt = useCallback(async (config: ProductConfig, snap: Snap) => {
     try {
       const before = new Set(view?.items.map((i) => i.id) ?? []);
-      const v = await designApi.apply(project.id, { edit: "addItem", item: { id: "", config, xMm: Math.round(snap.x), yMm: Math.round(snap.y), rotationDeg: snap.rot } });
+      const placed = snap.patch ? { ...config, ...snap.patch } : config;
+      const v = await designApi.apply(project.id, { edit: "addItem", item: { id: "", config: placed, xMm: Math.round(snap.x), yMm: Math.round(snap.y), rotationDeg: snap.rot } });
       setView(v);
       setPlacing(null);
       remember(config);
       const added = v.items.find((i) => !before.has(i.id));
       if (added) setSelected({ kind: "item", id: added.id });
-      toast(`Added the ${kindInfo(config.kind).name.toLowerCase()}. Drag it to move it.`);
+      toast(`Added the ${kindInfo(config.kind).name.toLowerCase()}${snap.note ? `, ${snap.note}` : ""}. Drag it to move it.`);
     } catch (e) { toast(errorText(e), "error"); }
   }, [view, project.id, toast]);
   const onPlace = useCallback((snap: Snap) => {
@@ -206,7 +207,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
   }, [apply]);
   const onMoveItem = useCallback((id: string, s: Snap) => {
     const it = view?.items.find((i) => i.id === id);
-    if (it) void updateItem(it, { xMm: s.x, yMm: s.y, rotationDeg: s.rot });
+    if (it) void updateItem(it, { xMm: s.x, yMm: s.y, rotationDeg: s.rot, config: s.patch ? { ...it.config, ...s.patch } : undefined });
   }, [view, updateItem]);
   const onTurnItem = useCallback((id: string, by: number) => {
     const it = view?.items.find((i) => i.id === id);
