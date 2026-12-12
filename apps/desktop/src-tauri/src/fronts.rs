@@ -11,7 +11,7 @@
 //!   its height (`drawer@160`), otherwise cells share the column's height;
 //! - a cell is `door`, `doorL`/`doorR` (hinged on the left/right), `mirror` (a door with a mirror),
 //!   `glass` (a glazed door), `drawer`, `open` (open shelf), `slide` (a sliding door) or `panel`
-//!   (a fixed front), `strip` (a fixed mirror strip); `.k` `.b` `.c` `.n` after it give a knob, bar, cup or no handle.
+//!   (a fixed front), `gdrawer` (a drawer with a frosted glass panel), `strip` (a fixed mirror strip); `.k` `.b` `.c` `.n` after it give a knob, bar, cup or no handle.
 //!
 //! Example (IKEA GULLABERG): `door|mirror|door / 220: drawer|drawer`.
 
@@ -90,7 +90,7 @@ pub fn layout(line: &str, x0: f64, x1: f64, y0: f64, y1: f64) -> Result<Vec<Cell
                     "mirrorR" => ("mirror", "R"),
                     "glassL" => ("glass", "L"),
                     "glassR" => ("glass", "R"),
-                    k @ ("door" | "mirror" | "glass" | "drawer" | "open" | "slide" | "panel" | "strip") => (k, ""),
+                    k @ ("door" | "mirror" | "glass" | "drawer" | "gdrawer" | "open" | "slide" | "panel" | "strip") => (k, ""),
                     other => return Err(format!("“{other}” isn't a kind of front the layout knows.")),
                 };
                 let handle = match handle_code {
@@ -120,7 +120,7 @@ fn is_door(k: &str) -> bool {
 /// Doors (including mirror and glazed doors) and drawers in a layout.
 pub fn counts(cells: &[Cell]) -> (u32, u32) {
     let doors = cells.iter().filter(|c| is_door(&c.kind) || c.kind == "slide").count() as u32;
-    let drawers = cells.iter().filter(|c| c.kind == "drawer").count() as u32;
+    let drawers = cells.iter().filter(|c| c.kind == "drawer" || c.kind == "gdrawer").count() as u32;
     (doors, drawers)
 }
 
@@ -180,9 +180,16 @@ pub fn draw(out: &mut Vec<Part>, c: &ProductConfig, cells: &[Cell], z: f64) {
                     front(out, &cc, &name, x0, x1, y0, y1, z, at);
                 }
             }
-            "drawer" => {
+            "drawer" | "gdrawer" => {
                 let at = if cc.handle == "knob" && y1 - y0 < 260.0 { HandleAt::Centre } else { HandleAt::Top };
+                if cell.kind == "gdrawer" {
+                    cc.door_style = "slab".into();
+                }
                 front(out, &cc, &name, x0, x1, y0, y1, z, at);
+                if cell.kind == "gdrawer" {
+                    // A frosted glass panel set in the drawer front (e.g. IKEA BRIMNES).
+                    out.push(bx(&format!("{name}-glass"), "glass.frosted", [x0 + 45.0, y0 + 35.0, z + DOOR_T - 0.5], [x1 - 45.0, y1 - 45.0, z + DOOR_T + 1.0]));
+                }
             }
             "strip" => {
                 // A fixed mirror strip between doors (part of the carcass front, not a door).

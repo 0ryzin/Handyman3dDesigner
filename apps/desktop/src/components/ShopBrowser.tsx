@@ -277,7 +277,7 @@ function ShopDetail({ entry, versions, onVersion, pictures, inRoom, basketProjec
   } else if (s.drawers) rows.push(["Drawers", String(s.drawers), "drawers"]);
   if (s.basin) rows.push(["Basin", yesNo(s.basin === "inset" ? "Basin forms the top" : s.basin === "countertop" ? "Bowl on a top" : "None"), "basin"]);
   if (s.style && kindInfo(s.kind)?.styles) rows.push(["Type", kindInfo(s.kind).styles!.find(([v]) => v === s.style)?.[1] ?? s.style, "style"]);
-  if (s.handle) rows.push(["Handles", s.handle === "none" ? "None (handleless)" : s.handle === "knob" ? "Knobs" : "Bar handles", "handle"]);
+  if (s.handle) rows.push(["Handles", s.handle === "none" ? "None (handleless)" : s.handle === "separate" ? "Not included (sold separately)" : s.handle === "knob" ? "Knobs" : s.handle === "cup" ? "Cup handles" : "Bar handles", "handle"]);
   if (e.material) rows.push(["Material", e.material, "material"]);
 
   const price = priceOf(e);

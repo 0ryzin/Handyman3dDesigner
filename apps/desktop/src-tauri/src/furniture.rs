@@ -565,7 +565,33 @@ pub fn sliding_wardrobe(c: &ProductConfig) -> Vec<Part> {
     out
 }
 
+/// A small table (bedside tables such as IKEA TONSTAD, KRONÖREN, BLÅSTASEN): four legs, a top, a
+/// drawer under the top and a shelf low down, with no side panels.
+fn side_table(c: &ProductConfig) -> Vec<Part> {
+    let mut out = Vec::new();
+    let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
+    let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+    let leg = 38.0;
+    for (i, (x, z)) in [(0.0, 0.0), (w - leg, 0.0), (0.0, d - leg), (w - leg, d - leg)].into_iter().enumerate() {
+        out.push(rbx(&format!("leg{i}"), m, [x + 6.0, 0.0, z + 6.0], [x + leg - 6.0, h - 20.0, z + leg - 6.0], 3.0));
+    }
+    out.push(rbx("top-board", m, [0.0, h - 20.0, 0.0], [w, h, d], 3.0));
+    let dh = c.options.get("drawerH").and_then(|v| v.parse::<f64>().ok()).unwrap_or(110.0);
+    let y0 = h - 20.0 - dh;
+    // The drawer box between the legs, and its front.
+    out.push(bx("apron", m, [leg - 4.0, y0, leg - 4.0], [w - leg + 4.0, h - 20.0, d - leg]));
+    if c.drawers > 0 {
+        front(&mut out, c, "drawer0", leg, w - leg, y0, h - 22.0, d - leg - DOOR_T + 10.0, if c.handle == "knob" { HandleAt::Centre } else { HandleAt::Top });
+    }
+    let sy = c.options.get("shelfY").and_then(|v| v.parse::<f64>().ok()).unwrap_or(150.0);
+    out.push(rbx("low-shelf", m, [leg - 4.0, sy, leg - 4.0], [w - leg + 4.0, sy + 16.0, d - leg + 4.0], 2.0));
+    out
+}
+
 pub fn chest(c: &ProductConfig) -> Vec<Part> {
+    if c.options.get("body").is_some_and(|b| b == "table") {
+        return side_table(c);
+    }
     let mut out = Vec::new();
     let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
     let foot = c.options.get("foot").and_then(|f| f.parse::<f64>().ok()).unwrap_or(60.0).clamp(0.0, 400.0);
