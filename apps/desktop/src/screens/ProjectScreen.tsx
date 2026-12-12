@@ -6,6 +6,7 @@ import { CatalogueBrowser } from "../components/CatalogueBrowser";
 import { Icon } from "../components/Icon";
 import { BasketPanel } from "../components/BasketPanel";
 import { DesignWorkspace } from "../design/DesignWorkspace";
+import { labourVat } from "../components/QuoteView";
 
 export function ProjectScreen({ project, onBack, onChanged, onDeleted, pending, onPendingUsed }: {
   project: Project; onBack: () => void; onChanged: (p: Project) => void; onDeleted: () => void;
@@ -128,6 +129,8 @@ function ProjectTotal({ projectId, onOpen }: { projectId: number; onOpen: () => 
     return () => { alive = false; window.removeEventListener(BASKET_CHANGED, f); };
   }, [projectId]);
   if (!b) return null;
+  const vat = labourVat(projectId);
+  const vatPence = vat > 0 ? Math.round(b.labourPence * vat / 100) : 0;
   const unsure = b.unconfirmedPence > 0 || b.unpricedLines > 0;
   const notes = [
     b.checkedPence > 0 && `${money(b.checkedPence)} checked on retailer pages`,
@@ -135,11 +138,12 @@ function ProjectTotal({ projectId, onOpen }: { projectId: number; onOpen: () => 
     b.unconfirmedPence > 0 && `${money(b.unconfirmedPence)} not confirmed`,
     b.unpricedLines > 0 && `${b.unpricedLines} item${b.unpricedLines === 1 ? "" : "s"} without a price (not counted)`,
     b.placedOnly.length > 0 && `${b.placedOnly.length} product${b.placedOnly.length === 1 ? "" : "s"} in the room not in the basket (not counted)`,
+    b.labourPence > 0 && `${money(b.labourPence)} labour${vatPence > 0 ? ` + ${money(vatPence)} VAT at ${vat}%` : ""}`,
   ].filter(Boolean).join("\n");
   return (
     <button className={`project-total ${unsure ? "unsure" : ""}`} onClick={onOpen} title={`${notes || "The basket is empty"}\nClick to open the basket.`} data-testid="project-total">
       <small>Project total</small>
-      <strong>{money(b.totalPence)}</strong>
+      <strong>{money(b.totalPence + vatPence)}</strong>
       {(unsure || b.placedOnly.length > 0) && <span className="pt-flag">{b.unpricedLines > 0 || b.unconfirmedPence > 0 ? "some prices unconfirmed" : `${b.placedOnly.length} in room not in basket`}</span>}
     </button>
   );

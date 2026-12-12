@@ -212,6 +212,8 @@ export interface BasketItem {
   placed: number;
   /** A floor or wall material whose quantity follows the room. */
   followsRoom: boolean;
+  /** "product", "labour" or "manual" (typed in by hand). */
+  kind: "product" | "labour" | "manual";
 }
 
 /** A product placed in the room that isn't in the basket (not in the total). */
@@ -227,6 +229,8 @@ export interface Basket {
   unconfirmedPence: number;
   unpricedLines: number;
   placedOnly: PlacedOnly[];
+  labourPence: number;
+  materialsPence: number;
 }
 
 /** Fired after anything changes a project's basket (or what is placed in its room), so the
@@ -334,6 +338,8 @@ export const api = {
     changed(invoke<Basket>("basket_ensure_quantity", { projectId, productId, quantity })),
   /** Adds a floor or wall material with the quantity the room needs; it then follows the room. */
   basketAddMaterial: (projectId: number, productId: number, quantity: number) => changed(invoke<Basket>("basket_add_material", { projectId, productId, quantity })),
+  basketAddManual: (projectId: number, kind: "labour" | "manual", name: string, category: string, unitPence: number, quantity: number) =>
+    changed(invoke<Basket>("basket_add_manual", { projectId, kind, name, category, unitPence, quantity })),
   setBasketSupplied: (itemId: number, supplied: boolean) => changed(invoke<Basket>("set_basket_supplied", { itemId, supplied })),
   setBasketPrice: (itemId: number, pence: number) => changed(invoke<Basket>("set_basket_price", { itemId, pence })),
   basketCount: (projectId: number) => invoke<number>("basket_count", { projectId }),

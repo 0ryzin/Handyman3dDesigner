@@ -453,6 +453,11 @@ fn basket_add_material(db: State<'_, Db>, project_id: i64, product_id: i64, quan
 }
 
 #[tauri::command]
+fn basket_add_manual(db: State<'_, Db>, project_id: i64, kind: String, name: String, category: String, unit_pence: i64, quantity: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::add_manual(c, project_id, &kind, &name, &category, unit_pence, quantity))
+}
+
+#[tauri::command]
 fn set_basket_supplied(db: State<'_, Db>, item_id: i64, supplied: bool) -> Result<basket::Basket, String> {
     with_db(&db, |c| basket::set_supplied(c, item_id, supplied))
 }
@@ -759,6 +764,7 @@ pub fn run() {
             basket_ensure_quantity,
             set_basket_supplied,
             basket_add_material,
+            basket_add_manual,
             set_basket_price,
             design_get,
             design_materials,

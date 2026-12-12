@@ -755,3 +755,25 @@ dd { margin: 0; }
 .mat-notes { margin: 2px 0 4px 16px; padding: 0; font-size: 11.5px; color: var(--muted); }
 .cut-plan .cut-board { display: grid; grid-template-columns: 70px auto 1fr; gap: 10px; align-items: center; margin: 4px 0; }
 .cut-no { font-size: 12px; font-weight: 600; }
+
+/* Labour lines and the quote */
+.manual-line { margin: 10px 22px; padding: 12px; border: 1px solid #DCE3EA; border-radius: 10px; display: flex; flex-direction: column; gap: 8px; max-width: 520px; }
+.manual-line .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quote { padding: 8px 4px; }
+.q-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--navy); margin-bottom: 10px; }
+.q-head h2 { margin: 0; }
+.q-total { display: flex; flex-direction: column; align-items: flex-end; }
+.q-total strong { font-size: 26px; }
+.q-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 8px; }
+.q-table th, .q-table td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #E4E9EE; }
+.q-table .num, .q-sum .num { text-align: right; font-variant-numeric: tabular-nums; }
+.q-table tfoot td { font-weight: 600; }
+.q-sum { margin-left: auto; min-width: 320px; border-collapse: collapse; }
+.q-sum td { padding: 4px 8px; }
+.q-grand td { font-size: 18px; font-weight: 700; border-top: 2px solid var(--navy); }
+.q-tools { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
+@media print {
+  body * { visibility: hidden; }
+  #quote-print, #quote-print * { visibility: visible; }
+  #quote-print { position: absolute; inset: 0; background: #fff; }
+}

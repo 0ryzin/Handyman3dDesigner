@@ -263,8 +263,12 @@ ALTER TABLE basket_items ADD COLUMN price_entered INTEGER NOT NULL DEFAULT 0;
 
 /// V9: a basket line for a floor or wall material can follow the room (its quantity is worked out
 /// from the room's measurements and updates when they change, until the person sets it by hand).
+/// Lines can also be labour or other items typed in by hand ("labour", "manual"), with their own
+/// category, kept apart from catalogue products ("product") and room materials.
 const V9: &str = "
 ALTER TABLE basket_items ADD COLUMN follows_room INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE basket_items ADD COLUMN line_kind TEXT NOT NULL DEFAULT 'product';
+ALTER TABLE basket_items ADD COLUMN line_category TEXT NOT NULL DEFAULT '';
 ";
 
 pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9)];

@@ -3,6 +3,7 @@ import { api, Basket, BASKET_CHANGED, BasketItem, dateText, errorText, money, Pl
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Icon } from "./Icon";
 import { ProductImage } from "./ProductImage";
+import { AddManualLine, QuoteView } from "./QuoteView";
 
 /** Plain words for where a basket price came from. */
 export const PRICE_STATUS: Record<BasketItem["priceStatus"], string> = {
@@ -27,6 +28,8 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
   const [error, setError] = useState<string | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const [pricing, setPricing] = useState<{ id: number; text: string } | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [quote, setQuote] = useState(false);
 
   useEffect(() => {
     const load = () => api.getBasket(project.id).then((b) => { setBasket(b); onChanged(b.itemCount); }).catch((e) => setError(errorText(e)));
@@ -83,6 +86,8 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
           <h2>This project's basket is empty</h2>
           <p className="muted">Choose “Add to Basket” on the products you want to price up. “Add to Room” puts a product in the room design instead; the two are kept separate.</p>
           <button className="btn primary" onClick={onBrowse}>Browse products</button>
+          <button className="btn" onClick={() => setAdding(true)}>Add labour or another item</button>
+          {adding && <AddManualLine project={project} onDone={() => setAdding(false)} />}
         </div>
       </div>
     );
@@ -94,8 +99,14 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
           <h2>Basket</h2>
           <p className="muted small">The project's shopping and quotation list. Prices are the ones saved when each item was added; you buy from the retailers yourself.</p>
         </div>
-        <button className="btn sm" onClick={() => setConfirmClear(true)}>Empty basket</button>
+        <div className="wbw-actions">
+          <button className="btn sm primary" onClick={() => setQuote(true)}>Generate Quote</button>
+          <button className="btn sm" onClick={() => setAdding((a) => !a)}>Add labour or another item</button>
+          <button className="btn sm" onClick={() => setConfirmClear(true)}>Empty basket</button>
+        </div>
       </header>
+      {adding && <AddManualLine project={project} onDone={() => setAdding(false)} />}
+      {quote && <QuoteView project={project} basket={basket} onClose={() => setQuote(false)} />}
       {error && <p className="error pad">{error}</p>}
       {placedOnly}
       <div className="basket-lines">
@@ -104,7 +115,7 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
             <ProductImage file={i.imageFile} size={28} className="thumb" />
             <div className="bline-info">
               <strong>{i.name}</strong>
-              <span className="muted small">{i.retailer} · Code {i.code} · {sizeText(i)}</span>
+              <span className="muted small">{i.kind === "labour" ? `Labour · ${i.category}` : i.kind === "manual" ? `Typed in by you · ${i.category}` : `${i.retailer} · Code ${i.code} · ${sizeText(i)}`}</span>
               <span className="small">
                 {i.priceStatus === "none" ? <span className="warn-text">No price yet</span> : <>{money(i.unitPricePence)} each</>}
                 {" · "}<span className={`pstat ${i.priceStatus}`}>{PRICE_STATUS[i.priceStatus]}{i.priceStatus === "checked" && i.priceVerified && ` (${dateText(i.priceVerified)})`}</span>
@@ -119,8 +130,8 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
                 ) : <button className="link" onClick={() => setPricing({ id: i.id, text: i.unitPricePence ? (i.unitPricePence / 100).toFixed(2) : "" })}>{i.priceStatus === "none" ? "Enter price" : "Change price"}</button>}
               </span>
               {i.followsRoom && <span className="small ok">Quantity follows the room's measurements (changing it here stops that)</span>}
-              <span className="muted small">{i.followsRoom ? "Floor or wall material" : i.placed > 0 ? `${i.placed} placed in the room` : "Not placed in the room"}{i.placed > i.quantity && <span className="warn-text"> · the room has more than the basket</span>}</span>
-              {i.productId == null && <span className="small warn-text">No longer in the catalogue. This is your saved copy.</span>}
+              {i.kind === "product" && <span className="muted small">{i.followsRoom ? "Floor or wall material" : i.placed > 0 ? `${i.placed} placed in the room` : "Not placed in the room"}{i.placed > i.quantity && <span className="warn-text"> · the room has more than the basket</span>}</span>}
+              {i.productId == null && i.kind === "product" && <span className="small warn-text">No longer in the catalogue. This is your saved copy.</span>}
               {i.priceChanged && i.currentPricePence != null && (
                 <span className="small warn-text">
                   The catalogue price is now {money(i.currentPricePence)}.{" "}
@@ -145,7 +156,7 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
       </div>
       <footer className="basket-total">
         <span>{basket.itemCount} {basket.itemCount === 1 ? "item" : "items"}</span>
-        <span className="total"><small>Project total (materials)</small>{money(basket.totalPence)}</span>
+        <span className="total"><small>Project total{basket.labourPence > 0 ? " (materials and labour)" : " (materials)"}</small>{money(basket.totalPence)}</span>
       </footer>
       <div className="price-split small">
         {basket.toBuyPence !== basket.totalPence && <span>Still to buy: <strong>{money(basket.toBuyPence)}</strong></span>}
@@ -154,7 +165,7 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
         {basket.unconfirmedPence > 0 && <span className="pstat unconfirmed">Not confirmed: {money(basket.unconfirmedPence)}</span>}
         {basket.unpricedLines > 0 && <span className="warn-text">{basket.unpricedLines} {basket.unpricedLines === 1 ? "item has" : "items have"} no price yet and {basket.unpricedLines === 1 ? "isn't" : "aren't"} in the total</span>}
       </div>
-      <p className="muted small pad">Retailer prices already include VAT where the retailer shows them that way. Labour is not included here and will be costed separately.</p>
+      <p className="muted small pad">Retailer prices are as the retailers show them (normally including VAT). Labour is a separate line; VAT on labour is only added if you choose it on the quote.</p>
       {confirmClear && (
         <ConfirmDialog title="Empty this basket?" confirmLabel="Empty basket" danger onCancel={() => setConfirmClear(false)}
           onConfirm={() => { setConfirmClear(false); void act(() => api.clearBasket(project.id)); }}>

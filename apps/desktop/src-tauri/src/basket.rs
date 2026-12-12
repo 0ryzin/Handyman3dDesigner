@@ -39,6 +39,8 @@ pub struct BasketItem {
     pub placed: i64,
     /// A floor or wall material whose quantity follows the room's measurements.
     pub follows_room: bool,
+    /// "product", "labour" or "manual" (an item typed in by hand).
+    pub kind: String,
 }
 
 /// A product placed in the room that isn't in the basket yet.
@@ -70,6 +72,9 @@ pub struct Basket {
     pub unpriced_lines: i64,
     /// Products in the room that aren't in the basket (not counted in the total).
     pub placed_only: Vec<PlacedOnly>,
+    /// Labour lines, and everything else (products, materials, other items): they add up to the total.
+    pub labour_pence: i64,
+    pub materials_pence: i64,
 }
 
 const MAX_QTY: i64 = 9999;
@@ -85,9 +90,10 @@ fn row(r: &Row<'_>) -> rusqlite::Result<BasketItem> {
     let entered: bool = r.get::<_, i64>(17)? != 0;
     let source: Option<String> = r.get(18)?;
     let spec: Option<String> = r.get(19)?;
+    let kind: String = r.get(22)?;
     let price_status = if unit == 0 {
         "none"
-    } else if entered {
+    } else if entered || kind != "product" {
         "entered"
     } else {
         match source.as_deref() {
@@ -125,15 +131,19 @@ fn row(r: &Row<'_>) -> rusqlite::Result<BasketItem> {
         current_price_pence: current,
         supplied: r.get::<_, i64>(16)? != 0,
         price_status: price_status.into(),
-        category: r.get::<_, Option<String>>(20)?.unwrap_or_default(),
+        category: {
+            let own: String = r.get(23)?;
+            if own.is_empty() { r.get::<_, Option<String>>(20)?.unwrap_or_default() } else { own }
+        },
         placed: 0,
         follows_room: r.get::<_, i64>(21)? != 0,
+        kind: r.get(22)?,
     })
 }
 
 const SELECT: &str = "SELECT b.id, b.project_id, b.product_id, b.retailer, b.name, b.code, b.product_url, b.image_file,
         b.width_mm, b.height_mm, b.depth_mm, b.unit_price_pence, b.currency, b.price_verified, b.quantity, p.price_pence,
-        b.supplied, b.price_entered, p.source, p.spec, p.category, b.follows_room
+        b.supplied, b.price_entered, p.source, p.spec, p.category, b.follows_room, b.line_kind, b.line_category
     FROM basket_items b LEFT JOIN products p ON p.id = b.product_id";
 
 /// The products placed in the project's room, counted by catalogue product (or Shop entry).
@@ -230,6 +240,8 @@ pub fn get_basket(c: &Connection, project_id: i64) -> Result<Basket, String> {
         entered_pence: sum(&|i| i.price_status == "entered"),
         unconfirmed_pence: sum(&|i| i.price_status == "unconfirmed"),
         unpriced_lines: items.iter().filter(|i| i.price_status == "none").count() as i64,
+        labour_pence: sum(&|i| i.kind == "labour"),
+        materials_pence: sum(&|i| i.kind != "labour"),
         placed_only,
         items,
     })
@@ -250,6 +262,38 @@ pub fn ensure_quantity(c: &Connection, project_id: i64, product_id: i64, quantit
         Some((id, _)) => set_quantity(c, id, quantity),
         None => add_item(c, project_id, product_id, quantity),
     }
+}
+
+/// Adds labour or another item typed in by hand (not from the catalogue).
+pub fn add_manual(c: &Connection, project_id: i64, kind: &str, name: &str, category: &str, unit_pence: i64, quantity: i64) -> Result<Basket, String> {
+    let name = name.trim();
+    if name.is_empty() {
+        return Err("Describe the item, for example “Fitting the bathroom suite”.".into());
+    }
+    if name.chars().count() > 200 {
+        return Err("Keep the description under 200 characters.".into());
+    }
+    if !matches!(kind, "labour" | "manual") {
+        return Err("Choose labour or another item.".into());
+    }
+    if !(0..=100_000_000).contains(&unit_pence) {
+        return Err("The price must be between £0 and £1,000,000.".into());
+    }
+    if !(1..=MAX_QTY).contains(&quantity) {
+        return Err(format!("The quantity must be between 1 and {MAX_QTY}."));
+    }
+    let exists: i64 = c.query_row("SELECT COUNT(*) FROM projects WHERE id = ?1", params![project_id], |r| r.get(0)).map_err(es)?;
+    if exists == 0 {
+        return Err("That project could not be found.".into());
+    }
+    let category = if category.trim().is_empty() { if kind == "labour" { "Labour" } else { "Other items" } } else { category.trim() };
+    c.execute(
+        "INSERT INTO basket_items (project_id, product_id, retailer, name, code, unit_price_pence, currency, price_verified, quantity, added_at, price_entered, line_kind, line_category)
+         VALUES (?1, NULL, ?2, ?3, '', ?4, 'GBP', '', ?5, ?6, 1, ?7, ?8)",
+        params![project_id, if kind == "labour" { "Labour" } else { "" }, name, unit_pence, quantity, db::now(), kind, category],
+    )
+    .map_err(es)?;
+    get_basket(c, project_id)
 }
 
 /// Marks a line as bought or supplied (or back to still to buy).
@@ -378,6 +422,19 @@ mod tests {
         i.price = "10.50".into();
         let p = save_product(&c, &i, "manual").expect("product").id;
         (c, proj, p)
+    }
+
+    #[test]
+    fn labour_and_typed_in_items_are_separate_lines_in_the_total() {
+        let (c, proj, p) = setup();
+        add_item(&c, proj, p, 2).expect("add");
+        let b = add_manual(&c, proj, "labour", "Fitting the suite", "", 35000, 1).expect("labour");
+        let b2 = add_manual(&c, proj, "manual", "Trade doors", "Doors", 4500, 4).expect("manual");
+        assert_eq!(b.labour_pence, 35000);
+        assert_eq!((b2.labour_pence, b2.materials_pence, b2.total_pence), (35000, 2100 + 18000, 2100 + 18000 + 35000));
+        let l = b2.items.iter().find(|i| i.kind == "labour").expect("labour line");
+        assert_eq!((l.category.as_str(), l.price_status.as_str()), ("Labour", "entered"));
+        assert!(add_manual(&c, proj, "labour", "  ", "", 100, 1).is_err());
     }
 
     #[test]
