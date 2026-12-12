@@ -221,7 +221,8 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
       const fr = frame(it.xMm, it.yMm, it.rotationDeg, it.config.widthMm, it.depthMm);
       const back = Math.max(60, Math.min(it.depthMm - d, 90));
       const [x, y] = fr.plan(it.config.widthMm / 2, back + d / 2);
-      return { x, y, rot: it.rotationDeg, wall: null, patch: { elevationMm: Math.round(top) }, note: `standing on ${it.id}` };
+      const over = d > it.depthMm + 5 || c.widthMm > it.config.widthMm + 5;
+      return { x, y, rot: it.rotationDeg, wall: null, patch: { elevationMm: Math.round(top) }, note: over ? `standing on ${it.id}, but it's bigger than that unit's top (${c.widthMm} × ${d} mm on ${it.config.widthMm} × ${Math.round(it.depthMm)} mm)` : `standing on ${it.id}` };
     }
   }
   let best: Snap | null = null;
