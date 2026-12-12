@@ -528,7 +528,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
         </aside>
         <section className="d-view">
           {viewKind === "plan" && room.walls.length >= 3 ? (
-            <PlanEditor room={room} items={view.items} selected={selected} onSelect={setSelected} apply={apply} onDragOpening={onDragOpening} />
+            <PlanEditor room={room} items={view.items} selected={selected} onSelect={setSelected} apply={apply} onDragOpening={onDragOpening} onMoveItem={onMoveItem} />
           ) : view.scene ? (
             <Viewport3D ref={vp} scene={view.scene} room={room} wallMode={wallMode} selected={selected} onPick={setSelected}
               navMode={navMode} quality={quality} onDragOpening={onDragOpening}

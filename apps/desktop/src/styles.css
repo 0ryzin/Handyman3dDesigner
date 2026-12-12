@@ -703,3 +703,17 @@ dd { margin: 0; }
 .plan-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .plan-xy { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
 .plan-xy input { width: 80px; }
+.plan-item-g { cursor: move; }
+.plan-item.ghost { fill: rgba(86, 143, 114, 0.25); stroke-dasharray: 6 4; pointer-events: none; }
+
+/* Drawing a room in the wizard */
+.draw-pad { display: flex; flex-direction: column; gap: 8px; padding: 0 4px; }
+.dp-svg { width: 100%; max-height: 62vh; background: #ffffff; border: 1px solid #d5dbe1; border-radius: 8px; cursor: crosshair; touch-action: none; }
+.dp-minor { stroke: #eef1f4; stroke-width: 10; }
+.dp-major { stroke: #d9dfe5; stroke-width: 14; }
+.dp-line { fill: none; stroke: #3b4656; stroke-width: 60; stroke-linejoin: round; }
+.dp-rubber { stroke: #568F72; stroke-width: 40; stroke-dasharray: 120 80; }
+.dp-len { font-size: 220px; fill: #090F1C; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 40; }
+.dp-corner { fill: #ffffff; stroke: #090F1C; stroke-width: 25; }
+.dp-corner.first { fill: #568F72; }
+.dp-corner.ghost { fill: #568F72; opacity: 0.5; }

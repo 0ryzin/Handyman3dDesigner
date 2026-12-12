@@ -2,6 +2,7 @@ import { type PointerEvent as RPointerEvent, useEffect, useMemo, useRef, useStat
 import { Edit, ItemView, RoomView } from "../api";
 import { mmText } from "./units";
 import type { OpeningDrag, Picked } from "./Viewport3D";
+import { footprintDepth, frame, snapItem, Snap } from "./products";
 
 type P = [number, number];
 const sub = (a: P, b: P): P => [a[0] - b[0], a[1] - b[1]];
@@ -42,13 +43,14 @@ export function setWallLength(pts: P[], i: number, L: number): P[] {
  * (with typed X/Y); split a wall or remove a corner; slide doors and windows along their walls.
  * Every change goes through the same edits as the 3D view, so they share one undo history.
  */
-export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpening }: {
+export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpening, onMoveItem }: {
   room: RoomView;
   items: ItemView[];
   selected: Picked;
   onSelect: (p: Picked) => void;
   apply: (edit: Edit, done?: string) => Promise<boolean> | unknown;
   onDragOpening: (label: string, change: OpeningDrag, done: boolean) => void;
+  onMoveItem: (id: string, s: Snap) => void;
 }) {
   const base: P[] = useMemo(() => room.walls.map((w) => w.start as P), [room]);
   const n = base.length;
@@ -61,7 +63,8 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
   const [typing, setTyping] = useState<number | null>(null);
   const [readout, setReadout] = useState<string | null>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<null | { kind: "corner"; i: number; moved: boolean } | { kind: "pan"; at: P; pan0: P } | { kind: "opening"; label: string; wall: number; s0: number; t0: number; width: number; wl: number; last: number | null }>(null);
+  const drag = useRef<null | { kind: "corner"; i: number; moved: boolean } | { kind: "pan"; at: P; pan0: P } | { kind: "opening"; label: string; wall: number; s0: number; t0: number; width: number; wl: number; last: number | null } | { kind: "item"; id: string; off: P; snap: Snap | null }>(null);
+  const [ghost, setGhost] = useState<{ id: string; corners: P[] } | null>(null);
   const pts = live ?? base;
   useEffect(() => { if (selCorner != null && selCorner >= n) setSelCorner(null); }, [n, selCorner]);
 
@@ -148,6 +151,16 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
       setReadout(`Wall ${label((d.i + n - 1) % n)}: ${mmText(Math.round(a))} · Wall ${label(d.i)}: ${mmText(Math.round(b))}`);
       return;
     }
+    if (d.kind === "item") {
+      const it = items.find((x) => x.id === d.id);
+      if (!it) return;
+      const w = toW(at(e));
+      const sn = snapItem([w[0] + d.off[0], w[1] + d.off[1]], it.config, it.rotationDeg, room, items, it.id);
+      d.snap = sn;
+      setGhost({ id: it.id, corners: frame(sn.x, sn.y, sn.rot, it.config.widthMm, footprintDepth(it.config)).corners });
+      setReadout(sn.wall ? `Against wall ${sn.wall}` : "Free-standing");
+      return;
+    }
     const w = toW(at(e));
     const st = pts[d.wall], u = unit(sub(pts[(d.wall + 1) % n], st));
     const t = dot(sub(w, st), u);
@@ -166,6 +179,10 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
       else setLive(null);
     }
     if (d.kind === "opening" && d.last != null) onDragOpening(d.label, { kind: "along", fromRightMm: d.last }, true);
+    if (d.kind === "item") {
+      setGhost(null);
+      if (d.snap) onMoveItem(d.id, d.snap);
+    }
   };
 
   const split = (i: number) => {
@@ -209,12 +226,19 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
             onPointerDown={(e) => { e.stopPropagation(); onSelect({ kind: "wall", index: i }); setSelCorner(null); }}><title>{`Wall ${w.label}`}</title></polygon>;
         })}
         {items.map((it) => (
-          <g key={it.id} onPointerDown={(e) => { e.stopPropagation(); onSelect({ kind: "item", id: it.id }); }}>
+          <g key={it.id} className="plan-item-g" onPointerDown={(e) => {
+            e.stopPropagation();
+            onSelect({ kind: "item", id: it.id });
+            setSelCorner(null);
+            const w = toW(at(e));
+            drag.current = { kind: "item", id: it.id, off: [it.xMm - w[0], it.yMm - w[1]], snap: null };
+          }}>
             <polygon className={`plan-item ${selItem === it.id ? "sel" : ""}`} points={it.corners.map((p) => toV(p as P).join(",")).join(" ")} />
             {(() => { const m = it.corners.reduce<P>((acc, p) => [acc[0] + p[0] / it.corners.length, acc[1] + p[1] / it.corners.length], [0, 0]); const v = toV(m);
               return <text x={v[0]} y={v[1]} className="plan-item-label" fontSize={fs * 0.85} textAnchor="middle" dominantBaseline="middle">{it.name.length > 22 ? it.name.slice(0, 20) + "…" : it.name}</text>; })()}
           </g>
         ))}
+        {ghost && <polygon className="plan-item ghost" points={ghost.corners.map((p) => toV(p).join(",")).join(" ")} />}
         {room.openings.map((op) => {
           if (!op.span || op.wall >= n) return null;
           const a = pts[op.wall], u = unit(sub(pts[(op.wall + 1) % n], a)), o = outs[op.wall], t = thick[op.wall];
@@ -302,7 +326,7 @@ export function PlanEditor({ room, items, selected, onSelect, apply, onDragOpeni
           </div>
         )}
         {selWall == null && selCorner == null && !selOpening && !selItem && (
-          <div className="plan-box muted small">Click a length to type it · drag a corner to move it · click a wall to split it · drag a door or window along its wall · scroll to zoom, drag the floor to slide</div>
+          <div className="plan-box muted small">Click a length to type it · drag a corner to move it · click a wall to split it · drag a door, window or product to move it · scroll to zoom, drag the floor to slide</div>
         )}
       </div>
     </div>
