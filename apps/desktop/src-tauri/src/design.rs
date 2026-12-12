@@ -2664,12 +2664,12 @@ mod tests {
             ("kitchen", 4200, 3200, Some("shop:wk-livingstone-grey-600"), None, vec![
                 // An L-shaped kitchen: a blind corner unit where wall C meets wall B.
                 (2, 0.0, "gen:baseCabinet:cornerRight:1000", None),
-                (2, 1000.0, "bq-jdgreta-sink-1000-white", None),
+                (2, 1000.0, "hw-rkc8330", None),
                 // A separate inset sink on the sink unit's worktop (wall 9 = "on the unit just placed").
                 (9, 0.0, "hw-snk5181", None),
-                (2, 2000.0, "wk-orlando-white-slab-base-600", None),
-                (2, 2600.0, "wk-madison-white-drawer-600", None),
-                (2, 3200.0, "wk-orlando-white-oven-600", None),
+                (2, 1600.0, "wk-orlando-white-slab-base-600", None),
+                (2, 2200.0, "wk-madison-white-drawer-600", None),
+                (2, 2800.0, "wk-orlando-white-oven-600", None),
                 (9, 0.0, "hw-lam1804", None),
                 (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
                 (2, 600.0, "wk-madison-grey-wall-600", None),
@@ -2687,7 +2687,7 @@ mod tests {
                 // The other corner configuration: an L-shaped corner base unit with its own L worktop,
                 // runs on both walls meeting its ends, an undermount sink and a hob.
                 (2, 0.0, "gen:baseCabinet:lCornerRight:1000", None),
-                (2, 1000.0, "bq-jdgreta-sink-1000-white", None),
+                (2, 1000.0, "hw-rkc1336", None),
                 (9, 0.0, "hw-snk1027-sized", None),
                 (2, 2000.0, "wk-madison-white-drawer-600", None),
                 (2, 2600.0, "wk-orlando-white-oven-600", None),
@@ -2729,7 +2729,7 @@ mod tests {
             if let Some(f) = walls {
                 v = apply(&c, p, Edit::SetWallBand { target: "walls".into(), key: f.into(), height_mm: 2000 }).expect("band");
             }
-            let mut door = door(if name == "kitchen" { 0 } else if name == "bedroom" { 1 } else { 3 });
+            let mut door = door(if name.starts_with("kitchen") { 0 } else if name == "bedroom" { 1 } else { 3 });
             door.from = "right".into();
             door.distance_mm = 200;
             if name == "bathroom" {
@@ -2758,7 +2758,7 @@ mod tests {
                     let (sw, sd) = (cfg.width_mm as f64, cfg.depth_mm as f64);
                     let pos = if cfg.kind == "sink" {
                         let (b0, b1) = crate::sink::bowl_zone(&cfg);
-                        hf.plan(hf.w / 2.0 - (b0 + b1) / 2.0 + sw / 2.0, ((600.0 - sd) / 2.0).max(40.0) + sd / 2.0)
+                        hf.plan(hf.w / 2.0 - (b0 + b1) / 2.0 + sw / 2.0, crate::kitchen::sink_setback(&cfg, host.config.depth_mm as f64) + sd / 2.0)
                     } else {
                         hf.plan(hf.w / 2.0, 40.0 + sd / 2.0)
                     };

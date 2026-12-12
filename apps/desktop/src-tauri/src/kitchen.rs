@@ -202,6 +202,19 @@ pub fn sink_bowl_zone(c: &ProductConfig) -> (f64, f64) {
     crate::sink::bowl_zone(c)
 }
 
+/// How far the bowls reach forward from the back of the sink (its own frame).
+pub fn sink_bowl_front(c: &ProductConfig) -> f64 {
+    c.depth_mm as f64 - if c.style == "undermount" { 8.0 } else { 25.0 }
+}
+
+/// How far from the back of the worktop to put a sink: centred in the worktop's depth, but far
+/// enough back that its bowls clear the front of the cabinet under it (whose depth is `host_depth`).
+pub fn sink_setback(c: &ProductConfig, host_depth: f64) -> f64 {
+    let centred = ((WORKTOP_D - c.depth_mm as f64) / 2.0).max(20.0);
+    let limit = host_depth - crate::products::DOOR_T - 23.0 - sink_bowl_front(c);
+    centred.min(limit).max(20.0)
+}
+
 /// The hole a sink needs in the worktop, in the sink's own frame [x0, x1, z0, z1].
 pub fn sink_hole(c: &ProductConfig) -> [f64; 4] {
     let (w, d) = (c.width_mm as f64, c.depth_mm as f64);
@@ -293,6 +306,16 @@ pub fn sink_problem(items: &[PlacedItem], s: &PlacedItem) -> Option<String> {
         return Some(format!(
             "The bowl would cross the side of the cabinet under it ({}, {} mm wide). Centre it over the cabinet, or choose a wider sink unit.",
             host.id, hc.width_mm
+        ));
+    }
+    // Front to back, the bowls must stay inside the cabinet, clear of its front rail and doors.
+    let bowl_front = sink_bowl_front(&s.config);
+    let zf = fh.local(fs.plan((b0 + b1) / 2.0, bowl_front))[1];
+    let limit = hc.depth_mm as f64 - crate::products::DOOR_T - 23.0;
+    if zf > limit + 0.5 {
+        return Some(format!(
+            "The bowl would reach past the front of the cabinet under it ({} is {} mm deep). Push the sink back, choose a shallower sink, or use a standard-depth sink unit.",
+            host.id, hc.depth_mm
         ));
     }
     if matches!(s.config.style.as_str(), "undermount" | "flush") && !solid_worktop(&hc.worktop_finish) {
@@ -448,7 +471,7 @@ mod tests {
         let (b0, b1) = sink_bowl_zone(&c);
         // Bowl centred over the host, 50 mm from the wall.
         let along = fh.w / 2.0 - (b0 + b1) / 2.0 + w as f64 / 2.0;
-        let p = fh.plan(along, 50.0 + 250.0);
+        let p = fh.plan(along, sink_setback(&c, host.config.depth_mm as f64) + 250.0);
         let _ = items;
         PlacedItem { id: "S".into(), config: c, x_mm: p[0], y_mm: p[1], rotation_deg: host.rotation_deg }
     }

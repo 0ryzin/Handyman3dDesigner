@@ -245,7 +245,9 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
       // Where the bowl's centre goes along this unit.
       let at = Math.abs(local - it.config.widthMm / 2) < 80 ? it.config.widthMm / 2 : local;
       at = Math.max(Math.min(at, it.config.widthMm - (b1 - b0) / 2), (b1 - b0) / 2);
-      const z = Math.max(40, (600 - c.depthMm) / 2);
+      // Centred in the worktop's depth, or further back if the bowl would reach the cabinet's front.
+      const bowlFront = c.depthMm - (c.style === "undermount" ? 8 : 25);
+      const z = Math.max(20, Math.min(Math.max(20, (600 - c.depthMm) / 2), it.config.depthMm - 18 - 23 - bowlFront));
       const [x, y] = fr.plan(at - bowlMid + c.widthMm / 2, z + c.depthMm / 2);
       const top = bodyTop(it.config) + 38;
       return { x, y, rot: it.rotationDeg, wall: null, patch: top !== c.elevationMm ? { elevationMm: Math.round(top) } : undefined, note: `set into the worktop over ${it.id}${at === it.config.widthMm / 2 ? " (bowl centred)" : ""}` };

@@ -1350,7 +1350,8 @@ pub(crate) fn carcass(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0
     if c.kind == "sinkCabinet" && c.worktop {
         // A sink unit has no full top panel (the bowl drops through), just rails front and back.
         out.push(bx("top-rail-back", m, [PANEL, y1 - PANEL, BACK], [w - PANEL, y1, BACK + 80.0]));
-        out.push(bx("top-rail-front", m, [PANEL, y1 - PANEL, d - 80.0], [w - PANEL, y1, d]));
+        // The front rail stands on its edge behind the doors, so a bowl can come forward over it.
+        out.push(bx("top-rail-front", m, [PANEL, y1 - 100.0, d - PANEL], [w - PANEL, y1, d]));
     } else {
         out.push(bx("top", m, [PANEL, y1 - PANEL, BACK], [w - PANEL, y1, d]));
     }
