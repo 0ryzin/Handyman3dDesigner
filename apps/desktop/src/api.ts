@@ -431,7 +431,7 @@ export interface ProductConfig {
   carcass: string;
   doors: number;
   drawers: number;
-  handle: "bar" | "knob" | "cup" | "none";
+  handle: "bar" | "knob" | "cup" | "none" | "separate";
   handleFinish: string;
   shelves: number;
   plinth: boolean;

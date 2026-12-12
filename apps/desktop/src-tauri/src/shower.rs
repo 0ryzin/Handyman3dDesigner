@@ -549,9 +549,14 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
             out.push(Part { name: name.into(), material: mat.into(), shape: Shape::Panel { path, thickness: th, y0: ya, y1: yb } });
         };
         let deg = |x: f64| x.to_radians();
-        // Two curved sliding doors meeting in the middle, one on each track.
-        arc(out, "door-a", &glass, rc, t, deg(0.0), deg(50.0), y0 + 6.0, y1 - 4.0);
-        arc(out, "door-b", &glass, rc - t - 10.0, t, deg(40.0), deg(90.0), y0 + 6.0, y1 - 4.0);
+        // As fitted on real quadrant enclosures: a fixed curved panel at each wall end on the outer
+        // track and two curved sliding doors on the inner track, meeting in the middle and
+        // overlapping the fixed panels, with a handle on each door's meeting edge.
+        let rd = rc - t - 10.0;
+        arc(out, "fixed-a", &glass, rc, t, deg(0.0), deg(27.0), y0 + 6.0, y1 - 4.0);
+        arc(out, "fixed-b", &glass, rc, t, deg(63.0), deg(90.0), y0 + 6.0, y1 - 4.0);
+        arc(out, "door-a", &glass, rd, t, deg(21.0), deg(46.0), y0 + 6.0, y1 - 4.0);
+        arc(out, "door-b", &glass, rd, t, deg(44.0), deg(69.0), y0 + 6.0, y1 - 4.0);
         arc(out, "top-rail", fm, rc - t / 2.0 - 5.0, 2.0 * t + 24.0, 0.0, deg(90.0), y1 - 6.0, y1 + 26.0);
         arc(out, "bottom-guide", fm, rc - t / 2.0 - 5.0, 2.0 * t + 18.0, 0.0, deg(90.0), y0, y0 + 14.0);
         if framed {
@@ -559,10 +564,19 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
                 arc(out, n, fm, rc - t / 2.0 - 5.0, 2.0 * t + 24.0, deg(a - 2.0), deg(a + 2.0), y0, y1 + 26.0);
             }
         }
-        // Small knob handles near the meeting edges.
-        for (n, a, rr) in [("handle-a", 46.0f64, rc + t / 2.0 + 22.0), ("handle-b", 44.0, rc - 1.5 * t - 32.0)] {
-            let (x, z) = (cx + rr * deg(a).cos(), cz + rr * deg(a).sin());
-            out.push(tube(n, fm, [x, 980.0, z], [x, 1220.0, z], 9.0));
+        // Rollers on the doors under the top rail.
+        for (i, a) in [24.0f64, 41.0, 49.0, 66.0].into_iter().enumerate() {
+            let (x, z) = (cx + (rd + t) * deg(a).cos(), cz + (rd + t) * deg(a).sin());
+            out.push(cyl(&format!("roller{i}"), fm, [x, y1 - 50.0, z], 14.0, 10.0));
+        }
+        // Upright handles on the outside of each door, just short of where they meet.
+        for (n, a) in [("handle-a", 42.5f64), ("handle-b", 47.5)] {
+            let ro = rd + t / 2.0 + 30.0;
+            let (x, z) = (cx + ro * deg(a).cos(), cz + ro * deg(a).sin());
+            let (xi, zi) = (cx + (rd + t / 2.0) * deg(a).cos(), cz + (rd + t / 2.0) * deg(a).sin());
+            out.push(tube(&format!("{n}-bar"), fm, [x, 960.0, z], [x, 1240.0, z], 9.0));
+            out.push(tube(&format!("{n}-post-lo"), fm, [xi, 980.0, zi], [x, 980.0, z], 6.0));
+            out.push(tube(&format!("{n}-post-hi"), fm, [xi, 1220.0, zi], [x, 1220.0, z], 6.0));
         }
         return;
     }

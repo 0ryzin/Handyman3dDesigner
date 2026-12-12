@@ -443,7 +443,7 @@
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "knob",
+    "handle": "none",
     "front": "front.dust-grey",
     "sanitary": "sanitary.white",
     "status": {
@@ -457,9 +457,11 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "included"
+    "tap": "included",
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
@@ -489,7 +491,7 @@
     "doors": 2,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "knob",
+    "handle": "none",
     "front": "front.oak",
     "sanitary": "sanitary.white",
     "status": {
@@ -503,9 +505,11 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "included"
+    "tap": "included",
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
@@ -535,7 +539,7 @@
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "knob",
+    "handle": "none",
     "front": "front.sage",
     "sanitary": "sanitary.white",
     "status": {
@@ -549,9 +553,11 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "included"
+    "tap": "included",
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
@@ -581,7 +587,7 @@
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "knob",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "status": {
@@ -595,9 +601,11 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
     },
-    "tap": "none"
+    "tap": "none",
+    "options": {}
    },
    "checkedOn": "2026-12-10",
    "note": "IKEA sizes are width x depth x height. Knobs or handles are sold separately; shown with knobs.",
@@ -3443,11 +3451,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.oak",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3458,12 +3466,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3489,11 +3499,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.white-gloss",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3504,12 +3514,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3535,11 +3547,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.walnut",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3550,12 +3562,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3581,11 +3595,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 1,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.oak",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3596,12 +3610,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "verified",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3627,11 +3643,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.white-gloss",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3642,12 +3658,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3673,11 +3691,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.walnut",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3688,12 +3706,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3723,7 +3743,7 @@
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.oak",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3734,12 +3754,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3769,7 +3791,7 @@
     "doors": 2,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3780,12 +3802,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "verified",
      "drawers": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3815,7 +3839,7 @@
     "doors": 1,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3826,12 +3850,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "verified",
      "drawers": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3857,11 +3883,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3872,12 +3898,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3903,11 +3931,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.cashmere",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3918,12 +3946,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3949,11 +3979,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.cashmere",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -3964,12 +3994,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -3995,11 +4027,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 2,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.cashmere",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4010,12 +4042,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "verified",
      "drawers": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -4041,11 +4075,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 2,
     "drawers": 0,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.graphite",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4056,12 +4090,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "verified",
      "drawers": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -4091,7 +4127,7 @@
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.cashmere",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4102,12 +4138,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -4133,11 +4171,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "floor",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "knob",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "included",
@@ -4148,11 +4186,15 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "base": "woodLegs"
     }
    },
    "checkedOn": "2026-12-11",
@@ -4179,11 +4221,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "floor",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "knob",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4194,11 +4236,15 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "base": "woodLegs"
     }
    },
    "checkedOn": "2026-12-11",
@@ -4225,11 +4271,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "floor",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "knob",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4240,11 +4286,15 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "base": "woodLegs"
     }
    },
    "checkedOn": "2026-12-11",
@@ -4271,11 +4321,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "floor",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "knob",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "included",
@@ -4286,11 +4336,15 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "base": "woodLegs"
     }
    },
    "checkedOn": "2026-12-11",
@@ -4317,11 +4371,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4332,12 +4386,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -4363,11 +4419,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4378,12 +4434,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -4409,11 +4467,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 2,
     "drawers": 0,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4424,12 +4482,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "verified",
      "drawers": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -4455,11 +4515,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4470,12 +4530,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -4501,11 +4563,11 @@
    "spec": {
     "kind": "vanityUnit",
     "mounting": "wall",
-    "basin": "countertop",
+    "basin": "inset",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -4516,12 +4578,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "missing",
      "drawers": "uncertain",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -4562,12 +4626,14 @@
      "price": "uncertain",
      "colour": "verified",
      "mounting": "uncertain",
-     "basin": "uncertain",
+     "basin": "verified",
      "doors": "verified",
      "drawers": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "checkedOn": "2026-12-11",
    "note": "IKEA lists sizes as width x depth x height. Fixing (wall or floor), basin type and the number of drawers are not in the listing: shown as typical. Tap not included unless the name says so.",
@@ -13066,7 +13132,7 @@
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.oak",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -13081,8 +13147,10 @@
      "drawers": "uncertain",
      "doors": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "note": "IKEA lists sizes as width x depth x height. Sold without a basin: a countertop basin is bought separately, so it's shown with a plain top. Fixing (wall or floor) and the number of drawers aren't always in the listing.",
    "family": "ikea-angsjon-washstand-80-oak",
@@ -13112,7 +13180,7 @@
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.cashmere",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -13127,8 +13195,10 @@
      "drawers": "uncertain",
      "doors": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "note": "IKEA lists sizes as width x depth x height. Sold without a basin: a countertop basin is bought separately, so it's shown with a plain top. Fixing (wall or floor) and the number of drawers aren't always in the listing.",
    "family": "ikea-havback-washstand-100-beige",
@@ -13157,8 +13227,8 @@
     "basin": "none",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -13173,8 +13243,10 @@
      "drawers": "uncertain",
      "doors": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "note": "IKEA lists sizes as width x depth x height. Sold without a basin: a countertop basin is bought separately, so it's shown with a plain top. Fixing (wall or floor) and the number of drawers aren't always in the listing.",
    "family": "ikea-tannforsen-washstand-80-white",
@@ -13203,8 +13275,8 @@
     "basin": "none",
     "doors": 0,
     "drawers": 2,
-    "doorStyle": "slab",
-    "handle": "bar",
+    "doorStyle": "shaker",
+    "handle": "knob",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -13219,7 +13291,11 @@
      "drawers": "verified",
      "doors": "missing",
      "handle": "uncertain",
-     "tap": "verified"
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {
+     "base": "woodLegs"
     }
    },
    "note": "IKEA lists sizes as width x depth x height. Sold without a basin: a countertop basin is bought separately, so it's shown with a plain top. Fixing (wall or floor) and the number of drawers aren't always in the listing.",
@@ -13250,7 +13326,7 @@
     "doors": 0,
     "drawers": 2,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.white-matt",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -13265,8 +13341,10 @@
      "drawers": "uncertain",
      "doors": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "note": "IKEA lists sizes as width x depth x height. Sold without a basin: a countertop basin is bought separately, so it's shown with a plain top. Fixing (wall or floor) and the number of drawers aren't always in the listing.",
    "family": "ikea-enhet-washstand-60-drawers",
@@ -13296,7 +13374,7 @@
     "doors": 0,
     "drawers": 1,
     "doorStyle": "slab",
-    "handle": "bar",
+    "handle": "none",
     "front": "front.walnut",
     "sanitary": "sanitary.white",
     "tap": "none",
@@ -13311,8 +13389,10 @@
      "drawers": "verified",
      "doors": "missing",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "note": "IKEA lists sizes as width x depth x height. Sold without a basin: a countertop basin is bought separately, so it's shown with a plain top. Fixing (wall or floor) and the number of drawers aren't always in the listing.",
    "family": "ikea-angsjon-washstand-60-1dr",
@@ -13357,8 +13437,10 @@
      "drawers": "missing",
      "doors": "verified",
      "handle": "uncertain",
-     "tap": "verified"
-    }
+     "tap": "verified",
+     "layout": "verified"
+    },
+    "options": {}
    },
    "note": "IKEA lists sizes as width x depth x height. Sold without a basin: a countertop basin is bought separately, so it's shown with a plain top. Fixing (wall or floor) and the number of drawers aren't always in the listing.",
    "family": "ikea-byasjon-basin-cabinet-66",
