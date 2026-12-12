@@ -717,3 +717,24 @@ dd { margin: 0; }
 .dp-corner { fill: #ffffff; stroke: #090F1C; stroke-width: 25; }
 .dp-corner.first { fill: #568F72; }
 .dp-corner.ghost { fill: #568F72; opacity: 0.5; }
+
+/* Running project total (top-right of a project) and basket status */
+.project-total { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; padding: 6px 14px; margin-right: 6px; border-radius: 10px; border: 1px solid var(--green-dk); background: var(--navy); color: var(--off); cursor: pointer; min-width: 150px; }
+.project-total small { font-size: 11px; color: #9FB0C6; }
+.project-total strong { font-size: 19px; font-variant-numeric: tabular-nums; }
+.project-total .pt-flag { font-size: 10.5px; color: #E2C26A; }
+.project-total:hover { border-color: var(--green-hi); }
+.placed-only { margin: 12px 22px; padding: 12px 16px; border: 1px dashed var(--green-dk); border-radius: 10px; background: #F1F6F3; }
+.placed-only h3 { margin: 0 0 4px; font-size: 15px; }
+.po-line { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 6px 0; border-top: 1px solid #DCE6E0; }
+.bline.supplied { background: #F3F5F7; }
+.bline.supplied .line-total { color: var(--muted); }
+.bline-tools { display: flex; gap: 14px; align-items: center; margin-top: 2px; }
+.bline-tools .check { display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+.pstat { font-weight: 600; }
+.pstat.checked { color: var(--green-dk); }
+.pstat.entered { color: #345E9A; }
+.pstat.unconfirmed { color: #8A5A00; }
+.price-edit { display: inline-flex; gap: 4px; align-items: center; }
+.price-edit .input { width: 90px; padding: 2px 6px; }
+.price-split { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 22px 0; }

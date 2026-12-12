@@ -440,6 +440,21 @@ fn clear_basket(db: State<'_, Db>, project_id: i64) -> Result<basket::Basket, St
 }
 
 #[tauri::command]
+fn basket_ensure_quantity(db: State<'_, Db>, project_id: i64, product_id: i64, quantity: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::ensure_quantity(c, project_id, product_id, quantity))
+}
+
+#[tauri::command]
+fn set_basket_supplied(db: State<'_, Db>, item_id: i64, supplied: bool) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::set_supplied(c, item_id, supplied))
+}
+
+#[tauri::command]
+fn set_basket_price(db: State<'_, Db>, item_id: i64, pence: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::set_price(c, item_id, pence))
+}
+
+#[tauri::command]
 fn basket_count(db: State<'_, Db>, project_id: i64) -> Result<i64, String> {
     with_db(&db, |c| basket::basket_count(c, project_id))
 }
@@ -728,6 +743,9 @@ pub fn run() {
             refresh_basket_price,
             clear_basket,
             basket_count,
+            basket_ensure_quantity,
+            set_basket_supplied,
+            set_basket_price,
             design_get,
             design_preview,
             design_apply,

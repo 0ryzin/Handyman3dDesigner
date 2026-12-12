@@ -6,8 +6,11 @@ import { Modal } from "./Modal";
 import { ProductImage } from "./ProductImage";
 import { useToast } from "./Toast";
 
-export function ProductDetail({ product, onAdd, onEdit, onDeleted, onClose }: {
+export function ProductDetail({ product, onAdd, onAddToRoom, addLabel, onEdit, onDeleted, onClose }: {
   product: Product; onAdd: () => void; onEdit: () => void; onDeleted: () => void; onClose: () => void;
+  /** Inside a project: put the product in the room design (separate from the basket). */
+  onAddToRoom?: () => void;
+  addLabel?: string;
 }) {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -77,7 +80,8 @@ export function ProductDetail({ product, onAdd, onEdit, onDeleted, onClose }: {
           )}
           {error && <p className="error">{error}</p>}
           <div className="modal-foot left">
-            <button className="btn primary" onClick={onAdd}>Add to Project</button>
+            {onAddToRoom && <button className="btn primary" onClick={onAddToRoom} title="Puts it in the room design so you can position it. It isn't added to the basket.">Add to Room</button>}
+            <button className={`btn ${onAddToRoom ? "" : "primary"}`} onClick={onAdd}>{addLabel ?? "Add to Basket"}</button>
             <button className="btn" onClick={view} disabled={!p.productUrl} title={p.productUrl ? "Opens the retailer's page in your web browser" : "No web link saved for this product"}>View Product</button>
             <span className="spacer" />
             <button className="btn sm" onClick={onEdit}>Edit</button>

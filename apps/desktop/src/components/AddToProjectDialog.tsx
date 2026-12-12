@@ -26,7 +26,7 @@ export function AddToProjectDialog({ product, onClose }: { product: Product; onC
   }
 
   return (
-    <Modal title="Add to project" onClose={onClose}>
+    <Modal title="Add to a project's basket" onClose={onClose}>
       <div className="form">
         <p><strong>{product.name}</strong></p>
         {projects && projects.length === 0 && <p className="muted">There are no projects yet. Create a project first, then add products to it.</p>}
@@ -46,7 +46,7 @@ export function AddToProjectDialog({ product, onClose }: { product: Product; onC
         {error && <p className="error">{error}</p>}
         <footer className="modal-foot">
           <button className="btn" onClick={onClose}>Cancel</button>
-          <button className="btn primary" disabled={projectId == null} onClick={add}>Add to project</button>
+          <button className="btn primary" disabled={projectId == null} onClick={add}>Add to Basket</button>
         </footer>
       </div>
     </Modal>

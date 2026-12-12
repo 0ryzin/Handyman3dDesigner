@@ -203,12 +203,35 @@ export interface BasketItem {
   lineTotalPence: number;
   priceChanged: boolean;
   currentPricePence: number | null;
+  /** Marked as already bought or supplied (still part of the project's cost). */
+  supplied: boolean;
+  /** "checked" on the retailer's page, "entered" by hand, "unconfirmed", or "none" (no price). */
+  priceStatus: "checked" | "entered" | "unconfirmed" | "none";
+  category: string;
+  /** How many of this product are placed in the room. */
+  placed: number;
 }
+
+/** A product placed in the room that isn't in the basket (not in the total). */
+export interface PlacedOnly { catalogueId: number; shopKey: string; name: string; retailer: string; code: string; count: number; pricePence: number }
 
 export interface Basket {
   items: BasketItem[];
   itemCount: number;
   totalPence: number;
+  toBuyPence: number;
+  checkedPence: number;
+  enteredPence: number;
+  unconfirmedPence: number;
+  unpricedLines: number;
+  placedOnly: PlacedOnly[];
+}
+
+/** Fired after anything changes a project's basket (or what is placed in its room), so the
+ * running total can update straight away wherever the change was made. */
+export const BASKET_CHANGED = "h3d-basket-changed";
+function changed<T>(p: Promise<T>): Promise<T> {
+  return p.then((v) => { window.dispatchEvent(new Event(BASKET_CHANGED)); return v; });
 }
 
 export interface ImportField { key: string; label: string; required: boolean }
@@ -298,12 +321,17 @@ export const api = {
   catalogueDuplicates: () => invoke<{ kind: string; products: Product[] }[]>("catalogue_duplicates"),
   getBasket: (projectId: number) => invoke<Basket>("get_basket", { projectId }),
   addToBasket: (projectId: number, productId: number, quantity: number) =>
-    invoke<Basket>("add_to_basket", { projectId, productId, quantity }),
+    changed(invoke<Basket>("add_to_basket", { projectId, productId, quantity })),
   setBasketQuantity: (itemId: number, quantity: number) =>
-    invoke<Basket>("set_basket_quantity", { itemId, quantity }),
-  removeBasketItem: (itemId: number) => invoke<Basket>("remove_basket_item", { itemId }),
-  refreshBasketPrice: (itemId: number) => invoke<Basket>("refresh_basket_price", { itemId }),
-  clearBasket: (projectId: number) => invoke<Basket>("clear_basket", { projectId }),
+    changed(invoke<Basket>("set_basket_quantity", { itemId, quantity })),
+  removeBasketItem: (itemId: number) => changed(invoke<Basket>("remove_basket_item", { itemId })),
+  refreshBasketPrice: (itemId: number) => changed(invoke<Basket>("refresh_basket_price", { itemId })),
+  clearBasket: (projectId: number) => changed(invoke<Basket>("clear_basket", { projectId })),
+  /** Makes sure the basket holds at least `quantity` (never a second line). */
+  basketEnsure: (projectId: number, productId: number, quantity: number) =>
+    changed(invoke<Basket>("basket_ensure_quantity", { projectId, productId, quantity })),
+  setBasketSupplied: (itemId: number, supplied: boolean) => changed(invoke<Basket>("set_basket_supplied", { itemId, supplied })),
+  setBasketPrice: (itemId: number, pence: number) => changed(invoke<Basket>("set_basket_price", { itemId, pence })),
   basketCount: (projectId: number) => invoke<number>("basket_count", { projectId }),
 };
 
@@ -508,12 +536,12 @@ export interface OpeningType { kind: OpeningSpec["kind"]; name: string; widthMm:
 export const designApi = {
   get: (projectId: number) => invoke<DesignView>("design_get", { projectId }),
   preview: (recipe: RoomRecipe) => invoke<RoomView>("design_preview", { recipe }),
-  apply: (projectId: number, edit: Edit) => invoke<DesignView>("design_apply", { projectId, edit }),
+  apply: (projectId: number, edit: Edit) => changed(invoke<DesignView>("design_apply", { projectId, edit })),
   /** What an edit would look like, without saving it (live preview while dragging). */
   tryEdit: (projectId: number, edit: Edit) => invoke<DesignView>("design_try", { projectId, edit }),
   setDoorOpen: (projectId: number, label: string, degrees: number) => invoke<DesignView>("design_door", { projectId, label, degrees }),
-  undo: (projectId: number) => invoke<DesignView>("design_undo", { projectId }),
-  redo: (projectId: number) => invoke<DesignView>("design_redo", { projectId }),
+  undo: (projectId: number) => changed(invoke<DesignView>("design_undo", { projectId })),
+  redo: (projectId: number) => changed(invoke<DesignView>("design_redo", { projectId })),
   openingTypes: () => invoke<OpeningType[]>("opening_types"),
   productDefaults: () => invoke<ProductConfig[]>("product_defaults"),
   setDetail: (level: number) => invoke<void>("set_detail", { level }),

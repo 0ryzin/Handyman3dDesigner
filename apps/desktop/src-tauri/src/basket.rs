@@ -28,6 +28,28 @@ pub struct BasketItem {
     /// True when the catalogue price now differs from the price saved in the basket.
     pub price_changed: bool,
     pub current_price_pence: Option<i64>,
+    /// Marked as already bought, or supplied (still part of the project's cost).
+    pub supplied: bool,
+    /// Where the unit price comes from: "checked" (read on the retailer's page on
+    /// `price_verified`), "entered" (typed in by hand), "unconfirmed" or "none" (no price yet).
+    pub price_status: String,
+    /// The product's catalogue category (for subtotals), if it is still in the catalogue.
+    pub category: String,
+    /// How many of this product are placed in the project's room.
+    pub placed: i64,
+}
+
+/// A product placed in the room that isn't in the basket yet.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PlacedOnly {
+    pub catalogue_id: i64,
+    pub shop_key: String,
+    pub name: String,
+    pub retailer: String,
+    pub code: String,
+    pub count: i64,
+    pub price_pence: i64,
 }
 
 #[derive(Serialize, Debug, PartialEq)]
@@ -36,6 +58,16 @@ pub struct Basket {
     pub items: Vec<BasketItem>,
     pub item_count: i64,
     pub total_pence: i64,
+    /// Lines not yet marked bought or supplied.
+    pub to_buy_pence: i64,
+    /// Totals by where the price came from (they add up to `total_pence`).
+    pub checked_pence: i64,
+    pub entered_pence: i64,
+    pub unconfirmed_pence: i64,
+    /// Lines with no price at all (they add nothing to the total).
+    pub unpriced_lines: i64,
+    /// Products in the room that aren't in the basket (not counted in the total).
+    pub placed_only: Vec<PlacedOnly>,
 }
 
 const MAX_QTY: i64 = 9999;
@@ -48,6 +80,28 @@ fn row(r: &Row<'_>) -> rusqlite::Result<BasketItem> {
     let unit: i64 = r.get(11)?;
     let qty: i64 = r.get(14)?;
     let current: Option<i64> = r.get(15)?;
+    let entered: bool = r.get::<_, i64>(17)? != 0;
+    let source: Option<String> = r.get(18)?;
+    let spec: Option<String> = r.get(19)?;
+    let price_status = if unit == 0 {
+        "none"
+    } else if entered {
+        "entered"
+    } else {
+        match source.as_deref() {
+            // Built-in products: only a price read on the retailer's own page counts as checked.
+            Some("shop") => {
+                let ok = spec
+                    .as_deref()
+                    .and_then(|j| serde_json::from_str::<crate::shop::ProductSpec>(j).ok())
+                    .is_some_and(|sp| sp.status.get("price").is_some_and(|v| v == "verified"));
+                if ok { "checked" } else { "unconfirmed" }
+            }
+            // Typed in or imported by the user.
+            Some(_) => "entered",
+            None => "unconfirmed",
+        }
+    };
     Ok(BasketItem {
         id: r.get(0)?,
         project_id: r.get(1)?,
@@ -65,27 +119,121 @@ fn row(r: &Row<'_>) -> rusqlite::Result<BasketItem> {
         price_verified: r.get(13)?,
         quantity: qty,
         line_total_pence: unit * qty,
-        price_changed: current.is_some_and(|c| c != unit),
+        price_changed: !entered && current.is_some_and(|c| c != unit),
         current_price_pence: current,
+        supplied: r.get::<_, i64>(16)? != 0,
+        price_status: price_status.into(),
+        category: r.get::<_, Option<String>>(20)?.unwrap_or_default(),
+        placed: 0,
     })
 }
 
 const SELECT: &str = "SELECT b.id, b.project_id, b.product_id, b.retailer, b.name, b.code, b.product_url, b.image_file,
-        b.width_mm, b.height_mm, b.depth_mm, b.unit_price_pence, b.currency, b.price_verified, b.quantity, p.price_pence
+        b.width_mm, b.height_mm, b.depth_mm, b.unit_price_pence, b.currency, b.price_verified, b.quantity, p.price_pence,
+        b.supplied, b.price_entered, p.source, p.spec, p.category
     FROM basket_items b LEFT JOIN products p ON p.id = b.product_id";
+
+/// The products placed in the project's room, counted by catalogue product (or Shop entry).
+fn placed_counts(c: &Connection, project_id: i64) -> Vec<(i64, String, crate::products::SourceRef, i64)> {
+    let items = crate::design::placed_items(c, project_id).unwrap_or_default();
+    let mut out: Vec<(i64, String, crate::products::SourceRef, i64)> = Vec::new();
+    for it in items {
+        let Some(src) = it.config.source.clone() else { continue };
+        let mut id = src.catalogue_id;
+        if id == 0 && !src.shop_key.is_empty() {
+            id = c
+                .query_row("SELECT id FROM products WHERE shop_key = ?1 ORDER BY id LIMIT 1", params![src.shop_key], |r| r.get(0))
+                .unwrap_or(0);
+        }
+        match out.iter_mut().find(|(i, k, _, _)| (id > 0 && *i == id) || (id == 0 && !k.is_empty() && *k == src.shop_key)) {
+            Some(e) => e.3 += 1,
+            None => out.push((id, src.shop_key.clone(), src, 1)),
+        }
+    }
+    out
+}
 
 pub fn get_basket(c: &Connection, project_id: i64) -> Result<Basket, String> {
     let mut st = c
         .prepare(&format!("{SELECT} WHERE b.project_id = ?1 ORDER BY b.added_at, b.id"))
         .map_err(es)?;
-    let items: Vec<BasketItem> = st
+    let mut items: Vec<BasketItem> = st
         .query_map(params![project_id], row)
         .map_err(es)?
         .collect::<Result<_, _>>()
         .map_err(es)?;
-    let total = items.iter().map(|i| i.line_total_pence).sum();
-    let count = items.iter().map(|i| i.quantity).sum();
-    Ok(Basket { items, item_count: count, total_pence: total })
+    let mut placed_only = Vec::new();
+    for (id, key, src, n) in placed_counts(c, project_id) {
+        match items.iter_mut().find(|i| id > 0 && i.product_id == Some(id)) {
+            Some(i) => i.placed += n,
+            None => {
+                let price = if id > 0 {
+                    c.query_row("SELECT price_pence FROM products WHERE id = ?1", params![id], |r| r.get(0)).unwrap_or(0)
+                } else {
+                    crate::shop::items().iter().find(|e| e.key == key).map(|e| e.price_pence).unwrap_or(0)
+                };
+                placed_only.push(PlacedOnly {
+                    catalogue_id: id,
+                    shop_key: key,
+                    name: src.name,
+                    retailer: src.retailer,
+                    code: src.code,
+                    count: n,
+                    price_pence: price,
+                });
+            }
+        }
+    }
+    let sum = |f: &dyn Fn(&BasketItem) -> bool| items.iter().filter(|i| f(i)).map(|i| i.line_total_pence).sum::<i64>();
+    Ok(Basket {
+        item_count: items.iter().map(|i| i.quantity).sum(),
+        total_pence: sum(&|_| true),
+        to_buy_pence: sum(&|i| !i.supplied),
+        checked_pence: sum(&|i| i.price_status == "checked"),
+        entered_pence: sum(&|i| i.price_status == "entered"),
+        unconfirmed_pence: sum(&|i| i.price_status == "unconfirmed"),
+        unpriced_lines: items.iter().filter(|i| i.price_status == "none").count() as i64,
+        placed_only,
+        items,
+    })
+}
+
+/// Makes sure the basket has at least `quantity` of a product (used for "add what's in the room":
+/// it never adds a second line or double counts what is already there).
+pub fn ensure_quantity(c: &Connection, project_id: i64, product_id: i64, quantity: i64) -> Result<Basket, String> {
+    let have: Option<(i64, i64)> = c
+        .query_row(
+            "SELECT id, quantity FROM basket_items WHERE project_id = ?1 AND product_id = ?2",
+            params![project_id, product_id],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )
+        .ok();
+    match have {
+        Some((_, q)) if q >= quantity => get_basket(c, project_id),
+        Some((id, _)) => set_quantity(c, id, quantity),
+        None => add_item(c, project_id, product_id, quantity),
+    }
+}
+
+/// Marks a line as bought or supplied (or back to still to buy).
+pub fn set_supplied(c: &Connection, item_id: i64, supplied: bool) -> Result<Basket, String> {
+    let project = project_of(c, item_id)?;
+    c.execute("UPDATE basket_items SET supplied = ?1 WHERE id = ?2", params![supplied as i64, item_id]).map_err(es)?;
+    get_basket(c, project)
+}
+
+/// Sets a line's unit price by hand (e.g. a trade price). It is shown as "entered by you".
+pub fn set_price(c: &Connection, item_id: i64, pence: i64) -> Result<Basket, String> {
+    if !(0..=100_000_000).contains(&pence) {
+        return Err("The price must be between £0 and £1,000,000.".into());
+    }
+    let project = project_of(c, item_id)?;
+    c.execute(
+        "UPDATE basket_items SET unit_price_pence = ?1, price_entered = 1, price_verified = '' WHERE id = ?2",
+        params![pence, item_id],
+    )
+    .map_err(es)?;
+    get_basket(c, project)
 }
 
 /// Adds a product, or raises the quantity if it is already in this project's basket.
@@ -155,7 +303,8 @@ pub fn refresh_price(c: &Connection, item_id: i64) -> Result<Basket, String> {
         .execute(
             "UPDATE basket_items SET
                 unit_price_pence = (SELECT price_pence FROM products WHERE id = basket_items.product_id),
-                price_verified = (SELECT last_verified FROM products WHERE id = basket_items.product_id)
+                price_verified = (SELECT last_verified FROM products WHERE id = basket_items.product_id),
+                price_entered = 0
              WHERE id = ?1 AND product_id IS NOT NULL",
             params![item_id],
         )

@@ -1550,6 +1550,12 @@ fn store(c: &Connection, project: i64, doc: &DesignDoc) -> Result<i64, String> {
 // ---------------------------------------------------------------------------------------------
 // Operations used by the commands
 
+/// The products currently placed in a project's room (after undo/redo), without building the scene.
+pub fn placed_items(c: &Connection, project: i64) -> Result<Vec<PlacedItem>, String> {
+    let (doc, _) = load(c, project)?;
+    Ok(state_of(&doc).items)
+}
+
 pub fn get(c: &Connection, project: i64) -> Result<DesignView, String> {
     let (doc, at) = load(c, project)?;
     view_of(&doc, at)
@@ -2176,6 +2182,61 @@ mod tests {
             y_mm: 3000.0 - d / 2.0,
             rotation_deg: 0.0,
             config,
+        }
+    }
+
+    #[test]
+    fn the_room_and_the_basket_are_separate_and_never_double_count() {
+        use crate::basket;
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        let mut input = crate::catalogue::sample_input("IKEA", "R1");
+        input.price = "10.50".into();
+        let pid = crate::catalogue::save_product(&c, &input, "manual").expect("product").id;
+        // Add to Room (twice): placed, nothing in the basket, nothing in the total.
+        for x in [100.0, 900.0] {
+            let mut it = against_back("baseCabinet", x);
+            it.config.source = Some(crate::products::SourceRef { catalogue_id: pid, name: "Unit".into(), ..Default::default() });
+            apply(&c, p, Edit::AddItem { item: it }).expect("place");
+        }
+        let b = basket::get_basket(&c, p).expect("basket");
+        assert!(b.items.is_empty());
+        assert_eq!(b.total_pence, 0, "placing does not add to the basket");
+        assert_eq!((b.placed_only.len(), b.placed_only[0].count, b.placed_only[0].price_pence), (1, 2, 1050));
+        // "Add the room's products": one line for both, and doing it again changes nothing.
+        let b = basket::ensure_quantity(&c, p, pid, 2).expect("ensure");
+        assert_eq!((b.items.len(), b.items[0].quantity, b.items[0].placed, b.total_pence), (1, 2, 2, 2100));
+        assert!(b.placed_only.is_empty());
+        let b = basket::ensure_quantity(&c, p, pid, 2).expect("ensure again");
+        assert_eq!((b.items.len(), b.total_pence), (1, 2100), "no duplicate");
+        // Add to Basket adds a spare without touching the room.
+        let b = basket::add_item(&c, p, pid, 1).expect("add");
+        assert_eq!((b.items[0].quantity, b.items[0].placed, b.total_pence), (3, 2, 3150));
+        assert_eq!(placed_items(&c, p).expect("items").len(), 2);
+        // Bought or supplied: still part of the project's cost, not still to buy.
+        let line = b.items[0].id;
+        let b = basket::set_supplied(&c, line, true).expect("supplied");
+        assert_eq!((b.total_pence, b.to_buy_pence), (3150, 0));
+        // A product typed in by the user is "entered"; a hand-typed basket price too.
+        assert_eq!(b.items[0].price_status, "entered");
+        let b = basket::set_price(&c, line, 2000).expect("price");
+        assert_eq!((b.total_pence, b.entered_pence, b.items[0].price_status.as_str()), (6000, 6000, "entered"));
+        // Removing a placed product changes what is placed, not the basket.
+        apply(&c, p, Edit::RemoveItem { id: "P1".into() }).expect("remove");
+        let b = basket::get_basket(&c, p).expect("basket");
+        assert_eq!((b.items[0].placed, b.total_pence), (1, 6000));
+    }
+
+    #[test]
+    fn shop_prices_count_as_checked_only_when_read_on_the_page() {
+        use crate::basket;
+        let (c, p) = setup();
+        let checked = crate::shop::items().iter().find(|e| e.price_pence > 0 && e.spec.status.get("price").is_some_and(|v| v == "verified")).expect("checked");
+        let unsure = crate::shop::items().iter().find(|e| e.price_pence > 0 && e.spec.status.get("price").is_some_and(|v| v != "verified")).expect("unsure");
+        for (e, want) in [(checked, "checked"), (unsure, "unconfirmed")] {
+            let id = crate::shop::add_to_catalogue(&c, &e.key).expect("add").id;
+            let b = basket::add_item(&c, p, id, 1).expect("basket");
+            assert_eq!(b.items.iter().find(|i| i.product_id == Some(id)).expect("line").price_status, want, "{}", e.key);
         }
     }
 

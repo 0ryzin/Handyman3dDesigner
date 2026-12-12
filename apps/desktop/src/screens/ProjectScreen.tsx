@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, errorText, ProductConfig, Project, roomLabel } from "../api";
+import { api, Basket, BASKET_CHANGED, errorText, money, ProductConfig, Project, roomLabel } from "../api";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useToast } from "../components/Toast";
 import { CatalogueBrowser } from "../components/CatalogueBrowser";
@@ -19,9 +19,15 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted, pending, 
   const [tab, setTab] = useState<"design" | "products" | "basket">("design");
   const [basketVersion, setBasketVersion] = useState(0);
   const [basketCount, setBasketCount] = useState(0);
+  const [roomPending, setRoomPending] = useState<ProductConfig | null>(null);
   const toast = useToast();
 
   useEffect(() => { api.basketCount(project.id).then(setBasketCount).catch(() => undefined); }, [project.id, basketVersion]);
+  useEffect(() => {
+    const f = () => api.basketCount(project.id).then(setBasketCount).catch(() => undefined);
+    window.addEventListener(BASKET_CHANGED, f);
+    return () => window.removeEventListener(BASKET_CHANGED, f);
+  }, [project.id]);
 
   async function rename() {
     try { onChanged(await api.renameProject(project.id, name)); setRenaming(false); setError(null); }
@@ -60,6 +66,7 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted, pending, 
           </div>
         )}
         <div className="spacer" />
+        <ProjectTotal projectId={project.id} onOpen={() => setTab("basket")} />
         {project.isOneOff && <button className="btn sm" onClick={saveCustomer}>Save as customer</button>}
         {!renaming && <button className="btn sm" onClick={() => setRenaming(true)}>Rename</button>}
         <button className="btn sm danger" onClick={() => setConfirmDel(true)}>Delete</button>
@@ -91,11 +98,13 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted, pending, 
         </button>
       </div>
       <div className="ws-main">
-        {tab === "design" && <DesignWorkspace project={project} pending={pending} onPendingUsed={onPendingUsed} />}
+        {tab === "design" && <DesignWorkspace project={project} pending={roomPending ?? pending}
+          onPendingUsed={() => { if (roomPending) setRoomPending(null); else onPendingUsed?.(); }} />}
         {tab === "products" && (
           <div className="ws-scroll">
-            <p className="muted small pad">Placing products in the 3D room comes in the next builds. For now you can add products to this project's basket.</p>
-            <CatalogueBrowser project={project} onBasketChanged={() => setBasketVersion((v) => v + 1)} />
+            <p className="muted small pad"><strong>Add to Room</strong> puts a product in the room design so you can position it. <strong>Add to Basket</strong> adds it to this project's basket and total. They are separate: a product in the room is only costed once it's in the basket (the Basket tab lists anything placed but not yet added).</p>
+            <CatalogueBrowser project={project} onBasketChanged={() => setBasketVersion((v) => v + 1)}
+              onAddToRoom={(c) => { setRoomPending(c); setTab("design"); }} />
           </div>
         )}
         {tab === "basket" && (
@@ -105,5 +114,33 @@ export function ProjectScreen({ project, onBack, onChanged, onDeleted, pending, 
         )}
       </div>
     </div>
+  );
+}
+
+/** The project's running total (its basket), always in the top-right corner. Opens the basket. */
+function ProjectTotal({ projectId, onOpen }: { projectId: number; onOpen: () => void }) {
+  const [b, setB] = useState<Basket | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const f = () => api.getBasket(projectId).then((x) => alive && setB(x)).catch(() => undefined);
+    void f();
+    window.addEventListener(BASKET_CHANGED, f);
+    return () => { alive = false; window.removeEventListener(BASKET_CHANGED, f); };
+  }, [projectId]);
+  if (!b) return null;
+  const unsure = b.unconfirmedPence > 0 || b.unpricedLines > 0;
+  const notes = [
+    b.checkedPence > 0 && `${money(b.checkedPence)} checked on retailer pages`,
+    b.enteredPence > 0 && `${money(b.enteredPence)} entered by you`,
+    b.unconfirmedPence > 0 && `${money(b.unconfirmedPence)} not confirmed`,
+    b.unpricedLines > 0 && `${b.unpricedLines} item${b.unpricedLines === 1 ? "" : "s"} without a price (not counted)`,
+    b.placedOnly.length > 0 && `${b.placedOnly.length} product${b.placedOnly.length === 1 ? "" : "s"} in the room not in the basket (not counted)`,
+  ].filter(Boolean).join("\n");
+  return (
+    <button className={`project-total ${unsure ? "unsure" : ""}`} onClick={onOpen} title={`${notes || "The basket is empty"}\nClick to open the basket.`} data-testid="project-total">
+      <small>Project total</small>
+      <strong>{money(b.totalPence)}</strong>
+      {(unsure || b.placedOnly.length > 0) && <span className="pt-flag">{b.unpricedLines > 0 || b.unconfirmedPence > 0 ? "some prices unconfirmed" : `${b.placedOnly.length} in room not in basket`}</span>}
+    </button>
   );
 }

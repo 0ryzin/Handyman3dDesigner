@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
+import { api, Basket, BASKET_CHANGED, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
 import { ProductLibrary } from "./ProductLibrary";
 import { ProductConfigurator } from "./ProductConfigurator";
 import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, WORKTOPS } from "./products";
@@ -19,6 +19,7 @@ import { RoomWizard } from "./RoomWizard";
 import { LengthInput, mmText } from "./units";
 import { NavMode, OpeningDrag, Picked, Placing, Quality, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
 import { OpeningPanel } from "./OpeningPanel";
+import { addPlacedToBasket } from "../components/BasketPanel";
 
 function savedText(at: number): string {
   if (!at) return "";
@@ -68,6 +69,15 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
   }, [quality, project.id]);
   const drag = useRef<{ busy: boolean; next: { spec: OpeningSpec; done: boolean } | null; base: OpeningSpec | null }>({ busy: false, next: null, base: null });
   const [dialog, setDialog] = useState<Dialog>(null);
+  // The basket, to show whether a selected product is in it (the room and basket are separate).
+  const [basket, setBasket] = useState<Basket | null>(null);
+  useEffect(() => {
+    let alive = true;
+    const f = () => api.getBasket(project.id).then((b) => alive && setBasket(b)).catch(() => undefined);
+    void f();
+    window.addEventListener(BASKET_CHANGED, f);
+    return () => { alive = false; window.removeEventListener(BASKET_CHANGED, f); };
+  }, [project.id]);
   const [busy, setBusy] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [, tick] = useState(0);
@@ -270,7 +280,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
     if (dialog.kind === "shop") {
       return (
         <Modal title="Real products" onClose={() => { setDialog(null); setLibVersion((v) => v + 1); }} huge>
-          <ShopBrowser inRoom startRoom={project.roomType} onAddToRoom={(c) => { setLibVersion((v) => v + 1); setDialog({ kind: "configure", config: c }); }} />
+          <ShopBrowser inRoom basketProjectId={project.id} startRoom={project.roomType} onAddToRoom={(c) => { setLibVersion((v) => v + 1); setDialog({ kind: "configure", config: c }); }} />
         </Modal>
       );
     }
@@ -401,7 +411,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
         <aside className="d-panel">
           <div className="panel-tabs" role="tablist">
             <button role="tab" aria-selected={panelTab === "room"} className={panelTab === "room" ? "on" : ""} onClick={() => setPanelTab("room")}>Room</button>
-            <button role="tab" aria-selected={panelTab === "products"} className={panelTab === "products" ? "on" : ""} onClick={() => setPanelTab("products")}>Add products</button>
+            <button role="tab" aria-selected={panelTab === "products"} className={panelTab === "products" ? "on" : ""} onClick={() => setPanelTab("products")}>Add to Room</button>
           </div>
           {selItem && (
             <section className="d-card sel-card">
@@ -418,17 +428,21 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
                   <p className="small"><strong>{selItem.config.source.name}</strong><br /><span className="muted">{selItem.config.source.retailer} · code {selItem.config.source.code}</span></p>
                   <div className="wbw-actions">
                     {selItem.config.source.url && <button className="btn sm" onClick={() => api.openUrl(selItem.config.source!.url).catch(() => undefined)}><Icon name="link" size={14} /> View product</button>}
-                    <button className="btn sm" onClick={async () => {
-                      try {
-                        const src = selItem.config.source!;
-                        const id = src.catalogueId || (src.shopKey ? (await api.shopAdd(src.shopKey)).id : 0);
-                        if (!id) throw "This product isn't in My Catalogue yet.";
-                        await api.addToBasket(project.id, id, 1);
-                        setLibVersion((v) => v + 1);
-                        toast(`Added ${src.name} to the basket`);
+{(() => {
+                      const src = selItem.config.source!;
+                      const notIn = basket?.placedOnly.find((p) => (src.catalogueId > 0 && p.catalogueId === src.catalogueId) || (!!src.shopKey && p.shopKey === src.shopKey));
+                      const line = basket?.items.find((i) => src.catalogueId > 0 && i.productId === src.catalogueId);
+                      if (!basket) return null;
+                      if (notIn) {
+                        return (
+                          <button className="btn sm primary" title="Adds it to this project's basket and total (as many as are placed in the room)" onClick={async () => {
+                            try { await addPlacedToBasket(project.id, notIn); setLibVersion((v) => v + 1); toast(`Added ${src.name} to the basket`); }
+                            catch (e) { toast(errorText(e)); }
+                          }}><Icon name="cart" size={14} /> Add to Basket{notIn.count > 1 ? ` (${notIn.count})` : ""}</button>
+                        );
                       }
-                      catch (e) { toast(errorText(e)); }
-                    }}>Add to basket</button>
+                      return <span className="badge ok" title="It is in this project's basket, so it's in the project total"><Icon name="check" size={12} /> In the basket{line ? ` (${line.quantity})` : ""}</span>;
+                    })()}
                   </div>
                 </div>
               )}

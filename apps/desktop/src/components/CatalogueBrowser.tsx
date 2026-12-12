@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, errorText, Facet, money, Product, Project, sizeText } from "../api";
+import { api, errorText, Facet, money, Product, ProductConfig, Project, sizeText } from "../api";
 import { AddProductsDialog } from "./AddProductsDialog";
 import { AddToProjectDialog } from "./AddToProjectDialog";
 import { useSuppliers, useTaxonomy } from "./hooks";
@@ -24,9 +24,14 @@ type Dialog =
   | { kind: "import" }
   | null;
 
-/** Shop-style product browser. With `project`, "Add to Project" puts items straight into that project's basket. */
-export function CatalogueBrowser({ project, compact, onBasketChanged }: {
+/**
+ * Shop-style product browser. Inside a project there are two separate actions: "Add to Room" puts
+ * the product in the room design (to position it), "Add to Basket" puts it in the project's basket
+ * (its quantity and price). Outside a project, "Add to a Project's Basket…" asks which project.
+ */
+export function CatalogueBrowser({ project, compact, onBasketChanged, onAddToRoom }: {
   project?: Project; compact?: boolean; onBasketChanged?: () => void;
+  onAddToRoom?: (config: ProductConfig) => void;
 }) {
   const [facets, setFacets] = useState<Facet[] | null>(null);
   const [tab, setTab] = useState<"browse" | "recheck" | "dups" | "suppliers">("browse");
@@ -79,6 +84,13 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
       await api.addToBasket(project.id, p.id, 1);
       toast(`Added ${p.name} to the basket`);
       onBasketChanged?.();
+    } catch (e) { setError(errorText(e)); }
+  }
+  async function addToRoom(p: Product) {
+    try {
+      const fit = await api.catalogueCompat(p.id);
+      if (!fit.config) { setError(`${p.name}: ${fit.message}`); return; }
+      onAddToRoom?.(fit.config);
     } catch (e) { setError(errorText(e)); }
   }
   async function view(p: Product) {
@@ -176,7 +188,14 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
                   <span className={`badge ${p.verification === "verified" ? "ok" : "warn"}`}>{p.verification === "verified" ? "Verified" : "Needs checking"}{p.recheckDue && p.verification === "verified" ? " · re-check price" : ""}</span>
                 </button>
                 <div className="pcard-actions">
-                  <button className="btn sm primary" onClick={() => add(p)}>Add to Project</button>
+                  {project && onAddToRoom && (
+                    <button className="btn sm primary" onClick={() => addToRoom(p)} disabled={compat.get(p.id)?.[0] !== "generated"}
+                      title={compat.get(p.id)?.[0] === "generated" ? "Puts it in the room design so you can position it. It isn't added to the basket." : compat.get(p.id)?.[1]}>Add to Room</button>
+                  )}
+                  <button className={`btn sm ${project && onAddToRoom ? "" : "primary"}`} onClick={() => add(p)}
+                    title={project ? "Adds it to this project's basket and total. It isn't placed in the room." : "Choose a project and add it to that project's basket"}>
+                    <Icon name="cart" size={14} /> {project ? "Add to Basket" : "Add to a Project's Basket…"}
+                  </button>
                   <button className="btn sm" onClick={() => view(p)} disabled={!p.productUrl}
                     title={p.productUrl ? "Opens the retailer's page in your web browser" : "No web link saved for this product"}>
                     <Icon name="link" size={14} /> View Product
@@ -191,6 +210,8 @@ export function CatalogueBrowser({ project, compact, onBasketChanged }: {
       {dialog?.kind === "detail" && (
         <ProductDetail product={dialog.product} onClose={() => { setDialog(null); reload(); }}
           onAdd={() => { const p = dialog.product; setDialog(null); void add(p); }}
+          addLabel={project ? "Add to Basket" : "Add to a Project's Basket…"}
+          onAddToRoom={project && onAddToRoom && compat.get(dialog.product.id)?.[0] === "generated" ? () => { const p = dialog.product; setDialog(null); void addToRoom(p); } : undefined}
           onEdit={() => setDialog({ kind: "form", product: dialog.product })}
           onDeleted={() => { setDialog(null); reload(); }} />
       )}

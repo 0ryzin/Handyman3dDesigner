@@ -47,9 +47,11 @@ function Thumb({ e, pictures, big }: { e: ShopEntry; pictures: boolean; big?: bo
  * product to compare the retailer's photo with how it will look in the room, then add it to My
  * Catalogue or straight to a room.
  */
-export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
-  /** True inside the room designer ("Add to this room"). */
+export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }: {
+  /** True inside the room designer ("Add to Room" places it straight in this room). */
   inRoom?: boolean;
+  /** The open project: shows "Add to Basket" (adds to its basket without placing it). */
+  basketProjectId?: number;
   startRoom?: string;
   /** Called with the product's catalogue entry made ready for the room. */
   onAddToRoom: (config: ProductConfig, entry: ShopEntry) => void;
@@ -192,7 +194,7 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom }: {
         </section>
       </div>
       {open && (
-        <ShopDetail entry={open} versions={versions(open)} onVersion={setDetail} pictures={pictures(open.retailer)} inRoom={inRoom} onChanged={replace} onClose={() => setDetail(null)}
+        <ShopDetail entry={open} versions={versions(open)} onVersion={setDetail} pictures={pictures(open.retailer)} inRoom={inRoom} basketProjectId={basketProjectId} onChanged={replace} onClose={() => setDetail(null)}
           onAddToRoom={(c, e) => { setDetail(null); onAddToRoom(c, e); }} />
       )}
     </div>
@@ -206,8 +208,8 @@ function SurfaceSwatch({ e }: { e: ShopEntry }) {
   return <div className="shop-noimg big surface-swatch">{src ? <img src={src} alt="" /> : <span className="small muted">Pattern not available</span>}</div>;
 }
 
-function ShopDetail({ entry, versions, onVersion, pictures, inRoom, onChanged, onClose, onAddToRoom }: {
-  entry: ShopEntry; versions: ShopEntry[]; onVersion: (key: string) => void; pictures: boolean; inRoom?: boolean;
+function ShopDetail({ entry, versions, onVersion, pictures, inRoom, basketProjectId, onChanged, onClose, onAddToRoom }: {
+  entry: ShopEntry; versions: ShopEntry[]; onVersion: (key: string) => void; pictures: boolean; inRoom?: boolean; basketProjectId?: number;
   onChanged: (e: ShopEntry) => void; onClose: () => void; onAddToRoom: (c: ProductConfig, e: ShopEntry) => void;
 }) {
   const [scene, setScene] = useState<SceneView | null>(null);
@@ -235,6 +237,17 @@ function ShopDetail({ entry, versions, onVersion, pictures, inRoom, onChanged, o
       const p = await api.shopAdd(e.key);
       onChanged(await api.shopGet(e.key));
       toast(`${p.name} is in My Catalogue`);
+    } catch (x) { setError(errorText(x)); }
+    finally { setBusy(false); }
+  }
+  async function addToBasket() {
+    if (!basketProjectId) return;
+    setBusy(true);
+    try {
+      const p = await api.shopAdd(e.key);
+      await api.addToBasket(basketProjectId, p.id, 1);
+      onChanged(await api.shopGet(e.key));
+      toast(`Added ${p.name} to the basket (not placed in the room)`);
     } catch (x) { setError(errorText(x)); }
     finally { setBusy(false); }
   }
@@ -330,7 +343,8 @@ function ShopDetail({ entry, versions, onVersion, pictures, inRoom, onChanged, o
           <p className={`small compat ${e.fit}`}>{e.fitMessage}</p>
           {error && <p className="problem">{error}</p>}
           <div className="shopd-actions">
-            {e.config && <button className="btn primary" disabled={busy} onClick={addToRoom}>{inRoom ? "Add to this room" : "Add to a room…"}</button>}
+            {e.config && <button className="btn primary" disabled={busy} onClick={addToRoom} title="Puts it in the room design so you can position it. It isn't added to the basket.">{inRoom ? "Add to Room" : "Add to a Room…"}</button>}
+            {basketProjectId && <button className="btn" disabled={busy} onClick={addToBasket} title="Adds it to this project's basket and total. It isn't placed in the room."><Icon name="cart" size={15} /> Add to Basket</button>}
             {e.catalogueId
               ? <span className="badge ok"><Icon name="check" size={12} /> In My Catalogue</span>
               : <button className="btn" disabled={busy} onClick={addToCatalogue}>Add to My Catalogue</button>}
