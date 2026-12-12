@@ -140,7 +140,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
     if (!d.base || d.base.label !== label) {
       const o = room?.openings.find((x) => x.label === label);
       if (!o) return;
-      d.base = { label: o.label, kind: o.kind, wall: o.wall, from: o.from, distanceMm: o.distanceMm, widthMm: o.widthMm, heightMm: o.heightMm, sillMm: o.sillMm, hinge: o.hinge, swing: o.swing };
+      d.base = { label: o.label, kind: o.kind, wall: o.wall, from: o.from, distanceMm: o.distanceMm, widthMm: o.widthMm, heightMm: o.heightMm, sillMm: o.sillMm, hinge: o.hinge, swing: o.swing, style: o.style ?? "", options: o.options ?? {} };
     }
     const base = d.base;
     const len = room?.walls[base.wall]?.lengthMm ?? 0;

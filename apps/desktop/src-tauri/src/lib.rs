@@ -14,6 +14,7 @@ mod bathroom;
 mod furniture;
 mod fronts;
 mod options;
+mod openings_style;
 mod shower;
 mod images;
 mod products;

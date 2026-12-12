@@ -780,3 +780,6 @@ dd { margin: 0; }
 .render-progress { display: flex; gap: 10px; align-items: center; }
 .render-progress progress { flex: 1; height: 14px; }
 .render-result { width: 100%; border-radius: 8px; border: 1px solid #DCE3EA; }
+.opening-style { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+.opening-style h4 { margin: 0; font-size: 13px; }
+.opening-style label { display: flex; flex-direction: column; gap: 2px; }

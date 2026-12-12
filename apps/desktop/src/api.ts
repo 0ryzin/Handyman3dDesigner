@@ -428,6 +428,10 @@ export interface OpeningSpec {
   sillMm: number;
   hinge: "left" | "right";
   swing: "in" | "out";
+  /** Door or window type (e.g. "sash", "tiltTurn", "glazed"); empty = the plain type. */
+  style?: string;
+  /** Panes ("3x2"), frame colour, glass, door colour. */
+  options?: Record<string, string>;
 }
 
 export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "fridge"

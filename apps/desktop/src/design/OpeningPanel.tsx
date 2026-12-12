@@ -10,6 +10,9 @@ const NUDGE = 50;
  * corner, or nudged), its size, window height above the floor, hinges and opening direction, and
  * an Open/Close control for doors that only changes the view.
  */
+const WINDOW_STYLES: [string, string][] = [["", "Casement (opening + fixed)"], ["sideHung", "Side-hung"], ["topHung", "Top-hung"], ["tiltTurn", "Tilt-and-turn"], ["french", "French casement"], ["sliding", "Sliding"], ["sash", "Traditional sliding sash"], ["fixed", "Fixed"]];
+const DOOR_STYLES: [string, string][] = [["", "Panel door"], ["flush", "Flush door"], ["glazed", "Glazed door"], ["partGlazed", "Part-glazed door"], ["external", "External door (glazed top)"], ["sliding", "Sliding door (on the wall)"], ["pocket", "Pocket door (into the wall)"], ["bifold", "Bifold door"]];
+
 export function OpeningPanel({ projectId, room, opening, apply, onView, onRemove, onClose }: {
   projectId: number;
   room: RoomView;
@@ -28,7 +31,9 @@ export function OpeningPanel({ projectId, room, opening, apply, onView, onRemove
   const spec: OpeningSpec = {
     label: opening.label, kind: opening.kind, wall: opening.wall, from: opening.from, distanceMm: opening.distanceMm,
     widthMm: opening.widthMm, heightMm: opening.heightMm, sillMm: opening.sillMm, hinge: opening.hinge, swing: opening.swing,
+    style: opening.style ?? "", options: opening.options ?? {},
   };
+  const setOpt = (k: string, v: string) => change({ options: { ...(spec.options ?? {}), [k]: v } });
   const change = (p: Partial<OpeningSpec>) => apply({ edit: "setOpening", opening: { ...spec, ...p } });
   const fromLeft = opening.fromLeftMm ?? 0;
   const fromRight = opening.fromRightMm ?? 0;
@@ -108,6 +113,52 @@ export function OpeningPanel({ projectId, room, opening, apply, onView, onRemove
           {opening.swingNote && opening.openDegrees > 0 && <p className="notice small">{opening.swingNote}</p>}
           {doorError && <p className="problem">{doorError}</p>}
         </>
+      )}
+      {(isDoor || isWindow) && (
+        <div className="opening-style">
+          <h4>Type and look</h4>
+          {isWindow && opening.kind === "window" && (
+            <label className="small">Window type
+              <select className="input" value={spec.style} onChange={(e) => change({ style: e.target.value })}>
+                {WINDOW_STYLES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </label>
+          )}
+          {isWindow && (
+            <>
+              <label className="small">Panes (across × down, per sash)
+                <select className="input" value={spec.options?.panes ?? "1x1"} onChange={(e) => setOpt("panes", e.target.value)}>
+                  {["1x1", "2x1", "1x2", "2x2", "3x2", "2x3", "3x3"].map((p) => <option key={p} value={p}>{p.replace("x", " × ")}</option>)}
+                </select>
+              </label>
+              <label className="small">Frame colour
+                <select className="input" value={spec.options?.frame ?? "white"} onChange={(e) => setOpt("frame", e.target.value)}>
+                  <option value="white">White</option><option value="anthracite">Anthracite grey</option><option value="oak">Oak effect</option><option value="black">Black</option>
+                </select>
+              </label>
+            </>
+          )}
+          {isDoor && (
+            <>
+              <label className="small">Door type
+                <select className="input" value={spec.style} onChange={(e) => change({ style: e.target.value })}>
+                  {DOOR_STYLES.filter(([v]) => opening.kind === "door" || !["sliding", "pocket", "bifold"].includes(v)).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                </select>
+              </label>
+              <label className="small">Colour
+                <select className="input" value={spec.options?.colour ?? "white"} onChange={(e) => setOpt("colour", e.target.value)}>
+                  <option value="white">White</option><option value="oak">Oak</option><option value="grey">Grey</option><option value="navy">Navy</option><option value="sage">Sage green</option><option value="black">Black</option>
+                </select>
+              </label>
+              {opening.kind === "doubleDoor" && <p className="muted small">French doors: choose “Glazed door” for a pair of glazed doors.</p>}
+            </>
+          )}
+          <label className="small">Glass
+            <select className="input" value={spec.options?.glass ?? "clear"} onChange={(e) => setOpt("glass", e.target.value)}>
+              <option value="clear">Clear</option><option value="frosted">Frosted (obscure)</option>
+            </select>
+          </label>
+        </div>
       )}
       <div className="wbw-actions">
         <button className="btn sm danger" onClick={onRemove}><Icon name="trash" size={14} /> Remove</button>

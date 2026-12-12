@@ -117,6 +117,13 @@ pub struct OpeningSpec {
     /// "in" or "out".
     #[serde(default = "inward")]
     pub swing: String,
+    /// The door's or window's type and look (see `openings_style.rs`): e.g. "sash", "tiltTurn",
+    /// "glazed". Empty: the plain type drawn by the engine.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub style: String,
+    /// Further choices for the style (panes, frame colour, glass, handle).
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub options: BTreeMap<String, String>,
 }
 
 fn left() -> String {
@@ -1346,10 +1353,61 @@ fn scene_view(state: &State, b: &Built) -> Option<SceneView> {
         let Some((key, height_mm)) = state.band(i) else { continue };
         add_wall_band(&mut view, &format!("wall:{}:interior", w.0), &key, height_mm as f32 / 1000.0);
     }
+    // Door and window types: the chosen style replaces the engine's frame, sashes or leaf.
+    let ceiling = room.ceiling_height.mm_f64();
+    for spec in state.openings.iter().filter(|o| !o.style.is_empty() || !o.options.is_empty()) {
+        let Some(o) = room.openings.iter().find(|o| o.label == spec.label) else { continue };
+        let Some(f) = g.walls.iter().find(|f| f.wall == o.wall) else { continue };
+        let engine = h3d_openings::components(o, &f.host(ceiling));
+        let open = o.leaf_open_degrees as f64;
+        let Some((remove, add)) = crate::openings_style::restyle(&spec.kind, &spec.style, &spec.options, &engine, f.thickness, open) else { continue };
+        let prefix = format!("opening:{}:part:", o.id.0);
+        view.meshes.retain(|m| !m.id.strip_prefix(&prefix).is_some_and(|n| remove.iter().any(|r| r == n)));
+        add_wall_parts(&mut view.materials, &mut view.meshes, &prefix, f, add);
+    }
     for item in &state.items {
         add_item_meshes(&mut view.materials, &mut view.meshes, item);
     }
     Some(view)
+}
+
+/// Adds parts given in a wall's own frame (u along, v up, w into the wall) as scene meshes.
+fn add_wall_parts(materials: &mut Vec<MaterialView>, meshes: &mut Vec<MeshView>, prefix: &str, f: &h3d_geometry::WallFrame, parts: Vec<crate::products::Part>) {
+    for part in parts {
+        let mat = match materials.iter().position(|m| m.key == part.material) {
+            Some(i) => i as u32,
+            None => {
+                let (name, rgb, roughness, metalness) = crate::products::material(&part.material);
+                materials.push(MaterialView {
+                    key: part.material.clone(),
+                    name: name.into(),
+                    color: h3d_scene::srgb_to_linear(rgb),
+                    roughness,
+                    metalness,
+                    transmission: if part.material.starts_with("glass.") && part.material != "glass.mirror" { 0.9 } else { 0.0 },
+                });
+                (materials.len() - 1) as u32
+            }
+        };
+        let (pos, nor, uv, idx) = crate::products::part_mesh(&part);
+        let mut positions = Vec::with_capacity(pos.len() * 3);
+        let mut normals = Vec::with_capacity(nor.len() * 3);
+        for (p, n) in pos.iter().zip(&nor) {
+            let q = f.to_world([p[0], p[1], p[2]]);
+            positions.extend([(q[0] / 1000.0) as f32, (q[2] / 1000.0) as f32, (-q[1] / 1000.0) as f32]);
+            let dx = f.u[0] * n[0] + f.w[0] * n[2];
+            let dy = f.u[1] * n[0] + f.w[1] * n[2];
+            normals.extend([dx as f32, n[1] as f32, -dy as f32]);
+        }
+        meshes.push(MeshView {
+            id: format!("{prefix}{}", part.name),
+            material: mat,
+            positions,
+            normals,
+            uvs: uv.iter().flatten().map(|v| *v as f32).collect(),
+            indices: idx,
+        });
+    }
 }
 
 /// Splits a wall's inside face at `height` (metres above the floor): the part below gets the
@@ -1835,6 +1893,8 @@ mod tests {
 
     fn door(wall: usize) -> OpeningSpec {
         OpeningSpec {
+            style: String::new(),
+            options: BTreeMap::new(),
             label: String::new(),
             kind: "door".into(),
             wall,
@@ -1846,6 +1906,35 @@ mod tests {
             hinge: "left".into(),
             swing: "in".into(),
         }
+    }
+
+    #[test]
+    fn styled_windows_and_doors_replace_the_plain_parts_and_keep_their_place() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        let mut w = door(0);
+        w.kind = "window".into();
+        w.width_mm = 1200;
+        w.height_mm = 1200;
+        w.sill_mm = 900;
+        w.style = "sash".into();
+        w.options.insert("panes".into(), "3x2".into());
+        let v = apply(&c, p, Edit::SetOpening { opening: w }).expect("sash window");
+        let ids: Vec<&str> = v.scene.as_ref().expect("scene").meshes.iter().map(|m| m.id.as_str()).collect();
+        assert!(ids.iter().any(|i| i.ends_with(":part:sash-upper-glass")), "{ids:?}");
+        assert!(!ids.iter().any(|i| i.ends_with(":part:glass-left")), "the plain casement glass is replaced");
+        assert!(ids.iter().any(|i| i.ends_with(":part:window-board")), "the board and architraves stay");
+        let mut d = door(2);
+        d.style = "glazed".into();
+        let v = apply(&c, p, Edit::SetOpening { opening: d }).expect("glazed door");
+        let ids: Vec<&str> = v.scene.as_ref().expect("scene").meshes.iter().map(|m| m.id.as_str()).collect();
+        assert!(ids.iter().any(|i| i.ends_with(":part:leaf-glass")), "{ids:?}");
+        // The style is kept through moving it.
+        let mut moved = v.room.as_ref().expect("room").openings.iter().find(|o| o.spec.kind == "door").expect("door").spec.clone();
+        moved.distance_mm = 500;
+        moved.from = "left".into();
+        let v = apply(&c, p, Edit::SetOpening { opening: moved }).expect("moved");
+        assert_eq!(v.room.as_ref().expect("room").openings.iter().find(|o| o.spec.kind == "door").expect("door").spec.style, "glazed");
     }
 
     #[test]
@@ -2019,6 +2108,8 @@ mod tests {
         let (c, p) = setup();
         apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let door = OpeningSpec {
+            style: String::new(),
+            options: BTreeMap::new(),
             label: String::new(),
             kind: "door".into(),
             wall: 2,
@@ -2084,6 +2175,8 @@ mod tests {
         apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         // A window on wall A so the band has to go round an opening.
         let w = OpeningSpec {
+            style: String::new(),
+            options: BTreeMap::new(),
             label: String::new(),
             kind: "window".into(),
             wall: 0,
@@ -2497,6 +2590,35 @@ mod tests {
         apply(&cb, pb, Edit::SetWallBand { target: "walls".into(), key: format!("shop:{}", tile.key), height_mm: 1200 }).expect("band");
         let vb = apply(&cb, pb, Edit::SetWallBand { target: "wall:1".into(), key: format!("shop:{}", tile.key), height_mm: 2000 }).expect("band 2");
         println!("H3D-FIXTURE bandroom {}", serde_json::to_string(&vb).expect("json"));
+        // Door and window types for the visual review: one room, a window of each type and doors.
+        let (cs, ps) = setup();
+        apply(&cs, ps, Edit::CreateRoom { recipe: rect(9000, 6000) }).expect("styles room");
+        let styles = ["", "sideHung", "tiltTurn", "french", "sliding", "sash", "topHung"];
+        for (i, st) in styles.iter().enumerate() {
+            let mut w = door((i % 2) * 2);
+            w.kind = "window".into();
+            w.width_mm = 1000;
+            w.height_mm = 1200;
+            w.sill_mm = 900;
+            w.from = "left".into();
+            w.distance_mm = 300 + (i / 2) as i64 * 2100;
+            w.style = st.to_string();
+            w.options.insert("panes".into(), if *st == "sash" { "3x2".into() } else { "2x1".into() });
+            if i == 3 {
+                w.options.insert("frame".into(), "anthracite".into());
+            }
+            apply(&cs, ps, Edit::SetOpening { opening: w }).expect("styled window");
+        }
+        for (i, st) in ["glazed", "partGlazed", "sliding", "bifold"].iter().enumerate() {
+            let mut d = door(1 + (i % 2) * 2);
+            d.from = "left".into();
+            d.distance_mm = 300 + (i / 2) as i64 * 1500;
+            d.style = st.to_string();
+            d.options.insert("colour".into(), if i == 1 { "oak".into() } else { "white".into() });
+            apply(&cs, ps, Edit::SetOpening { opening: d }).expect("styled door");
+        }
+        let vs = get(&cs, ps).expect("styles");
+        println!("H3D-FIXTURE styles {}", serde_json::to_string(&vs).expect("json"));
         let mut base = product("baseCabinet");
         base.front = "front.sage".into();
         base.drawers = 1;
