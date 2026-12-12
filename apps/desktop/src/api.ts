@@ -491,9 +491,12 @@ export interface ShopEntry {
   imageUrl: string; livePricePence: number; availability: string; readAt: number; readProblem: string;
   catalogueId: number | null;
   fit: Compatibility["status"] | "surface"; fitMessage: string; config: ProductConfig | null; fitNotes: string[];
+  /** What comes with it, and what must be bought separately (from what the retailer states). */
+  accessories: Accessory[];
   /** Versions of one product share a family; `variantLabel` says what this version is. */
   family: string; variantLabel: string;
 }
+export interface Accessory { part: string; status: "included" | "separate" | "notStated"; note: string }
 export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }
 export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null }
 

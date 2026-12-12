@@ -120,6 +120,8 @@ pub struct ShopEntry {
     /// How it's built in the room (when it can be), and what was assumed.
     pub config: Option<crate::products::ProductConfig>,
     pub fit_notes: Vec<String>,
+    /// What comes with it and what has to be bought separately (from what the retailer states).
+    pub accessories: Vec<crate::accessories::Accessory>,
 }
 
 pub fn items() -> &'static [ShopItem] {
@@ -209,6 +211,7 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
         fit_message: fit.message,
         config: fit.config,
         fit_notes: fit.notes,
+        accessories: crate::accessories::for_product(&i.spec.kind, &i.name, &i.summary, &i.spec.tap),
     })
 }
 

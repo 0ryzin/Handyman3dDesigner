@@ -1,5 +1,6 @@
 //! Handyman 3D Designer desktop host (Tauri 2).
 
+mod accessories;
 mod basket;
 mod candidates;
 mod capture;

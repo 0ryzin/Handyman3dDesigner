@@ -340,6 +340,19 @@ function ShopDetail({ entry, versions, onVersion, pictures, inRoom, basketProjec
               {e.fitNotes.map((n, i) => <li key={i}>{n}</li>)}
             </ul>
           )}
+          {e.accessories.length > 0 && (
+            <div className="acc-list">
+              <h4>What comes with it</h4>
+              <ul>
+                {e.accessories.map((a) => (
+                  <li key={a.part} className={`acc ${a.status}`}>
+                    <strong>{a.part}</strong> <span className="acc-st">{a.status === "included" ? "Included" : a.status === "separate" ? "Buy separately" : "Not stated"}</span>
+                    <span className="muted small"> {a.note}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           <p className={`small compat ${e.fit}`}>{e.fitMessage}</p>
           {error && <p className="problem">{error}</p>}
           <div className="shopd-actions">
