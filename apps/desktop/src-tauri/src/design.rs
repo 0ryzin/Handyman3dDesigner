@@ -2655,7 +2655,7 @@ mod tests {
                 (2, 2000.0, "wk-orlando-white-slab-base-600", None),
                 (2, 2600.0, "wk-madison-white-drawer-600", None),
                 (2, 3200.0, "wk-orlando-white-oven-600", None),
-                (2, 0.0, "gen:wallCabinet:cornerRight:600", None),
+                (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
                 (2, 600.0, "wk-madison-grey-wall-600", None),
                 (2, 1200.0, "ik-knoxhult-wall-60x75-white", None),
                 (2, 1800.0, "bq-stevia-wall-600", None),
@@ -2663,6 +2663,9 @@ mod tests {
                 (1, 2000.0, "wk-madison-grey-base-600", None),
                 (1, 1200.0, "bq-stevia-matt-blue-base-800", None),
                 (1, 600.0, "wk-universal-tower-600", None),
+                // Wall units on the side wall, meeting the L-shaped corner unit.
+                (1, 2000.0, "bq-stevia-wall-600", None),
+                (1, 1400.0, "ik-knoxhult-wall-60x75-white", None),
             ]),
             ("bathroom", 3000, 2600, Some("shop:wk-porto-grey-600"), Some("shop:bq-aquadry-white-marble"), vec![
                 (0, 0.0, "bq-shaftesbury-1700", None),

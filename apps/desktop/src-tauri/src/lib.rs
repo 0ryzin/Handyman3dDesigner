@@ -12,6 +12,7 @@ mod engine;
 mod extract;
 mod bathroom;
 mod furniture;
+mod fittings;
 mod fronts;
 mod options;
 mod openings_style;

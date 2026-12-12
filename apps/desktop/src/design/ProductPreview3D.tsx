@@ -47,7 +47,10 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
       specularIntensity: 1, ior: 1.5, side: THREE.DoubleSide,
     });
   }
-  if (key.includes("gloss") || key === "appliance.black-glass" || key === "appliance.oven-glass") return physical({ roughness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.08 });
+  if (key === "appliance.black-glass" || key === "appliance.oven-glass") return physical({ roughness: 0.1, clearcoat: 0.8, clearcoatRoughness: 0.08 });
+  // Gloss doors and panels: a clear lacquer over the colour. Reflections are kept soft and below
+  // mirror strength so a pale gloss door reads as its colour, not as a white sheet of light.
+  if (key.includes("gloss")) return physical({ roughness: 0.24, clearcoat: 0.5, clearcoatRoughness: 0.14, envMapIntensity: 0.65 });
   return new THREE.MeshStandardMaterial({ color, roughness: def?.roughness ?? 0.6, metalness: def?.metalness ?? 0 });
 }
 

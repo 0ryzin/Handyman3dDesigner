@@ -153,22 +153,12 @@ fn cyl(name: &str, material: &str, base: [f64; 3], radius: f64, height: f64) -> 
 
 /// A single-lever basin mixer standing at (x, y) on a surface, `z` from the back, reaching forward.
 fn mixer_tap(out: &mut Vec<Part>, name: &str, x: f64, y: f64, z: f64, reach: f64) {
-    let m = "metal.chrome";
-    out.push(Part { name: format!("{name}-base"), material: m.into(), shape: Shape::Cylinder { base: [x, y, z], radius: 24.0, height: 8.0 } });
-    out.push(Part { name: format!("{name}-body"), material: m.into(), shape: Shape::Tube { from: [x, y + 8.0, z], to: [x, y + 150.0, z], radius: 17.0 } });
-    out.push(Part { name: format!("{name}-spout"), material: m.into(), shape: Shape::Tube { from: [x, y + 140.0, z], to: [x, y + 150.0, z + reach], radius: 10.0 } });
-    out.push(Part { name: format!("{name}-outlet"), material: m.into(), shape: Shape::Tube { from: [x, y + 150.0, z + reach], to: [x, y + 132.0, z + reach + 4.0], radius: 9.0 } });
-    out.push(Part { name: format!("{name}-lever"), material: m.into(), shape: Shape::Tube { from: [x, y + 155.0, z - 5.0], to: [x, y + 175.0, z - 75.0], radius: 6.0 } });
+    crate::fittings::basin_mixer(out, name, x, y, z, reach);
 }
 
 /// Hot and cold pillar taps either side of `x`.
 fn pillar_taps(out: &mut Vec<Part>, name: &str, x: f64, y: f64, z: f64, gap: f64) {
-    for (k, dx) in [("h", -gap / 2.0), ("c", gap / 2.0)] {
-        let px = x + dx;
-        out.push(Part { name: format!("{name}-{k}-body"), material: "metal.chrome".into(), shape: Shape::Tube { from: [px, y, z], to: [px, y + 90.0, z], radius: 15.0 } });
-        out.push(Part { name: format!("{name}-{k}-spout"), material: "metal.chrome".into(), shape: Shape::Tube { from: [px, y + 70.0, z], to: [px, y + 60.0, z + 55.0], radius: 7.0 } });
-        out.push(Part { name: format!("{name}-{k}-head"), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [px, y + 90.0, z], radius: 22.0, height: 14.0 } });
-    }
+    crate::fittings::pillar_taps(out, name, x, y, z, gap);
 }
 
 pub(crate) fn tap_for(out: &mut Vec<Part>, c: &ProductConfig, x: f64, y: f64, z: f64, reach: f64) {
@@ -193,8 +183,8 @@ fn bowl(out: &mut Vec<Part>, outline: Vec<[f64; 2]>, top: f64, depth: f64) {
             profile: vec![(depth * 0.18, 0.96), (depth * 0.45, 0.86), (depth * 0.75, 0.68), (depth, 0.45)],
         },
     });
-    out.push(cyl("basin-waste", "metal.chrome", [cx, top - depth + 0.6, cz], 20.0, 1.0));
-    out.push(bx("basin-overflow", "shadow.gap", [cx - 14.0, top - depth * 0.25, back + (cz - back) * 0.08], [cx + 14.0, top - depth * 0.18, back + (cz - back) * 0.08 + 6.0]));
+    crate::fittings::waste(out, "basin-waste", cx, top - depth + 0.4, cz, 21.0);
+    crate::fittings::overflow(out, "basin", cx, top - depth * 0.22, back + (cz - back) * 0.085);
 }
 
 /// Stacks `count` fronts (drawers from the top down) between `y0` and `y1`.
@@ -338,12 +328,18 @@ fn wc_outline(c: &ProductConfig, cx: f64, z0: f64, z1: f64, half: f64) -> Vec<[f
 fn seat_and_lid(out: &mut Vec<Part>, c: &ProductConfig, cx: f64, z0: f64, z1: f64, half: f64, top: f64) {
     let seat = wc_outline(c, cx, z0, z1, half + 4.0);
     out.push(prism("seat-gap", "shadow.gap", scaled(&seat, 0.97), top - 20.0, top - 17.5, 1.0));
-    out.push(prism("seat", "sanitary.seat", seat, top - 17.5, top - 8.0, 1.0));
+    // Seat and lid with rounded-over top edges (a softly tapered band on top of each).
+    out.push(prism("seat", "sanitary.seat", seat.clone(), top - 17.5, top - 11.0, 1.0));
+    out.push(prism("seat-round", "sanitary.seat", scaled(&seat, 0.985), top - 11.0, top - 8.0, 1.0 / 0.985));
     let lid = wc_outline(c, cx, z0 + 6.0, z1 - 4.0, half - 2.0);
     out.push(prism("lid-gap", "shadow.gap", scaled(&lid, 0.97), top - 8.0, top - 6.0, 1.0));
-    out.push(prism("lid", "sanitary.seat", lid, top - 6.0, top + 10.0, 1.0));
+    out.push(prism("lid", "sanitary.seat", lid.clone(), top - 6.0, top + 5.0, 1.0));
+    out.push(prism("lid-round", "sanitary.seat", scaled(&lid, 0.975), top + 5.0, top + 10.0, 1.0 / 0.975));
+    // Hinges: a chrome post fixed through the pan on each side, carrying the seat's barrel.
     for dx in [-half * 0.55, half * 0.55] {
-        out.push(Part { name: format!("hinge{}", if dx < 0.0 { "-l" } else { "-r" }), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [cx + dx, top - 20.0, z0 - 4.0], radius: 9.0, height: 30.0 } });
+        let k = if dx < 0.0 { "-l" } else { "-r" };
+        out.push(Part { name: format!("hinge{k}"), material: "metal.chrome".into(), shape: Shape::Lathe { centre: [cx + dx, z0 - 4.0], profile: vec![(0.0, top - 20.0), (13.0, top - 20.0), (13.0, top - 18.0), (9.0, top - 14.0), (9.0, top - 4.0), (0.0, top - 3.0)] } });
+        out.push(Part { name: format!("hinge{k}-barrel"), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx + dx - 16.0, top - 8.0, z0 - 4.0], to: [cx + dx + 16.0, top - 8.0, z0 - 4.0], radius: 7.0 } });
     }
 }
 
@@ -431,7 +427,7 @@ pub fn basin(c: &ProductConfig) -> Vec<Part> {
             material: "sanitary.bowl".into(),
             shape: Shape::Recess { outline: inner, y_top: top + 0.4, profile: vec![(depth * 0.3, 0.92), (depth * 0.65, 0.72), (depth, 0.4)] },
         });
-        out.push(cyl("basin-waste", "metal.chrome", [w / 2.0, top - depth + 0.6, d / 2.0], 22.0, 1.0));
+        crate::fittings::waste(&mut out, "basin-waste", w / 2.0, top - depth + 0.4, d / 2.0, 22.0);
         tap_for(&mut out, c, w / 2.0, e, -60.0, 150.0);
         return out;
     }
@@ -477,7 +473,7 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
                 profile: vec![(60.0, 0.97), ((h - 60.0) * 0.6, 0.9), (h - 140.0, 0.8)],
             },
         });
-        out.push(cyl("waste", "metal.chrome", [w / 2.0, 142.0, d / 2.0], 30.0, 1.0));
+        crate::fittings::waste(&mut out, "waste", w / 2.0, 141.5, d / 2.0, 32.0);
     } else {
         // Straight bath: a broad rim round an inner tub with sloping sides, a plain front panel,
         // and the waste at the tap end.
@@ -501,8 +497,10 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
             out.push(rbx("bath-end-panel", p, [x, 60.0, 8.0], [x + 18.0, h - 22.0, d - 24.0], 3.0));
         }
         // Waste and overflow at the tap end; tap holes in the rim when no taps are chosen.
-        out.push(cyl("waste", "metal.chrome", [w * 0.14, 72.0, d / 2.0], 30.0, 1.0));
-        out.push(Part { name: "overflow".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [76.0, h - 110.0, d / 2.0], to: [80.0, h - 110.0, d / 2.0], radius: 28.0 } });
+        crate::fittings::waste(&mut out, "waste", w * 0.14, 71.5, d / 2.0, 32.0);
+        // The overflow: a round chrome cover on the tap-end wall of the tub.
+        out.push(Part { name: "overflow".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [74.0, h - 110.0, d / 2.0], to: [79.0, h - 110.0, d / 2.0], radius: 28.0 } });
+        out.push(Part { name: "overflow-dome".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [79.0, h - 110.0, d / 2.0], to: [82.0, h - 110.0, d / 2.0], radius: 22.0 } });
         if !c.tap.is_empty() && c.tap != "none" {
             tap_for(&mut out, c, w * 0.06, h, d / 2.0, 0.0);
         } else {

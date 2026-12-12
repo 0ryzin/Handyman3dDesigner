@@ -583,6 +583,11 @@ pub enum Shape {
     RoundedBox { min: [f64; 3], max: [f64; 3], radius: f64 },
     /// A round tube between two points (taps, rails, legs), with closed ends.
     Tube { from: [f64; 3], to: [f64; 3], radius: f64 },
+    /// A turned shape (tap bodies, knobs, wastes, feet): the `profile` of (radius, height) points,
+    /// bottom to top, spun round an upright axis at plan (`centre[0]`, `centre[1]`). Smooth along the
+    /// profile; a point given twice makes a crisp edge there. Closed top and bottom where the
+    /// profile doesn't reach the axis.
+    Lathe { centre: [f64; 2], profile: Vec<(f64, f64)> },
 }
 
 /// A box with rounded edges.
@@ -646,6 +651,10 @@ pub fn band(c: &ProductConfig) -> (f64, f64) {
 /// Footprint depth including a worktop's overhang.
 pub fn footprint_depth(c: &ProductConfig) -> f64 {
     let d = c.depth_mm as f64;
+    if is_l_corner(c) {
+        // An L-shaped corner unit fills a square in the corner, as deep as it is wide.
+        return d.max(c.width_mm as f64);
+    }
     if c.worktop && c.kind != "worktop" {
         d.max(WORKTOP_D)
     } else {
@@ -965,17 +974,25 @@ pub(crate) fn front(
         return;
     }
     out.push(rbx(name, mat, [x0, y0, z], [x1, y1, z + DOOR_T], 2.5));
-    // Shaker: a frame standing 4 mm proud round a flat centre panel.
+    // Shaker: a frame standing 6 mm proud round a recessed centre panel, its inner edge finished
+    // with a small rounded moulding (as on painted shaker doors), outer edges eased.
     let rail = 70.0_f64.min((x1 - x0) / 4.0).min((y1 - y0) / 4.0);
     if c.door_style == "shaker" && rail > 25.0 {
         let zf = z + DOOR_T;
-        let zb = zf + 4.0;
-        out.push(rbx(&format!("{name}-stile-l"), mat, [x0, y0, zf - 1.0], [x0 + rail, y1, zb], 1.5));
-        out.push(rbx(&format!("{name}-stile-r"), mat, [x1 - rail, y0, zf - 1.0], [x1, y1, zb], 1.5));
-        out.push(rbx(&format!("{name}-rail-b"), mat, [x0 + rail - 1.0, y0, zf - 1.0], [x1 - rail + 1.0, y0 + rail, zb], 1.5));
-        out.push(rbx(&format!("{name}-rail-t"), mat, [x0 + rail - 1.0, y1 - rail, zf - 1.0], [x1 - rail + 1.0, y1, zb], 1.5));
+        let zb = zf + 6.0;
+        out.push(rbx(&format!("{name}-stile-l"), mat, [x0, y0, zf - 1.0], [x0 + rail, y1, zb], 2.5));
+        out.push(rbx(&format!("{name}-stile-r"), mat, [x1 - rail, y0, zf - 1.0], [x1, y1, zb], 2.5));
+        out.push(rbx(&format!("{name}-rail-b"), mat, [x0 + rail - 1.0, y0, zf - 1.0], [x1 - rail + 1.0, y0 + rail, zb], 2.5));
+        out.push(rbx(&format!("{name}-rail-t"), mat, [x0 + rail - 1.0, y1 - rail, zf - 1.0], [x1 - rail + 1.0, y1, zb], 2.5));
+        let (ix0, ix1, iy0, iy1, mz) = (x0 + rail, x1 - rail, y0 + rail, y1 - rail, zf + 1.6);
+        let bead = |a: [f64; 3], b: [f64; 3], k: &str| Part { name: format!("{name}-bead-{k}"), material: mat.into(), shape: Shape::Tube { from: a, to: b, radius: 2.2 } };
+        out.push(bead([ix0 + 1.5, iy0, mz], [ix0 + 1.5, iy1, mz], "l"));
+        out.push(bead([ix1 - 1.5, iy0, mz], [ix1 - 1.5, iy1, mz], "r"));
+        out.push(bead([ix0, iy0 + 1.5, mz], [ix1, iy0 + 1.5, mz], "b"));
+        out.push(bead([ix0, iy1 - 1.5, mz], [ix1, iy1 - 1.5, mz], "t"));
     }
-    let face = z + DOOR_T + if c.door_style == "shaker" { 4.0 } else { 0.0 };
+    hinges(out, c, name, x0, x1, y0, y1, z, handle_at);
+    let face = z + DOOR_T + if c.door_style == "shaker" { 6.0 } else { 0.0 };
     handle(out, c, name, x0, x1, y0, y1, face, handle_at);
 }
 
@@ -1060,7 +1077,9 @@ fn handle(
             } else {
                 ([cx - len / 2.0, cy, face + 28.0], [cx + len / 2.0, cy, face + 28.0])
             };
-            out.push(Part { name: format!("{name}-bar"), material: mat.into(), shape: Shape::Tube { from: a, to: b, radius: 6.0 } });
+            // A bar with rounded ends (a 12 mm T-bar), slightly longer than its fixing centres.
+            let (lo, hi) = ([a[0].min(b[0]) - 6.0, a[1].min(b[1]) - 6.0, face + 22.0], [a[0].max(b[0]) + 6.0, a[1].max(b[1]) + 6.0, face + 34.0]);
+            out.push(rbx(&format!("{name}-bar"), mat, lo, hi, 5.9));
             let posts = if upright {
                 [[cx, cy - len / 2.0 + 14.0], [cx, cy + len / 2.0 - 14.0]]
             } else {
@@ -1070,10 +1089,33 @@ fn handle(
                 out.push(Part {
                     name: format!("{name}-post{i}"),
                     material: mat.into(),
-                    shape: Shape::Tube { from: [p[0], p[1], face], to: [p[0], p[1], face + 28.0], radius: 5.0 },
+                    shape: Shape::Tube { from: [p[0], p[1], face], to: [p[0], p[1], face + 24.0], radius: 4.5 },
                 });
             }
         }
+    }
+}
+
+/// Concealed hinges behind a door (cup in the door, arm and mounting plate on the cabinet side),
+/// two on doors up to 1 m tall, three above, on the hinged edge. Not on drawers or fixed panels.
+#[allow(clippy::too_many_arguments)]
+fn hinges(out: &mut Vec<Part>, c: &ProductConfig, name: &str, x0: f64, x1: f64, y0: f64, y1: f64, z: f64, at: HandleAt) {
+    if !name.contains("door") || c.handle == "separate" && name.contains("blank") {
+        return;
+    }
+    // Hinged on the side away from the handle (wall units: handle low on the opening edge).
+    let hx = match at {
+        HandleAt::Left | HandleAt::LowLeft => x1 - 22.0,
+        HandleAt::Right | HandleAt::LowRight => x0 + 22.0,
+        _ => return,
+    };
+    let n = if y1 - y0 > 1000.0 { 3 } else { 2 };
+    for i in 0..n {
+        let y = y0 + 100.0 + (y1 - y0 - 200.0) * i as f64 / (n - 1) as f64;
+        out.push(Part { name: format!("{name}-hinge{i}-cup"), material: "metal.brushed-steel".into(), shape: Shape::Tube { from: [hx, y, z - 0.5], to: [hx, y, z + 0.6], radius: 18.0 } });
+        let side = if hx > (x0 + x1) / 2.0 { 1.0 } else { -1.0 };
+        let (a, b) = (hx, hx + side * 30.0);
+        out.push(rbx(&format!("{name}-hinge{i}-arm"), "metal.brushed-steel", [a.min(b), y - 9.0, z - 12.0], [a.max(b), y + 9.0, z - 1.0], 2.0));
     }
 }
 
@@ -1087,8 +1129,9 @@ fn corner_fronts(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64
         "cornerRight" => false,
         _ => return false,
     };
-    // The hidden part is as wide as the other run is deep (plus a small filler).
-    let blank = (d + 20.0).min(w - 300.0).max(0.0);
+    // The hidden part is as deep as the other run, plus a 50 mm filler that shows between this door
+    // and the other run's fronts, so doors and handles clear each other when opened.
+    let blank = (d + 70.0).min(w - 300.0).max(0.0);
     let (b0, b1, d0, d1) = if left { (0.0, blank, blank, w) } else { (w - blank, w, 0.0, w - blank) };
     let mut flat = c.clone();
     flat.handle = "separate".into();
@@ -1101,6 +1144,57 @@ fn corner_fronts(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64
     };
     front(out, c, "door0", d0, d1, y0, y1, fz, at);
     true
+}
+
+/// Is this an L-shaped corner unit (a carcass along both walls of the corner)?
+pub fn is_l_corner(c: &ProductConfig) -> bool {
+    c.kind == "wallCabinet" && matches!(c.style.as_str(), "lCornerLeft" | "lCornerRight")
+}
+
+/// An L-shaped corner wall unit: a carcass `a` deep running along both walls of a corner (the
+/// back wall and the side wall on the left for "lCornerLeft"), and two doors meeting at the inside
+/// corner (a folding pair, as on real L-shaped corner wall units). Drawn for the left-hand
+/// version; the right-hand one is its mirror image.
+fn l_corner_wall(c: &ProductConfig, w: f64, a: f64, y0: f64, y1: f64) -> Vec<Part> {
+    let mut out = Vec::new();
+    let m = c.carcass.as_str();
+    let s = w; // the square it fills: w along the back wall and w along the side wall
+    let k = a - DOOR_T; // carcass depth behind the doors
+    out.push(bx("back-a", m, [0.0, y0, 0.0], [s, y1, BACK]));
+    out.push(bx("back-b", m, [0.0, y0, BACK], [BACK, y1, s]));
+    out.push(rbx("end-a", m, [s - PANEL, y0, BACK], [s, y1, k], 1.0));
+    out.push(rbx("end-b", m, [BACK, y0, s - PANEL], [k, y1, s], 1.0));
+    for (nm, y) in [("base", y0), ("top", y1 - PANEL)] {
+        out.push(bx(&format!("{nm}-a"), m, [BACK, y, BACK], [s - PANEL, y + PANEL, k]));
+        out.push(bx(&format!("{nm}-b"), m, [BACK, y, k], [k, y + PANEL, s - PANEL]));
+    }
+    let mid = (y0 + y1) / 2.0;
+    out.push(bx("shelf-a", m, [BACK + 1.0, mid - PANEL / 2.0, BACK + 2.0], [s - PANEL - 1.0, mid + PANEL / 2.0, k - 20.0]));
+    out.push(bx("shelf-b", m, [BACK + 2.0, mid - PANEL / 2.0, k - 20.0], [k - 20.0, mid + PANEL / 2.0, s - PANEL - 1.0]));
+    // Door A faces the room along the back wall, from the inside corner to the end; door B faces
+    // along the side wall. They meet at the inside corner.
+    let mut plain = c.clone();
+    plain.handle = "separate".into();
+    front(&mut out, c, "door-a", k, s, y0, y1, k, HandleAt::LowRight);
+    let mut b = Vec::new();
+    front(&mut b, &plain, "door-b", k + DOOR_T, s, y0, y1, 0.0, HandleAt::LowLeft);
+    // Turn door B to face along the side wall (+x): its x becomes z, its z becomes x.
+    for p in b.iter_mut() {
+        if let Shape::RoundedBox { min, max, .. } | Shape::Box { min, max } = &mut p.shape {
+            let (mn, mx) = (*min, *max);
+            *min = [k + mn[2], mn[1], mn[0]];
+            *max = [k + mx[2], mx[1], mx[0]];
+        } else if let Shape::Tube { from, to, .. } = &mut p.shape {
+            let (fa, ta) = (*from, *to);
+            *from = [k + fa[2], fa[1], fa[0]];
+            *to = [k + ta[2], ta[1], ta[0]];
+        }
+    }
+    out.extend(b.into_iter().filter(|p| !p.name.contains("hinge")));
+    if c.style == "lCornerRight" {
+        crate::shower::mirror_all(&mut out, w);
+    }
+    out
 }
 
 /// Carcass: sides, base, top, back and shelves of a cabinet whose body spans `[y0, y1]`.
@@ -1145,13 +1239,14 @@ fn plinth(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64) {
         .iter()
         .enumerate()
     {
+        // An adjustable cabinet leg: a wide foot, a threaded column and the socket clipped to the
+        // carcass base.
         out.push(Part {
             name: format!("leg{i}"),
             material: "metal.black".into(),
-            shape: Shape::Cylinder {
-                base: [*x, 0.0, *z],
-                radius: 18.0,
-                height: leg,
+            shape: Shape::Lathe {
+                centre: [*x, *z],
+                profile: vec![(0.0, 0.0), (24.0, 0.0), (24.0, 0.0), (24.0, 4.0), (15.0, 9.0), (12.0, 10.0), (12.0, leg - 16.0), (18.0, leg - 14.0), (20.0, leg - 6.0), (20.0, leg), (0.0, leg)],
             },
         });
     }
@@ -1346,7 +1441,7 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                 let bowl = crate::furniture::rounded_rect(bx0, sz0 + 18.0, bx0 + bowl_w, sz1 - 18.0, 30.0);
                 out.push(Part { name: "sink-bowl".into(), material: "sink.bowl".into(), shape: Shape::Recess { outline: bowl, y_top: top + 0.5, profile: vec![(20.0, 0.99), (170.0, 0.96), (190.0, 0.9)] } });
                 let cx = bx0 + bowl_w / 2.0;
-                out.push(Part { name: "sink-waste".into(), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [cx, top - 189.0, (sz0 + sz1) / 2.0], radius: 45.0, height: 1.5 } });
+                crate::fittings::waste(&mut out, "sink-waste", cx, top - 189.6, (sz0 + sz1) / 2.0, 45.0);
                 if drainer {
                     let dx0 = bx0 + bowl_w + 12.0;
                     out.push(bx("sink-drainer", steel, [dx0, top, sz0 + 18.0], [sx0 + bw - 18.0, top + 1.0, sz1 - 18.0]));
@@ -1359,13 +1454,11 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                 }
                 // A swan-neck mixer tap behind the bowl.
                 let tz = sz0 - 35.0;
-                out.push(Part { name: "tap-base".into(), material: "metal.chrome".into(), shape: Shape::Cylinder { base: [cx, top, tz], radius: 26.0, height: 10.0 } });
-                out.push(Part { name: "tap-body".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, top + 10.0, tz], to: [cx, top + 300.0, tz], radius: 14.0 } });
-                out.push(Part { name: "tap-neck".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, top + 300.0, tz], to: [cx, top + 330.0, tz + 60.0], radius: 11.0 } });
-                out.push(Part { name: "tap-spout".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, top + 330.0, tz + 60.0], to: [cx, top + 300.0, tz + 190.0], radius: 11.0 } });
-                out.push(Part { name: "tap-outlet".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, top + 300.0, tz + 190.0], to: [cx, top + 260.0, tz + 200.0], radius: 10.0 } });
-                out.push(Part { name: "tap-lever".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx + 14.0, top + 150.0, tz], to: [cx + 70.0, top + 165.0, tz], radius: 6.0 } });
+                crate::fittings::kitchen_mixer(&mut out, "tap", cx, top, tz, 205.0);
             }
+        }
+        "wallCabinet" if is_l_corner(c) => {
+            out = l_corner_wall(c, w, d.min(w - 150.0), e, e + h);
         }
         "wallCabinet" => {
             let (y0, y1) = (e, e + h);
@@ -1624,8 +1717,98 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
         Shape::Tube { from, to, radius } => {
             tube_mesh(*from, *to, *radius, &mut pos, &mut nor, &mut uv, &mut idx);
         }
+        Shape::Lathe { centre, profile } => {
+            lathe_mesh(*centre, profile, &mut pos, &mut nor, &mut uv, &mut idx);
+        }
     }
     (pos, nor, uv, idx)
+}
+
+fn lathe_mesh(centre: [f64; 2], profile: &[(f64, f64)], pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
+    let m = profile.len();
+    if m < 2 {
+        return;
+    }
+    let rmax = profile.iter().map(|p| p.0).fold(0.0_f64, f64::max);
+    let n = round_segments(rmax).max(match detail() {
+        3 => 64,
+        2 => 40,
+        _ => 24,
+    });
+    // Normal of the profile at each point (in the radius-height plane), from the segments either
+    // side; a repeated point takes only the segment on its own side, which leaves a crisp edge.
+    let seg = |i: usize| -> Option<(f64, f64)> {
+        let (a, b) = (profile[i], profile[i + 1]);
+        let (dr, dy) = (b.0 - a.0, b.1 - a.1);
+        let l = (dr * dr + dy * dy).sqrt();
+        (l > 1e-9).then(|| (dy / l, -dr / l))
+    };
+    let mut start = 0u32;
+    let mut length = 0.0;
+    for i in 0..m {
+        let prev = if i > 0 { seg(i - 1) } else { None };
+        let next = if i + 1 < m { seg(i) } else { None };
+        // (A repeated point's zero-length segment gives None, so each copy takes its own side.)
+        let (nr, ny) = match (prev, next) {
+            (Some(p), Some(q)) => {
+                let (r, y) = (p.0 + q.0, p.1 + q.1);
+                let l = (r * r + y * y).sqrt().max(1e-9);
+                (r / l, y / l)
+            }
+            (Some(p), None) => p,
+            (None, Some(q)) => q,
+            (None, None) => (1.0, 0.0),
+        };
+        if i > 0 {
+            let (a, b) = (profile[i - 1], profile[i]);
+            length += ((b.0 - a.0).powi(2) + (b.1 - a.1).powi(2)).sqrt();
+        }
+        let base = pos.len() as u32;
+        if i == 0 {
+            start = base;
+        }
+        let (r, y) = profile[i];
+        for k in 0..=n {
+            let a = k as f64 / n as f64 * std::f64::consts::TAU;
+            let (sn, cs) = a.sin_cos();
+            pos.push([centre[0] + cs * r, y, centre[1] + sn * r]);
+            nor.push([cs * nr, ny, sn * nr]);
+            uv.push([a * rmax / 1000.0, length / 1000.0]);
+        }
+    }
+    let ring = (n + 1) as u32;
+    for i in 0..(m - 1) as u32 {
+        for k in 0..n as u32 {
+            let a = start + i * ring + k;
+            let b = a + ring;
+            idx.extend([a, b, b + 1, a, b + 1, a + 1]);
+        }
+    }
+    // Caps where the profile stops short of the axis.
+    for (i, up) in [(0usize, -1.0), (m - 1, 1.0)] {
+        let (r, y) = profile[i];
+        if r <= 1e-6 {
+            continue;
+        }
+        let c = pos.len() as u32;
+        pos.push([centre[0], y, centre[1]]);
+        nor.push([0.0, up, 0.0]);
+        uv.push([0.0, 0.0]);
+        for k in 0..=n {
+            let a = k as f64 / n as f64 * std::f64::consts::TAU;
+            let (sn, cs) = a.sin_cos();
+            pos.push([centre[0] + cs * r, y, centre[1] + sn * r]);
+            nor.push([0.0, up, 0.0]);
+            uv.push([cs * r / 1000.0, sn * r / 1000.0]);
+        }
+        for k in 0..n as u32 {
+            if up > 0.0 {
+                idx.extend([c, c + 2 + k, c + 1 + k]);
+            } else {
+                idx.extend([c, c + 1 + k, c + 2 + k]);
+            }
+        }
+    }
 }
 
 type V3 = [f64; 3];
@@ -2153,6 +2336,32 @@ mod tests {
         assert!(n.contains(&"door0-l".to_string()) && n.contains(&"door0-r".to_string()));
         assert!(n.contains(&"shelf1".to_string()));
         assert!(n.contains(&"drawer0".to_string()));
+    }
+
+    #[test]
+    fn l_shaped_corner_wall_units_fill_their_corner_square_with_two_doors() {
+        let mut c = defaults().into_iter().find(|c| c.kind == "wallCabinet").expect("wall");
+        c.width_mm = 600;
+        for style in ["lCornerLeft", "lCornerRight"] {
+            c.style = style.into();
+            assert_eq!(footprint_depth(&c), 600.0);
+            let parts = generate(&c);
+            let doors: Vec<_> = parts.iter().filter(|p| p.name == "door-a" || p.name == "door-b").collect();
+            assert_eq!(doors.len(), 2, "{style}: two doors meeting in the corner");
+            for p in &parts {
+                let (mesh, _, _, _) = part_mesh(p);
+                for v in mesh {
+                    assert!(v[0] > -1.0 && v[0] < 601.0 && v[2] > -1.0 && v[2] < 641.0, "{style}: {} at {:?} outside the corner square", p.name, v);
+                }
+            }
+            // Only one handle, on the door along the back wall.
+            assert_eq!(parts.iter().filter(|p| p.name.ends_with("-bar")).count(), 1);
+        }
+        // The right-hand one is the left-hand one mirrored: its side-wall door is at the right.
+        c.style = "lCornerRight".into();
+        let b = generate(&c).into_iter().find(|p| p.name == "door-b").expect("door b");
+        let Shape::RoundedBox { min, .. } = b.shape else { panic!("door") };
+        assert!(min[0] > 300.0);
     }
 
     #[test]

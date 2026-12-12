@@ -85,6 +85,7 @@ pub fn mirror_all(parts: &mut [Part], w: f64) {
                 outer.iter_mut().for_each(|q| q[0] = fx(q[0]));
                 inner.iter_mut().for_each(|q| q[0] = fx(q[0]));
             }
+            Shape::Lathe { centre, .. } => centre[0] = fx(centre[0]),
         }
     }
 }
@@ -493,10 +494,15 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
         }
     };
     // Where glass meets a wall: a slim channel (framed / semi-frameless) or two small clamps.
+    // The wall channel is a U-section: a web screwed to the wall and two lips either side of the
+    // glass, so the glass edge shows sitting in it.
     let wall_fix_x = |out: &mut Vec<Part>, name: &str, x: f64, zc: f64, at_low_x: bool| {
         if framed || semi {
-            let (a, b) = if at_low_x { (x, x + 22.0) } else { (x - 22.0, x) };
-            out.push(rbx(name, fm, [a, y0, zc - t / 2.0 - 7.0], [b, y1 + 2.0, zc + t / 2.0 + 7.0], 2.0));
+            let (a, b) = if at_low_x { (x, x + 24.0) } else { (x - 24.0, x) };
+            let (wa, wb) = if at_low_x { (x, x + 3.0) } else { (x - 3.0, x) };
+            out.push(rbx(name, fm, [wa, y0, zc - t / 2.0 - 5.0], [wb, y1 + 2.0, zc + t / 2.0 + 5.0], 0.8));
+            out.push(rbx(&format!("{name}-lip0"), fm, [a, y0, zc - t / 2.0 - 5.0], [b, y1 + 2.0, zc - t / 2.0 - 1.0], 1.2));
+            out.push(rbx(&format!("{name}-lip1"), fm, [a, y0, zc + t / 2.0 + 1.0], [b, y1 + 2.0, zc + t / 2.0 + 5.0], 1.2));
         } else {
             let (a, b) = if at_low_x { (x, x + 40.0) } else { (x - 40.0, x) };
             for (i, y) in [y0 + 300.0, y1 - 300.0].into_iter().enumerate() {
@@ -506,7 +512,9 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
     };
     let wall_fix_z = |out: &mut Vec<Part>, name: &str, xc: f64| {
         if framed || semi {
-            out.push(rbx(name, fm, [xc - t / 2.0 - 7.0, y0, 0.0], [xc + t / 2.0 + 7.0, y1 + 2.0, 22.0], 2.0));
+            out.push(rbx(name, fm, [xc - t / 2.0 - 5.0, y0, 0.0], [xc + t / 2.0 + 5.0, y1 + 2.0, 3.0], 0.8));
+            out.push(rbx(&format!("{name}-lip0"), fm, [xc - t / 2.0 - 5.0, y0, 0.0], [xc - t / 2.0 - 1.0, y1 + 2.0, 24.0], 1.2));
+            out.push(rbx(&format!("{name}-lip1"), fm, [xc + t / 2.0 + 1.0, y0, 0.0], [xc + t / 2.0 + 5.0, y1 + 2.0, 24.0], 1.2));
         } else {
             for (i, y) in [y0 + 300.0, y1 - 300.0].into_iter().enumerate() {
                 out.push(rbx(&format!("{name}-clamp{i}"), fm, [xc - t / 2.0 - 8.0, y - 25.0, 0.0], [xc + t / 2.0 + 8.0, y + 25.0, 40.0], 4.0));
@@ -523,9 +531,16 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
             out.push(tube(&format!("{name}-post{k}b"), fm, [x, hi - 20.0, zc], [x, hi - 20.0, z], 6.0));
         }
     };
+    // Glass hinges: a plate either side of the glass, screwed through it, and the round knuckle
+    // the door turns on, on the joint line.
     let hinges_x = |out: &mut Vec<Part>, name: &str, x: f64, zc: f64| {
         for (i, y) in [y0 + 280.0, y1 - 280.0].into_iter().enumerate() {
-            out.push(rbx(&format!("{name}-hinge{i}"), fm, [x - 30.0, y - 35.0, zc - t / 2.0 - 9.0], [x + 30.0, y + 35.0, zc + t / 2.0 + 9.0], 5.0));
+            out.push(rbx(&format!("{name}-hinge{i}"), fm, [x - 32.0, y - 30.0, zc + t / 2.0], [x + 32.0, y + 30.0, zc + t / 2.0 + 7.0], 4.0));
+            out.push(rbx(&format!("{name}-hinge{i}-back"), fm, [x - 32.0, y - 30.0, zc - t / 2.0 - 7.0], [x + 32.0, y + 30.0, zc - t / 2.0], 4.0));
+            out.push(Part { name: format!("{name}-hinge{i}-knuckle"), material: fm.into(), shape: Shape::Lathe { centre: [x, zc], profile: vec![(0.0, y - 34.0), (8.0, y - 34.0), (10.5, y - 31.0), (10.5, y + 31.0), (8.0, y + 34.0), (0.0, y + 34.0)] } });
+            for (k, dx) in [(0, -18.0), (1, 18.0)] {
+                out.push(Part { name: format!("{name}-hinge{i}-screw{k}"), material: fm.into(), shape: Shape::Tube { from: [x + dx, y, zc + t / 2.0 + 7.0], to: [x + dx, y, zc + t / 2.0 + 8.2], radius: 4.0 } });
+            }
         }
     };
 

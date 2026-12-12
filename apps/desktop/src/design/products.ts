@@ -36,7 +36,7 @@ const W_STD = [150, 300, 400, 450, 500, 600, 800, 1000];
 
 export const KINDS: KindInfo[] = [
   { kind: "baseCabinet", name: "Base cabinet", blurb: "Floor cabinet with a door, shelf and worktop", styles: [["", "Standard"], ["cornerLeft", "Corner unit (blank on the left)"], ["cornerRight", "Corner unit (blank on the right)"]], icon: "M15 30h70v8H15zM20 38h60v42H20zM22 80h56v6H22zM62 50v14", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: true, hasShelves: true, hasWorktop: true, appliance: false, wallMounted: false },
-  { kind: "wallCabinet", name: "Wall cabinet", blurb: "Cabinet fixed to the wall above the worktop", styles: [["", "Standard"], ["cornerLeft", "Corner unit (blank on the left)"], ["cornerRight", "Corner unit (blank on the right)"]], icon: "M18 15h64v50H18zM50 15v50M44 52v8M56 52v8", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: true, hasWorktop: false, appliance: false, wallMounted: true },
+  { kind: "wallCabinet", name: "Wall cabinet", blurb: "Cabinet fixed to the wall above the worktop", styles: [["", "Standard"], ["cornerLeft", "Corner unit (blank on the left)"], ["cornerRight", "Corner unit (blank on the right)"], ["lCornerLeft", "L-shaped corner unit (corner on the left)"], ["lCornerRight", "L-shaped corner unit (corner on the right)"]], icon: "M18 15h64v50H18zM50 15v50M44 52v8M56 52v8", widths: W_STD, hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: true, hasWorktop: false, appliance: false, wallMounted: true },
   { kind: "tallCabinet", name: "Tall cabinet", blurb: "Full-height larder or storage cabinet", icon: "M28 8h44v78H28zM28 38h44M64 22v10M64 46v12M30 86h40v6H30z", widths: [300, 400, 450, 500, 600], hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: true, hasWorktop: false, appliance: false, wallMounted: false },
   { kind: "drawerCabinet", name: "Drawer cabinet", blurb: "Pan drawers under the worktop", icon: "M15 30h70v8H15zM20 38h60v42H20zM20 50h60M20 65h60M42 44h16M42 57h16M42 72h16", widths: [300, 400, 450, 500, 600, 800, 1000], hasFront: true, hasDoors: false, hasDrawers: true, hasShelves: false, hasWorktop: true, appliance: false, wallMounted: false },
   { kind: "sinkCabinet", name: "Sink cabinet", blurb: "Base cabinet with an inset sink and tap", icon: "M15 34h70v6H15zM30 34h40M48 34V18h12v6M20 40h60v40H20zM50 40v40M44 52v10M56 52v10", widths: [500, 600, 800, 1000, 1200], hasFront: true, hasDoors: true, hasDrawers: false, hasShelves: false, hasWorktop: true, appliance: false, wallMounted: false },
@@ -136,7 +136,10 @@ export function frame(x: number, y: number, rotDeg: number, w: number, d: number
   return { a, f, plan, corners: [plan(0, 0), plan(w, 0), plan(w, d), plan(0, d)] as [number, number][] };
 }
 
+/** An L-shaped corner wall unit fills a square in the corner. */
+export function isLCorner(c: ProductConfig): boolean { return c.kind === "wallCabinet" && (c.style === "lCornerLeft" || c.style === "lCornerRight"); }
 export function footprintDepth(c: ProductConfig): number {
+  if (isLCorner(c)) return Math.max(c.depthMm, c.widthMm);
   return c.worktop && c.kind !== "worktop" ? Math.max(c.depthMm, 600) : c.depthMm;
 }
 
