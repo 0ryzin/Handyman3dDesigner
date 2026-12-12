@@ -325,6 +325,8 @@ export const api = {
     invoke<CategoryLink>("save_retailer_link", { retailer, room, category, url }),
   setRetailerPictures: (name: string, on: boolean) => invoke<void>("set_retailer_pictures", { name, on }),
   catalogueDuplicates: () => invoke<{ kind: string; products: Product[] }[]>("catalogue_duplicates"),
+  /** Saves a final render (PNG data URL) where the owner chooses; null if they cancel. */
+  saveRender: (dataUrl: string, name: string) => invoke<string | null>("save_render", { dataUrl, name }),
   getBasket: (projectId: number) => invoke<Basket>("get_basket", { projectId }),
   addToBasket: (projectId: number, productId: number, quantity: number) =>
     changed(invoke<Basket>("add_to_basket", { projectId, productId, quantity })),

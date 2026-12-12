@@ -30,6 +30,13 @@ export interface ViewportHandle {
   fit(): void;
   /** Turn the view a quarter round. */
   turn(dir: 1 | -1): void;
+  /**
+   * Final render of the current view at `width` × `height` pixels (real 4K is 3840 × 2160), not a
+   * scaled-up screenshot: drawn at that size with 4096-pixel shadows and soft corner shading, and
+   * `samples` slightly shifted passes averaged for smooth edges. Reports progress (0–1) and stops
+   * (returning null) as soon as `cancelled()` is true. Returns a PNG data URL.
+   */
+  finalRender(width: number, height: number, samples: number, onProgress: (f: number) => void, cancelled: () => boolean): Promise<string | null>;
 }
 
 const SELECT = new THREE.Color("#568F72");
@@ -784,6 +791,84 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const t = c.controls.target.clone();
       const off = c.camera.position.clone().sub(t).applyAxisAngle(new THREE.Vector3(0, 1, 0), (dir * Math.PI) / 2);
       c.animate(t.clone().add(off), t);
+    },
+    async finalRender(W, H, samples, onProgress, cancelled) {
+      const c = ctx.current;
+      if (!c) return null;
+      const canvas = document.createElement("canvas");
+      const r = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: "high-performance" });
+      const scene = c.world.clone(true);
+      try {
+        r.setPixelRatio(1);
+        r.setSize(W, H, false);
+        r.toneMapping = c.renderer.toneMapping;
+        r.toneMappingExposure = c.renderer.toneMappingExposure;
+        r.outputColorSpace = c.renderer.outputColorSpace;
+        r.shadowMap.enabled = true;
+        r.shadowMap.type = THREE.PCFSoftShadowMap;
+        r.localClippingEnabled = true;
+        // Lighting reflections are made again on this renderer (GPU textures can't be shared).
+        const pm = new THREE.PMREMGenerator(r);
+        scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+        pm.dispose();
+        // The scene copy has its own lights, so its sharper shadows don't disturb the design view.
+        scene.traverse((o) => {
+          const l = o as THREE.DirectionalLight;
+          if (l.isDirectionalLight && l.castShadow) {
+            l.shadow.mapSize.set(4096, 4096);
+            l.shadow.radius = 3;
+            l.shadow.map = null;
+          }
+        });
+        const cam = c.camera.clone();
+        cam.aspect = W / H;
+        cam.updateProjectionMatrix();
+        const composer = new EffectComposer(r);
+        composer.addPass(new RenderPass(scene, cam));
+        const gtao = new GTAOPass(scene, cam, W, H);
+        gtao.updateGtaoMaterial({ radius: 0.35, distanceExponent: 1.5, thickness: 1, scale: 1.1, samples: 16 });
+        gtao.blendIntensity = 0.9;
+        composer.addPass(gtao);
+        composer.addPass(new OutputPass());
+        composer.setPixelRatio(1);
+        composer.setSize(W, H);
+        const gl = r.getContext();
+        const sum = new Uint16Array(W * H * 4);
+        const px = new Uint8Array(W * H * 4);
+        const halton = (i: number, b: number) => { let f = 1, x = 0; while (i > 0) { f /= b; x += f * (i % b); i = Math.floor(i / b); } return x; };
+        for (let k = 0; k < samples; k++) {
+          if (cancelled()) return null;
+          // A sub-pixel shift per pass; the average gives smooth edges.
+          cam.setViewOffset(W, H, halton(k + 1, 2) - 0.5, halton(k + 1, 3) - 0.5, W, H);
+          composer.render();
+          gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px);
+          for (let i = 0; i < px.length; i++) sum[i] += px[i];
+          onProgress((k + 1) / samples);
+          await new Promise((res) => setTimeout(res, 0));
+        }
+        if (cancelled()) return null;
+        // Average, and turn the picture the right way up (the GPU reads from the bottom row).
+        const out = document.createElement("canvas");
+        out.width = W;
+        out.height = H;
+        const g = out.getContext("2d");
+        if (!g) return null;
+        const img = g.createImageData(W, H);
+        for (let y = 0; y < H; y++) {
+          const src = (H - 1 - y) * W * 4;
+          const dst = y * W * 4;
+          for (let i = 0; i < W * 4; i++) img.data[dst + i] = Math.round(sum[src + i] / samples);
+        }
+        g.putImageData(img, 0, 0);
+        composer.dispose();
+        gtao.dispose();
+        scene.environment?.dispose();
+        return out.toDataURL("image/png");
+      } finally {
+        scene.traverse((o) => { const l = o as THREE.DirectionalLight; if (l.isDirectionalLight) l.shadow.map?.dispose(); });
+        r.dispose();
+        r.forceContextLoss();
+      }
     },
   }), []);
 

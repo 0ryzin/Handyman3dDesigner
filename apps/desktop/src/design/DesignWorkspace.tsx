@@ -34,6 +34,7 @@ type Dialog =
   | { kind: "opening"; existing?: OpeningSpec; wall?: number; type?: OpeningSpec["kind"] }
   | { kind: "configure"; config: ProductConfig; editing?: ItemView }
   | { kind: "shop" }
+  | { kind: "render" }
   | { kind: "surface"; product: LibraryProduct }
   | { kind: "variant"; config: ProductConfig; snap: Snap }
   | { kind: "removeItem"; item: ItemView }
@@ -278,6 +279,9 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
           onSave={async (c) => { if (ed && (await updateItem(ed, { config: c }, "Saved"))) { remember(c); setDialog(null); } }} />
       );
     }
+    if (dialog.kind === "render") {
+      return <FinalRender name={project.name} onClose={() => setDialog(null)} render={(w, h, n, p, c) => vp.current ? vp.current.finalRender(w, h, n, p, c) : Promise.resolve(null)} />;
+    }
     if (dialog.kind === "shop") {
       return (
         <Modal title="Real products" onClose={() => { setDialog(null); setLibVersion((v) => v + 1); }} huge>
@@ -402,6 +406,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
           <button role="radio" aria-checked={quality === "standard"} className={quality === "standard" ? "on" : ""} onClick={() => setQuality("standard")} title="Smooth on any laptop">Standard</button>
           <button role="radio" aria-checked={quality === "high"} className={quality === "high" ? "on" : ""} onClick={() => setQuality("high")} title="Softer shading and sharper shadows. Use it if the room still moves smoothly.">High quality</button>
         </div>
+        <button className="btn sm" disabled={viewKind !== "3d"} onClick={() => setDialog({ kind: "render" })} title="A finished picture of this view, up to 4K, for the customer">Final render…</button>
         <div className="seg sm" role="radiogroup" aria-label="Walls">
           {([["auto", "Walls cut away", "Walls between you and the room fade so you can see in"], ["up", "All walls", "Show every wall"], ["see-through", "See-through", "Make every wall see-through"]] as const).map(([id, label, tip]) => (
             <button key={id} role="radio" aria-checked={wallMode === id} className={wallMode === id ? "on" : ""} title={tip} onClick={() => setWallMode(id)}>{label}</button>
@@ -620,5 +625,58 @@ function SizeFields({ outline, room, onChange }: { outline: Outline; room: RoomV
         }} />
       ))}
     </>
+  );
+}
+
+/** Final render: picks a size, renders the current 3D view at that size with progress and Cancel,
+ * then shows the picture and saves it as a PNG. */
+function FinalRender({ name, onClose, render }: {
+  name: string; onClose: () => void;
+  render: (w: number, h: number, samples: number, onProgress: (f: number) => void, cancelled: () => boolean) => Promise<string | null>;
+}) {
+  const [size, setSize] = useState<"4k" | "hd">("4k");
+  const [progress, setProgress] = useState<number | null>(null);
+  const [img, setImg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState<string | null>(null);
+  const cancel = useRef(false);
+  const [w, h] = size === "4k" ? [3840, 2160] : [1920, 1080];
+  async function go() {
+    cancel.current = false;
+    setImg(null); setError(null); setSaved(null); setProgress(0);
+    try {
+      const url = await render(w, h, 16, setProgress, () => cancel.current);
+      if (url) setImg(url);
+    } catch (e) {
+      setError(`The picture couldn't be made at this size on this computer (${errorText(e)}). Try Full HD.`);
+    } finally { setProgress(null); }
+  }
+  return (
+    <Modal title="Final render" onClose={() => { cancel.current = true; onClose(); }} wide>
+      <div className="form">
+        <p className="small">Renders the current 3D view as a finished picture: drawn at the full size (not enlarged), with soft shadows, shading in the corners and smooth edges from 16 passes. Set up the view first; it can take a minute.</p>
+        <div className="seg" role="radiogroup" aria-label="Picture size">
+          <button role="radio" aria-checked={size === "4k"} className={size === "4k" ? "on" : ""} onClick={() => setSize("4k")} disabled={progress !== null}>4K (3840 × 2160)</button>
+          <button role="radio" aria-checked={size === "hd"} className={size === "hd" ? "on" : ""} onClick={() => setSize("hd")} disabled={progress !== null}>Full HD (1920 × 1080)</button>
+        </div>
+        {progress !== null ? (
+          <div className="render-progress">
+            <progress value={progress} max={1} />
+            <span className="small">{Math.round(progress * 100)}%</span>
+            <button className="btn sm" onClick={() => { cancel.current = true; }}>Cancel</button>
+          </div>
+        ) : <button className="btn primary" onClick={go}>{img ? "Render again" : "Render"}</button>}
+        {error && <p className="problem small">{error}</p>}
+        {img && (
+          <>
+            <img src={img} alt="Final render of the room" className="render-result" />
+            <div className="wbw-actions">
+              <button className="btn primary" onClick={async () => { try { const p = await api.saveRender(img, name); if (p) setSaved(p); } catch (e) { setError(errorText(e)); } }}>Save picture…</button>
+              {saved && <span className="small ok">Saved to {saved}</span>}
+            </div>
+          </>
+        )}
+      </div>
+    </Modal>
   );
 }

@@ -777,3 +777,6 @@ dd { margin: 0; }
   #quote-print, #quote-print * { visibility: visible; }
   #quote-print { position: absolute; inset: 0; background: #fff; }
 }
+.render-progress { display: flex; gap: 10px; align-items: center; }
+.render-progress progress { flex: 1; height: 14px; }
+.render-result { width: 100%; border-radius: 8px; border: 1px solid #DCE3EA; }

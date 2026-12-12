@@ -313,6 +313,27 @@ async fn save_master_template(app: tauri::AppHandle, format: String) -> Result<O
     Ok(Some(path.display().to_string()))
 }
 
+/// Saves a final render (a PNG data URL from the 3D view) where the owner chooses.
+#[tauri::command]
+async fn save_render(app: tauri::AppHandle, data_url: String, name: String) -> Result<Option<String>, String> {
+    use base64::Engine;
+    use tauri_plugin_dialog::DialogExt;
+    let b64 = data_url.strip_prefix("data:image/png;base64,").ok_or("The picture wasn't made, so there's nothing to save.")?;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|_| "The picture couldn't be read.".to_string())?;
+    let clean: String = name.chars().filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.')).collect();
+    let picked = app
+        .dialog()
+        .file()
+        .set_title("Save the picture")
+        .set_file_name(format!("{}.png", if clean.trim().is_empty() { "Room design" } else { clean.trim() }))
+        .add_filter("PNG picture", &["png"])
+        .blocking_save_file();
+    let Some(file) = picked else { return Ok(None) };
+    let path = file.into_path().map_err(|e| e.to_string())?;
+    std::fs::write(&path, bytes).map_err(|e| format!("The picture couldn't be saved there: {e}"))?;
+    Ok(Some(path.display().to_string()))
+}
+
 #[tauri::command]
 async fn save_import_report(
     app: tauri::AppHandle,
@@ -746,6 +767,7 @@ pub fn run() {
             commit_candidates,
             save_master_template,
             save_import_report,
+            save_render,
             taxonomy,
             list_retailers,
             save_retailer,
