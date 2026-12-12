@@ -75,7 +75,7 @@ export function meshesFrom(scene: SceneView, anisotropy = 4, opacity = 1): THREE
 export function disposeGroup(g: THREE.Object3D) {
   g.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+    if (m.isMesh || (o as THREE.LineSegments).isLineSegments) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
   });
 }
 

@@ -431,6 +431,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       gh.group.traverse((o) => {
         const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
         if (m?.emissive) { m.emissive.set(bad ? "#C0392B" : "#568F72"); m.emissiveIntensity = 0.35; }
+        if ((o as THREE.LineSegments).isLineSegments) ((o as THREE.LineSegments).material as THREE.LineBasicMaterial).color.set(bad ? "#C0392B" : "#3F7A5C");
       });
       if (readout.current) {
         readout.current.textContent = bad ? "It won't fit here" : s.wall ? `✓ Snapped flush to wall ${s.wall}${s.note ? ` · ${s.note}` : ""} · click to put it here` : s.note ? `✓ ${s.note[0].toUpperCase()}${s.note.slice(1)} · click to put it here` : "Click to put it here";
@@ -441,6 +442,16 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     function showGhost(preview: SceneView, config: ProductConfig, rot: number, moving: string | null) {
       clearGhost();
       const group = meshesFrom(preview, 4, 0.82);
+      // A green outline round the whole unit, so a pale cabinet still stands out against a pale wall
+      // while it's being placed (red when it can't go there). Only shown while placing or moving.
+      const bb = new THREE.Box3().setFromObject(group);
+      if (!bb.isEmpty()) {
+        const size = bb.getSize(new THREE.Vector3()), mid = bb.getCenter(new THREE.Vector3());
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x + 0.006, size.y + 0.006, size.z + 0.006)), new THREE.LineBasicMaterial({ color: "#3F7A5C", transparent: true, opacity: 0.95 }));
+        edges.position.copy(mid);
+        edges.renderOrder = 5;
+        group.add(edges);
+      }
       group.visible = false;
       world.add(group);
       ghostRef.current = { group, config, rot, moving, snap: null };

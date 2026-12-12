@@ -2670,7 +2670,7 @@ mod tests {
                 (1, 300.0, "bq-vito-semi-550", None),
                 (2, 150.0, "ik-hemnes-orrsjon-62-tap", None),
                 (2, 2100.0, "bq-balterley-sq-900", None),
-                (3, 700.0, "wk-kerala-square-wh", None),
+                (2, 1150.0, "wk-kerala-square-wh", None),
                 (3, 1300.0, "wk-lakemoor-gloss-white-std-600", None),
                 (3, 1300.0, "wk-concept-oval-ct-600", Some(840)),
             ]),

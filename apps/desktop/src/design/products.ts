@@ -253,18 +253,8 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
         return { s0: Math.min(...along), s1: Math.max(...along), f0: Math.min(...from), f1: Math.max(...from) };
       })
       .filter((o) => o.f0 < d - 1 && o.f1 > 1);
-    for (const o of obstacles) {
-      if (Math.abs(sc - w / 2 - o.s1) < 90) sc = o.s1 + w / 2;
-      else if (Math.abs(sc + w / 2 - o.s0) < 90) sc = o.s0 - w / 2;
-    }
-    for (const o of obstacles) {
-      // Still overlapping: move to whichever side is nearer.
-      if (sc + w / 2 > o.s0 + 1 && sc - w / 2 < o.s1 - 1) {
-        const right = o.s1 + w / 2, left = o.s0 - w / 2;
-        sc = Math.abs(right - sc) < Math.abs(left - sc) && right <= len - w / 2 ? right : left >= w / 2 ? left : right;
-      }
-    }
-    sc = Math.max(w / 2, Math.min(len - w / 2, sc));
+    const fit = fitAlong(sc, w, len, obstacles);
+    sc = fit.sc;
     const off = d / 2;
     bestDist = dist;
     const neighbours = items
@@ -275,10 +265,32 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
         return { item: it, s0: Math.min(...along), s1: Math.max(...along), back: Math.min(...from) };
       })
       .filter((x) => x.back < 5);
-    const al = alignWithNeighbours(c, sc, w, neighbours);
+    const al = fit.full ? { note: `there's no gap ${w} mm wide left along this wall` } : alignWithNeighbours(c, sc, w, neighbours);
     best = { x: wall.start[0] + u[0] * sc + n[0] * off, y: wall.start[1] + u[1] * sc + n[1] * off, rot: r, wall: wall.label, ...al };
   }
   return best ?? { x: p[0], y: p[1], rot, wall: null };
+}
+
+/**
+ * Where along a wall (centre `sc`, width `w`, wall length `len`) a unit can go without overlapping
+ * anything already there: the nearest position in a gap wide enough for it, butted up to the
+ * gap's end (a neighbour or the corner) when within 90 mm. `full` when no gap is wide enough.
+ */
+export function fitAlong(sc: number, w: number, len: number, obstacles: { s0: number; s1: number }[]): { sc: number; full: boolean } {
+  const taken = obstacles.map((o) => [Math.max(0, o.s0), Math.min(len, o.s1)] as [number, number]).filter(([a, b]) => b - a > 1).sort((a, b) => a[0] - b[0]);
+  const gaps: [number, number][] = [];
+  let at = 0;
+  for (const [a, b] of taken) { if (a - at > 0) gaps.push([at, a]); at = Math.max(at, b); }
+  if (len - at > 0) gaps.push([at, len]);
+  let best: number | null = null;
+  for (const [a, b] of gaps) {
+    if (b - a < w - 2) continue;
+    let x = Math.max(a + w / 2, Math.min(b - w / 2, sc));
+    if (x - w / 2 - a < 90) x = a + w / 2;
+    else if (b - (x + w / 2) < 90) x = b - w / 2;
+    if (best == null || Math.abs(x - sc) < Math.abs(best - sc)) best = x;
+  }
+  return best == null ? { sc: Math.max(w / 2, Math.min(len - w / 2, sc)), full: true } : { sc: best, full: false };
 }
 
 export function pointIn(p: [number, number], poly: [number, number][]): boolean {
