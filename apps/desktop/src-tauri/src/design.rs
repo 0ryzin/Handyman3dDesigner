@@ -2387,6 +2387,7 @@ mod tests {
         std::fs::create_dir_all(&dir).expect("dir");
         let mut seen = std::collections::BTreeSet::new();
         let mut index = Vec::new();
+        let mut files: Vec<(String, String)> = Vec::new();
         for e in crate::shop::items() {
             let c0 = crate::catalogue::test_conn();
             let prod = crate::shop::add_to_catalogue(&c0, &e.key).expect("add");
@@ -2401,9 +2402,27 @@ mod tests {
                 continue;
             }
             let pv = product_preview_in_context(&cfg).expect("preview");
-            std::fs::write(format!("{dir}/{}.json", e.key), serde_json::to_string(&pv).expect("json")).expect("write");
+            files.push((format!("{}.json", e.key), serde_json::to_string(&pv).expect("json")));
         }
-        std::fs::write(format!("{dir}/index.json"), serde_json::to_string(&index).expect("json")).expect("index");
+        files.push(("index.json".into(), serde_json::to_string(&index).expect("json")));
+        // Also printed as a zip in base64 lines (the build log is readable where artifacts aren't).
+        let mut buf = std::io::Cursor::new(Vec::new());
+        {
+            use std::io::Write;
+            let mut z = zip::ZipWriter::new(&mut buf);
+            let opt = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
+            for (name, body) in &files {
+                std::fs::write(format!("{dir}/{name}"), body).expect("write");
+                z.start_file(name.as_str(), opt).expect("zip");
+                z.write_all(body.as_bytes()).expect("zip write");
+            }
+            z.finish().expect("zip finish");
+        }
+        use base64::Engine;
+        let b64 = base64::engine::general_purpose::STANDARD.encode(buf.into_inner());
+        for (i, chunk) in b64.as_bytes().chunks(60_000).enumerate() {
+            println!("H3D-ZIP {i} {}", std::str::from_utf8(chunk).expect("ascii"));
+        }
         println!("H3D-MODEL-DUMP {} products, {} models", index.len(), seen.len());
     }
 
