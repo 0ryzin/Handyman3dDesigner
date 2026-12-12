@@ -4,12 +4,12 @@
 
 ![The 3D designer with an L-shaped kitchen built from real catalogue products](docs/screenshots/designer-3d.png)
 
-> **Status: development build `0.1.0-dev.13` (pre-release), 12 December 2026.**
+> **Status: development build `0.1.0-dev.14` (pre-release), 12 December 2026.**
 > The application installs and runs on Windows, and every feature listed under [What it can do](#what-it-can-do) is built and covered by automated tests on Windows.
 > **It has not yet been tested by hand on the owner's own Windows PC.** That test is the condition for the first proper release (`0.1.0`).
 > Features that are planned but not built are listed separately under [Not built yet](#not-built-yet).
 
-**Download:** [Windows installer for the latest development build](https://github.com/0ryzin/Handyman3dDesigner/releases/tag/v0.1.0-dev.13) (see [Installing](#installing-on-windows)).
+**Download:** [Windows installer, `0.1.0-dev.14`](https://github.com/0ryzin/Handyman3dDesigner/releases/download/v0.1.0-dev.14/Handyman-3D-Designer-v0.1.0-dev.14-setup.exe) · [release page](https://github.com/0ryzin/Handyman3dDesigner/releases/tag/v0.1.0-dev.14) (see [Installing](#installing-on-windows)).
 
 ---
 
@@ -109,11 +109,20 @@ Products are 3D models **generated from each product's own details** (sizes, lay
 - **Kitchen**:
   - base, wall, tall, drawer, sink and oven-housing cabinets, worktops, hobs and fridge freezers
   - shaker or slab doors, bar, knob or cup handles (or none / sold separately)
-  - adjustable legs and plinth, inset sink with drainer and tap
-  - **corner units**: blind corner base and wall units with a filler, and an **L-shaped corner wall unit** with two doors meeting in the corner
+  - adjustable legs and plinth
+- **Kitchen corners**:
+  - blind corner base and wall units, with a 50 mm filler so doors and handles clear the other run
+  - **L-shaped corner base and wall units** with two doors meeting in the corner; the base unit carries its own L-shaped worktop
+  - where two runs of base units meet, the **worktops are joined automatically** from where the units stand: one length runs into the corner and the other butts up to it on a straight cut, the rounded front edge is mitred round the inside corner, a joint line is drawn, and the grain changes direction at the joint; the kickboards meet in the corner
+  - a unit whose door or drawer the other run would block is refused, with the reason
+- **Sinks** are products of their own, placed along a worktop:
+  - **inset** (rim resting on the worktop), **flush-mounted** (level with it) or **undermount** (bowl under the worktop, its cut edge showing)
+  - one, one-and-a-half or two bowls; drainer left, right or none, as the product allows; a tap
+  - the worktop under the sink is cut out to suit its size and mounting
+  - refused, with the reason, if its bowl would sit over drawers, an oven or a cabinet side, or reach past the cabinet's front, or if an undermount or flush sink is put in a laminate worktop
 - **Bathroom**:
   - vanity units, toilets (close-coupled, back-to-wall, wall-hung), basins (pedestal, semi-pedestal, wall-hung, countertop) and baths with panels
-  - shower trays with a **shower configurator**:
+  - shower trays (waste position chosen only where the tray allows it: either end, opposite corners, or any corner of a square tray; centre wastes are fixed) with a **shower configurator**:
     - enclosure: walk-in, hinged, pivot, sliding, folding, double doors, corner entry, quadrant or offset quadrant
     - glass and frame options
     - shower type: bar mixer, rigid riser, concealed valve or electric
@@ -123,7 +132,7 @@ Products are 3D models **generated from each product's own details** (sizes, lay
   - Click a product to see its options with a live 3D preview, then **Add to Room** and click to put it down. You can also drag it into the room.
   - Units snap flush to walls and find the nearest gap they fit in.
   - Base units level their legs to match neighbours, including round a corner; wall units line up their tops.
-  - Hobs sit in the worktop; countertop basins stand on the vanity.
+  - Hobs and sinks sit in the worktop; countertop basins stand on the vanity.
   - The engine refuses a product that would go through a wall, overlap another unit, stop a door opening or cover a window, and says why.
 
 ### Basket, live total and quotation
@@ -170,7 +179,7 @@ Products are 3D models **generated from each product's own details** (sizes, lay
 
 ## Installing on Windows
 
-1. Open the [latest development build](https://github.com/0ryzin/Handyman3dDesigner/releases/tag/v0.1.0-dev.13) and download **`Handyman-3D-Designer-v0.1.0-dev.13-setup.exe`**.
+1. Download **[`Handyman-3D-Designer-v0.1.0-dev.14-setup.exe`](https://github.com/0ryzin/Handyman3dDesigner/releases/download/v0.1.0-dev.14/Handyman-3D-Designer-v0.1.0-dev.14-setup.exe)** (from the [release page](https://github.com/0ryzin/Handyman3dDesigner/releases/tag/v0.1.0-dev.14)). No GitHub account is needed.
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn: choose **More info → Run anyway**.
 3. It installs for your user only (no administrator rights needed) and adds a Start menu shortcut.
 
@@ -199,6 +208,7 @@ These figures have not yet been measured on a real laptop. The 4K render was mea
 5. **Add products.**
    - **Add to Room** tab → room → category → product. Choose its options, then **Add to Room** and click where it should go (press **R** to turn it).
    - Or open **Shop** in the left menu and use **Add to Room** from a product's page.
+   - **Sinks**: Kitchen → Sinks and taps. Point at the worktop of the sink unit; the bowl centres on the unit under it, and the worktop is cut out for it. Corner units are under Base cabinet → Type.
 6. **Floors and walls.** Choose a finish or a real floor, tile or panel product. **Materials and quantities** shows what you need and offers **Add to Basket**.
 7. **Price it.**
    - On a placed product, choose **Add to Basket**.
@@ -214,7 +224,8 @@ These figures have not yet been measured on a real laptop. The 4K render was mea
 | | |
 |---|---|
 | ![Projects](docs/screenshots/projects.png) **Projects** | ![2D plan](docs/screenshots/plan.png) **2D plan editor** |
-| ![Kitchen render](docs/screenshots/render-kitchen.jpg) **Final render (kitchen)** | ![Bathroom render](docs/screenshots/render-bathroom.jpg) **Final render (bathroom)** |
+| ![Kitchen render](docs/screenshots/render-kitchen.jpg) **Final render (kitchen, blind corner)** | ![Bathroom render](docs/screenshots/render-bathroom.jpg) **Final render (bathroom)** |
+| ![L-shaped corner unit](docs/screenshots/render-kitchen-l-corner.jpg) **L-shaped corner base unit, undermount sink** | ![Corner join before and after](docs/screenshots/corner-join-before-after.jpg) **Worktop corner join: before (left) and now (right)** |
 
 ## Architecture and technology
 
@@ -266,7 +277,7 @@ Every push is checked on GitHub Actions:
 
 - **Engine** (Windows and Linux): formatting, lint and the engine's tests.
 - **App** (Windows):
-  - the interface type-check, an installer build and the app's **125 unit tests** (storage, upgrades, catalogue, room design, placement, products, basket and costs, quantities, Smart Cut)
+  - the interface type-check, an installer build and the app's **131 unit tests** (storage, upgrades, catalogue, room design, placement, corner joins, sinks, products, basket and costs, quantities, Smart Cut)
   - test rooms and every Shop product's model written out for visual review
 - **Install test** (Windows): installs silently, launches, checks the database on a fresh install and after upgrading a real older database, reopens the app and uninstalls.
 
@@ -282,7 +293,8 @@ Screens and renders are also checked in a browser build of the interface. Result
   - flat-panel towel rails are drawn as ladders
   - some knobs and cup handles are simple shapes
   - glass is see-through but doesn't bend light
-- Corner base units are blind corners only (no L-shaped base unit or carousel yet).
+- Corner base units have no carousel or LeMans fittings drawn; ceramic Belfast/butler sinks aren't modelled yet (stainless inset, flush and undermount sinks are).
+- Some Howdens and B&Q sink cabinets are sold without doors, and are drawn that way (an open cabinet) until doors are added.
 - Wickes products have not been compared with their photos (Wickes's site was down for maintenance during the checks), and B&Q and Wickes entries can't be re-read automatically.
 - Tiles have no cost or pack count where the price basis or pack size isn't recorded; enter the price in the basket.
 - Cooker hoods, sinks sold on their own and built-in appliances are listed for the quote but not drawn (the housing cabinet goes in the room).
@@ -305,7 +317,8 @@ These are planned and **not** in the application:
 
 | Version | Date | What it is |
 |---|---|---|
-| `0.1.0-dev.13` | 12 Dec 2026 | Development build (pre-release). Higher-detail models, corner units, final render at Full HD and 4K |
+| `0.1.0-dev.14` | 12 Dec 2026 | Development build (pre-release). Corner worktop joins, L-shaped corner base unit, sinks as separate products with worktop cut-outs, complete shower rails, tray drain positions |
+| `0.1.0-dev.13` | 12 Dec 2026 | Higher-detail models, final render at Full HD and 4K (not published as a release) |
 | `0.1.0` | — | First proper release, after the hand test on the owner's Windows PC and the owner's approval |
 
 Development builds are published as GitHub **pre-releases** with the Windows installer attached. A tag is only published if the installer passed the Windows install test in the same run. All releases: <https://github.com/0ryzin/Handyman3dDesigner/releases>.
