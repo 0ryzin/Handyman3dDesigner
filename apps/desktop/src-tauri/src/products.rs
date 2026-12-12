@@ -2357,11 +2357,12 @@ mod tests {
             // Only one handle, on the door along the back wall.
             assert_eq!(parts.iter().filter(|p| p.name.ends_with("-bar")).count(), 1);
         }
-        // The right-hand one is the left-hand one mirrored: its side-wall door is at the right.
+        // The right-hand one is the left-hand one mirrored: its side-wall door faces the other way,
+        // one carcass depth in from the right-hand wall.
         c.style = "lCornerRight".into();
         let b = generate(&c).into_iter().find(|p| p.name == "door-b").expect("door b");
-        let Shape::RoundedBox { min, .. } = b.shape else { panic!("door") };
-        assert!(min[0] > 300.0);
+        let Shape::RoundedBox { min, max, .. } = b.shape else { panic!("door") };
+        assert!(min[0] > 250.0 && max[0] < 300.0, "{min:?} {max:?}");
     }
 
     #[test]

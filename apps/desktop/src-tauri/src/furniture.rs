@@ -694,8 +694,8 @@ mod tests {
         let bars: Vec<_> = parts.iter().filter(|p| p.name.ends_with("-bar")).collect();
         assert_eq!(bars.len(), 2);
         for b in bars {
-            let Shape::Tube { from, to, .. } = &b.shape else { panic!("bar") };
-            let mid = (from[1] + to[1]) / 2.0;
+            let Shape::RoundedBox { min, max, .. } = &b.shape else { panic!("bar") };
+            let mid = (min[1] + max[1]) / 2.0;
             assert!((mid - 1050.0).abs() < 1.0, "{} at {mid}", b.name);
         }
     }
