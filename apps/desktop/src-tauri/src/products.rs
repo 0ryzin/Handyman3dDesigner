@@ -15,25 +15,28 @@
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU8, Ordering};
 
-/// How finely curves and rounded edges are drawn: 1 = Standard, 2 = High.
+/// How finely curves and rounded edges are drawn: 1 = Standard, 2 = High, 3 = Final render only
+/// (never used for the live design view, to keep it light on an ordinary laptop).
 static DETAIL: AtomicU8 = AtomicU8::new(1);
 
 /// Sets the drawing detail (from the app's Standard / High quality setting).
 pub fn set_detail(level: u8) {
-    DETAIL.store(level.clamp(1, 2), Ordering::Relaxed);
+    DETAIL.store(level.clamp(1, 3), Ordering::Relaxed);
 }
 
 /// How many sides a round shape of radius `r` (mm) gets: enough that big circles (round mirrors,
 /// rainfall heads) stay smooth, without wasting triangles on thin rails.
 pub fn round_segments(r: f64) -> usize {
-    if detail() >= 2 {
+    if detail() >= 3 {
+        ((r * 1.4) as usize).clamp(36, 160)
+    } else if detail() >= 2 {
         ((r * 0.9) as usize).clamp(24, 96)
     } else {
         ((r * 0.5) as usize).clamp(14, 64)
     }
 }
 
-/// Current drawing detail (1 or 2).
+/// Current drawing detail (1, 2 or 3).
 pub fn detail() -> u8 {
     DETAIL.load(Ordering::Relaxed)
 }
@@ -1568,7 +1571,7 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
             radius,
             height,
         } => {
-            let n = round_segments(*radius).max(if detail() >= 2 { 48 } else { 28 });
+            let n = round_segments(*radius).max(match detail() { 3 => 72, 2 => 48, _ => 28 });
             let [cx, cy, cz] = *base;
             // Side.
             for i in 0..=n {
@@ -1917,7 +1920,7 @@ fn panel_mesh(path: &[[f64; 2]], th: f64, y0: f64, y1: f64, pos: &mut Vec<V3>, n
 fn rounded_box_mesh(min: V3, max: V3, r: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv: &mut Vec<[f64; 2]>, idx: &mut Vec<u32>) {
     let size = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
     let r = r.min(size[0] / 2.0).min(size[1] / 2.0).min(size[2] / 2.0).max(0.0);
-    let seg = if detail() >= 2 { 4 } else { 2 };
+    let seg = match detail() { 3 => 6, 2 => 4, _ => 2 };
     // Coordinates along one axis: the two ends plus `seg` steps across each rounded band.
     let axis = |k: usize| -> Vec<f64> {
         let (a, b) = (min[k], max[k]);

@@ -17,7 +17,7 @@ import { PlanPreview } from "./PlanPreview";
 import { PlanEditor } from "./PlanEditor";
 import { RoomWizard } from "./RoomWizard";
 import { LengthInput, mmText } from "./units";
-import { NavMode, OpeningDrag, Picked, Placing, Quality, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
+import { NavMode, OpeningDrag, Picked, Placing, Quality, RenderView, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
 import { OpeningPanel } from "./OpeningPanel";
 import { addPlacedToBasket } from "../components/BasketPanel";
 import { MaterialsPanel } from "./MaterialsPanel";
@@ -69,6 +69,29 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
       .catch(() => undefined);
     return () => { alive = false; };
   }, [quality, project.id]);
+  /**
+   * The final picture: the room's models are rebuilt with the finest curves and edges (a level used
+   * only here, so the everyday view stays light), pictured, then put back as they were.
+   */
+  async function finalRender(w: number, h: number, n: number, p: (f: number) => void, cancelled: () => boolean, v: RenderView): Promise<string | null> {
+    if (!vp.current) return null;
+    let fine = false;
+    try {
+      await designApi.setDetail(3);
+      const fv = await designApi.get(project.id);
+      if (fv.room) { setView(fv); fine = true; }
+      // Let the 3D view take the finer models before the picture is taken.
+      await new Promise((res) => requestAnimationFrame(() => setTimeout(res, 120)));
+    } catch { /* drawn at the current detail */ }
+    try {
+      return vp.current ? await vp.current.finalRender(w, h, n, p, cancelled, v) : null;
+    } finally {
+      try {
+        await designApi.setDetail(quality === "high" ? 2 : 1);
+        if (fine) { const back = await designApi.get(project.id); if (back.room) setView(back); }
+      } catch { /* the next change redraws it */ }
+    }
+  }
   const drag = useRef<{ busy: boolean; next: { spec: OpeningSpec; done: boolean } | null; base: OpeningSpec | null }>({ busy: false, next: null, base: null });
   const [dialog, setDialog] = useState<Dialog>(null);
   // The basket, to show whether a selected product is in it (the room and basket are separate).
@@ -281,7 +304,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
       );
     }
     if (dialog.kind === "render") {
-      return <FinalRender name={project.name} onClose={() => setDialog(null)} render={(w, h, n, p, c) => vp.current ? vp.current.finalRender(w, h, n, p, c) : Promise.resolve(null)} />;
+      return <FinalRender name={project.name} onClose={() => setDialog(null)} render={finalRender} />;
     }
     if (dialog.kind === "shop") {
       return (
@@ -633,9 +656,11 @@ function SizeFields({ outline, room, onChange }: { outline: Outline; room: RoomV
  * then shows the picture and saves it as a PNG. */
 function FinalRender({ name, onClose, render }: {
   name: string; onClose: () => void;
-  render: (w: number, h: number, samples: number, onProgress: (f: number) => void, cancelled: () => boolean) => Promise<string | null>;
+  render: (w: number, h: number, samples: number, onProgress: (f: number) => void, cancelled: () => boolean, view: RenderView) => Promise<string | null>;
 }) {
   const [size, setSize] = useState<"4k" | "hd">("4k");
+  const [view, setView] = useState<RenderView>("eye");
+  const [took, setTook] = useState<number | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [img, setImg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -644,10 +669,11 @@ function FinalRender({ name, onClose, render }: {
   const [w, h] = size === "4k" ? [3840, 2160] : [1920, 1080];
   async function go() {
     cancel.current = false;
-    setImg(null); setError(null); setSaved(null); setProgress(0);
+    setImg(null); setError(null); setSaved(null); setProgress(0); setTook(null);
+    const t0 = performance.now();
     try {
-      const url = await render(w, h, 16, setProgress, () => cancel.current);
-      if (url) setImg(url);
+      const url = await render(w, h, 16, setProgress, () => cancel.current, view);
+      if (url) { setImg(url); setTook((performance.now() - t0) / 1000); }
     } catch (e) {
       setError(`The picture couldn't be made at this size on this computer (${errorText(e)}). Try Full HD.`);
     } finally { setProgress(null); }
@@ -655,7 +681,11 @@ function FinalRender({ name, onClose, render }: {
   return (
     <Modal title="Final render" onClose={() => { cancel.current = true; onClose(); }} wide>
       <div className="form">
-        <p className="small">Renders the current 3D view as a finished picture: drawn at the full size (not enlarged), with soft shadows, shading in the corners and smooth edges from 16 passes. Set up the view first; it can take a minute.</p>
+        <p className="small">Makes a finished picture of the room, drawn at the full size (not enlarged): every wall standing, soft shadows from the daylight and the ceiling light, shading in the corners and under units, and smooth edges from 16 passes. It can take a minute or two; the designer isn't changed.</p>
+        <div className="seg" role="radiogroup" aria-label="View">
+          <button role="radio" aria-checked={view === "eye"} className={view === "eye" ? "on" : ""} onClick={() => setView("eye")} disabled={progress !== null}>Eye level (automatic)</button>
+          <button role="radio" aria-checked={view === "current"} className={view === "current" ? "on" : ""} onClick={() => setView("current")} disabled={progress !== null}>The view on screen</button>
+        </div>
         <div className="seg" role="radiogroup" aria-label="Picture size">
           <button role="radio" aria-checked={size === "4k"} className={size === "4k" ? "on" : ""} onClick={() => setSize("4k")} disabled={progress !== null}>4K (3840 × 2160)</button>
           <button role="radio" aria-checked={size === "hd"} className={size === "hd" ? "on" : ""} onClick={() => setSize("hd")} disabled={progress !== null}>Full HD (1920 × 1080)</button>
@@ -673,6 +703,7 @@ function FinalRender({ name, onClose, render }: {
             <img src={img} alt="Final render of the room" className="render-result" />
             <div className="wbw-actions">
               <button className="btn primary" onClick={async () => { try { const p = await api.saveRender(img, name); if (p) setSaved(p); } catch (e) { setError(errorText(e)); } }}>Save picture…</button>
+              {took != null && <span className="small muted">{w} × {h} · {took < 90 ? `${Math.round(took)} s` : `${(took / 60).toFixed(1)} min`}</span>}
               {saved && <span className="small ok">Saved to {saved}</span>}
             </div>
           </>
