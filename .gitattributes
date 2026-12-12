@@ -21,3 +21,6 @@
 
 # Small app icons are stored directly (needed by every build, tiny files)
 apps/desktop/src-tauri/icons/** -filter -diff -merge binary
+
+# README screenshots are stored directly too (small, and must show on GitHub without LFS)
+docs/screenshots/** -filter -diff -merge binary
