@@ -2608,6 +2608,38 @@ mod tests {
         crate::products::from_catalogue(&prod).config.unwrap_or_else(|| panic!("{key} has no model"))
     }
 
+    #[test]
+    fn every_wall_mounted_product_fits_against_every_wall_of_an_empty_room() {
+        // Wall-hung basins, toilets and vanities, wall cabinets, mirrors, cabinets, radiators and
+        // towel rails: each placed by the interface's snapping rule in the middle of each wall.
+        let mut tried = 0;
+        let mut problems = Vec::new();
+        for e in crate::shop::items() {
+            let c0 = crate::catalogue::test_conn();
+            let prod = crate::shop::add_to_catalogue(&c0, &e.key).expect("add");
+            let Some(cfg) = crate::products::from_catalogue(&prod).config else { continue };
+            let wall_mounted = cfg.mounting == "wall"
+                || matches!(cfg.style.as_str(), "wallHung" | "semiPedestal")
+                || matches!(cfg.kind.as_str(), "wallCabinet" | "mirror" | "mirrorCabinet" | "bathroomWallCabinet" | "radiator" | "towelRail");
+            if !wall_mounted || cfg.width_mm > 2400 {
+                continue;
+            }
+            let (c, p) = setup();
+            let v = apply(&c, p, Edit::CreateRoom { recipe: rect(3000, 2600) }).expect("room");
+            for wall in 0..4 {
+                let len = if wall % 2 == 0 { 3000.0 } else { 2600.0 };
+                let item = snap_to_wall(&v, wall, (len - cfg.width_mm as f64) / 2.0, cfg.clone());
+                tried += 1;
+                if let Err(e2) = apply(&c, p, Edit::AddItem { item }) {
+                    problems.push(format!("{} on wall {wall}: {e2}", e.key));
+                }
+                let _ = apply(&c, p, Edit::RemoveItem { id: "P1".into() });
+            }
+        }
+        assert!(tried > 100, "{tried}");
+        assert!(problems.is_empty(), "{}", problems.join("\n"));
+    }
+
     /// The three representative rooms for the visual review (kitchen, bathroom, bedroom), made from
     /// real catalogue products placed the way the interface places them. Placement problems are
     /// printed, not hidden.
