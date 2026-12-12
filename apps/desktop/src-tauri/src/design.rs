@@ -2317,6 +2317,35 @@ mod tests {
 
     /// Prints real engine output for sample rooms so the interface can be checked in a browser
     /// against true geometry. Run by CI with `--ignored --nocapture`; not part of the normal tests.
+    /// Writes every Shop product's model (one per product family) to a folder for the visual
+    /// review against the retailer's photos. CI uploads the folder; nothing here is shipped.
+    #[test]
+    #[ignore]
+    fn dump_shop_models_for_review() {
+        let dir = std::env::var("H3D_MODEL_DUMP").unwrap_or_else(|_| "target/model-review".into());
+        std::fs::create_dir_all(&dir).expect("dir");
+        let mut seen = std::collections::BTreeSet::new();
+        let mut index = Vec::new();
+        for e in crate::shop::items() {
+            let c0 = crate::catalogue::test_conn();
+            let prod = crate::shop::add_to_catalogue(&c0, &e.key).expect("add");
+            let comp = crate::products::from_catalogue(&prod);
+            index.push(serde_json::json!({
+                "key": e.key, "retailer": e.retailer, "name": e.name, "kind": e.spec.kind,
+                "family": e.family, "status": comp.status, "message": comp.message, "config": comp.config,
+            }));
+            let fam = if e.family.is_empty() { e.key.clone() } else { e.family.clone() };
+            let Some(cfg) = comp.config else { continue };
+            if !seen.insert(fam) {
+                continue;
+            }
+            let pv = product_preview_in_context(&cfg).expect("preview");
+            std::fs::write(format!("{dir}/{}.json", e.key), serde_json::to_string(&pv).expect("json")).expect("write");
+        }
+        std::fs::write(format!("{dir}/index.json"), serde_json::to_string(&index).expect("json")).expect("index");
+        println!("H3D-MODEL-DUMP {} products, {} models", index.len(), seen.len());
+    }
+
     #[test]
     #[ignore]
     fn print_design_fixtures() {

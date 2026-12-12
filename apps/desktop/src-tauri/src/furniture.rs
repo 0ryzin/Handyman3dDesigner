@@ -539,6 +539,21 @@ mod tests {
     }
 
     #[test]
+    fn wardrobe_handles_sit_at_hand_height_not_at_the_top() {
+        let mut c = defaults().into_iter().find(|c| c.kind == "wardrobe").expect("wardrobe");
+        (c.width_mm, c.height_mm, c.depth_mm, c.doors, c.drawers) = (1000, 2010, 580, 2, 0);
+        c.handle = "bar".into();
+        let parts = wardrobe(&c);
+        let bars: Vec<_> = parts.iter().filter(|p| p.name.ends_with("-bar")).collect();
+        assert_eq!(bars.len(), 2);
+        for b in bars {
+            let Shape::Tube { from, to, .. } = &b.shape else { panic!("bar") };
+            let mid = (from[1] + to[1]) / 2.0;
+            assert!((mid - 1050.0).abs() < 1.0, "{} at {mid}", b.name);
+        }
+    }
+
+    #[test]
     fn chests_have_as_many_drawer_fronts_as_drawers() {
         let mut c = defaults().into_iter().find(|c| c.kind == "chestOfDrawers").expect("chest");
         c.width_mm = 1400;

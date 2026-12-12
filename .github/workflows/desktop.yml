@@ -58,6 +58,18 @@ jobs:
         working-directory: apps/desktop/src-tauri
         run: cargo test --release print_design_fixtures -- --ignored --nocapture
 
+      - name: Write every Shop product's model for the visual review
+        working-directory: apps/desktop/src-tauri
+        env:
+          H3D_MODEL_DUMP: ${{ github.workspace }}/model-review
+        run: cargo test --release dump_shop_models_for_review -- --ignored --nocapture
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-review
+          path: model-review
+          retention-days: 7
+
       - name: Probe retailer product pages and pictures (information only)
         working-directory: apps/desktop/src-tauri
         continue-on-error: true

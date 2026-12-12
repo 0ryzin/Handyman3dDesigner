@@ -992,9 +992,12 @@ fn handle(
 ) {
     let mat = c.handle_finish.as_str();
     let inset = 45.0;
+    // Base-unit doors carry their handle near the top. Full-height doors (wardrobes, tall
+    // cabinets) carry it at hand height, about 1050 mm off the floor, as fitted on the real ones.
+    let upright_y = if y1 - y0 > 1200.0 { 1050.0_f64.clamp(y0 + 150.0, y1 - 150.0) } else { y1 - 140.0 };
     let (cx, cy, upright) = match at {
-        HandleAt::Left => (x0 + inset, y1 - 140.0, true),
-        HandleAt::Right => (x1 - inset, y1 - 140.0, true),
+        HandleAt::Left => (x0 + inset, upright_y, true),
+        HandleAt::Right => (x1 - inset, upright_y, true),
         HandleAt::LowRight => (x1 - inset, y0 + 140.0, true),
         HandleAt::LowLeft => (x0 + inset, y0 + 140.0, true),
         HandleAt::Top => ((x0 + x1) / 2.0, y1 - 45.0_f64.min((y1 - y0) / 2.0), false),
