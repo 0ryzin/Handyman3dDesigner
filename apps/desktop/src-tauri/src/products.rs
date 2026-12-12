@@ -1113,9 +1113,10 @@ fn hinges(out: &mut Vec<Part>, c: &ProductConfig, name: &str, x0: f64, x1: f64, 
     for i in 0..n {
         let y = y0 + 100.0 + (y1 - y0 - 200.0) * i as f64 / (n - 1) as f64;
         out.push(Part { name: format!("{name}-hinge{i}-cup"), material: "metal.brushed-steel".into(), shape: Shape::Tube { from: [hx, y, z - 0.5], to: [hx, y, z + 0.6], radius: 18.0 } });
-        let side = if hx > (x0 + x1) / 2.0 { 1.0 } else { -1.0 };
-        let (a, b) = (hx, hx + side * 30.0);
-        out.push(rbx(&format!("{name}-hinge{i}-arm"), "metal.brushed-steel", [a.min(b), y - 9.0, z - 12.0], [a.max(b), y + 9.0, z - 1.0], 2.0));
+        // The arm runs from the cup to the mounting plate just inside the cabinet's side, never past
+        // the door's edge (where it would show).
+        let (a, b) = if hx > (x0 + x1) / 2.0 { (hx - 4.0, x1 - 4.0) } else { (x0 + 4.0, hx + 4.0) };
+        out.push(rbx(&format!("{name}-hinge{i}-arm"), "metal.brushed-steel", [a, y - 9.0, z - 12.0], [b, y + 9.0, z - 1.0], 2.0));
     }
 }
 
