@@ -489,11 +489,26 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
             material: "sanitary.bowl".into(),
             shape: Shape::Recess { outline: inner, y_top: h + 0.4, profile: vec![(40.0, 0.98), (h * 0.5, 0.93), (h - 70.0, 0.86)] },
         });
-        out.push(rbx("bath-panel", s, [0.0, 0.0, d], [w, h - 25.0, d + 18.0], 4.0));
+        // Panels sit under the rim's lip, inside the bath's own size; a plinth recess at the foot.
+        let panels = c.options.get("panels").map(String::as_str).unwrap_or("front");
+        let p = "front.white-gloss";
+        if panels != "none" {
+            out.push(rbx("bath-panel", p, [8.0, 60.0, d - 24.0], [w - 8.0, h - 22.0, d - 6.0], 3.0));
+            out.push(bx("bath-panel-plinth", p, [8.0, 0.0, d - 44.0], [w - 8.0, 60.0, d - 26.0]));
+        }
+        if panels == "frontEndLeft" || panels == "frontEndRight" {
+            let x = if panels == "frontEndLeft" { 6.0 } else { w - 24.0 };
+            out.push(rbx("bath-end-panel", p, [x, 60.0, 8.0], [x + 18.0, h - 22.0, d - 24.0], 3.0));
+        }
+        // Waste and overflow at the tap end; tap holes in the rim when no taps are chosen.
         out.push(cyl("waste", "metal.chrome", [w * 0.14, 72.0, d / 2.0], 30.0, 1.0));
-        out.push(bx("overflow", "metal.chrome", [w * 0.065, h - 120.0, d / 2.0 - 25.0], [w * 0.065 + 6.0, h - 70.0, d / 2.0 + 25.0]));
+        out.push(Part { name: "overflow".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [76.0, h - 110.0, d / 2.0], to: [80.0, h - 110.0, d / 2.0], radius: 28.0 } });
         if !c.tap.is_empty() && c.tap != "none" {
             tap_for(&mut out, c, w * 0.06, h, d / 2.0, 0.0);
+        } else {
+            for (i, z) in [d / 2.0 - 80.0, d / 2.0 + 80.0].iter().enumerate() {
+                out.push(cyl(&format!("tap-hole{i}"), "shadow.gap", [38.0, h, *z], 17.0, 0.8));
+            }
         }
     }
     out

@@ -165,6 +165,21 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
             if c.style == "freestanding" {
                 return ProductOptions::default();
             }
+            let panels = b.group(
+                "panels",
+                "Bath panels",
+                "Bath panels are usually bought separately; show the ones you'll fit.",
+                "front",
+                vec![
+                    ("front", "Front panel", ok()),
+                    ("frontEndLeft", "Front and end panel (left end)", ok()),
+                    ("frontEndRight", "Front and end panel (right end)", ok()),
+                    ("none", "No panels (boxed in or tiled)", ok()),
+                ],
+            );
+            if panels != "none" {
+                components.push(format!("{} (bought separately unless the bath comes with them)", label(&b.groups, "panels")));
+            }
             let screen = b.group(
                 "screen",
                 "Bath screen",
