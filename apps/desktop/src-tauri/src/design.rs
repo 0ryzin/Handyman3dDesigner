@@ -149,6 +149,14 @@ pub enum Edit {
     CreateRoom { recipe: RoomRecipe },
     /// Changes the room's measurements, keeping doors, windows and finishes.
     SetOutline { outline: Outline },
+    /// Reshapes the room from the plan editor: the inside corners in order (mm, in the room's
+    /// current plan coordinates). `wall_map[i]` is the new index of old wall `i` (None if it went),
+    /// so doors, windows and wall finishes stay on their walls; products keep their place.
+    ReshapeRoom {
+        points: Vec<[f64; 2]>,
+        #[serde(default)]
+        wall_map: Vec<Option<usize>>,
+    },
     SetCeiling { mm: i64 },
     /// Adds a door/window (empty label) or changes one (matching label).
     SetOpening { opening: OpeningSpec },
@@ -181,6 +189,7 @@ impl Edit {
             Edit::RemoveOpening { label } => format!("removing {label}"),
             Edit::SetFinish { target, .. } if target == "floor" => "changing the floor".into(),
             Edit::SetFinish { .. } => "changing the wall colour".into(),
+            Edit::ReshapeRoom { .. } => "reshaping the room".into(),
             Edit::SetWallBand { key, .. } if key.is_empty() => "taking off the tiled band".into(),
             Edit::SetWallBand { .. } => "the tiled band".into(),
             Edit::AddItem { item } => format!(
@@ -266,6 +275,30 @@ fn apply_edit(s: &mut State, e: &Edit) {
         Edit::SetOutline { outline } => {
             if let Some(r) = s.recipe.as_mut() {
                 r.outline = outline.clone();
+            }
+        }
+        Edit::ReshapeRoom { points, wall_map } => {
+            let Some(r) = s.recipe.as_mut() else { return };
+            r.outline = Outline::Walls { walls: walls_from_points(points) };
+            // Keep doors, windows and per-wall finishes on the same walls.
+            let map = |i: usize| wall_map.get(i).copied().unwrap_or(Some(i));
+            for o in s.openings.iter_mut() {
+                o.wall = map(o.wall).flatten().unwrap_or(ORPHAN_WALL);
+            }
+            s.wall_overrides = std::mem::take(&mut s.wall_overrides).into_iter().filter_map(|(i, k)| map(i).flatten().map(|j| (j, k))).collect();
+            s.band_overrides = std::mem::take(&mut s.band_overrides).into_iter().filter_map(|(i, b)| map(i).flatten().map(|j| (j, b))).collect();
+            // The engine puts corner 1 at the origin with wall A along +x: move products with the
+            // room so they stay where they were relative to the walls.
+            if points.len() >= 2 {
+                let (p0, p1) = (points[0], points[1]);
+                let t = (p1[1] - p0[1]).atan2(p1[0] - p0[0]);
+                let (c, sn) = (t.cos(), t.sin());
+                for it in s.items.iter_mut() {
+                    let (x, y) = (it.x_mm - p0[0], it.y_mm - p0[1]);
+                    it.x_mm = x * c + y * sn;
+                    it.y_mm = -x * sn + y * c;
+                    it.rotation_deg -= t.to_degrees();
+                }
             }
         }
         Edit::SetCeiling { mm } => {
@@ -411,6 +444,36 @@ fn basic_shape(o: &Outline) -> Result<Option<BasicShape>, String> {
 /// A room measured wall by wall: every wall length drives the shape; each corner is either a
 /// measured angle or assumed square, so the solver can say "corner 3 may not be square" if the
 /// walls don't close up.
+/// Wall index given to a door or window whose wall was taken away (shown as "no longer fits").
+const ORPHAN_WALL: usize = 999;
+
+/// Wall-by-wall measurements (lengths to the mm, inside angles) from plan corner points in order.
+fn walls_from_points(points: &[[f64; 2]]) -> Vec<WallEntry> {
+    let n = points.len();
+    if n < 3 {
+        return Vec::new();
+    }
+    let area: f64 = (0..n).map(|i| {
+        let (a, b) = (points[i], points[(i + 1) % n]);
+        a[0] * b[1] - b[0] * a[1]
+    }).sum();
+    let sign = if area >= 0.0 { 1.0 } else { -1.0 };
+    (0..n)
+        .map(|i| {
+            let (a, b, c) = (points[i], points[(i + 1) % n], points[(i + 2) % n]);
+            let d1 = [b[0] - a[0], b[1] - a[1]];
+            let d2 = [c[0] - b[0], c[1] - b[1]];
+            let turn = (d1[0] * d2[1] - d1[1] * d2[0]).atan2(d1[0] * d2[0] + d1[1] * d2[1]).to_degrees();
+            let corner = 180.0 - sign * turn;
+            WallEntry {
+                length_mm: d1[0].hypot(d1[1]).round() as i64,
+                corner_deg: (corner * 100.0).round() / 100.0,
+                corner_measured: (corner - 90.0).abs() > 0.005,
+            }
+        })
+        .collect()
+}
+
 fn walls_room(
     project: &mut Project,
     recipe: &RoomRecipe,
@@ -1597,6 +1660,45 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
                 return Err("That product could not be found.".into());
             }
         }
+        Edit::ReshapeRoom { points, wall_map } => {
+            if before.recipe.is_none() {
+                return Err("Create the room first.".into());
+            }
+            let n = points.len();
+            if n < 3 {
+                return Err("A room needs at least three corners.".into());
+            }
+            if n > 40 {
+                return Err("That's a lot of corners. Please use at most 40.".into());
+            }
+            if points.iter().any(|p| !p[0].is_finite() || !p[1].is_finite() || p[0].abs() > 100_000.0 || p[1].abs() > 100_000.0) {
+                return Err("A corner is too far away.".into());
+            }
+            if wall_map.iter().flatten().any(|&j| j >= n) {
+                return Err("The walls could not be matched up after the change.".into());
+            }
+            for i in 0..n {
+                let (a, b) = (points[i], points[(i + 1) % n]);
+                if (b[0] - a[0]).hypot(b[1] - a[1]) < 100.0 {
+                    return Err(format!("Wall {} would be shorter than 100 mm. Move the corner further away, or remove it.", wall_label(i)));
+                }
+            }
+            // Walls that aren't neighbours must not cross or touch.
+            let seg = |i: usize| (points[i], points[(i + 1) % n]);
+            let cross = |o: [f64; 2], a: [f64; 2], b: [f64; 2]| (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+            for i in 0..n {
+                for j in i + 1..n {
+                    if j == i + 1 || (i == 0 && j == n - 1) {
+                        continue;
+                    }
+                    let ((a, b), (c, d)) = (seg(i), seg(j));
+                    let (d1, d2, d3, d4) = (cross(c, d, a), cross(c, d, b), cross(a, b, c), cross(a, b, d));
+                    if d1 * d2 <= 0.0 && d3 * d4 <= 0.0 {
+                        return Err(format!("Walls {} and {} would cross. Move the corner back so the walls go round the room without crossing.", wall_label(i), wall_label(j)));
+                    }
+                }
+            }
+        }
         Edit::SetWallBand { target, key, height_mm } => {
             if target != "walls" && !target.strip_prefix("wall:").is_some_and(|i| i.parse::<usize>().is_ok()) {
                 return Err("Choose all walls or one wall for the tiled band.".into());
@@ -1904,6 +2006,70 @@ mod tests {
         let scene = v.scene.expect("scene");
         assert!(scene.materials.iter().any(|m| m.key == "floor.grey-vinyl"));
         assert!(scene.camera.is_some());
+    }
+
+    #[test]
+    fn reshaping_in_the_plan_keeps_doors_finishes_and_products_in_place() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        let door = OpeningSpec {
+            label: String::new(),
+            kind: "door".into(),
+            wall: 2,
+            from: "centre".into(),
+            distance_mm: 0,
+            width_mm: 762,
+            height_mm: 1981,
+            sill_mm: 0,
+            hinge: "left".into(),
+            swing: "in".into(),
+        };
+        apply(&c, p, Edit::SetOpening { opening: door }).expect("door");
+        apply(&c, p, Edit::SetFinish { target: "wall:2".into(), key: "paint.sage-green".into() }).expect("finish");
+        let v = apply(&c, p, Edit::SetWallBand { target: "wall:3".into(), key: "paint.navy".into(), height_mm: 900 }).expect("band");
+        let room = v.room.expect("room");
+        let pts: Vec<[f64; 2]> = room.walls.iter().map(|w| w.start).collect();
+        assert_eq!(pts.len(), 4);
+        // Same corners: nothing changes.
+        let same = apply(&c, p, Edit::ReshapeRoom { points: pts.clone(), wall_map: vec![] }).expect("same");
+        let r2 = same.room.expect("room");
+        let (o1, o2) = (room.walls[0].start, r2.walls[0].start);
+        for (a, b) in room.walls.iter().zip(&r2.walls) {
+            assert!((a.start[0] - o1[0] - (b.start[0] - o2[0])).abs() < 1.0 && (a.start[1] - o1[1] - (b.start[1] - o2[1])).abs() < 1.0);
+        }
+        // Split wall B (index 1) in the middle: walls after it move up by one.
+        let mid = [(pts[1][0] + pts[2][0]) / 2.0, (pts[1][1] + pts[2][1]) / 2.0];
+        let split = vec![pts[0], pts[1], mid, pts[2], pts[3]];
+        let v = apply(&c, p, Edit::ReshapeRoom { points: split, wall_map: vec![Some(0), Some(1), Some(3), Some(4)] }).expect("split");
+        let r3 = v.room.expect("room");
+        assert_eq!(r3.walls.len(), 5);
+        assert_eq!(r3.openings[0].spec.wall, 3, "the door stays on its wall");
+        assert_eq!(r3.walls[3].finish, "paint.sage-green");
+        assert!(r3.walls[4].band.is_some() && r3.walls[3].band.is_none());
+        // Walls that cross are refused in plain words.
+        let bow = vec![pts[0], pts[2], pts[1], pts[3]];
+        assert!(apply(&c, p, Edit::ReshapeRoom { points: bow, wall_map: vec![] }).unwrap_err().contains("cross"));
+        // A wall under 100 mm is refused.
+        let short = vec![pts[0], [pts[0][0] + 50.0, pts[0][1]], pts[2], pts[3]];
+        assert!(apply(&c, p, Edit::ReshapeRoom { points: short, wall_map: vec![] }).unwrap_err().contains("100 mm"));
+    }
+
+    #[test]
+    fn reshaping_moves_products_with_the_room_when_wall_a_turns() {
+        let (c, p) = setup();
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        let mut s = State::default();
+        s.recipe = Some(rect(4000, 3000));
+        s.items.push(PlacedItem { id: "P1".into(), config: crate::products::defaults().remove(0), x_mm: 1000.0, y_mm: 500.0, rotation_deg: 0.0 });
+        // Turn the whole room by 90° about corner 1: the product turns with it.
+        let pts = vec![[0.0, 0.0], [0.0, 4000.0], [-3000.0, 4000.0], [-3000.0, 0.0]];
+        apply_edit(&mut s, &Edit::ReshapeRoom { points: pts, wall_map: vec![] });
+        let it = &s.items[0];
+        assert!((it.x_mm - 500.0).abs() < 0.01 && (it.y_mm + 1000.0).abs() < 0.01, "{} {}", it.x_mm, it.y_mm);
+        assert!((it.rotation_deg + 90.0).abs() < 0.01);
+        let Some(RoomRecipe { outline: Outline::Walls { walls }, .. }) = &s.recipe else { panic!("walls") };
+        assert_eq!(walls.iter().map(|w| w.length_mm).collect::<Vec<_>>(), vec![4000, 3000, 4000, 3000]);
+        assert!(walls.iter().all(|w| (w.corner_deg - 90.0).abs() < 0.01));
     }
 
     #[test]

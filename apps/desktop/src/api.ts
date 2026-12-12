@@ -472,6 +472,7 @@ export interface ItemView extends PlacedItem { name: string; depthMm: number; co
 export type Edit =
   | { edit: "createRoom"; recipe: RoomRecipe }
   | { edit: "setOutline"; outline: Outline }
+  | { edit: "reshapeRoom"; points: [number, number][]; wallMap: (number | null)[] }
   | { edit: "setCeiling"; mm: number }
   | { edit: "setOpening"; opening: OpeningSpec }
   | { edit: "removeOpening"; label: string }

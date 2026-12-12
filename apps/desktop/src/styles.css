@@ -673,3 +673,33 @@ dd { margin: 0; }
 .band-picker { display: flex; flex-direction: column; gap: 8px; }
 .band-heights { display: flex; flex-wrap: wrap; gap: 6px; }
 .band-heights .btn.on { border-color: #568F72; background: rgba(86, 143, 114, 0.15); }
+
+/* 2D plan editor */
+.plan-editor { position: relative; width: 100%; height: 100%; background: #f4f6f8; overflow: hidden; }
+.plan-svg { width: 100%; height: 100%; display: block; touch-action: none; user-select: none; }
+.plan-floor { fill: #ffffff; stroke: none; cursor: grab; }
+.plan-wall { fill: #3b4656; cursor: pointer; }
+.plan-wall:hover { fill: #4d5a6c; }
+.plan-wall.sel { fill: #568F72; }
+.plan-gap { fill: #ffffff; stroke: #3b4656; stroke-width: 6; vector-effect: non-scaling-stroke; }
+.plan-opening { cursor: ew-resize; }
+.plan-opening .plan-leaf { stroke: #090F1C; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.plan-opening .plan-swing { fill: none; stroke: #090F1C; stroke-width: 1; stroke-dasharray: 4 3; vector-effect: non-scaling-stroke; }
+.plan-opening .plan-glass { stroke: #4a90c0; stroke-width: 3; vector-effect: non-scaling-stroke; }
+.plan-opening.sel .plan-gap { fill: #dcefe4; stroke: #568F72; }
+.plan-op-label, .plan-wall-label { fill: #5b6675; font-weight: 600; pointer-events: none; }
+.plan-item { fill: rgba(86, 143, 114, 0.14); stroke: #568F72; stroke-width: 1.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+.plan-item.sel { fill: rgba(86, 143, 114, 0.35); stroke-width: 2.5; }
+.plan-item-label { fill: #2d3a2f; pointer-events: none; }
+.plan-len { cursor: text; }
+.plan-len rect { fill: #ffffff; stroke: #b8c2cc; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.plan-len:hover rect { stroke: #568F72; }
+.plan-len text { fill: #090F1C; }
+.plan-corner { fill: #ffffff; stroke: #090F1C; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: move; }
+.plan-corner.sel, .plan-corner:hover { fill: #568F72; stroke: #ffffff; }
+.plan-readout { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: #090F1C; color: #fff; padding: 4px 10px; border-radius: 6px; font-size: 13px; pointer-events: none; }
+.plan-tools { position: absolute; left: 10px; bottom: 10px; max-width: 360px; }
+.plan-box { background: #ffffff; border: 1px solid #d5dbe1; border-radius: 8px; padding: 8px 10px; box-shadow: 0 2px 8px rgba(9, 15, 28, 0.08); }
+.plan-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.plan-xy { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 6px; }
+.plan-xy input { width: 80px; }

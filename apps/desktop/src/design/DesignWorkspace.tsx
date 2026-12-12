@@ -14,6 +14,7 @@ import { FinishPicker } from "./FinishPicker";
 import { WallBandPicker } from "./WallBandPicker";
 import { OpeningForm } from "./OpeningForm";
 import { PlanPreview } from "./PlanPreview";
+import { PlanEditor } from "./PlanEditor";
 import { RoomWizard } from "./RoomWizard";
 import { LengthInput, mmText } from "./units";
 import { NavMode, OpeningDrag, Picked, Placing, Quality, Viewport3D, ViewportHandle, WallMode } from "./Viewport3D";
@@ -51,6 +52,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
   const [selected, setSelected] = useState<Picked>(null);
   const [wallMode, setWallMode] = useState<WallMode>("auto");
   const [navMode, setNavMode] = useState<NavMode>("turn");
+  const [viewKind, setViewKind] = useState<"3d" | "plan">("3d");
   const [quality, setQualityState] = useState<Quality>(() => {
     try { return localStorage.getItem("h3d.quality") === "high" ? "high" : "standard"; } catch { return "standard"; }
   });
@@ -371,6 +373,11 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
         </button>
         <span className="saved" title="Every change is saved automatically"><Icon name="check" size={14} /> {savedText(view.savedAt)}</span>
         <span className="tsep" />
+        <div className="seg sm" role="radiogroup" aria-label="View">
+          <button role="radio" aria-checked={viewKind === "3d"} className={viewKind === "3d" ? "on" : ""} onClick={() => setViewKind("3d")} title="The room in 3D">3D</button>
+          <button role="radio" aria-checked={viewKind === "plan"} className={viewKind === "plan" ? "on" : ""} onClick={() => setViewKind("plan")} title="The floor plan: type lengths, drag corners, move doors and windows">Plan</button>
+        </div>
+        <span className="tsep" />
         <button className="tbtn" onClick={() => vp.current?.fit()} title="Show the whole room"><Icon name="fit" size={18} /><span>Whole room</span></button>
         <button className="tbtn" onClick={() => vp.current?.top()} title="Look straight down from above"><Icon name="top" size={18} /><span>From above</span></button>
         <button className="tbtn" onClick={() => vp.current?.turn(-1)} title="Walk round the room to the left"><Icon name="turnLeft" size={18} /><span>Turn</span></button>
@@ -515,12 +522,14 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
             <PlanPreview room={room} items={view.items} height={180} showLengths={false}
               selectedWall={selWall?.index ?? null} selectedOpening={selOpening?.label ?? null}
               onWallClick={(i) => setSelected({ kind: "wall", index: i })} />
-            <p className="muted small">Click a wall here or in the 3D view to select it. The full plan editor comes in the next build.</p>
+            <p className="muted small">Click a wall here or in the 3D view to select it. To change the shape (type lengths, drag corners, add or remove corners), choose <strong>Plan</strong> at the top.</p>
           </section>
           </>}
         </aside>
         <section className="d-view">
-          {view.scene ? (
+          {viewKind === "plan" && room.walls.length >= 3 ? (
+            <PlanEditor room={room} items={view.items} selected={selected} onSelect={setSelected} apply={apply} onDragOpening={onDragOpening} />
+          ) : view.scene ? (
             <Viewport3D ref={vp} scene={view.scene} room={room} wallMode={wallMode} selected={selected} onPick={setSelected}
               navMode={navMode} quality={quality} onDragOpening={onDragOpening}
               items={view.items} itemPreview={itemPreview} placing={placing} onPlace={onPlace}
@@ -528,10 +537,10 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
           ) : (
             <div className="pad"><p className="problem">{room.problem ?? "The room can't be drawn yet."}</p></div>
           )}
-          <div className="d-hint muted small">
+          {viewKind === "3d" && <div className="d-hint muted small">
             {navMode === "turn" ? "Drag to turn the view" : "Drag to slide the view"} · scroll or pinch to zoom · click a wall, door or window to select it
             {selOpening ? " · drag the door or window (or its Move handle) to move it" : ""}
-          </div>
+          </div>}
         </section>
       </div>
       {dialogs()}
