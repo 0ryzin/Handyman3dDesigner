@@ -515,7 +515,8 @@ pub fn generate(c: &ProductConfig) -> Option<Vec<Part>> {
 
 #[cfg(test)]
 mod tests {
-    use crate::products::{defaults, generate, part_mesh, validate};
+    use super::wardrobe;
+    use crate::products::{defaults, generate, part_mesh, validate, Shape};
 
     #[test]
     fn sliding_wardrobes_overlap_inside_their_footprint() {
