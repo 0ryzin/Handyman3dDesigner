@@ -1106,7 +1106,13 @@ pub(crate) fn carcass(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0
     out.push(rbx("side-left", m, [0.0, y0, 0.0], [PANEL, y1, d], 1.0));
     out.push(rbx("side-right", m, [w - PANEL, y0, 0.0], [w, y1, d], 1.0));
     out.push(bx("base", m, [PANEL, y0, BACK], [w - PANEL, y0 + PANEL, d]));
-    out.push(bx("top", m, [PANEL, y1 - PANEL, BACK], [w - PANEL, y1, d]));
+    if c.kind == "sinkCabinet" && c.worktop {
+        // A sink unit has no full top panel (the bowl drops through), just rails front and back.
+        out.push(bx("top-rail-back", m, [PANEL, y1 - PANEL, BACK], [w - PANEL, y1, BACK + 80.0]));
+        out.push(bx("top-rail-front", m, [PANEL, y1 - PANEL, d - 80.0], [w - PANEL, y1, d]));
+    } else {
+        out.push(bx("top", m, [PANEL, y1 - PANEL, BACK], [w - PANEL, y1, d]));
+    }
     out.push(bx("back", m, [PANEL, y0, 0.0], [w - PANEL, y1, BACK]));
     let inner = y1 - y0 - 2.0 * PANEL;
     for i in 0..shelves {
@@ -1316,7 +1322,9 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
             // An inset sink: a bowl (and a drainer on wider units) set into a cut-out in the worktop.
             let bw = (w - 200.0).clamp(300.0, 800.0);
             let sx0 = (w - bw) / 2.0;
-            let (sz0, sz1) = (90.0, 520.0);
+            // Front to back the sink stays inside the cabinet (behind its front rail), even when the
+            // cabinet is shallower than the worktop.
+            let (sz0, sz1) = (90.0, 520.0_f64.min(d - 85.0).max(330.0));
             if c.kind != "tallCabinet" {
                 worktop_with_cutout(&mut out, c, w, y1, if sink { Some([sx0 + 6.0, sx0 + bw - 6.0, sz0 + 6.0, sz1 - 6.0]) } else { None });
             }

@@ -27,7 +27,9 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
   // Metals behave like the real finishes: polished chrome mirrors the room, brushed steel and
   // brushed brass blur it along the brushing, black fittings are powder-coated (not mirror-like).
   if (key === "metal.chrome") return physical({ roughness: 0.04, metalness: 1, envMapIntensity: 1.5 });
-  if (key === "sink.bowl") return physical({ color: new THREE.Color("#8F959A").convertSRGBToLinear(), roughness: 0.38, metalness: 1, envMapIntensity: 0.7 });
+  // Satin stainless: kept part-metallic and fairly rough so the bowl reads as grey steel rather than
+  // mirroring the bright ceiling (all white from above) or the dark cabinet (black walls).
+  if (key === "sink.bowl") return physical({ color: new THREE.Color("#90979C").convertSRGBToLinear(), roughness: 0.5, metalness: 0.55, envMapIntensity: 0.6 });
   if (key === "metal.brushed-steel" || key === "appliance.steel") return physical({ roughness: 0.3, metalness: 1, anisotropy: 0.6, envMapIntensity: 1.1 });
   if (key === "metal.brass") return physical({ color: new THREE.Color("#B8925A").convertSRGBToLinear(), roughness: 0.3, metalness: 1, anisotropy: 0.4, envMapIntensity: 1.1 });
   if (key === "metal.black" || key === "metal.anthracite") return physical({ roughness: 0.48, metalness: 0.25, clearcoat: 0.15, clearcoatRoughness: 0.5 });

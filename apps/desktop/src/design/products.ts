@@ -171,10 +171,13 @@ function surfaceTop(c: ProductConfig): number | null {
  * floor units are levelled on their adjustable legs (within 80 mm) so tops and worktops run
  * through; wall units hang with their tops in line with the wall or tall units beside them.
  */
-function alignWithNeighbours(c: ProductConfig, sc: number, w: number, neighbours: { item: ItemView; s0: number; s1: number }[]): { patch?: Partial<ProductConfig>; note?: string } {
+function alignWithNeighbours(c: ProductConfig, sc: number, w: number, neighbours: { item: ItemView; s0: number; s1: number }[], around: ItemView[] = []): { patch?: Partial<ProductConfig>; note?: string } {
   const touching = neighbours.filter((n) => Math.abs(n.s1 - (sc - w / 2)) < 2 || Math.abs(n.s0 - (sc + w / 2)) < 2);
   if (FLOOR_UNITS.includes(c.kind) && c.plinth) {
-    const n = touching.find((t) => FLOOR_UNITS.includes(t.item.config.kind) && t.item.config.plinth);
+    // A unit beside it on the same wall first; otherwise one it meets round a corner, so the
+    // worktops of an L-shaped run meet at the same height.
+    const isFloor = (it: ItemView) => FLOOR_UNITS.includes(it.config.kind) && it.config.plinth;
+    const n = touching.find((t) => isFloor(t.item)) ?? (() => { const it = around.find(isFloor); return it ? { item: it } : undefined; })();
     if (!n) return {};
     const delta = bodyTop(n.item.config) - bodyTop(c);
     if (Math.abs(delta) < 0.5) return { note: "level with the unit next to it" };
@@ -265,10 +268,22 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
         return { item: it, s0: Math.min(...along), s1: Math.max(...along), back: Math.min(...from) };
       })
       .filter((x) => x.back < 5);
-    const al = fit.full ? { note: `there's no gap ${w} mm wide left along this wall` } : alignWithNeighbours(c, sc, w, neighbours);
-    best = { x: wall.start[0] + u[0] * sc + n[0] * off, y: wall.start[1] + u[1] * sc + n[1] * off, rot: r, wall: wall.label, ...al };
+    const x = wall.start[0] + u[0] * sc + n[0] * off, y = wall.start[1] + u[1] * sc + n[1] * off;
+    const around = touchingFootprints(frame(x, y, r, w, d).corners, items.filter((it) => it.id !== ignore));
+    const al = fit.full ? { note: `there's no gap ${w} mm wide left along this wall` } : alignWithNeighbours(c, sc, w, neighbours, around);
+    best = { x, y, rot: r, wall: wall.label, ...al };
   }
   return best ?? { x: p[0], y: p[1], rot, wall: null };
+}
+
+/** Items whose footprint touches (or comes within 3 mm of) this outline, on any wall. */
+function touchingFootprints(corners: [number, number][], items: ItemView[]): ItemView[] {
+  const box = (q: [number, number][]) => [Math.min(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), Math.max(...q.map((p) => p[0])), Math.max(...q.map((p) => p[1]))];
+  const [ax0, ay0, ax1, ay1] = box(corners);
+  return items.filter((it) => {
+    const [bx0, by0, bx1, by1] = box(it.corners);
+    return Math.max(bx0 - ax1, ax0 - bx1, 0) < 3 && Math.max(by0 - ay1, ay0 - by1, 0) < 3;
+  });
 }
 
 /**

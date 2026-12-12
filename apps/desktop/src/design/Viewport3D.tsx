@@ -130,9 +130,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const pmrem = new THREE.PMREMGenerator(renderer);
     const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     world.environment = envTex;
-    world.environmentIntensity = 0.7;
+    world.environmentIntensity = 0.55;
 
-    const hemi = new THREE.HemisphereLight("#ffffff", "#d8d0c4", 1.2);
+    const hemi = new THREE.HemisphereLight("#ffffff", "#cfc6b8", 0.85);
     world.add(hemi);
     // A soft fill from the other side so walls facing away from the sun aren't grey.
     const fill = new THREE.DirectionalLight("#eef3ff", 0.7);
@@ -697,7 +697,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const size = box.getSize(new THREE.Vector3());
     const centre = box.getCenter(new THREE.Vector3());
     const r = Math.max(size.x, size.z, 2);
-    c.sun.position.set(centre.x - r * 0.5, Math.max(size.y, 2.4) * 4 + r, centre.z + r * 0.7);
+    c.sun.position.set(centre.x - r * 0.3, Math.max(size.y, 2.4) * 4 + r, centre.z + r * 0.55);
     c.sun.target.position.copy(centre);
     const sc = c.sun.shadow.camera;
     sc.left = -r; sc.right = r; sc.top = r; sc.bottom = -r; sc.near = 0.1; sc.far = r * 8 + 20;

@@ -2714,8 +2714,34 @@ mod tests {
                 let (s0, s1) = (at, at + cfg.width_mm as f64);
                 let touching = |p: &&(usize, f64, f64, crate::products::ProductConfig)| p.0 == wall && ((p.2 - s0).abs() < 2.0 || (p.1 - s1).abs() < 2.0);
                 if floor_unit(&cfg.kind) && cfg.plinth {
-                    if let Some(n) = placed.iter().filter(touching).find(|p| floor_unit(&p.3.kind) && p.3.plinth) {
-                        let delta = (n.3.elevation_mm + n.3.height_mm) - (cfg.elevation_mm + cfg.height_mm);
+                    // Beside it on the same wall, or else met round a corner (as the interface does).
+                    let corner = || {
+                        let it = snap_to_wall(&v, wall, at, cfg.clone());
+                        let (r, d) = (it.rotation_deg.to_radians(), crate::products::footprint_depth(&cfg));
+                        let (a, f) = ([r.cos(), r.sin()], [r.sin(), -r.cos()]);
+                        let ours: Vec<[f64; 2]> = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+                            .iter()
+                            .map(|(i, j)| {
+                                let (du, dv) = ((i - 0.5) * cfg.width_mm as f64, (j - 0.5) * d);
+                                [it.x_mm + a[0] * du + f[0] * dv, it.y_mm + a[1] * du + f[1] * dv]
+                            })
+                            .collect();
+                        let bx = |q: &[[f64; 2]]| {
+                            let xs = q.iter().map(|p| p[0]);
+                            let ys = q.iter().map(|p| p[1]);
+                            (xs.clone().fold(f64::MAX, f64::min), ys.clone().fold(f64::MAX, f64::min), xs.fold(f64::MIN, f64::max), ys.fold(f64::MIN, f64::max))
+                        };
+                        let (ax0, ay0, ax1, ay1) = bx(&ours[..]);
+                        v.items
+                            .iter()
+                            .find(|o| {
+                                let (bx0, by0, bx1, by1) = bx(&o.corners[..]);
+                                floor_unit(&o.item.config.kind) && o.item.config.plinth && (bx0 - ax1).max(ax0 - bx1).max(0.0) < 3.0 && (by0 - ay1).max(ay0 - by1).max(0.0) < 3.0
+                            })
+                            .map(|o| o.item.config.clone())
+                    };
+                    if let Some(n) = placed.iter().filter(touching).find(|p| floor_unit(&p.3.kind) && p.3.plinth).map(|p| p.3.clone()).or_else(corner) {
+                        let delta = (n.elevation_mm + n.height_mm) - (cfg.elevation_mm + cfg.height_mm);
                         let leg = crate::products::leg_h(&cfg) + delta as f64;
                         if delta != 0 && delta.abs() <= 80 && (80.0..=250.0).contains(&leg) {
                             cfg.height_mm += delta;
