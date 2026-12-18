@@ -308,20 +308,22 @@ fn replay(edits: &[Edit]) -> State {
 /// different worktop chosen, or legs changed), a sink over it follows its new top, so it keeps its
 /// cut-out and sits on the surface instead of being buried in it or floating above.
 fn settle_sinks(items: &mut [PlacedItem]) {
-    let hosts: Vec<(ItemFrame, f64)> = items
+    let hosts: Vec<(ItemFrame, f64, f64)> = items
         .iter()
         .filter(|h| h.config.worktop && matches!(h.config.kind.as_str(), "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet"))
-        .map(|h| (item_frame(h), crate::products::band(&h.config).1))
+        .map(|h| (item_frame(h), crate::products::band(&h.config).1, crate::worktop::thickness(&h.config)))
         .collect();
     for sink in items.iter_mut().filter(|i| i.config.kind == "sink") {
         let e = sink.config.elevation_mm as f64;
-        let on = hosts.iter().find(|(f, top)| {
+        let on = hosts.iter().find(|(f, top, _)| {
             let (dx, dy) = (sink.x_mm - f.c[0], sink.y_mm - f.c[1]);
             let (u, v) = (dx * f.a[0] + dy * f.a[1], dx * f.f[0] + dy * f.f[1]);
             u.abs() <= f.w / 2.0 && v.abs() <= f.d / 2.0 && (e - top).abs() <= 60.0
         });
-        if let Some((_, top)) = on {
+        if let Some((_, top, t)) = on {
             sink.config.elevation_mm = top.round() as i64;
+            // An undermount bowl hangs from the underside of the worktop, so it needs its thickness.
+            sink.config.options.insert("worktopT".into(), format!("{}", t.round() as i64));
         }
     }
 }
@@ -2821,10 +2823,11 @@ mod tests {
                 (2, 1200.0, "ik-knoxhult-wall-60x75-white", None),
                 (2, 1800.0, "bq-stevia-wall-600", None),
                 (2, 2400.0, "wk-madison-grey-narrow-wall-600", None),
-                (1, 2000.0, "wk-madison-grey-base-600", None),
-                (1, 1500.0, "wk-dakota-base-500", None),
-                (1, 1200.0, "wk-dakota-base-300", None),
-                (1, 600.0, "wk-universal-tower-600", None),
+                // The IKEA corner unit is 620 mm deep with its door, so this run stops 650 mm short.
+                (1, 1950.0, "wk-madison-grey-base-600", None),
+                (1, 1450.0, "wk-dakota-base-500", None),
+                (1, 1150.0, "wk-dakota-base-300", None),
+                (1, 550.0, "wk-universal-tower-600", None),
                 // Wall units on the side wall, meeting the L-shaped corner unit.
                 (1, 2000.0, "bq-stevia-wall-600", None),
                 (1, 1400.0, "ik-knoxhult-wall-60x75-white", None),
@@ -3228,6 +3231,7 @@ mod tests {
         items[0].config.options.insert("worktopT".into(), "12".into());
         settle_sinks(&mut items);
         assert_eq!(items[1].config.elevation_mm as f64, crate::products::band(&items[0].config).1);
+        assert_eq!(items[1].config.options.get("worktopT").map(String::as_str), Some("12"));
         // A sink well away from any worktop is left alone.
         items[1].x_mm = 3000.0;
         items[1].config.elevation_mm = 500;

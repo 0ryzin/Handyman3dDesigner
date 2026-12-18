@@ -10,7 +10,7 @@
 
 use crate::furniture::rounded_rect;
 use crate::options::{value, Builder, OptionGroup, ProductOptions};
-use crate::products::{bx, rbx, Part, ProductConfig, Shape, WORKTOP_T};
+use crate::products::{bx, rbx, Part, ProductConfig, Shape};
 
 fn ok() -> Option<String> {
     None
@@ -148,7 +148,9 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
     let (zb0, zb1) = if under { (z0 + 8.0, d - 8.0) } else { (70.0_f64.min(d * 0.16), d - rim) };
     let (bx0, bx1) = if under { (bz0 + 8.0, bz1 - 8.0) } else { ((bz0 + rim).max(x0 + rim), (bz1 - rim).min(x1 - rim)) };
     let list = bowls(g, bx0, bx1, drainer == "left");
-    let bowl_top = if under { e - WORKTOP_T + 0.5 } else { top };
+    // The worktop it sits in (set from the unit under it; 38 mm until it is placed).
+    let wt = crate::worktop::thickness(c);
+    let bowl_top = if under { e - wt + 0.5 } else { top };
     for (i, (a, b, half)) in list.iter().enumerate() {
         let dep = if *half { depth * 0.72 } else { depth };
         let outline = rounded_rect(*a, zb0, *b, zb1, if under { 18.0 } else { 9.0 });
@@ -165,7 +167,7 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
     }
     if under {
         // A flange under the worktop, out of sight but closing the gap round the bowls.
-        out.push(bx("sink-flange", steel, [bx0 - 12.0, e - WORKTOP_T - 1.5, zb0 - 12.0], [bx1 + 12.0, e - WORKTOP_T, zb1 + 12.0]));
+        out.push(bx("sink-flange", steel, [bx0 - 12.0, e - wt - 1.5, zb0 - 12.0], [bx1 + 12.0, e - wt, zb1 + 12.0]));
     } else {
         // Deck pieces round the bowl openings (square-cut, with a soft outer edge).
         let y0 = if flush { e - 3.0 } else { e };
