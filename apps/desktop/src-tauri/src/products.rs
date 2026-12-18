@@ -1878,6 +1878,9 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "context.wall" => ("Wall", [0xEC, 0xEA, 0xE5], 0.9, 0.0),
         "glass.clear" => ("Clear glass", [0xE4, 0xEE, 0xEE], 0.03, 0.0),
         "glass.frosted" => ("Frosted glass", [0xF0, 0xF4, 0xF4], 0.5, 0.0),
+        "glass.obscure" => ("Obscure patterned glass", [0xEC, 0xF2, 0xF1], 0.4, 0.0),
+        "glass.privacy" => ("Privacy glass (most obscure)", [0xF2, 0xF5, 0xF5], 0.65, 0.0),
+        "metal.satin-chrome" => ("Satin chrome", [0xC4, 0xC7, 0xCA], 0.32, 1.0),
         "glass.tinted" => ("Tinted glass", [0x6E, 0x77, 0x7C], 0.05, 0.0),
         _ => ("Unknown finish", [0xC8, 0xC8, 0xC8], 0.6, 0.0),
     }

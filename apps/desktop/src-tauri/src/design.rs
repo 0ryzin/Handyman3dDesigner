@@ -1444,7 +1444,8 @@ fn scene_view(state: &State, b: &Built) -> Option<SceneView> {
     }
     // Door and window types: the chosen style replaces the engine's frame, sashes or leaf.
     let ceiling = room.ceiling_height.mm_f64();
-    for spec in state.openings.iter().filter(|o| !o.style.is_empty() || !o.options.is_empty()) {
+    // Doors always: their hinges and handles come from here.
+    for spec in state.openings.iter().filter(|o| !o.style.is_empty() || !o.options.is_empty() || matches!(o.kind.as_str(), "door" | "doubleDoor")) {
         let Some(o) = room.openings.iter().find(|o| o.label == spec.label) else { continue };
         let Some(f) = g.walls.iter().find(|f| f.wall == o.wall) else { continue };
         let engine = h3d_openings::components(o, &f.host(ceiling));
@@ -3033,6 +3034,47 @@ mod tests {
         }
         let vs = get(&cs, ps).expect("styles");
         println!("H3D-FIXTURE styles {}", serde_json::to_string(&vs).expect("json"));
+        // Version 0.2 window and door types: sections, hinge sides, awnings, obscure glass, door
+        // handles and hinges.
+        let (c2, p2) = setup();
+        apply(&c2, p2, Edit::CreateRoom { recipe: rect(9000, 6000) }).expect("styles2 room");
+        let wins: [(&str, &[(&str, &str)]); 5] = [
+            ("multi", &[("sections", "L,F,R"), ("glass", "obscure")]),
+            ("multi", &[("sections", "F,B"), ("mirror", "yes")]),
+            ("", &[("hinged", "left"), ("glass", "frosted")]),
+            ("bottomHung", &[("glass", "privacy")]),
+            ("sideHung", &[("hinged", "right"), ("frame", "anthracite")]),
+        ];
+        for (i, (st, opts)) in wins.iter().enumerate() {
+            let mut w = door((i % 2) * 2);
+            w.kind = "window".into();
+            w.width_mm = if *st == "multi" { 1800 } else { 1000 };
+            w.height_mm = 1200;
+            w.sill_mm = 900;
+            w.from = "left".into();
+            w.distance_mm = 300 + (i / 2) as i64 * 2600;
+            w.style = st.to_string();
+            for (k, v) in opts.iter() {
+                w.options.insert(k.to_string(), v.to_string());
+            }
+            apply(&c2, p2, Edit::SetOpening { opening: w }).expect("window type");
+        }
+        let doors: [(&str, &[(&str, &str)]); 3] = [("", &[]), ("external", &[("ironmongery", "black"), ("colour", "navy")]), ("flush", &[("handle", "knob"), ("ironmongery", "brass"), ("hinges", "3")])];
+        for (i, (st, opts)) in doors.iter().enumerate() {
+            let mut d = door(1 + (i % 2) * 2);
+            d.from = "left".into();
+            d.distance_mm = 300 + (i / 2) as i64 * 1500;
+            d.style = st.to_string();
+            for (k, v) in opts.iter() {
+                d.options.insert(k.to_string(), v.to_string());
+            }
+            apply(&c2, p2, Edit::SetOpening { opening: d }).expect("door type");
+        }
+        let v2 = get(&c2, p2).expect("styles2");
+        let ids2: Vec<&str> = v2.scene.as_ref().expect("scene").meshes.iter().map(|m| m.id.as_str()).collect();
+        assert!(ids2.iter().any(|i| i.ends_with("-hinge2")), "a three-hinge door");
+        assert!(ids2.iter().any(|i| i.contains("frame-mullion-2")), "a three-section window");
+        println!("H3D-FIXTURE styles2 {}", serde_json::to_string(&v2).expect("json"));
         let mut base = product("baseCabinet");
         base.front = "front.sage".into();
         base.drawers = 1;

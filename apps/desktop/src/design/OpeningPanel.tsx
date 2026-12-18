@@ -10,7 +10,9 @@ const NUDGE = 50;
  * corner, or nudged), its size, window height above the floor, hinges and opening direction, and
  * an Open/Close control for doors that only changes the view.
  */
-const WINDOW_STYLES: [string, string][] = [["", "Casement (opening + fixed)"], ["sideHung", "Side-hung"], ["topHung", "Top-hung"], ["tiltTurn", "Tilt-and-turn"], ["french", "French casement"], ["sliding", "Sliding"], ["sash", "Traditional sliding sash"], ["fixed", "Fixed"]];
+const WINDOW_STYLES: [string, string][] = [["", "Casement (opening + fixed)"], ["sideHung", "Side-hung"], ["topHung", "Top-hung"], ["bottomHung", "Bottom-hung awning (opens outwards)"], ["multi", "Several sections (choose which open)"], ["tiltTurn", "Tilt-and-turn"], ["french", "French casement"], ["sliding", "Sliding"], ["sash", "Traditional sliding sash"], ["fixed", "Fixed"]];
+/** Each section of a multi-section window: fixed, or how it opens (as seen from inside). */
+const SECTION_TYPES: [string, string][] = [["F", "Fixed"], ["L", "Opens, hinged left"], ["R", "Opens, hinged right"], ["T", "Top-hung"], ["B", "Bottom-hung"]];
 const DOOR_STYLES: [string, string][] = [["", "Panel door"], ["flush", "Flush door"], ["glazed", "Glazed door"], ["partGlazed", "Part-glazed door"], ["external", "External door (glazed top)"], ["sliding", "Sliding door (on the wall)"], ["pocket", "Pocket door (into the wall)"], ["bifold", "Bifold door"]];
 
 export function OpeningPanel({ projectId, room, opening, apply, onView, onRemove, onClose }: {
@@ -126,6 +128,39 @@ export function OpeningPanel({ projectId, room, opening, apply, onView, onRemove
           )}
           {isWindow && (
             <>
+              {opening.kind === "window" && ["", "sideHung", "tiltTurn"].includes(spec.style ?? "") && (
+                <label className="small">{spec.style ? "Hinged on (as seen from inside)" : "Opening part (as seen from inside)"}
+                  <select className="input" value={spec.options?.hinged ?? (spec.style ? "left" : "right")} onChange={(e) => setOpt("hinged", e.target.value)}>
+                    {spec.style
+                      ? <><option value="left">Left (handle on the right)</option><option value="right">Right (handle on the left)</option></>
+                      : <><option value="right">Right, hinged on the right</option><option value="left">Left, hinged on the left (mirrored)</option></>}
+                  </select>
+                </label>
+              )}
+              {opening.kind === "window" && spec.style === "multi" && (() => {
+                const secs = (spec.options?.sections ?? "L,F,R").split(",");
+                const setSecs = (v: string[]) => setOpt("sections", v.join(","));
+                return (
+                  <div className="ms-sections">
+                    <label className="small">Sections
+                      <select className="input" value={secs.length} onChange={(e) => {
+                        const n = Number(e.target.value);
+                        setSecs(Array.from({ length: n }, (_, i) => secs[i] ?? "F"));
+                      }}>
+                        {[2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
+                      </select>
+                    </label>
+                    {secs.map((c, i) => (
+                      <label key={i} className="small">Section {i + 1} (from the left)
+                        <select className="input" value={c} onChange={(e) => setSecs(secs.map((x, j) => (j === i ? e.target.value : x)))}>
+                          {SECTION_TYPES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                        </select>
+                      </label>
+                    ))}
+                    <label className="check"><input type="checkbox" checked={spec.options?.mirror === "yes"} onChange={(e) => setOpt("mirror", e.target.checked ? "yes" : "no")} /> Mirror (swap left and right)</label>
+                  </div>
+                );
+              })()}
               <label className="small">Panes (across × down, per sash)
                 <select className="input" value={spec.options?.panes ?? "1x1"} onChange={(e) => setOpt("panes", e.target.value)}>
                   {["1x1", "2x1", "1x2", "2x2", "3x2", "2x3", "3x3"].map((p) => <option key={p} value={p}>{p.replace("x", " × ")}</option>)}
@@ -150,12 +185,31 @@ export function OpeningPanel({ projectId, room, opening, apply, onView, onRemove
                   <option value="white">White</option><option value="oak">Oak</option><option value="grey">Grey</option><option value="navy">Navy</option><option value="sage">Sage green</option><option value="black">Black</option>
                 </select>
               </label>
+              {!["sliding", "pocket", "bifold"].includes(spec.style ?? "") && (
+                <>
+                  <label className="small">Handles
+                    <select className="input" value={spec.options?.handle ?? (spec.style === "external" ? "plate" : "lever")} onChange={(e) => setOpt("handle", e.target.value)}>
+                      <option value="lever">Lever on a round rose</option><option value="plate">Lever on a backplate with keyhole</option><option value="knob">Round knob</option>
+                    </select>
+                  </label>
+                  <label className="small">Handle and hinge finish
+                    <select className="input" value={spec.options?.ironmongery ?? "satin"} onChange={(e) => setOpt("ironmongery", e.target.value)}>
+                      <option value="satin">Satin chrome</option><option value="chrome">Polished chrome</option><option value="black">Matt black</option><option value="brass">Brushed brass</option>
+                    </select>
+                  </label>
+                  <label className="small">Hinges
+                    <select className="input" value={spec.options?.hinges ?? (spec.style === "external" ? "3" : "2")} onChange={(e) => setOpt("hinges", e.target.value)}>
+                      <option value="2">2 hinges</option><option value="3">3 hinges</option>
+                    </select>
+                  </label>
+                </>
+              )}
               {opening.kind === "doubleDoor" && <p className="muted small">French doors: choose “Glazed door” for a pair of glazed doors.</p>}
             </>
           )}
           <label className="small">Glass
             <select className="input" value={spec.options?.glass ?? "clear"} onChange={(e) => setOpt("glass", e.target.value)}>
-              <option value="clear">Clear</option><option value="frosted">Frosted (obscure)</option>
+              <option value="clear">Clear</option><option value="frosted">Frosted (satin, acid-etched look)</option><option value="obscure">Obscure patterned</option><option value="privacy">Privacy (most obscure)</option>
             </select>
           </label>
         </div>

@@ -38,12 +38,17 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
     // Glass you can see through, with the faint green of real glass and strong reflections at
     // grazing angles so panels and their edges read as glass. Plain transparency (not
     // transmission) so it stays quick on laptop graphics. Frosted glass is milky and diffuse.
+    // Obscure (patterned) and privacy glass let light through but hide what is behind: drawn as
+    // rougher and less see-through than frosted (an approximation of the look, not a pattern).
     const frosted = key.includes("frosted");
+    const obscure = key.includes("obscure");
+    const privacy = key.includes("privacy");
+    const milky = frosted || obscure || privacy;
     const tinted = key.includes("tinted");
     return physical({
-      color: frosted ? new THREE.Color("#F3F6F5") : tinted ? color : new THREE.Color("#DCEBE6"),
-      roughness: frosted ? 0.55 : 0.02, metalness: 0, transparent: true,
-      opacity: frosted ? 0.7 : tinted ? 0.5 : 0.16, depthWrite: false, envMapIntensity: frosted ? 0.6 : 2.2,
+      color: milky ? new THREE.Color(privacy ? "#F4F7F6" : "#F3F6F5") : tinted ? color : new THREE.Color("#DCEBE6"),
+      roughness: privacy ? 0.75 : obscure ? 0.42 : frosted ? 0.55 : 0.02, metalness: 0, transparent: true,
+      opacity: privacy ? 0.88 : obscure ? 0.78 : frosted ? 0.7 : tinted ? 0.5 : 0.16, depthWrite: false, envMapIntensity: milky ? 0.6 : 2.2,
       specularIntensity: 1, ior: 1.5, side: THREE.DoubleSide,
     });
   }
