@@ -37,3 +37,6 @@ Thumbs.db
 *.h3dproj
 *.h3dproj-wal
 *.h3dproj-shm
+
+# Installers handed to the owner (never committed)
+release-output/

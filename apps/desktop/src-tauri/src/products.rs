@@ -1273,6 +1273,33 @@ fn corner_fronts(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64
     };
     // The hidden part is as deep as the other run, plus a 50 mm filler that shows between this door
     // and the other run's fronts, so doors and handles clear each other when opened.
+    // A retailer's blind corner unit with its own layout: its door width and corner post (filler)
+    // as supplied, and the hidden part either open (hidden by the other run, as Wickes' photos
+    // show) or closed by the cabinet's own blind panel (IKEA METOD).
+    if let Some(dw) = opt_mm(c, "blindDoorW") {
+        let pw = opt_mm(c, "blindPost").unwrap_or(0.0);
+        let dw = dw.min(w - pw - 50.0);
+        let (d0, d1, p0, p1, b0, b1) = if left { (w - dw, w, w - dw - pw, w - dw, 0.0, w - dw - pw) } else { (0.0, dw, dw, dw + pw, dw + pw, w) };
+        let at = match (left, low_handles) {
+            (true, false) => HandleAt::Left,
+            (true, true) => HandleAt::LowLeft,
+            (false, false) => HandleAt::Right,
+            (false, true) => HandleAt::LowRight,
+        };
+        front(out, c, "door0", d0, d1, y0, y1, fz, at);
+        let fm = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+        if pw > 0.0 {
+            // The corner post: a strip in line with the door, and its return towards the room
+            // that the other run's door meets.
+            out.push(rbx("corner-post", fm, [p0 + GAP / 2.0, y0 + GAP / 2.0, fz], [p1 - GAP / 2.0, y1 - GAP / 2.0, fz + DOOR_T], 1.5));
+            let rx = if left { p0 + GAP / 2.0 } else { p1 - GAP / 2.0 - DOOR_T };
+            out.push(rbx("corner-post-return", fm, [rx, y0 + GAP / 2.0, fz + DOOR_T], [rx + DOOR_T, y1 - GAP / 2.0, fz + DOOR_T + 50.0], 1.5));
+        }
+        if c.options.get("blindFront").is_some_and(|v| v == "panel") {
+            out.push(bx("corner-blind-panel", c.carcass.as_str(), [b0 + 1.0, y0, fz - PANEL], [b1 - 1.0, y1, fz]));
+        }
+        return true;
+    }
     let blank = (d + 70.0).min(w - 300.0).max(0.0);
     let (b0, b1, d0, d1) = if left { (0.0, blank, blank, w) } else { (w - blank, w, 0.0, w - blank) };
     let mut flat = c.clone();
@@ -1286,6 +1313,11 @@ fn corner_fronts(out: &mut Vec<Part>, c: &ProductConfig, w: f64, d: f64, y0: f64
     };
     front(out, c, "door0", d0, d1, y0, y1, fz, at);
     true
+}
+
+/// A size option in millimetres (e.g. a product's door width), when the product states it.
+pub(crate) fn opt_mm(c: &ProductConfig, k: &str) -> Option<f64> {
+    c.options.get(k).and_then(|v| v.trim().parse::<f64>().ok()).filter(|v| *v >= 0.0)
 }
 
 /// Is this an L-shaped corner unit (a carcass along both walls of the corner)?
@@ -1367,9 +1399,22 @@ fn l_corner_base(c: &ProductConfig, w: f64, a: f64, h: f64) -> Vec<Part> {
     // hinged together at the inside corner so they fold open as a pair.
     let mut plain = c.clone();
     plain.handle = "separate".into();
-    front(&mut out, c, "door-a", k, s, y0, y1, k, HandleAt::Right);
+    // Retailer units with a corner post (Wickes, B&Q): an L-shaped post in the inside corner and a
+    // door on each face hinged at its outer end, the handle(s) next to the post. Without a post
+    // (IKEA METOD): a folding pair hinged together in the corner.
+    let post = opt_mm(c, "cornerPost").unwrap_or(0.0);
+    let both = c.options.get("cornerHandles").is_some_and(|v| v == "both");
     let mut b = Vec::new();
-    front(&mut b, &plain, "door-b", k + DOOR_T, s, y0, y1, 0.0, HandleAt::Left);
+    if post > 0.0 {
+        front(&mut out, c, "door-a", k + post, s, y0, y1, k, HandleAt::Left);
+        front(&mut b, if both { c } else { &plain }, "door-b", k + post, s, y0, y1, 0.0, HandleAt::Left);
+        let fm = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+        out.push(rbx("corner-post-a", fm, [k, y0 + GAP / 2.0, k], [k + post, y1 - GAP / 2.0, k + DOOR_T], 1.5));
+        out.push(rbx("corner-post-b", fm, [k, y0 + GAP / 2.0, k + DOOR_T], [k + DOOR_T, y1 - GAP / 2.0, k + post], 1.5));
+    } else {
+        front(&mut out, c, "door-a", k, s, y0, y1, k, HandleAt::Right);
+        front(&mut b, &plain, "door-b", k + DOOR_T, s, y0, y1, 0.0, HandleAt::Left);
+    }
     for p in b.iter_mut() {
         if let Shape::RoundedBox { min, max, .. } | Shape::Box { min, max } = &mut p.shape {
             let (mn, mx) = (*min, *max);
@@ -1381,9 +1426,12 @@ fn l_corner_base(c: &ProductConfig, w: f64, a: f64, h: f64) -> Vec<Part> {
             *to = [k + ta[2], ta[1], ta[0]];
         }
     }
-    out.extend(b.into_iter().filter(|p| !p.name.contains("hinge")));
-    out.push(rbx("door-fold-hinge", "metal.brushed-steel", [k - 2.0, y0 + 90.0, k - 2.0], [k + 4.0, y0 + 130.0, k + 4.0], 1.5));
-    out.push(rbx("door-fold-hinge-2", "metal.brushed-steel", [k - 2.0, y1 - 130.0, k - 2.0], [k + 4.0, y1 - 90.0, k + 4.0], 1.5));
+    // Turned doors keep their own hinges only where they hang on the carcass (with a post).
+    out.extend(b.into_iter().filter(|p| post > 0.0 || !p.name.contains("hinge")));
+    if post <= 0.0 {
+        out.push(rbx("door-fold-hinge", "metal.brushed-steel", [k - 2.0, y0 + 90.0, k - 2.0], [k + 4.0, y0 + 130.0, k + 4.0], 1.5));
+        out.push(rbx("door-fold-hinge-2", "metal.brushed-steel", [k - 2.0, y1 - 130.0, k - 2.0], [k + 4.0, y1 - 90.0, k + 4.0], 1.5));
+    }
     if c.plinth {
         // Kickboard 50 mm back from the doors, along both fronts, meeting in the inside corner.
         let fm = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
@@ -1481,7 +1529,7 @@ pub fn generate(c: &ProductConfig) -> Vec<Part> {
     // on its legs (the plinth is a separate product too).
     if c.options.get("doors").is_some_and(|v| v == "separate") {
         let fronts = |n: &str| {
-            n.starts_with("door") || n.starts_with("drawer") || n.starts_with("front") || n.starts_with("oven") || n == "plinth"
+            n.starts_with("door") || n.starts_with("drawer") || n.starts_with("front") || n.starts_with("oven") || n.starts_with("corner-post") || n.starts_with("plinth")
         };
         parts.retain(|p| !fronts(&p.name));
     }
@@ -2641,5 +2689,48 @@ mod tests {
         assert!(k.config.is_none());
         let k = from_catalogue(&owner_example("Chrome basin mixer tap", "Taps", "", 50, 150, 120));
         assert_eq!(k.status, "catalogue-only");
+    }
+
+    #[test]
+    fn retailer_corner_units_have_their_own_door_layout() {
+        let base = || defaults().into_iter().find(|c| c.kind == "baseCabinet").expect("base");
+        let width = |parts: &[Part], name: &str| -> f64 {
+            match parts.iter().find(|p| p.name == name).unwrap_or_else(|| panic!("{name}")).shape {
+                Shape::RoundedBox { min, max, .. } | Shape::Box { min, max } => (max[0] - min[0]).max(max[2] - min[2]).min(if max[0] - min[0] > 30.0 { max[0] - min[0] } else { max[2] - min[2] }),
+                _ => 0.0,
+            }
+        };
+        // IKEA METOD 128 x 68: a 60 cm door, the blind part closed by the frame.
+        let mut ik = base();
+        (ik.width_mm, ik.depth_mm, ik.height_mm) = (1275, 620, 880);
+        ik.style = "cornerLeft".into();
+        for (k, v) in [("blindDoorW", "600"), ("blindPost", "0"), ("blindFront", "panel")] {
+            ik.options.insert(k.into(), v.into());
+        }
+        let p = generate(&ik);
+        assert!((width(&p, "door0") - (600.0 - GAP)).abs() < 0.5);
+        assert!(p.iter().any(|q| q.name == "corner-blind-panel"));
+        assert!(!p.iter().any(|q| q.name == "corner-blank"));
+        // Wickes 1000 mm blind corner: door, post, open blind part.
+        let mut wk = base();
+        wk.width_mm = 1000;
+        wk.style = "cornerRight".into();
+        for (k, v) in [("blindDoorW", "500"), ("blindPost", "50"), ("blindFront", "open")] {
+            wk.options.insert(k.into(), v.into());
+        }
+        let p = generate(&wk);
+        assert!((width(&p, "door0") - (500.0 - GAP)).abs() < 0.5);
+        assert!(p.iter().any(|q| q.name == "corner-post") && !p.iter().any(|q| q.name == "corner-blind-panel"));
+        // Wickes 925 mm L-shaped unit: two 300 mm doors and a 55 mm post on each face.
+        let mut l = base();
+        (l.width_mm, l.depth_mm) = (925, 570);
+        l.style = "lCornerRight".into();
+        l.options.insert("cornerPost".into(), "55".into());
+        let p = generate(&l);
+        assert!((width(&p, "door-a") - (300.0 - GAP)).abs() < 1.0, "{}", width(&p, "door-a"));
+        assert!(p.iter().any(|q| q.name == "corner-post-a") && p.iter().any(|q| q.name == "corner-post-b"));
+        // Sold without doors (B&Q Caraway): the open carcass, no posts.
+        l.options.insert("doors".into(), "separate".into());
+        assert!(!generate(&l).iter().any(|q| q.name.starts_with("corner-post") || q.name.starts_with("door")));
     }
 }
