@@ -64263,6 +64263,1619 @@
    "checkedOn": "2026-12-18",
    "note": "Sizes and price (£70.00 including VAT) from B&Q's product page, read 18 Dec 2026; sizes not given there are marked as missing.",
    "imageUrl": "https://media.diy.com/is/image/Kingfisher/grohe-bau-gloss-alpine-white-round-wall-mounted-cloakroom-basin-w-55-3cm~4005176405976_01c"
+  },
+  {
+   "key": "hw-tap3545",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Rienza Polished Chrome Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3545",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/rienza-polished-chrome-swan-neck-mixer-kitchen-tap-tap3545",
+   "widthMm": 144,
+   "heightMm": 345,
+   "depthMm": 227,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome, spout reach 194 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "194"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap9017",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Arno Polished Chrome Long Arm Mixer Kitchen Tap",
+   "code": "TAP9017",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/arno-polished-chrome-long-arm-mixer-kitchen-tap-tap9017",
+   "widthMm": 50,
+   "heightMm": 161,
+   "depthMm": 265,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, single lever), polished chrome, spout reach 227 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "227"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3548",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Rienza Brushed Nickel Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3548",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/rienza-brushed-nickel-swan-neck-mixer-kitchen-tap-tap3548",
+   "widthMm": 144,
+   "heightMm": 345,
+   "depthMm": 227,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed nickel, spout reach 194 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "194"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3622",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Rigato Brushed Brass Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP3622",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/rigato-brushed-brass-swan-neck-pull-out-kitchen-tap-tap3622",
+   "widthMm": 0,
+   "heightMm": 407,
+   "depthMm": 253,
+   "pricePence": 0,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), brushed brass, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Brushed Brass",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap9016",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Deck Dual Lever Polished Chrome Swan Neck Mixer Kitchen Tap",
+   "code": "TAP9016",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/deck-dual-lever-polished-chrome-swan-neck-mixer-kitchen-tap-tap9016",
+   "widthMm": 220,
+   "heightMm": 217,
+   "depthMm": 237,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3476",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Brushed Nickel Swan Neck Dual Lever Mixer Kitchen Tap",
+   "code": "TAP3476",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-brushed-nickel-swan-neck-dual-lever-mixer-kitchen-tap-tap3476",
+   "widthMm": 133,
+   "heightMm": 386,
+   "depthMm": 258,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed nickel, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3553",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Brushed Aged Brass Swan Neck Dual Lever Mixer Kitchen Tap",
+   "code": "TAP3553",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-brushed-aged-brass-swan-neck-dual-lever-mixer-kitchen-tap-tap3553",
+   "widthMm": 119,
+   "heightMm": 399,
+   "depthMm": 251,
+   "pricePence": 0,
+   "colour": "Brushed Aged Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed aged brass, spout reach 202 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Aged Brass",
+     "spoutReachMm": "202"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap8205",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Franke Lina Polished Chrome Swan Neck Mixer Kitchen Tap",
+   "code": "TAP8205",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/franke-lina-polished-chrome-swan-neck-mixer-kitchen-tap-tap8205",
+   "widthMm": 105,
+   "heightMm": 399,
+   "depthMm": 216,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3653",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Victorian Brushed Aged Brass Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3653",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/victorian-brushed-aged-brass-swan-neck-mixer-kitchen-tap-tap3653",
+   "widthMm": 0,
+   "heightMm": 363,
+   "depthMm": 230,
+   "pricePence": 0,
+   "colour": "Brushed Aged Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed aged brass, spout reach 194 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Aged Brass",
+     "spoutReachMm": "194"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3402",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Rienza Matt Black Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3402",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/rienza-matt-black-swan-neck-mixer-kitchen-tap-tap3402",
+   "widthMm": 146,
+   "heightMm": 345,
+   "depthMm": 227,
+   "pricePence": 0,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), matt black, spout reach 194 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Matt Black",
+     "spoutReachMm": "194"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap2216",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Quooker Flex Round Patinated Brass Swan Neck Boiling Water Kitchen Tap",
+   "code": "TAP2216",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/quooker-flex-round-patinated-brass-swan-neck-boiling-water-kitchen-tap-tap2216",
+   "widthMm": 0,
+   "heightMm": 400,
+   "depthMm": 256,
+   "pricePence": 0,
+   "colour": "Patinated Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (boiling, single lever), patinated brass, spout reach 220 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "boiling",
+     "tapFinish": "Patinated Brass",
+     "spoutReachMm": "220"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. A boiling-water tap needs its tank under the sink and an electrical supply. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3409",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Brushed Brass Swan Neck Dual Lever Mixer Kitchen Tap",
+   "code": "TAP3409",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-brushed-brass-swan-neck-dual-lever-mixer-kitchen-tap-tap3409",
+   "widthMm": 133,
+   "heightMm": 386,
+   "depthMm": 258,
+   "pricePence": 0,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed brass, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Brass",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3251",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Garda Brushed Nickel Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3251",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/garda-brushed-nickel-swan-neck-mixer-kitchen-tap-tap3251",
+   "widthMm": 0,
+   "heightMm": 396,
+   "depthMm": 251,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed nickel, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap2214",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Quooker Fusion Round Patinated Brass Swan Neck Boiling Water Kitchen Tap",
+   "code": "TAP2214",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/quooker-fusion-round-patinated-brass-swan-neck-boiling-water-kitchen-tap-tap2214",
+   "widthMm": 0,
+   "heightMm": 366,
+   "depthMm": 252,
+   "pricePence": 0,
+   "colour": "Patinated Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (boiling, single lever), patinated brass, spout reach 220 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "boiling",
+     "tapFinish": "Patinated Brass",
+     "spoutReachMm": "220"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. A boiling-water tap needs its tank under the sink and an electrical supply. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap9018",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Hi-Tech Polished Chrome Long Arm Mixer Kitchen Tap",
+   "code": "TAP9018",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/hi-tech-polished-chrome-long-arm-mixer-kitchen-tap-tap9018",
+   "widthMm": 0,
+   "heightMm": 228,
+   "depthMm": 262,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3477",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Matt Black Swan Neck Dual Lever Mixer Kitchen Tap",
+   "code": "TAP3477",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-matt-black-swan-neck-dual-lever-mixer-kitchen-tap-tap3477",
+   "widthMm": 133,
+   "heightMm": 386,
+   "depthMm": 258,
+   "pricePence": 0,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), matt black, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Matt Black",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap9015",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Deck Dual Lever Polished Chrome Short Arm Pillar Kitchen Taps",
+   "code": "TAP9015",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/deck-dual-lever-polished-chrome-short-arm-pillar-kitchen-taps-tap9015",
+   "widthMm": 47,
+   "heightMm": 168,
+   "depthMm": 109,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pillar, dual lever), polished chrome.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pillar",
+     "tapFinish": "Polished Chrome"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap8360",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Porlock Brushed Aged Brass Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP8360",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/porlock-brushed-aged-brass-swan-neck-pull-out-kitchen-tap-tap8360",
+   "widthMm": 107,
+   "heightMm": 417,
+   "depthMm": 250,
+   "pricePence": 0,
+   "colour": "Brushed Aged Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), brushed aged brass, spout reach 214 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Brushed Aged Brass",
+     "spoutReachMm": "214"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3475",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Polished Chrome Swan Neck Dual Lever Mixer Kitchen Tap",
+   "code": "TAP3475",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-polished-chrome-swan-neck-dual-lever-mixer-kitchen-tap-tap3475",
+   "widthMm": 133,
+   "heightMm": 386,
+   "depthMm": 258,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3430",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Lynstone Polished Chrome Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3430",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/lynstone-polished-chrome-swan-neck-mixer-kitchen-tap-tap3430",
+   "widthMm": 96,
+   "heightMm": 372,
+   "depthMm": 258,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, single lever), polished chrome, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap6122",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Brushed Stainless Steel Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP6122",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-brushed-stainless-steel-swan-neck-pull-out-kitchen-tap-tap6122",
+   "widthMm": 98,
+   "heightMm": 409,
+   "depthMm": 251,
+   "pricePence": 0,
+   "colour": "Brushed Stainless Steel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), brushed stainless steel, spout reach 214 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Brushed Stainless Steel",
+     "spoutReachMm": "214"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3681",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Holkham Brushed Aged Brass Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP3681",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/holkham-brushed-aged-brass-swan-neck-pull-out-kitchen-tap-tap3681",
+   "widthMm": 107,
+   "heightMm": 418,
+   "depthMm": 253,
+   "pricePence": 0,
+   "colour": "Brushed Aged Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), brushed aged brass, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Brushed Aged Brass",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3250",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Garda Polished Chrome Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3250",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/garda-polished-chrome-swan-neck-mixer-kitchen-tap-tap3250",
+   "widthMm": 0,
+   "heightMm": 396,
+   "depthMm": 251,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3652",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Victorian Brushed Nickel Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3652",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/victorian-brushed-nickel-swan-neck-mixer-kitchen-tap-tap3652",
+   "widthMm": 0,
+   "heightMm": 363,
+   "depthMm": 230,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed nickel, spout reach 194 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "194"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap2212",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Quooker Fusion Round Satin Stainless Steel Swan Neck Boiling Water Kitchen Tap",
+   "code": "TAP2212",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/quooker-fusion-round-satin-stainless-steel-swan-neck-boiling-water-kitchen-tap-tap2212",
+   "widthMm": 0,
+   "heightMm": 366,
+   "depthMm": 252,
+   "pricePence": 0,
+   "colour": "Satin Stainless Steel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (boiling, single lever), satin stainless steel, spout reach 220 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "boiling",
+     "tapFinish": "Satin Stainless Steel",
+     "spoutReachMm": "220"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. A boiling-water tap needs its tank under the sink and an electrical supply. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap2215",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Quooker Classic Fusion Round Patinated Brass Swan Neck Boiling Water Kitchen Tap",
+   "code": "TAP2215",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/quooker-classic-fusion-round-patinated-brass-swan-neck-boiling-water-kitchen-tap-tap2215",
+   "widthMm": 0,
+   "heightMm": 366,
+   "depthMm": 252,
+   "pricePence": 0,
+   "colour": "Patinated Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (boiling, single lever), patinated brass, spout reach 220 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "boiling",
+     "tapFinish": "Patinated Brass",
+     "spoutReachMm": "220"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. A boiling-water tap needs its tank under the sink and an electrical supply. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3431",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Lynstone Brushed Nickel Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3431",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/lynstone-brushed-nickel-swan-neck-mixer-kitchen-tap-tap3431",
+   "widthMm": 96,
+   "heightMm": 372,
+   "depthMm": 258,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, single lever), brushed nickel, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap2201",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Quooker Flex Round Matt Black Swan Neck Boiling Water Kitchen Tap",
+   "code": "TAP2201",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/quooker-flex-round-matt-black-swan-neck-boiling-water-kitchen-tap-tap2201",
+   "widthMm": 0,
+   "heightMm": 400,
+   "depthMm": 256,
+   "pricePence": 0,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (boiling, single lever), matt black, spout reach 220 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "boiling",
+     "tapFinish": "Matt Black",
+     "spoutReachMm": "220"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. A boiling-water tap needs its tank under the sink and an electrical supply. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3546",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Rienza Polished Chrome Right Angled Mixer Kitchen Tap",
+   "code": "TAP3546",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/rienza-polished-chrome-right-angled-mixer-kitchen-tap-tap3546",
+   "widthMm": 144,
+   "heightMm": 288,
+   "depthMm": 225,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome, spout reach 192 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "192"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap8337",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Alvo Professional Brushed Nickel Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP8337",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/alvo-professional-brushed-nickel-swan-neck-pull-out-kitchen-tap-tap8337",
+   "widthMm": 102,
+   "heightMm": 495,
+   "depthMm": 280,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), brushed nickel, spout reach 229 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "229"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap2204",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Quooker Flex Round Polished Chrome Swan Neck Boiling Water Kitchen Tap",
+   "code": "TAP2204",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/quooker-flex-round-polished-chrome-swan-neck-boiling-water-kitchen-tap-tap2204",
+   "widthMm": 0,
+   "heightMm": 400,
+   "depthMm": 256,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (boiling, single lever), polished chrome, spout reach 220 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "boiling",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "220"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. A boiling-water tap needs its tank under the sink and an electrical supply. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3255",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Garda Matt Black Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP3255",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/garda-matt-black-swan-neck-pull-out-kitchen-tap-tap3255",
+   "widthMm": 0,
+   "heightMm": 403,
+   "depthMm": 250,
+   "pricePence": 0,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), matt black, spout reach 214 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Matt Black",
+     "spoutReachMm": "214"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3567",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Garda Brushed Nickel Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP3567",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/garda-brushed-nickel-swan-neck-pull-out-kitchen-tap-tap3567",
+   "widthMm": 152,
+   "heightMm": 403,
+   "depthMm": 250,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, dual lever), brushed nickel, spout reach 214 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "214"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap8307",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Alvo Professional Polished Chrome Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP8307",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/alvo-professional-polished-chrome-swan-neck-pull-out-kitchen-tap-tap8307",
+   "widthMm": 102,
+   "heightMm": 495,
+   "depthMm": 280,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), polished chrome, spout reach 229 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "229"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3487",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Brushed Nickel Right Angled Dual Lever Mixer Kitchen Tap",
+   "code": "TAP3487",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-brushed-nickel-right-angled-dual-lever-mixer-kitchen-tap-tap3487",
+   "widthMm": 133,
+   "heightMm": 330,
+   "depthMm": 242,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed nickel, spout reach 205 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "205"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap9019",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Velino Polished Chrome Swan Neck Mixer Kitchen Tap",
+   "code": "TAP9019",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/velino-polished-chrome-swan-neck-mixer-kitchen-tap-tap9019",
+   "widthMm": 219,
+   "heightMm": 244,
+   "depthMm": 328,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3479",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Matt Black Right Angled Dual Lever Mixer Kitchen Tap",
+   "code": "TAP3479",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-matt-black-right-angled-dual-lever-mixer-kitchen-tap-tap3479",
+   "widthMm": 133,
+   "heightMm": 330,
+   "depthMm": 242,
+   "pricePence": 0,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), matt black, spout reach 205 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Matt Black",
+     "spoutReachMm": "205"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3462",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Sennen Brushed Aged Brass Right Angled Mixer Kitchen Tap",
+   "code": "TAP3462",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/sennen-brushed-aged-brass-right-angled-mixer-kitchen-tap-tap3462",
+   "widthMm": 103,
+   "heightMm": 298,
+   "depthMm": 261,
+   "pricePence": 0,
+   "colour": "Brushed Aged Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, single lever), brushed aged brass, spout reach 218 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Aged Brass",
+     "spoutReachMm": "218"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap6121",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Brushed Stainless Steel Swan Neck Dual Lever Mixer Kitchen Tap",
+   "code": "TAP6121",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-brushed-stainless-steel-swan-neck-dual-lever-mixer-kitchen-tap-tap6121",
+   "widthMm": 119,
+   "heightMm": 399,
+   "depthMm": 251,
+   "pricePence": 0,
+   "colour": "Brushed Stainless Steel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), brushed stainless steel, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Stainless Steel",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap6083",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Pronteau Kynance PROBOIL2X Brushed Aged Brass Swan Neck 3 in 1 Instant Hot Water Kitchen Tap",
+   "code": "TAP6083",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/pronteau-kynance-proboil2x-brushed-aged-brass-swan-neck-3-in-1-instant-hot-water-kitchen-tap-tap6083",
+   "widthMm": 144,
+   "heightMm": 415,
+   "depthMm": 251,
+   "pricePence": 0,
+   "colour": "Brushed Aged Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (instant, dual lever), brushed aged brass, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "boiling",
+     "tapFinish": "Brushed Aged Brass",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. A boiling-water tap needs its tank under the sink and an electrical supply. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap6140",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Garda Patinated Bronze Swan Neck Mixer Kitchen Tap",
+   "code": "TAP6140",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/garda-patinated-bronze-swan-neck-mixer-kitchen-tap-tap6140",
+   "widthMm": 0,
+   "heightMm": 396,
+   "depthMm": 251,
+   "pricePence": 0,
+   "colour": "Patinated Bronze",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), patinated bronze, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Patinated Bronze",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3470",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Polished Chrome Swan Neck Single Lever Mixer Kitchen Tap",
+   "code": "TAP3470",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-polished-chrome-swan-neck-single-lever-mixer-kitchen-tap-tap3470",
+   "widthMm": 95,
+   "heightMm": 386,
+   "depthMm": 258,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, single lever), polished chrome, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3429",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Brushed Brass Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP3429",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-brushed-brass-swan-neck-pull-out-kitchen-tap-tap3429",
+   "widthMm": 107,
+   "heightMm": 378,
+   "depthMm": 259,
+   "pricePence": 0,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), brushed brass, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Brushed Brass",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3408",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Radstone Brushed Brass Swan Neck Single Lever Mixer Kitchen Tap",
+   "code": "TAP3408",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/radstone-brushed-brass-swan-neck-single-lever-mixer-kitchen-tap-tap3408",
+   "widthMm": 95,
+   "heightMm": 386,
+   "depthMm": 258,
+   "pricePence": 0,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, single lever), brushed brass, spout reach 222 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Brushed Brass",
+     "spoutReachMm": "222"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap8319",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Alvo Polished Chrome Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP8319",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/alvo-polished-chrome-swan-neck-pull-out-kitchen-tap-tap8319",
+   "widthMm": 0,
+   "heightMm": 381,
+   "depthMm": 250,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), polished chrome, spout reach 214 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "214"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap3651",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Victorian Polished Chrome Swan Neck Mixer Kitchen Tap",
+   "code": "TAP3651",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/victorian-polished-chrome-swan-neck-mixer-kitchen-tap-tap3651",
+   "widthMm": 0,
+   "heightMm": 363,
+   "depthMm": 230,
+   "pricePence": 0,
+   "colour": "Polished Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (mixer, dual lever), polished chrome, spout reach 194 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "mixer",
+     "tapFinish": "Polished Chrome",
+     "spoutReachMm": "194"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap4813",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Bowden Brushed Aged Brass Swan Neck Pull Out Kitchen Tap",
+   "code": "TAP4813",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/bowden-brushed-aged-brass-swan-neck-pull-out-kitchen-tap-tap4813",
+   "widthMm": 108,
+   "heightMm": 414,
+   "depthMm": 259,
+   "pricePence": 0,
+   "colour": "Brushed Aged Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (pull, single lever), brushed aged brass, spout reach 217 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "pullOut",
+     "tapFinish": "Brushed Aged Brass",
+     "spoutReachMm": "217"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap6081",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Pronteau Kynance PROBOIL2X Brushed Nickel Swan Neck 3 in 1 Instant Hot Water Kitchen Tap",
+   "code": "TAP6081",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/pronteau-kynance-proboil2x-brushed-nickel-swan-neck-3-in-1-instant-hot-water-kitchen-tap-tap6081",
+   "widthMm": 144,
+   "heightMm": 415,
+   "depthMm": 251,
+   "pricePence": 0,
+   "colour": "Brushed Nickel",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (instant, dual lever), brushed nickel, spout reach 216 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "boiling",
+     "tapFinish": "Brushed Nickel",
+     "spoutReachMm": "216"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. A boiling-water tap needs its tank under the sink and an electrical supply. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "hw-tap8318",
+   "retailer": "Howdens",
+   "room": "kitchen",
+   "category": "Sinks and taps",
+   "name": "Victorian Brushed Aged Brass Swan Neck Bridge Kitchen Tap",
+   "code": "TAP8318",
+   "url": "https://www.howdens.com/kitchens/kitchen-sinks-and-taps/kitchen-taps/victorian-brushed-aged-brass-swan-neck-bridge-kitchen-tap-tap8318",
+   "widthMm": 0,
+   "heightMm": 402,
+   "depthMm": 257,
+   "pricePence": 0,
+   "colour": "Brushed Aged Brass",
+   "finish": "",
+   "material": "",
+   "summary": "Kitchen tap (bridge, dual lever), brushed aged brass, spout reach 192 mm.",
+   "spec": {
+    "kind": "tap",
+    "status": {
+     "width": "missing",
+     "height": "verified",
+     "depth": "verified",
+     "price": "missing"
+    },
+    "options": {
+     "tapStyle": "bridge",
+     "tapFinish": "Brushed Aged Brass",
+     "spoutReachMm": "192"
+    }
+   },
+   "checkedOn": "2026-12-18",
+   "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
   }
  ]
 }
