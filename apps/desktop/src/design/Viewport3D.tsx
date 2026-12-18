@@ -8,6 +8,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finishMaterial } from "./finishes";
+import { addMirrors } from "./mirror";
 import { ItemView, ProductConfig, RoomView, SceneView } from "../api";
 import { disposeGroup, meshesFrom, productMaterial } from "./ProductPreview3D";
 import { footprintDepth, frame as itemFrame, pointIn, snapItem, Snap } from "./products";
@@ -48,7 +49,9 @@ interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; 
 
 /** Plan millimetres (y up) → scene metres (y up, plan y becomes −z). */
 /** Final render camera: an automatic eye-level shot, or the view as set up in the designer. */
-export type RenderView = "eye" | "current";
+/** Final render views: the best eye-level view, the eye-level view from the second-best corner,
+ * a high three-quarter overview, a plan from above, or the view on screen. */
+export type RenderView = "eye" | "eye2" | "overview" | "plan" | "current";
 const toScene = (p: [number, number], h = 0) => new THREE.Vector3(p[0] / 1000, h, -p[1] / 1000);
 
 /**
@@ -101,6 +104,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     lamp: THREE.PointLight;
     composer: EffectComposer | null;
     gtao: GTAOPass | null;
+    /** Pixel ratios: full quality, and the lower one used while the camera moves. */
+    res?: { full: number; low: number };
     dispose: () => void;
   } | null>(null);
   const props = useRef({ room, wallMode, selected, onPick, onDragOpening, placed, placing, onPlace, onMoveItem, itemPreview });
@@ -188,7 +193,21 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const moving = controls.update();
       applyWallVisibility();
       const cc = ctx.current;
-      if (cc?.composer) cc.composer.render();
+      // Frame budget: while the camera moves, draw at a lower resolution and without the corner
+      // shading so turning the room stays smooth on integrated graphics; the full-quality frame is
+      // drawn as soon as it stops.
+      const busy = !!anim || moving;
+      const res = cc?.res;
+      if (res) {
+        const want = busy ? res.low : res.full;
+        if (Math.abs(renderer.getPixelRatio() - want) > 1e-3) {
+          renderer.setPixelRatio(want);
+          const el2 = renderer.domElement.parentElement;
+          renderer.setSize(el2?.clientWidth || 1, el2?.clientHeight || 1, false);
+          cc?.composer?.setPixelRatio(want);
+        }
+      }
+      if (cc?.composer && !busy) cc.composer.render();
       else renderer.render(world, camera);
       placeHandles();
       placeItemHandles();
@@ -655,6 +674,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       mesh.receiveShadow = true;
       c.group.add(mesh);
       if (wall != null && item == null) mesh.userData.roomWall = true;
+      mesh.userData.matKey = def?.key ?? "";
       items.push({ mesh, wall, opening, item, part, material: mat, glass, look: "full" });
     }
     c.items = items;
@@ -756,7 +776,13 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const c = ctx.current;
     if (!c) return;
     const high = quality === "high";
-    c.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25));
+    // Standard: modest resolution, hard-edged shadows, no corner shading. High: full screen
+    // resolution, soft shadows, sharper shadow maps, corner shading and finer curves.
+    const full = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25);
+    c.res = { full, low: high ? Math.min(1, full) : 0.75 };
+    c.renderer.setPixelRatio(full);
+    c.renderer.shadowMap.type = high ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
+    c.renderer.shadowMap.needsUpdate = true;
     c.sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);
     c.sun.shadow.map?.dispose();
     c.sun.shadow.map = null;
@@ -819,7 +845,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       // The picture is taken of a copy of the room as it would be finished: no selection glow, and
       // for an eye-level shot every wall standing (the cut-away walls are only a designer's aid).
       const saved = { ...props.current };
-      props.current = { ...props.current, selected: null, wallMode: view === "eye" ? "up" : props.current.wallMode };
+      const eyeLevel = view === "eye" || view === "eye2";
+      props.current = { ...props.current, selected: null, wallMode: eyeLevel ? "up" : view === "plan" || view === "overview" ? "auto" : props.current.wallMode };
       c.applyWallVisibility();
       const scene = c.world.clone(true);
       // Wall materials are shared with the design view, which fades them again below; the copy keeps its own.
@@ -836,7 +863,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         r.setPixelRatio(1);
         r.setSize(W, H, false);
         r.toneMapping = c.renderer.toneMapping;
-        r.toneMappingExposure = c.renderer.toneMappingExposure * (view === "eye" ? 1.08 : 1);
+        r.toneMappingExposure = c.renderer.toneMappingExposure * (eyeLevel ? 1.08 : 1);
         r.outputColorSpace = c.renderer.outputColorSpace;
         r.shadowMap.enabled = true;
         r.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -876,13 +903,42 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         const sunHome = sunL ? sunL.position.clone() : new THREE.Vector3();
         const lampHome = lampL ? lampL.position.clone() : new THREE.Vector3();
         const sunSpread = sunL ? sunL.position.distanceTo(box.getCenter(new THREE.Vector3())) * 0.035 : 0;
-        if (view === "eye") {
+        // Real reflections in the room's mirrors.
+        const mirrors = addMirrors(scene, box.getCenter(new THREE.Vector3()), Math.min(2048, Math.max(1024, W / 2)));
+        added.push(...mirrors);
+        if (eyeLevel) {
+          // Recessed downlights in the ceiling: a soft pool of light under each, as in a finished room.
+          const xs = room.corners.map((q) => q[0] / 1000), ys = room.corners.map((q) => q[1] / 1000);
+          const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+          const nx = Math.max(1, Math.round((x1 - x0) / 1.4)), ny = Math.max(1, Math.round((y1 - y0) / 1.4));
+          for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) {
+            const px = x0 + ((i + 0.5) * (x1 - x0)) / nx, py = y0 + ((j + 0.5) * (y1 - y0)) / ny;
+            if (!pointIn([px * 1000, py * 1000], room.corners)) continue;
+            const spot = new THREE.SpotLight("#FFF1DE", 2.2, 6, Math.PI / 3.2, 0.8, 1.6);
+            spot.position.set(px, ceiling - 0.02, -py);
+            spot.target.position.set(px, 0, -py);
+            spot.castShadow = false;
+            scene.add(spot, spot.target);
+            added.push(spot as unknown as THREE.Mesh, spot.target as unknown as THREE.Mesh);
+            const disc = new THREE.Mesh(new THREE.CircleGeometry(0.045, 32), new THREE.MeshBasicMaterial({ color: "#FFF8EC" }));
+            disc.rotation.x = Math.PI / 2;
+            disc.position.set(px, ceiling - 0.003, -py);
+            const ring = new THREE.Mesh(new THREE.RingGeometry(0.045, 0.055, 32), new THREE.MeshStandardMaterial({ color: "#F2F2F0", roughness: 0.4, metalness: 0.2, side: THREE.DoubleSide }));
+            ring.rotation.x = Math.PI / 2;
+            ring.position.set(px, ceiling - 0.004, -py);
+            scene.add(disc, ring);
+            added.push(disc, ring);
+          }
+        }
+        if (eyeLevel) {
           // A ceiling, so looking across the room shows a room rather than the sky. It doesn't block the
           // daylight (it casts no shadow); it is lit by the ceiling light and the room's bounce light.
           const shape = new THREE.Shape(room.corners.map(([x, y]) => new THREE.Vector2(x / 1000, y / 1000)));
           const geo = new THREE.ShapeGeometry(shape);
           geo.rotateX(-Math.PI / 2);
-          const ceil = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: "#F4F2EE", roughness: 0.95, side: THREE.DoubleSide }));
+          // Light bounced up from the floor and walls keeps a real ceiling bright; a little of its own
+          // colour stands in for that bounce (the downlights shine down, not up).
+          const ceil = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: "#F4F2EE", emissive: new THREE.Color("#F4F2EE"), emissiveIntensity: 0.32, roughness: 0.95, side: THREE.DoubleSide }));
           ceil.position.y = ceiling;
           ceil.receiveShadow = false;
           ceil.castShadow = false;
@@ -891,8 +947,28 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         }
         const cam = c.camera.clone();
         let shiftY = 0;
-        if (view === "eye") {
-          const shot = eyeShot(room, props.current.placed, W / H, ceiling);
+        if (view === "plan" || view === "overview") {
+          // From above: the plan straight down, or a high three-quarter view of the whole room.
+          const size = box.getSize(new THREE.Vector3());
+          const mid = box.getCenter(new THREE.Vector3());
+          const span = Math.max(size.x, size.z);
+          if (view === "plan") {
+            cam.fov = 40;
+            const h = (span / 2 / Math.tan((cam.fov * Math.PI) / 360)) * Math.max(1, (size.x / size.z) / (W / H)) * 1.15 + 1;
+            cam.position.set(mid.x, h, mid.z + 0.001);
+            cam.up.set(0, 0, -1);
+            cam.lookAt(mid.x, 0, mid.z);
+          } else {
+            cam.fov = 45;
+            cam.position.set(mid.x - span * 0.55, span * 1.05 + 1.2, mid.z + span * 0.75);
+            cam.up.set(0, 1, 0);
+            cam.lookAt(mid.x, 0.6, mid.z);
+          }
+          cam.near = 0.05;
+          cam.far = 100;
+        }
+        if (eyeLevel) {
+          const shot = eyeShot(room, props.current.placed, W / H, ceiling, view === "eye2" ? 1 : 0);
           cam.fov = shot.fov;
           cam.position.copy(shot.pos);
           cam.up.set(0, 1, 0);
@@ -993,7 +1069,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         return out.toDataURL("image/png");
       } finally {
         for (const m of ownMaterials) m.dispose();
-        for (const o of added) { const m = o as THREE.Mesh; m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+        for (const o of added) { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); (m.userData.mirrorTarget as THREE.WebGLRenderTarget | undefined)?.dispose(); }
         scene.traverse((o) => { const l = o as THREE.DirectionalLight; if ((l.isDirectionalLight || (o as THREE.PointLight).isPointLight) && l.shadow) l.shadow.map?.dispose(); });
         r.dispose();
         r.forceContextLoss();
@@ -1129,7 +1205,7 @@ function buildExtras(extras: THREE.Group, room: RoomView) {
  * enough to take in everything that has been placed, with the frame shifted down (a "shift lens")
  * to show the floor and worktops rather than the ceiling.
  */
-function eyeShot(room: RoomView, items: ItemView[], aspect: number, ceiling: number): { pos: THREE.Vector3; target: THREE.Vector3; fov: number; shift: number } {
+function eyeShot(room: RoomView, items: ItemView[], aspect: number, ceiling: number, rank = 0): { pos: THREE.Vector3; target: THREE.Vector3; fov: number; shift: number } {
   const pts = items.flatMap((it) => it.corners);
   const weight = items.map((it) => it.config.widthMm);
   const total = weight.reduce((a, b) => a + b, 0) || 1;
@@ -1144,7 +1220,9 @@ function eyeShot(room: RoomView, items: ItemView[], aspect: number, ceiling: num
   const spots = area
     .map((q) => { const dx = mid[0] - q[0], dy = mid[1] - q[1], l = Math.hypot(dx, dy) || 1; return [q[0] + (dx / l) * 420, q[1] + (dy / l) * 420] as [number, number]; })
     .filter((p) => !inside(p));
-  const from = (spots.length ? spots : [mid]).reduce((best, p) => (Math.hypot(p[0] - centre[0], p[1] - centre[1]) > Math.hypot(best[0] - centre[0], best[1] - centre[1]) ? p : best));
+  // Corners in order of how far they are from the furniture; `rank` 1 is the second-best view.
+  const ranked = (spots.length ? spots : [mid]).slice().sort((a, b) => Math.hypot(b[0] - centre[0], b[1] - centre[1]) - Math.hypot(a[0] - centre[0], a[1] - centre[1]));
+  const from = ranked[Math.min(rank, ranked.length - 1)];
   const camH = Math.min(1.4, ceiling - 0.6);
   const pos = toScene(from, camH);
   // Look towards the furniture, turned so the widest spread of it sits in the middle of the frame.
