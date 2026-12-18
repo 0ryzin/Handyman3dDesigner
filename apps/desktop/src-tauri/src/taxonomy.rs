@@ -244,8 +244,8 @@ mod tests {
     fn keyword_guesses_use_known_rooms_and_categories() {
         for (_, room, cat) in KEYWORDS {
             assert!(is_room(room), "{room}");
-            let cats = CATEGORIES.iter().find(|(r, _)| r == room).map(|(_, c)| *c).unwrap_or(&[]);
-            assert!(cat.is_empty() || cats.contains(cat), "{room}/{cat}");
+            // Older category names are still accepted (and shown in the plain ones).
+            assert!(cat.is_empty() || is_category(room, cat), "{room}/{cat}");
         }
         assert_eq!(guess("Oak effect worktop 3m"), Some(("kitchen", "Worktops")));
         assert_eq!(guess("Basin tap, chrome"), Some(("bathroom", "Taps")));

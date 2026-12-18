@@ -1609,7 +1609,11 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
             } else {
                 c.drawers
             };
-            if c.kind == "ovenCabinet" {
+            // The product's own front layout (e.g. IKEA's stacked doors or drawers of different heights).
+            let own = if c.kind == "ovenCabinet" { None } else { crate::fronts::for_config(c, 0.0, w, y0, y1) };
+            if let Some(cells) = own {
+                crate::fronts::draw(&mut out, c, &cells, fz);
+            } else if c.kind == "ovenCabinet" {
                 // Built-in single oven: control strip, glass door with a bar handle, drawer below.
                 let a = if c.appliance_finish.is_empty() {
                     "appliance.black-glass"
@@ -1768,7 +1772,10 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
             carcass(&mut out, c, w, d - DOOR_T, y0, y1, c.shelves);
             let fz = d - DOOR_T;
             let doors = c.doors.max(1);
-            if corner_fronts(&mut out, c, w, d, y0, y1, fz, true) {
+            if let Some(cells) = crate::fronts::for_config(c, 0.0, w, y0, y1) {
+                // The product's own front layout (e.g. two doors one above the other).
+                crate::fronts::draw(&mut out, c, &cells, fz);
+            } else if corner_fronts(&mut out, c, w, d, y0, y1, fz, true) {
                 // A blind corner wall unit: drawn above.
             } else if doors == 1 {
                 front(&mut out, c, "door0", 0.0, w, y0, y1, fz, HandleAt::LowLeft);
