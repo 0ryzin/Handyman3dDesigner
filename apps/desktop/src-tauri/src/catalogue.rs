@@ -12,7 +12,15 @@ use std::collections::HashMap;
 /// A verified price older than this many days is offered for re-checking.
 pub const RECHECK_DAYS: i64 = 30;
 
-pub const SOURCES: [&str; 7] = ["manual", "spreadsheet", "pasted-text", "pasted-url", "feed", "manufacturer", "shop"];
+pub const SOURCES: [&str; 7] = [
+    "manual",
+    "spreadsheet",
+    "pasted-text",
+    "pasted-url",
+    "feed",
+    "manufacturer",
+    "shop",
+];
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -146,7 +154,11 @@ fn product_row(r: &Row<'_>) -> rusqlite::Result<Product> {
         finish: r.get(14)?,
         last_verified: r.get(15)?,
         model_ref: r.get(16)?,
-        room_types: rooms.split(',').filter(|s| !s.is_empty()).map(String::from).collect(),
+        room_types: rooms
+            .split(',')
+            .filter(|s| !s.is_empty())
+            .map(String::from)
+            .collect(),
         source: r.get(18)?,
         created_at: r.get(19)?,
         updated_at: r.get(20)?,
@@ -177,7 +189,8 @@ fn product_row(r: &Row<'_>) -> rusqlite::Result<Product> {
 fn finish_product(p: &mut Product) {
     let today = util::iso_to_days(&util::today_iso()).unwrap_or(0);
     p.price_age_days = util::iso_to_days(&p.last_verified).map(|d| (today - d).max(0));
-    p.recheck_due = p.verification != "verified" || p.price_age_days.is_none_or(|a| a > RECHECK_DAYS);
+    p.recheck_due =
+        p.verification != "verified" || p.price_age_days.is_none_or(|a| a > RECHECK_DAYS);
     if p.width_mm == 0 && p.height_mm == 0 && p.depth_mm == 0 {
         p.flags.push("No size entered".into());
     }
@@ -235,10 +248,18 @@ pub fn blank_product() -> Product {
 
 /// Stores a product's details and the Shop entry it came from (only the Shop does this, so the
 /// product form and importers never touch them).
-pub fn set_spec(c: &Connection, id: i64, spec: &crate::shop::ProductSpec, shop_key: &str) -> Result<(), String> {
+pub fn set_spec(
+    c: &Connection,
+    id: i64,
+    spec: &crate::shop::ProductSpec,
+    shop_key: &str,
+) -> Result<(), String> {
     let json = serde_json::to_string(spec).map_err(|e| e.to_string())?;
-    c.execute("UPDATE products SET spec = ?1, shop_key = ?2 WHERE id = ?3", rusqlite::params![json, shop_key, id])
-        .map_err(|e| format!("Could not save the product details: {e}"))?;
+    c.execute(
+        "UPDATE products SET spec = ?1, shop_key = ?2 WHERE id = ?3",
+        rusqlite::params![json, shop_key, id],
+    )
+    .map_err(|e| format!("Could not save the product details: {e}"))?;
     Ok(())
 }
 
@@ -247,7 +268,9 @@ pub fn set_spec(c: &Connection, id: i64, spec: &crate::shop::ProductSpec, shop_k
 pub fn valid_image_name(s: &str) -> bool {
     s.len() == 20
         && s.ends_with(".jpg")
-        && s[..16].chars().all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
+        && s[..16]
+            .chars()
+            .all(|c| c.is_ascii_digit() || ('a'..='f').contains(&c))
 }
 
 struct Clean {
@@ -272,7 +295,9 @@ struct Clean {
 fn limited(label: &str, value: &str, max: usize) -> Result<String, String> {
     let v = value.trim();
     if v.chars().count() > max {
-        return Err(format!("{label} is too long (the limit is {max} characters)."));
+        return Err(format!(
+            "{label} is too long (the limit is {max} characters)."
+        ));
     }
     Ok(v.to_string())
 }
@@ -287,7 +312,10 @@ fn validate(list: &[Retailer], i: &ProductInput) -> Result<Clean, String> {
         if i.retailer.trim().is_empty() {
             "Please choose where this product is sold.".to_string()
         } else {
-            format!("“{}” is not a known supplier. Add it under Suppliers first.", i.retailer.trim())
+            format!(
+                "“{}” is not a known supplier. Add it under Suppliers first.",
+                i.retailer.trim()
+            )
         }
     })?;
     let name = limited("The name", &i.name, 200)?;
@@ -298,13 +326,26 @@ fn validate(list: &[Retailer], i: &ProductInput) -> Result<Clean, String> {
     if code.is_empty() {
         return Err("Please enter the product code or SKU.".into());
     }
-    let currency = if i.currency.trim().is_empty() { "GBP".to_string() } else { i.currency.trim().to_uppercase() };
+    let currency = if i.currency.trim().is_empty() {
+        "GBP".to_string()
+    } else {
+        i.currency.trim().to_uppercase()
+    };
     if currency != "GBP" {
-        return Err(format!("Only prices in pounds (GBP) are supported in this version, not {currency}."));
+        return Err(format!(
+            "Only prices in pounds (GBP) are supported in this version, not {currency}."
+        ));
     }
-    for (label, v) in [("width", i.width_mm), ("height", i.height_mm), ("depth", i.depth_mm)] {
+    for (label, v) in [
+        ("width", i.width_mm),
+        ("height", i.height_mm),
+        ("depth", i.depth_mm),
+    ] {
         if !(0..=util::MAX_DIMENSION_MM).contains(&v) {
-            return Err(format!("The {label} must be between 0 and {} mm.", util::MAX_DIMENSION_MM));
+            return Err(format!(
+                "The {label} must be between 0 and {} mm.",
+                util::MAX_DIMENSION_MM
+            ));
         }
     }
     let mut rooms: Vec<String> = Vec::new();
@@ -322,7 +363,9 @@ fn validate(list: &[Retailer], i: &ProductInput) -> Result<Clean, String> {
             return Err("That photo reference is not valid. Please choose the photo again.".into());
         }
         if !["own", "licensed"].contains(&i.image_rights.as_str()) {
-            return Err("Please say whose photo this is: your own, or one you are licensed to use.".into());
+            return Err(
+                "Please say whose photo this is: your own, or one you are licensed to use.".into(),
+            );
         }
     }
     if !i.source.is_empty() && !SOURCES.contains(&i.source.as_str()) {
@@ -349,7 +392,8 @@ fn validate(list: &[Retailer], i: &ProductInput) -> Result<Clean, String> {
         model_ref: limited("The 3D model reference", &i.model_ref, 300)?,
         room_types: rooms,
         source_note: limited("The source note", &i.source_note, 1000)?,
-        image_url: util::check_https_url(&i.image_url).map_err(|_| "The picture address must start with https://".to_string())?,
+        image_url: util::check_https_url(&i.image_url)
+            .map_err(|_| "The picture address must start with https://".to_string())?,
         availability: limited("The availability", &i.availability, 120)?,
     })
 }
@@ -368,8 +412,12 @@ fn describe_unique(e: rusqlite::Error, retailer: &str, code: &str) -> String {
 }
 
 pub fn get_product(c: &Connection, id: i64) -> Result<Product, String> {
-    c.query_row(&format!("SELECT {COLS} FROM products WHERE id = ?1"), params![id], product_row)
-        .map_err(|_| "That product could not be found.".to_string())
+    c.query_row(
+        &format!("SELECT {COLS} FROM products WHERE id = ?1"),
+        params![id],
+        product_row,
+    )
+    .map_err(|_| "That product could not be found.".to_string())
 }
 
 pub fn find_by_code(c: &Connection, retailer: &str, code: &str) -> Result<Option<Product>, String> {
@@ -384,7 +432,13 @@ pub fn find_by_code(c: &Connection, retailer: &str, code: &str) -> Result<Option
     }
 }
 
-fn add_history(c: &Connection, product_id: i64, price: i64, on: &str, note: &str) -> Result<(), String> {
+fn add_history(
+    c: &Connection,
+    product_id: i64,
+    price: i64,
+    on: &str,
+    note: &str,
+) -> Result<(), String> {
     c.execute(
         "INSERT INTO price_history (product_id, price_pence, recorded_on, note) VALUES (?1, ?2, ?3, ?4)",
         params![product_id, price, on, note],
@@ -394,25 +448,54 @@ fn add_history(c: &Connection, product_id: i64, price: i64, on: &str, note: &str
 }
 
 /// Adds or edits a product. `default_source` is used for new products when the input names none.
-pub fn save_product(c: &Connection, input: &ProductInput, default_source: &str) -> Result<Product, String> {
+pub fn save_product(
+    c: &Connection,
+    input: &ProductInput,
+    default_source: &str,
+) -> Result<Product, String> {
     let list = retailers::list(c)?;
     save_product_with(c, &list, input, default_source)
 }
 
-pub fn save_product_with(c: &Connection, list: &[Retailer], input: &ProductInput, default_source: &str) -> Result<Product, String> {
+pub fn save_product_with(
+    c: &Connection,
+    list: &[Retailer],
+    input: &ProductInput,
+    default_source: &str,
+) -> Result<Product, String> {
     let v = validate(list, input)?;
     let t = db::now();
     let today = util::today_iso();
     let verified = input.verification == "verified";
-    let verification = if verified { "verified" } else { "needs_checking" };
-    let last_verified = if verified && v.last_verified.is_empty() { today.clone() } else { v.last_verified.clone() };
+    let verification = if verified {
+        "verified"
+    } else {
+        "needs_checking"
+    };
+    let last_verified = if verified && v.last_verified.is_empty() {
+        today.clone()
+    } else {
+        v.last_verified.clone()
+    };
     let rooms = v.room_types.join(",");
-    let rights = if input.image_file.is_empty() { "" } else { input.image_rights.as_str() };
-    let source = if input.source.is_empty() { default_source } else { input.source.as_str() };
+    let rights = if input.image_file.is_empty() {
+        ""
+    } else {
+        input.image_rights.as_str()
+    };
+    let source = if input.source.is_empty() {
+        default_source
+    } else {
+        input.source.as_str()
+    };
     let id = match input.id {
         Some(id) => {
             let old: i64 = c
-                .query_row("SELECT price_pence FROM products WHERE id = ?1", params![id], |r| r.get(0))
+                .query_row(
+                    "SELECT price_pence FROM products WHERE id = ?1",
+                    params![id],
+                    |r| r.get(0),
+                )
                 .map_err(|_| "That product could not be found.".to_string())?;
             c.execute(
                 "UPDATE products SET retailer=?1, category=?2, name=?3, code=?4, description=?5, width_mm=?6, height_mm=?7,
@@ -447,7 +530,11 @@ pub fn save_product_with(c: &Connection, list: &[Retailer], input: &ProductInput
             )
             .map_err(|e| describe_unique(e, &v.retailer, &v.code))?;
             let id = c.last_insert_rowid();
-            let on = if last_verified.is_empty() { today.as_str() } else { last_verified.as_str() };
+            let on = if last_verified.is_empty() {
+                today.as_str()
+            } else {
+                last_verified.as_str()
+            };
             add_history(c, id, v.price_pence, on, "First entered")?;
             id
         }
@@ -457,7 +544,11 @@ pub fn save_product_with(c: &Connection, list: &[Retailer], input: &ProductInput
 
 /// Marks products as checked against the retailer's page today. With `new_price`, the price is
 /// changed first (one product only), and the change is added to its history.
-pub fn confirm_products(c: &Connection, ids: &[i64], new_price: Option<&str>) -> Result<Vec<Product>, String> {
+pub fn confirm_products(
+    c: &Connection,
+    ids: &[i64],
+    new_price: Option<&str>,
+) -> Result<Vec<Product>, String> {
     if ids.is_empty() {
         return Err("Choose at least one product.".into());
     }
@@ -473,7 +564,11 @@ pub fn confirm_products(c: &Connection, ids: &[i64], new_price: Option<&str>) ->
     let mut out = Vec::new();
     for &id in ids {
         let old: i64 = tx
-            .query_row("SELECT price_pence FROM products WHERE id = ?1", params![id], |r| r.get(0))
+            .query_row(
+                "SELECT price_pence FROM products WHERE id = ?1",
+                params![id],
+                |r| r.get(0),
+            )
             .map_err(|_| "That product could not be found.".to_string())?;
         let price = pence.unwrap_or(old);
         tx.execute(
@@ -495,7 +590,13 @@ pub fn price_history(c: &Connection, product_id: i64) -> Result<Vec<PricePoint>,
         .prepare("SELECT price_pence, recorded_on, note FROM price_history WHERE product_id = ?1 ORDER BY recorded_on, id")
         .map_err(es)?;
     let rows = st
-        .query_map(params![product_id], |r| Ok(PricePoint { price_pence: r.get(0)?, recorded_on: r.get(1)?, note: r.get(2)? }))
+        .query_map(params![product_id], |r| {
+            Ok(PricePoint {
+                price_pence: r.get(0)?,
+                recorded_on: r.get(1)?,
+                note: r.get(2)?,
+            })
+        })
         .map_err(es)?;
     rows.collect::<Result<Vec<_>, _>>().map_err(es)
 }
@@ -509,13 +610,17 @@ pub fn recheck_list(c: &Connection, days: i64) -> Result<Vec<Product>, String> {
          ORDER BY (last_verified = '') DESC, last_verified ASC, name COLLATE NOCASE"
     );
     let mut st = c.prepare(&sql).map_err(es)?;
-    let rows = st.query_map(params![format!("-{} days", days.max(0))], product_row).map_err(es)?;
+    let rows = st
+        .query_map(params![format!("-{} days", days.max(0))], product_row)
+        .map_err(es)?;
     rows.collect::<Result<Vec<_>, _>>().map_err(es)
 }
 
 /// Deletes a product. Baskets keep their own copy of what was added.
 pub fn delete_product(c: &Connection, id: i64) -> Result<(), String> {
-    let n = c.execute("DELETE FROM products WHERE id = ?1", params![id]).map_err(es)?;
+    let n = c
+        .execute("DELETE FROM products WHERE id = ?1", params![id])
+        .map_err(es)?;
     if n == 0 {
         return Err("That product could not be found.".into());
     }
@@ -523,7 +628,8 @@ pub fn delete_product(c: &Connection, id: i64) -> Result<(), String> {
 }
 
 pub fn count_products(c: &Connection) -> Result<i64, String> {
-    c.query_row("SELECT COUNT(*) FROM products", [], |r| r.get(0)).map_err(es)
+    c.query_row("SELECT COUNT(*) FROM products", [], |r| r.get(0))
+        .map_err(es)
 }
 
 /// Product counts by supplier, category and room. A product tagged with several rooms is counted
@@ -533,7 +639,14 @@ pub fn facets(c: &Connection) -> Result<Vec<Facet>, String> {
         .prepare("SELECT retailer, category, room_types, COUNT(*) FROM products GROUP BY retailer, category, room_types")
         .map_err(es)?;
     let rows = st
-        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?)))
+        .query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, i64>(3)?,
+            ))
+        })
         .map_err(es)?;
     let mut map: HashMap<(String, String, String), i64> = HashMap::new();
     for row in rows {
@@ -543,12 +656,23 @@ pub fn facets(c: &Connection) -> Result<Vec<Facet>, String> {
             *map.entry((retailer, category, String::new())).or_insert(0) += n;
         } else {
             for room in list {
-                *map.entry((retailer.clone(), category.clone(), room.to_string())).or_insert(0) += n;
+                *map.entry((retailer.clone(), category.clone(), room.to_string()))
+                    .or_insert(0) += n;
             }
         }
     }
-    let mut out: Vec<Facet> = map.into_iter().map(|((retailer, category, room), count)| Facet { retailer, category, room, count }).collect();
-    out.sort_by(|a, b| (&a.room, &a.category, &a.retailer).cmp(&(&b.room, &b.category, &b.retailer)));
+    let mut out: Vec<Facet> = map
+        .into_iter()
+        .map(|((retailer, category, room), count)| Facet {
+            retailer,
+            category,
+            room,
+            count,
+        })
+        .collect();
+    out.sort_by(|a, b| {
+        (&a.room, &a.category, &a.retailer).cmp(&(&b.room, &b.category, &b.retailer))
+    });
     Ok(out)
 }
 
@@ -577,7 +701,12 @@ pub fn list_products(c: &Connection, q: &ProductQuery) -> Result<Vec<Product>, S
          ORDER BY {order}"
     );
     let mut st = c.prepare(&sql).map_err(es)?;
-    let rows = st.query_map(params![retailer, category, like, room, shared, verification], product_row).map_err(es)?;
+    let rows = st
+        .query_map(
+            params![retailer, category, like, room, shared, verification],
+            product_row,
+        )
+        .map_err(es)?;
     rows.collect::<Result<Vec<_>, _>>().map_err(es)
 }
 
@@ -612,13 +741,20 @@ pub struct DupInfo {
 }
 
 fn alnum_key(s: &str) -> String {
-    s.chars().filter(|c| c.is_alphanumeric()).flat_map(|c| c.to_lowercase()).collect()
+    s.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(|c| c.to_lowercase())
+        .collect()
 }
 
 /// A name with its colour, finish and number-only words removed, so that the colours or sizes of
 /// one product range compare equal. `None` if fewer than two words are left to compare.
 pub fn variant_key(name: &str, colour: &str, finish: &str) -> Option<String> {
-    let skip: Vec<String> = colour.split_whitespace().chain(finish.split_whitespace()).map(alnum_key).collect();
+    let skip: Vec<String> = colour
+        .split_whitespace()
+        .chain(finish.split_whitespace())
+        .map(alnum_key)
+        .collect();
     let mut words: Vec<String> = name
         .split(|c: char| !c.is_alphanumeric())
         .map(|w| w.to_lowercase())
@@ -627,7 +763,10 @@ pub fn variant_key(name: &str, colour: &str, finish: &str) -> Option<String> {
                 && !skip.contains(w)
                 && !w.chars().all(|c| c.is_ascii_digit())
                 && !["mm", "cm", "m", "x"].contains(&w.as_str())
-                && !w.chars().next().is_some_and(|c| c.is_ascii_digit() && w.ends_with("mm"))
+                && !w
+                    .chars()
+                    .next()
+                    .is_some_and(|c| c.is_ascii_digit() && w.ends_with("mm"))
         })
         .collect();
     words.sort();
@@ -677,11 +816,21 @@ impl DupIndex {
                 })
             })
             .map_err(es)?;
-        Ok(DupIndex { rows: rows.collect::<Result<Vec<_>, _>>().map_err(es)? })
+        Ok(DupIndex {
+            rows: rows.collect::<Result<Vec<_>, _>>().map_err(es)?,
+        })
     }
 
     /// What the given product would clash with, if anything. `retailer` must already be resolved.
-    pub fn check(&self, retailer: &str, code: &str, url: &str, name: &str, colour: &str, finish: &str) -> Option<DupInfo> {
+    pub fn check(
+        &self,
+        retailer: &str,
+        code: &str,
+        url: &str,
+        name: &str,
+        colour: &str,
+        finish: &str,
+    ) -> Option<DupInfo> {
         let ck = alnum_key(code);
         let uk = util::url_key(url);
         let vk = variant_key(name, colour, finish);
@@ -692,23 +841,46 @@ impl DupIndex {
             code: r.code.clone(),
             message,
         };
-        let where_ = |r: &IndexRow| if r.product_id.is_some() { "in the catalogue" } else { "earlier in this batch" };
+        let where_ = |r: &IndexRow| {
+            if r.product_id.is_some() {
+                "in the catalogue"
+            } else {
+                "earlier in this batch"
+            }
+        };
         for r in &self.rows {
             if r.retailer == retailer && !ck.is_empty() && r.code_key == ck {
-                return Some(info(r, "same-code", format!("Same product code as “{}” {}.", r.name, where_(r))));
+                return Some(info(
+                    r,
+                    "same-code",
+                    format!("Same product code as “{}” {}.", r.name, where_(r)),
+                ));
             }
         }
         if !uk.is_empty() {
             for r in &self.rows {
                 if r.url_key == uk {
-                    return Some(info(r, "same-link", format!("Same product link as “{}” {}.", r.name, where_(r))));
+                    return Some(info(
+                        r,
+                        "same-link",
+                        format!("Same product link as “{}” {}.", r.name, where_(r)),
+                    ));
                 }
             }
         }
         if let Some(vk) = vk {
             for r in &self.rows {
                 if r.retailer == retailer && r.variant.as_deref() == Some(vk.as_str()) {
-                    return Some(info(r, "variant", format!("Looks like another colour or size of “{}” ({}) {}.", r.name, r.code, where_(r))));
+                    return Some(info(
+                        r,
+                        "variant",
+                        format!(
+                            "Looks like another colour or size of “{}” ({}) {}.",
+                            r.name,
+                            r.code,
+                            where_(r)
+                        ),
+                    ));
                 }
             }
         }
@@ -716,7 +888,15 @@ impl DupIndex {
     }
 
     /// Remembers a batch row so that later rows are compared with it too.
-    pub fn add_batch_row(&mut self, retailer: &str, code: &str, url: &str, name: &str, colour: &str, finish: &str) {
+    pub fn add_batch_row(
+        &mut self,
+        retailer: &str,
+        code: &str,
+        url: &str,
+        name: &str,
+        colour: &str,
+        finish: &str,
+    ) {
         self.rows.push(IndexRow {
             product_id: None,
             retailer: retailer.to_string(),
@@ -747,19 +927,28 @@ pub fn catalogue_duplicates(c: &Connection) -> Result<Vec<DupGroup>, String> {
             by_link.entry(uk).or_default().push(i);
         }
         if let Some(vk) = variant_key(&p.name, &p.colour, &p.finish) {
-            by_variant.entry((p.retailer.clone(), vk)).or_default().push(i);
+            by_variant
+                .entry((p.retailer.clone(), vk))
+                .or_default()
+                .push(i);
         }
     }
     let mut out = Vec::new();
     let mut links: Vec<_> = by_link.into_values().filter(|v| v.len() > 1).collect();
     links.sort();
     for g in links {
-        out.push(DupGroup { kind: "same-link".into(), products: g.iter().map(|&i| all[i].clone()).collect() });
+        out.push(DupGroup {
+            kind: "same-link".into(),
+            products: g.iter().map(|&i| all[i].clone()).collect(),
+        });
     }
     let mut vars: Vec<_> = by_variant.into_values().filter(|v| v.len() > 1).collect();
     vars.sort();
     for g in vars {
-        out.push(DupGroup { kind: "variant".into(), products: g.iter().map(|&i| all[i].clone()).collect() });
+        out.push(DupGroup {
+            kind: "variant".into(),
+            products: g.iter().map(|&i| all[i].clone()).collect(),
+        });
     }
     Ok(out)
 }
@@ -795,7 +984,9 @@ mod tests {
         let c = test_conn();
         assert_eq!(count_products(&c).expect("n"), 0);
         assert!(facets(&c).expect("f").is_empty());
-        assert!(list_products(&c, &ProductQuery::default()).expect("l").is_empty());
+        assert!(list_products(&c, &ProductQuery::default())
+            .expect("l")
+            .is_empty());
     }
 
     #[test]
@@ -820,7 +1011,10 @@ mod tests {
         assert_eq!((p.width_mm, p.height_mm, p.depth_mm), (600, 720, 560));
         assert_eq!(p.source, "manual");
         assert_eq!(p.verification, "needs_checking");
-        assert_eq!(p.last_verified, "2026-12-05", "a date can be kept without being verified");
+        assert_eq!(
+            p.last_verified, "2026-12-05",
+            "a date can be kept without being verified"
+        );
         assert_eq!(get_product(&c, p.id).expect("get"), p);
     }
 
@@ -829,19 +1023,40 @@ mod tests {
         let c = test_conn();
         let ok = sample_input("IKEA", "X");
         let cases: Vec<(Box<dyn Fn(&mut ProductInput)>, &str)> = vec![
-            (Box::new(|i| i.retailer = "Screwfix".into()), "not a known supplier"),
-            (Box::new(|i| i.retailer = "".into()), "where this product is sold"),
+            (
+                Box::new(|i| i.retailer = "Screwfix".into()),
+                "not a known supplier",
+            ),
+            (
+                Box::new(|i| i.retailer = "".into()),
+                "where this product is sold",
+            ),
             (Box::new(|i| i.name = "  ".into()), "product name"),
             (Box::new(|i| i.code = "".into()), "code or SKU"),
             (Box::new(|i| i.price = "12.345".into()), "decimal places"),
             (Box::new(|i| i.price = "".into()), "enter a price"),
             (Box::new(|i| i.currency = "eur".into()), "EUR"),
-            (Box::new(|i| i.product_url = "http://x.com/a".into()), "https://"),
-            (Box::new(|i| i.last_verified = "31/02/2026".into()), "valid date"),
+            (
+                Box::new(|i| i.product_url = "http://x.com/a".into()),
+                "https://",
+            ),
+            (
+                Box::new(|i| i.last_verified = "31/02/2026".into()),
+                "valid date",
+            ),
             (Box::new(|i| i.width_mm = -1), "width"),
-            (Box::new(|i| i.room_types = vec!["garage".into()]), "not a room"),
-            (Box::new(|i| i.image_file = "../../secret.jpg".into()), "photo reference"),
-            (Box::new(|i| i.image_file = "0123456789abcdef.jpg".into()), "whose photo"),
+            (
+                Box::new(|i| i.room_types = vec!["garage".into()]),
+                "not a room",
+            ),
+            (
+                Box::new(|i| i.image_file = "../../secret.jpg".into()),
+                "photo reference",
+            ),
+            (
+                Box::new(|i| i.image_file = "0123456789abcdef.jpg".into()),
+                "whose photo",
+            ),
             (Box::new(|i| i.source = "web-crawl".into()), "known source"),
         ];
         for (mutate, expect) in cases {
@@ -857,7 +1072,8 @@ mod tests {
     fn duplicate_codes_are_per_retailer() {
         let c = test_conn();
         save_product(&c, &sample_input("IKEA", "A1"), "manual").expect("first");
-        save_product(&c, &sample_input("Wickes", "A1"), "manual").expect("same code, other retailer is fine");
+        save_product(&c, &sample_input("Wickes", "A1"), "manual")
+            .expect("same code, other retailer is fine");
         let e = save_product(&c, &sample_input("IKEA", "A1"), "manual").expect_err("dup");
         assert!(e.contains("already has a product"), "{e}");
     }
@@ -871,7 +1087,10 @@ mod tests {
         edit.price = "99.50".into();
         edit.name = "Renamed".into();
         let q = save_product(&c, &edit, "manual").expect("edit");
-        assert_eq!((q.id, q.price_pence, q.name.as_str()), (p.id, 9950, "Renamed"));
+        assert_eq!(
+            (q.id, q.price_pence, q.name.as_str()),
+            (p.id, 9950, "Renamed")
+        );
         assert_eq!(q.created_at, p.created_at);
         delete_product(&c, p.id).expect("delete");
         assert!(get_product(&c, p.id).is_err());
@@ -902,15 +1121,34 @@ mod tests {
         let q = |f: &dyn Fn(&mut ProductQuery)| {
             let mut q = ProductQuery::default();
             f(&mut q);
-            list_products(&c, &q).expect("list").iter().map(|p| p.code.clone()).collect::<Vec<_>>()
+            list_products(&c, &q)
+                .expect("list")
+                .iter()
+                .map(|p| p.code.clone())
+                .collect::<Vec<_>>()
         };
-        assert_eq!(q(&|_| ()), vec!["C", "B", "A"], "default order is name A to Z: Anything room, Base unit, Oak wardrobe");
+        assert_eq!(
+            q(&|_| ()),
+            vec!["C", "B", "A"],
+            "default order is name A to Z: Anything room, Base unit, Oak wardrobe"
+        );
         assert_eq!(q(&|x| x.retailer = Some("IKEA".into())), vec!["B", "A"]);
-        assert_eq!(q(&|x| x.category = Some("Base units".into())), vec!["C", "B"]);
+        assert_eq!(
+            q(&|x| x.category = Some("Base units".into())),
+            vec!["C", "B"]
+        );
         assert_eq!(q(&|x| x.sort = "price-asc".into()), vec!["B", "C", "A"]);
         assert_eq!(q(&|x| x.sort = "price-desc".into()), vec!["A", "C", "B"]);
-        assert_eq!(q(&|x| x.query = "oak".into()), vec!["A"], "matches colour and name");
-        assert_eq!(q(&|x| x.room_type = Some("kitchen".into())), vec!["C", "B"], "room filter keeps products with no room set");
+        assert_eq!(
+            q(&|x| x.query = "oak".into()),
+            vec!["A"],
+            "matches colour and name"
+        );
+        assert_eq!(
+            q(&|x| x.room_type = Some("kitchen".into())),
+            vec!["C", "B"],
+            "room filter keeps products with no room set"
+        );
         assert_eq!(q(&|x| x.room_type = Some("bedroom".into())), vec!["C", "A"]);
         assert_eq!(q(&|x| x.query = "zzzz".into()), Vec::<String>::new());
         let f = facets(&c).expect("f");
@@ -920,7 +1158,14 @@ mod tests {
     #[test]
     fn image_names_are_strict() {
         assert!(valid_image_name("0123456789abcdef.jpg"));
-        for bad in ["", "../x.jpg", "0123456789abcdeg.jpg", "0123456789abcdef.png", "0123456789ABCDEF.jpg", "0123456789abcde.jpg"] {
+        for bad in [
+            "",
+            "../x.jpg",
+            "0123456789abcdeg.jpg",
+            "0123456789abcdef.png",
+            "0123456789ABCDEF.jpg",
+            "0123456789abcde.jpg",
+        ] {
             assert!(!valid_image_name(bad), "{bad}");
         }
     }
@@ -930,7 +1175,10 @@ mod tests {
         let c = test_conn();
         let mut i = sample_input("IKEA", "R1");
         i.room_types = vec!["flooring".into(), "general".into()];
-        assert_eq!(save_product(&c, &i, "manual").expect("ok").room_types, vec!["flooring", "general"]);
+        assert_eq!(
+            save_product(&c, &i, "manual").expect("ok").room_types,
+            vec!["flooring", "general"]
+        );
     }
 
     #[test]
@@ -943,7 +1191,13 @@ mod tests {
         assert_eq!(p.image_rights, "licensed");
         let mut j = sample_input("IKEA", "P2");
         j.image_rights = "own".into();
-        assert_eq!(save_product(&c, &j, "manual").expect("no photo").image_rights, "", "no photo means no rights entry");
+        assert_eq!(
+            save_product(&c, &j, "manual")
+                .expect("no photo")
+                .image_rights,
+            "",
+            "no photo means no rights entry"
+        );
     }
 
     #[test]
@@ -954,7 +1208,11 @@ mod tests {
         i.verification = "verified".into();
         let p = save_product(&c, &i, "manual").expect("verified");
         assert_eq!(p.verification, "verified");
-        assert_eq!(p.last_verified, util::today_iso(), "verified with no date means today");
+        assert_eq!(
+            p.last_verified,
+            util::today_iso(),
+            "verified with no date means today"
+        );
         assert_eq!(p.price_age_days, Some(0));
         assert!(!p.recheck_due);
         let mut e = i.clone();
@@ -964,14 +1222,21 @@ mod tests {
         e.name = "Renamed only".into();
         save_product(&c, &e, "manual").expect("name edit adds no history");
         let h = price_history(&c, p.id).expect("history");
-        assert_eq!(h.iter().map(|x| x.price_pence).collect::<Vec<_>>(), vec![10_000, 11_000]);
+        assert_eq!(
+            h.iter().map(|x| x.price_pence).collect::<Vec<_>>(),
+            vec![10_000, 11_000]
+        );
         assert_eq!(h[0].note, "First entered");
         let q = confirm_products(&c, &[p.id], Some("95.50")).expect("confirm");
         assert_eq!(q[0].price_pence, 9550);
         assert_eq!(price_history(&c, p.id).expect("h").len(), 3);
         let r = confirm_products(&c, &[p.id], None).expect("confirm again");
         assert_eq!(r[0].price_pence, 9550);
-        assert_eq!(price_history(&c, p.id).expect("h").len(), 3, "no change, no new history row");
+        assert_eq!(
+            price_history(&c, p.id).expect("h").len(),
+            3,
+            "no change, no new history row"
+        );
         assert!(confirm_products(&c, &[], None).is_err());
         assert!(confirm_products(&c, &[p.id, 9999], Some("5")).is_err());
         assert!(confirm_products(&c, &[9999], None).is_err());
@@ -990,8 +1255,16 @@ mod tests {
         old.last_verified = "2020-01-01".into();
         let o = save_product(&c, &old, "manual").expect("old");
         assert!(o.recheck_due);
-        let codes: Vec<String> = recheck_list(&c, RECHECK_DAYS).expect("list").iter().map(|p| p.code.clone()).collect();
-        assert_eq!(codes, vec!["U", "O"], "undated first, then oldest; the fresh one is absent");
+        let codes: Vec<String> = recheck_list(&c, RECHECK_DAYS)
+            .expect("list")
+            .iter()
+            .map(|p| p.code.clone())
+            .collect();
+        assert_eq!(
+            codes,
+            vec!["U", "O"],
+            "undated first, then oldest; the fresh one is absent"
+        );
         confirm_products(&c, &[o.id], None).expect("confirm");
         assert_eq!(recheck_list(&c, RECHECK_DAYS).expect("l").len(), 1);
     }
@@ -1006,10 +1279,19 @@ mod tests {
         i.depth_mm = 0;
         i.price = "0.10".into();
         let p = save_product(&c, &i, "manual").expect("p");
-        for f in ["No size entered", "No product link", "No category", "Unusual price, please check"] {
+        for f in [
+            "No size entered",
+            "No product link",
+            "No category",
+            "Unusual price, please check",
+        ] {
             assert!(p.flags.iter().any(|x| x == f), "{f}: {:?}", p.flags);
         }
-        assert!(save_product(&c, &sample_input("IKEA", "OK"), "manual").expect("ok").flags.iter().all(|f| f == "No product link"));
+        assert!(save_product(&c, &sample_input("IKEA", "OK"), "manual")
+            .expect("ok")
+            .flags
+            .iter()
+            .all(|f| f == "No product link"));
     }
 
     #[test]
@@ -1030,17 +1312,46 @@ mod tests {
             let mut q = ProductQuery::default();
             q.sort = "price-asc".into();
             f(&mut q);
-            let mut v: Vec<String> = list_products(&c, &q).expect("list").iter().map(|p| p.code.clone()).collect();
+            let mut v: Vec<String> = list_products(&c, &q)
+                .expect("list")
+                .iter()
+                .map(|p| p.code.clone())
+                .collect();
             v.sort();
             v
         };
-        assert_eq!(codes(&|q| q.room_type = Some("kitchen".into())), vec!["A", "K", "KB"], "strict room plus any-room products");
-        assert_eq!(codes(&|q| { q.room_type = Some("kitchen".into()); q.include_shared = true; }), vec!["A", "F", "K", "KB"], "project view adds flooring and general");
-        assert_eq!(codes(&|q| q.room_type = Some("flooring".into())), vec!["A", "F"]);
-        assert_eq!(codes(&|q| q.verification = Some("verified".into())), Vec::<String>::new());
+        assert_eq!(
+            codes(&|q| q.room_type = Some("kitchen".into())),
+            vec!["A", "K", "KB"],
+            "strict room plus any-room products"
+        );
+        assert_eq!(
+            codes(&|q| {
+                q.room_type = Some("kitchen".into());
+                q.include_shared = true;
+            }),
+            vec!["A", "F", "K", "KB"],
+            "project view adds flooring and general"
+        );
+        assert_eq!(
+            codes(&|q| q.room_type = Some("flooring".into())),
+            vec!["A", "F"]
+        );
+        assert_eq!(
+            codes(&|q| q.verification = Some("verified".into())),
+            Vec::<String>::new()
+        );
         let f = facets(&c).expect("f");
-        let n = |room: &str| f.iter().filter(|x| x.room == room).map(|x| x.count).sum::<i64>();
-        assert_eq!((n("kitchen"), n("bathroom"), n("flooring"), n("")), (2, 2, 1, 1));
+        let n = |room: &str| {
+            f.iter()
+                .filter(|x| x.room == room)
+                .map(|x| x.count)
+                .sum::<i64>()
+        };
+        assert_eq!(
+            (n("kitchen"), n("bathroom"), n("flooring"), n("")),
+            (2, 2, 1, 1)
+        );
     }
 
     #[test]
@@ -1052,19 +1363,61 @@ mod tests {
         a.product_url = "https://www.example.co.uk/p/door-white/".into();
         save_product(&c, &a, "manual").expect("a");
         let idx = DupIndex::load(&c).expect("idx");
-        let same_code = idx.check("IKEA", "100 200 30", "", "Anything", "", "").expect("code");
+        let same_code = idx
+            .check("IKEA", "100 200 30", "", "Anything", "", "")
+            .expect("code");
         assert_eq!(same_code.kind, "same-code");
-        assert!(idx.check("Wickes", "100.200.30", "", "Anything else", "", "").is_none(), "codes are per supplier");
-        assert_eq!(idx.check("Wickes", "X", "http://EXAMPLE.co.uk/p/door-white?x=1", "Unrelated", "", "").expect("link").kind, "same-link");
-        let v = idx.check("IKEA", "100.200.31", "", "Test cabinet door 600 mm", "Grey", "").expect("variant");
+        assert!(
+            idx.check("Wickes", "100.200.30", "", "Anything else", "", "")
+                .is_none(),
+            "codes are per supplier"
+        );
+        assert_eq!(
+            idx.check(
+                "Wickes",
+                "X",
+                "http://EXAMPLE.co.uk/p/door-white?x=1",
+                "Unrelated",
+                "",
+                ""
+            )
+            .expect("link")
+            .kind,
+            "same-link"
+        );
+        let v = idx
+            .check(
+                "IKEA",
+                "100.200.31",
+                "",
+                "Test cabinet door 600 mm",
+                "Grey",
+                "",
+            )
+            .expect("variant");
         assert_eq!(v.kind, "variant", "same name, different colour and code");
-        assert!(idx.check("IKEA", "100.200.31", "", "Completely different shelf", "", "").is_none());
+        assert!(idx
+            .check(
+                "IKEA",
+                "100.200.31",
+                "",
+                "Completely different shelf",
+                "",
+                ""
+            )
+            .is_none());
         // Variants within a batch.
         let mut idx = idx;
         idx.add_batch_row("IKEA", "NEW-1", "", "Test wall unit 800 mm", "Oak", "");
-        let b = idx.check("IKEA", "NEW-2", "", "Test wall unit 600 mm", "Black", "").expect("batch variant");
+        let b = idx
+            .check("IKEA", "NEW-2", "", "Test wall unit 600 mm", "Black", "")
+            .expect("batch variant");
         assert_eq!((b.kind.as_str(), b.product_id), ("variant", None));
-        assert_eq!(variant_key("Door", "", ""), None, "one word is not enough to compare");
+        assert_eq!(
+            variant_key("Door", "", ""),
+            None,
+            "one word is not enough to compare"
+        );
         // Existing catalogue scan.
         let mut b2 = sample_input("IKEA", "100.200.31");
         b2.name = "Test cabinet door 600 mm".into();

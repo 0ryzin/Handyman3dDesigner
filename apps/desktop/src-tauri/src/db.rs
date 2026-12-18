@@ -148,7 +148,6 @@ CREATE TABLE basket_items (
 CREATE INDEX idx_basket_project ON basket_items(project_id);
 ";
 
-
 /// Schema 4: the assisted catalogue. Suppliers become data (so sources beyond the first four can
 /// be added), products gain a verification state, material, photo rights and a source note, and
 /// every price change is kept in a dated history. Existing manual entries that carry a checked
@@ -271,7 +270,17 @@ ALTER TABLE basket_items ADD COLUMN line_kind TEXT NOT NULL DEFAULT 'product';
 ALTER TABLE basket_items ADD COLUMN line_category TEXT NOT NULL DEFAULT '';
 ";
 
-pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9)];
+pub const MIGRATIONS: &[(i32, &str)] = &[
+    (1, V1),
+    (2, V2),
+    (3, V3),
+    (4, V4),
+    (5, V5),
+    (6, V6),
+    (7, V7),
+    (8, V8),
+    (9, V9),
+];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";
@@ -1010,7 +1019,15 @@ mod tests {
             .expect("query")
             .collect::<Result<_, _>>()
             .expect("rows");
-        assert_eq!(kept, vec![("Migration test product".to_string(), 12345, "2026-11-01".to_string(), "GBP".to_string())]);
+        assert_eq!(
+            kept,
+            vec![(
+                "Migration test product".to_string(),
+                12345,
+                "2026-11-01".to_string(),
+                "GBP".to_string()
+            )]
+        );
         let (verification, history): (String, i64) = c
             .query_row(
                 "SELECT verification, (SELECT COUNT(*) FROM price_history) FROM products",
@@ -1019,7 +1036,9 @@ mod tests {
             )
             .expect("v4 columns");
         assert_eq!((verification.as_str(), history), ("verified", 1));
-        let suppliers: i64 = c.query_row("SELECT COUNT(*) FROM retailers", [], |r| r.get(0)).expect("retailers");
+        let suppliers: i64 = c
+            .query_row("SELECT COUNT(*) FROM retailers", [], |r| r.get(0))
+            .expect("retailers");
         assert_eq!(suppliers, 4);
         // Foreign keys are enforced again afterwards.
         assert!(c.execute("INSERT INTO projects (customer_id,name,room_type,created_at,updated_at) VALUES (999,'x','other',1,1)", []).is_err());

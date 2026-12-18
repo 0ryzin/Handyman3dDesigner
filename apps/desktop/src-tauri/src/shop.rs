@@ -197,13 +197,20 @@ fn catalogue_id(c: &Connection, i: &ShopItem) -> Result<Option<i64>, String> {
 
 fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
     let r = refresh_of(c, &i.key)?;
-    let image_url = r.as_ref().map(|r| r.image_url.clone()).filter(|u| !u.is_empty()).unwrap_or_else(|| i.image_url.clone());
+    let image_url = r
+        .as_ref()
+        .map(|r| r.image_url.clone())
+        .filter(|u| !u.is_empty())
+        .unwrap_or_else(|| i.image_url.clone());
     let fit = crate::products::from_catalogue(&as_product(i, &image_url));
     Ok(ShopEntry {
         item: i.clone(),
         image_url,
         live_price_pence: r.as_ref().map(|r| r.price_pence).unwrap_or(0),
-        availability: r.as_ref().map(|r| r.availability.clone()).unwrap_or_default(),
+        availability: r
+            .as_ref()
+            .map(|r| r.availability.clone())
+            .unwrap_or_default(),
         read_at: r.as_ref().map(|r| r.checked_at).unwrap_or(0),
         read_problem: r.as_ref().map(|r| r.problem.clone()).unwrap_or_default(),
         catalogue_id: catalogue_id(c, i)?,
@@ -211,7 +218,12 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
         fit_message: fit.message,
         config: fit.config,
         fit_notes: fit.notes,
-        accessories: crate::accessories::for_product(&i.spec.kind, &i.name, &i.summary, &i.spec.tap),
+        accessories: crate::accessories::for_product(
+            &i.spec.kind,
+            &i.name,
+            &i.summary,
+            &i.spec.tap,
+        ),
     })
 }
 
@@ -277,8 +289,15 @@ pub fn add_to_catalogue(c: &Connection, key: &str) -> Result<Product, String> {
         source: "shop".into(),
         source_note: note,
         currency: "GBP".into(),
-        image_url: r.as_ref().map(|r| r.image_url.clone()).filter(|u| !u.is_empty()).unwrap_or_else(|| i.image_url.clone()),
-        availability: r.as_ref().map(|r| r.availability.clone()).unwrap_or_default(),
+        image_url: r
+            .as_ref()
+            .map(|r| r.image_url.clone())
+            .filter(|u| !u.is_empty())
+            .unwrap_or_else(|| i.image_url.clone()),
+        availability: r
+            .as_ref()
+            .map(|r| r.availability.clone())
+            .unwrap_or_default(),
     };
     let p = catalogue::save_product(c, &input, "shop")?;
     catalogue::set_spec(c, p.id, &i.spec, &i.key)?;
@@ -322,9 +341,15 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
     let mut used = std::collections::HashSet::new();
     let mut out = Vec::new();
     for i in items() {
-        let linked = catalogue.iter().find(|p| p.shop_key == i.key || (p.retailer == i.retailer && p.code == i.code));
+        let linked = catalogue
+            .iter()
+            .find(|p| p.shop_key == i.key || (p.retailer == i.retailer && p.code == i.code));
         let r = refresh_of(c, &i.key)?;
-        let image = r.as_ref().map(|r| r.image_url.clone()).filter(|u| !u.is_empty()).unwrap_or_else(|| i.image_url.clone());
+        let image = r
+            .as_ref()
+            .map(|r| r.image_url.clone())
+            .filter(|u| !u.is_empty())
+            .unwrap_or_else(|| i.image_url.clone());
         let (fit, product) = match linked {
             Some(p) => {
                 used.insert(p.id);
@@ -375,7 +400,12 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             .room_types
             .first()
             .cloned()
-            .or_else(|| crate::taxonomy::CATEGORIES.iter().find(|(_, cats)| cats.contains(&p.category.as_str())).map(|(r, _)| r.to_string()))
+            .or_else(|| {
+                crate::taxonomy::CATEGORIES
+                    .iter()
+                    .find(|(_, cats)| cats.contains(&p.category.as_str()))
+                    .map(|(r, _)| r.to_string())
+            })
             .unwrap_or_else(|| "general".into());
         out.push(LibraryProduct {
             id: format!("cat:{}", p.id),
@@ -386,7 +416,11 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             code: p.code.clone(),
             room,
             category: p.category.clone(),
-            kind: fit.config.as_ref().map(|c| c.kind.clone()).unwrap_or_default(),
+            kind: fit
+                .config
+                .as_ref()
+                .map(|c| c.kind.clone())
+                .unwrap_or_default(),
             width_mm: p.width_mm,
             height_mm: p.height_mm,
             depth_mm: p.depth_mm,
@@ -432,26 +466,46 @@ fn hosts_ok(retailer: &str, url: &str) -> bool {
         "Howdens" => &["howdens.com"],
         _ => &[],
     };
-    allowed.iter().any(|h| host == *h || host.ends_with(&format!(".{h}")))
+    allowed
+        .iter()
+        .any(|h| host == *h || host.ends_with(&format!(".{h}")))
 }
 
 /// Pulls the picture, price and availability out of a product page's HTML (its structured
 /// product data and share tags; nothing else on the page is kept).
 pub fn read_html(url: &str, html: &str) -> PageRead {
     let lower = html.to_lowercase();
-    let blocked = ["captcha", "access denied", "pardon our interruption", "are you a robot", "request unsuccessful"];
-    let json_ld: Vec<String> = regex::Regex::new(r#"(?is)<script[^>]+application/ld\+json[^>]*>(.*?)</script>"#)
-        .map(|re| re.captures_iter(html).map(|m| m[1].trim().to_string()).take(20).collect())
-        .unwrap_or_default();
+    let blocked = [
+        "captcha",
+        "access denied",
+        "pardon our interruption",
+        "are you a robot",
+        "request unsuccessful",
+    ];
+    let json_ld: Vec<String> =
+        regex::Regex::new(r#"(?is)<script[^>]+application/ld\+json[^>]*>(.*?)</script>"#)
+            .map(|re| {
+                re.captures_iter(html)
+                    .map(|m| m[1].trim().to_string())
+                    .take(20)
+                    .collect()
+            })
+            .unwrap_or_default();
     let mut meta = BTreeMap::new();
-    if let Ok(re) = regex::Regex::new(r#"(?is)<meta\s+[^>]*?(?:property|name)\s*=\s*["']((?:og|product):[a-z:_]+)["'][^>]*?content\s*=\s*["']([^"']*)["']"#) {
+    if let Ok(re) = regex::Regex::new(
+        r#"(?is)<meta\s+[^>]*?(?:property|name)\s*=\s*["']((?:og|product):[a-z:_]+)["'][^>]*?content\s*=\s*["']([^"']*)["']"#,
+    ) {
         for m in re.captures_iter(html) {
-            meta.entry(m[1].to_lowercase()).or_insert_with(|| m[2].to_string());
+            meta.entry(m[1].to_lowercase())
+                .or_insert_with(|| m[2].to_string());
         }
     }
-    if let Ok(re) = regex::Regex::new(r#"(?is)<meta\s+[^>]*?content\s*=\s*["']([^"']*)["'][^>]*?(?:property|name)\s*=\s*["']((?:og|product):[a-z:_]+)["']"#) {
+    if let Ok(re) = regex::Regex::new(
+        r#"(?is)<meta\s+[^>]*?content\s*=\s*["']([^"']*)["'][^>]*?(?:property|name)\s*=\s*["']((?:og|product):[a-z:_]+)["']"#,
+    ) {
         for m in re.captures_iter(html) {
-            meta.entry(m[2].to_lowercase()).or_insert_with(|| m[1].to_string());
+            meta.entry(m[2].to_lowercase())
+                .or_insert_with(|| m[1].to_string());
         }
     }
     let fallback = image_fallback(url, html);
@@ -461,7 +515,10 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
         } else {
             "The page didn't include product details the app can read."
         };
-        return PageRead { problem: problem.into(), ..Default::default() };
+        return PageRead {
+            problem: problem.into(),
+            ..Default::default()
+        };
     }
     let cap = crate::capture::Captured {
         kind: "product".into(),
@@ -484,11 +541,20 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
     let title = regex::Regex::new(r#"(?is)<title[^>]*>(.*?)</title>"#)
         .expect("regex")
         .captures(html)
-        .map(|c| c[1].split_whitespace().collect::<Vec<_>>().join(" ").replace("&amp;", "&"))
+        .map(|c| {
+            c[1].split_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ")
+                .replace("&amp;", "&")
+        })
         .unwrap_or_default();
     PageRead {
         final_url: String::new(),
-        image_url: if image.starts_with("https://") { image } else { String::new() },
+        image_url: if image.starts_with("https://") {
+            image
+        } else {
+            String::new()
+        },
         price_pence,
         availability: s.availability,
         problem: String::new(),
@@ -500,8 +566,15 @@ pub fn read_html(url: &str, html: &str) -> PageRead {
 /// finally the first picture on the retailer's own image server.
 fn image_fallback(url: &str, html: &str) -> String {
     let clean = |u: &str| {
-        let u = u.replace("&amp;", "&").replace("\\/", "/").replace("\\u002F", "/");
-        if u.starts_with("//") { format!("https:{u}") } else { u }
+        let u = u
+            .replace("&amp;", "&")
+            .replace("\\/", "/")
+            .replace("\\u002F", "/");
+        if u.starts_with("//") {
+            format!("https:{u}")
+        } else {
+            u
+        }
     };
     let patterns = [
         r#"(?is)<meta\s+[^>]*?(?:property|name)\s*=\s*["'](?:twitter:image(?::src)?|og:image:secure_url)["'][^>]*?content\s*=\s*["']([^"']+)["']"#,
@@ -530,12 +603,27 @@ pub fn image_matches(item: &ShopItem, image: &str) -> bool {
     match item.retailer.as_str() {
         "IKEA" => {
             // IKEA product pictures are named after the product, e.g. ".../images/products/malm-chest-of-4-drawers-white__...".
-            let first = item.name.split([' ', '/', ',']).next().unwrap_or("").to_lowercase();
+            let first = item
+                .name
+                .split([' ', '/', ','])
+                .next()
+                .unwrap_or("")
+                .to_lowercase();
             let first = first.replace('ä', "a").replace('å', "a").replace('ö', "o");
-            u.contains("ikea.com") && u.contains("/images/products/") && !first.is_empty() && u.contains(&first)
+            u.contains("ikea.com")
+                && u.contains("/images/products/")
+                && !first.is_empty()
+                && u.contains(&first)
         }
         "B&Q" => {
-            let id = item.url.rsplit('/').next().unwrap_or("").trim_end_matches(".prd").trim_end_matches("_BQ").to_lowercase();
+            let id = item
+                .url
+                .rsplit('/')
+                .next()
+                .unwrap_or("")
+                .trim_end_matches(".prd")
+                .trim_end_matches("_BQ")
+                .to_lowercase();
             (u.contains("media.diy.com") || u.contains("diy.com"))
                 && (u.contains(&item.code.to_lowercase()) || (!id.is_empty() && u.contains(&id)))
         }
@@ -548,10 +636,18 @@ pub fn image_matches(item: &ShopItem, image: &str) -> bool {
 /// current page when a product's long address has changed.
 pub fn ikea_short_url(url: &str) -> Option<String> {
     let last = url.trim_end_matches('/').rsplit('/').next()?;
-    let digits: String = last.rsplit('-').next()?.chars().filter(|c| c.is_ascii_digit()).collect();
+    let digits: String = last
+        .rsplit('-')
+        .next()?
+        .chars()
+        .filter(|c| c.is_ascii_digit())
+        .collect();
     let s_prefixed = last.rsplit('-').next()?.starts_with('s');
     if digits.len() == 8 {
-        Some(format!("https://www.ikea.com/gb/en/p/-{}{digits}/", if s_prefixed { "s" } else { "" }))
+        Some(format!(
+            "https://www.ikea.com/gb/en/p/-{}{digits}/",
+            if s_prefixed { "s" } else { "" }
+        ))
     } else {
         None
     }
@@ -587,7 +683,10 @@ fn fetch_once(agent: &ureq::Agent, retailer: &str, url: &str) -> PageRead {
 /// address has changed is looked up once by its article number.
 pub fn fetch(retailer: &str, url: &str) -> PageRead {
     if !hosts_ok(retailer, url) {
-        return PageRead { problem: "That link isn't on the retailer's own website.".into(), ..Default::default() };
+        return PageRead {
+            problem: "That link isn't on the retailer's own website.".into(),
+            ..Default::default()
+        };
     }
     // Howdens' terms don't allow its website content to be copied or stored, so the app never
     // reads its pages: Howdens products carry only the facts written into the catalogue.
@@ -635,8 +734,11 @@ pub fn record(c: &Connection, key: &str, r: &PageRead) -> Result<(), String> {
     // date it was read (basket lines keep their saved price and show that it has changed).
     if r.price_pence > 0 {
         let today = crate::util::today_iso();
-        c.execute("UPDATE products SET price_pence = ?1, last_verified = ?2 WHERE shop_key = ?3", params![r.price_pence, today, key])
-            .map_err(|e| e.to_string())?;
+        c.execute(
+            "UPDATE products SET price_pence = ?1, last_verified = ?2 WHERE shop_key = ?3",
+            params![r.price_pence, today, key],
+        )
+        .map_err(|e| e.to_string())?;
     }
     // A catalogue product made from this entry gets the picture address if it has none.
     if !r.image_url.is_empty() {
@@ -656,13 +758,15 @@ pub fn read_item(key: &str) -> Result<PageRead, String> {
     // A price far from the one checked by hand is more likely a misread (e.g. a part or a
     // monthly figure) than a real change, so it isn't shown.
     let p = r.price_pence;
-    if p > 0 && (p < 500 || (i.price_pence > 0 && (p * 2 < i.price_pence || p > i.price_pence * 3))) {
+    if p > 0 && (p < 500 || (i.price_pence > 0 && (p * 2 < i.price_pence || p > i.price_pence * 3)))
+    {
         r.price_pence = 0;
     }
     if !r.image_url.is_empty() && !image_matches(i, &r.image_url) {
         r.image_url.clear();
         if r.problem.is_empty() {
-            r.problem = "The page's picture couldn't be matched to this product, so it isn't shown.".into();
+            r.problem =
+                "The page's picture couldn't be matched to this product, so it isn't shown.".into();
         }
     }
     Ok(r)
@@ -685,16 +789,42 @@ mod tests {
         let mut keys = std::collections::HashSet::new();
         for i in all {
             assert!(keys.insert(&i.key), "duplicate key {}", i.key);
-            assert!(hosts_ok(&i.retailer, &i.url), "{} link is not on {}'s site: {}", i.key, i.retailer, i.url);
+            assert!(
+                hosts_ok(&i.retailer, &i.url),
+                "{} link is not on {}'s site: {}",
+                i.key,
+                i.retailer,
+                i.url
+            );
             assert!(!i.name.is_empty() && !i.code.is_empty(), "{}", i.key);
-            assert!(crate::taxonomy::is_category(&i.room, &i.category), "{}: {} / {}", i.key, i.room, i.category);
+            assert!(
+                crate::taxonomy::is_category(&i.room, &i.category),
+                "{}: {} / {}",
+                i.key,
+                i.room,
+                i.category
+            );
             assert!(!i.checked_on.is_empty());
             if !i.image_url.is_empty() {
-                assert!(image_matches(i, &i.image_url), "{}: picture {} doesn't match the product", i.key, i.image_url);
+                assert!(
+                    image_matches(i, &i.image_url),
+                    "{}: picture {} doesn't match the product",
+                    i.key,
+                    i.image_url
+                );
             }
-            for (field, v) in [("width", i.width_mm), ("height", i.height_mm), ("depth", i.depth_mm)] {
+            for (field, v) in [
+                ("width", i.width_mm),
+                ("height", i.height_mm),
+                ("depth", i.depth_mm),
+            ] {
                 let st = i.spec.status.get(field).map(String::as_str).unwrap_or("");
-                assert_eq!(st == "missing", v == 0, "{} {field} status {st} but value {v}", i.key);
+                assert_eq!(
+                    st == "missing",
+                    v == 0,
+                    "{} {field} status {st} but value {v}",
+                    i.key
+                );
             }
         }
     }
@@ -713,12 +843,22 @@ mod tests {
             // Sinks go on a worktop when their width and depth are known (the height is the bowl's depth).
             if i.spec.kind == "sink" {
                 let sized = i.width_mm > 0 && i.depth_mm > 0;
-                assert_eq!(fit.status, if sized { "generated" } else { "needs-sizes" }, "{}: {}", i.key, fit.message);
+                assert_eq!(
+                    fit.status,
+                    if sized { "generated" } else { "needs-sizes" },
+                    "{}: {}",
+                    i.key,
+                    fit.message
+                );
                 continue;
             }
             if i.spec.kind == "surface" {
                 assert_eq!(fit.status, "surface", "{}", i.key);
-                assert!(i.spec.surface.get("kind").is_some(), "{} has no surface pattern", i.key);
+                assert!(
+                    i.spec.surface.get("kind").is_some(),
+                    "{} has no surface pattern",
+                    i.key
+                );
                 continue;
             }
             if complete {
@@ -728,12 +868,25 @@ mod tests {
                 assert_eq!(cfg.width_mm, i.width_mm, "{}", i.key);
                 assert!(!crate::products::generate(&cfg).is_empty(), "{}", i.key);
                 if i.depth_mm == 0 {
-                    assert!(fit.notes.iter().any(|n| n.contains("doesn't give a depth")), "{}", i.key);
+                    assert!(
+                        fit.notes.iter().any(|n| n.contains("doesn't give a depth")),
+                        "{}",
+                        i.key
+                    );
                 }
                 // A product's own option choices must be ones its type offers and that suit it.
-                for (k, v) in i.spec.options.iter().filter(|(k, _)| !crate::options::MODEL_DETAILS.contains(&k.as_str())) {
+                for (k, v) in i
+                    .spec
+                    .options
+                    .iter()
+                    .filter(|(k, _)| !crate::options::MODEL_DETAILS.contains(&k.as_str()))
+                {
                     let o = crate::options::for_config(&cfg);
-                    let g = o.groups.iter().find(|g| &g.key == k).unwrap_or_else(|| panic!("{}: no option {k}", i.key));
+                    let g = o
+                        .groups
+                        .iter()
+                        .find(|g| &g.key == k)
+                        .unwrap_or_else(|| panic!("{}: no option {k}", i.key));
                     assert_eq!(&g.value, v, "{}: option {k} ({})", i.key, g.changed);
                 }
             } else {
@@ -746,14 +899,34 @@ mod tests {
     fn every_front_layout_fits_and_matches_the_door_and_drawer_counts() {
         let mut n = 0;
         for e in items() {
-            let Some(line) = e.spec.options.get("fronts") else { continue };
+            let Some(line) = e.spec.options.get("fronts") else {
+                continue;
+            };
             let c0 = crate::catalogue::test_conn();
             let prod = add_to_catalogue(&c0, &e.key).expect("add");
-            let cfg = crate::products::from_catalogue(&prod).config.expect("config");
-            let cells = crate::fronts::layout(line, 0.0, cfg.width_mm as f64, 0.0, cfg.height_mm as f64 - 100.0).unwrap_or_else(|x| panic!("{}: {x}", e.key));
-            assert_eq!(crate::fronts::counts(&cells), (cfg.doors, cfg.drawers), "{}: the layout's doors and drawers differ from the product's", e.key);
+            let cfg = crate::products::from_catalogue(&prod)
+                .config
+                .expect("config");
+            let cells = crate::fronts::layout(
+                line,
+                0.0,
+                cfg.width_mm as f64,
+                0.0,
+                cfg.height_mm as f64 - 100.0,
+            )
+            .unwrap_or_else(|x| panic!("{}: {x}", e.key));
+            assert_eq!(
+                crate::fronts::counts(&cells),
+                (cfg.doors, cfg.drawers),
+                "{}: the layout's doors and drawers differ from the product's",
+                e.key
+            );
             let parts = crate::products::generate(&cfg);
-            assert!(parts.iter().any(|p| p.name.starts_with("front")), "{}: the layout wasn't used", e.key);
+            assert!(
+                parts.iter().any(|p| p.name.starts_with("front")),
+                "{}: the layout wasn't used",
+                e.key
+            );
             n += 1;
         }
         assert!(n >= 5, "{n}");
@@ -782,7 +955,10 @@ mod tests {
         // In the room: a wall-hung or floor-standing vanity at its real size.
         let fit = crate::products::from_catalogue(&p);
         let cfg = fit.config.expect("config");
-        assert_eq!((cfg.kind.as_str(), cfg.drawers, cfg.mounting.as_str()), ("vanityUnit", 2, "floor"));
+        assert_eq!(
+            (cfg.kind.as_str(), cfg.drawers, cfg.mounting.as_str()),
+            ("vanityUnit", 2, "floor")
+        );
         assert_eq!(cfg.source.as_ref().map(|s| s.code.as_str()), Some("233178"));
     }
 
@@ -797,7 +973,10 @@ mod tests {
         assert_eq!(r.price_pence, 9900);
         assert!(r.problem.is_empty());
         // Variants of one product are linked and each is a real product of its own.
-        let trays: Vec<&ShopItem> = items().iter().filter(|i| i.family == "mira-flight-low").collect();
+        let trays: Vec<&ShopItem> = items()
+            .iter()
+            .filter(|i| i.family == "mira-flight-low")
+            .collect();
         assert_eq!(trays.len(), 3);
         assert!(trays.iter().all(|t| !t.variant_label.is_empty()));
         // A promotional picture elsewhere on the page is never taken for the product.
@@ -806,21 +985,47 @@ mod tests {
             r#"<html><img src="https://www.ikea.com/ext/ingkadam/m/1/original/PH000.jpg"></html>"#,
         );
         assert!(promo.image_url.is_empty(), "{}", promo.image_url);
-        let tw = read_html("https://www.wickes.co.uk/p/1", r#"<meta name="twitter:image" content="https://www.wickes.co.uk/medias/TEST-FIXTURE.jpg">"#);
-        assert_eq!(tw.image_url, "https://www.wickes.co.uk/medias/TEST-FIXTURE.jpg");
-        let blocked = read_html("https://www.diy.com/x", "<html><title>Access Denied</title></html>");
-        assert!(blocked.problem.contains("only a person"), "{}", blocked.problem);
+        let tw = read_html(
+            "https://www.wickes.co.uk/p/1",
+            r#"<meta name="twitter:image" content="https://www.wickes.co.uk/medias/TEST-FIXTURE.jpg">"#,
+        );
+        assert_eq!(
+            tw.image_url,
+            "https://www.wickes.co.uk/medias/TEST-FIXTURE.jpg"
+        );
+        let blocked = read_html(
+            "https://www.diy.com/x",
+            "<html><title>Access Denied</title></html>",
+        );
+        assert!(
+            blocked.problem.contains("only a person"),
+            "{}",
+            blocked.problem
+        );
         let c = catalogue::test_conn();
         record(&c, "ik-malm-2-white", &r).expect("record");
         let e = get(&c, "ik-malm-2-white").expect("entry");
         assert_eq!(e.image_url, "https://www.ikea.com/test-fixture.jpg");
         assert!(!hosts_ok("IKEA", "https://example.com/p"));
-        assert_eq!(ikea_short_url("https://www.ikea.com/gb/en/p/malm-chest-of-4-drawers-white-30403571/").as_deref(), Some("https://www.ikea.com/gb/en/p/-30403571/"));
-        assert_eq!(ikea_short_url("https://www.ikea.com/gb/en/p/enhet-tvaellen-x-s29567714/").as_deref(), Some("https://www.ikea.com/gb/en/p/-s29567714/"));
-        let malm = items().iter().find(|i| i.key == "ik-malm-2-white").expect("malm");
+        assert_eq!(
+            ikea_short_url("https://www.ikea.com/gb/en/p/malm-chest-of-4-drawers-white-30403571/")
+                .as_deref(),
+            Some("https://www.ikea.com/gb/en/p/-30403571/")
+        );
+        assert_eq!(
+            ikea_short_url("https://www.ikea.com/gb/en/p/enhet-tvaellen-x-s29567714/").as_deref(),
+            Some("https://www.ikea.com/gb/en/p/-s29567714/")
+        );
+        let malm = items()
+            .iter()
+            .find(|i| i.key == "ik-malm-2-white")
+            .expect("malm");
         assert!(image_matches(malm, "https://www.ikea.com/gb/en/images/products/malm-chest-of-2-drawers-white__0757253_pe749240_s5.jpg"));
         assert!(!image_matches(malm, "https://www.ikea.com/gb/en/images/products/strandmon-wing-chair-orange__0325450_pe517970_s5.jpg"));
-        assert!(!image_matches(malm, "https://www.ikea.com/ext/ingkadam/m/1/original/PH000.jpg"));
+        assert!(!image_matches(
+            malm,
+            "https://www.ikea.com/ext/ingkadam/m/1/original/PH000.jpg"
+        ));
     }
 
     /// Run on the Windows build machine: reads every built-in product's real page once (1.5 s
@@ -828,12 +1033,18 @@ mod tests {
     #[test]
     #[ignore]
     fn live_retailer_probe() {
-        let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(20)).redirects(3).user_agent(USER_AGENT).build();
+        let agent = ureq::AgentBuilder::new()
+            .timeout(Duration::from_secs(20))
+            .redirects(3)
+            .user_agent(USER_AGENT)
+            .build();
         // H3D_PROBE_SINCE=2026-12-11 checks only products added or checked since that day.
         let since = std::env::var("H3D_PROBE_SINCE").unwrap_or_default();
         // H3D_PROBE_RETAILER=IKEA checks one retailer only (B&Q and Wickes refuse programs anyway).
         let only = std::env::var("H3D_PROBE_RETAILER").unwrap_or_default();
-        for i in items().iter().filter(|i| (since.is_empty() || i.checked_on >= since) && (only.is_empty() || i.retailer == only)) {
+        for i in items().iter().filter(|i| {
+            (since.is_empty() || i.checked_on >= since) && (only.is_empty() || i.retailer == only)
+        }) {
             std::thread::sleep(Duration::from_millis(1200));
             let mut read = fetch(&i.retailer, &i.url);
             let (status, html, ld) = (0u16, String::new(), 0usize);
@@ -859,7 +1070,12 @@ mod tests {
             };
             let final_url = read.final_url.clone();
             // Does the page's title carry the product's first name word (e.g. "STORKLINTA")?
-            let word = i.name.split_whitespace().next().unwrap_or("").to_lowercase();
+            let word = i
+                .name
+                .split_whitespace()
+                .next()
+                .unwrap_or("")
+                .to_lowercase();
             let named = !read.title.is_empty() && read.title.to_lowercase().contains(&word);
             println!(
                 "H3D-PROBE {}\t{}\tpage={} bytes={} ld={} final={:?}\ttitle={:?} named={}\timage={} matches={}\timage_status={} type={} bytes={}\tprice={} seen={} problem={:?}",
@@ -872,13 +1088,22 @@ mod tests {
     fn the_library_holds_every_product_once_without_visiting_shop() {
         let c = catalogue::test_conn();
         let before = library(&c).expect("library");
-        assert_eq!(before.len(), items().len(), "all built-in products are there from the start");
-        assert!(before.iter().any(|p| p.category == "Vanity units" && p.fit == "generated" && p.config.is_some()));
+        assert_eq!(
+            before.len(),
+            items().len(),
+            "all built-in products are there from the start"
+        );
+        assert!(before
+            .iter()
+            .any(|p| p.category == "Vanity units" && p.fit == "generated" && p.config.is_some()));
         // Adding a built-in product to My Catalogue doesn't make a second entry.
         let added = add_to_catalogue(&c, "ik-malm-2-white").expect("add");
         let after = library(&c).expect("library");
         assert_eq!(after.len(), items().len());
-        let malm = after.iter().find(|p| p.shop_key == "ik-malm-2-white").expect("malm");
+        let malm = after
+            .iter()
+            .find(|p| p.shop_key == "ik-malm-2-white")
+            .expect("malm");
         assert_eq!(malm.catalogue_id, Some(added.id));
         // A product typed into My Catalogue appears straight away.
         let mut input = catalogue::sample_input("Wickes", "OWN-1");

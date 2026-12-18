@@ -38,6 +38,10 @@ export interface CustomerInput {
   notes: string;
 }
 
+/** The handyman business's own details, shown on customer proposals. */
+export interface BusinessProfile { tradingName: string; logo: string; contactName: string; address: string; phone: string; email: string; website: string; notes: string }
+export const EMPTY_BUSINESS: BusinessProfile = { tradingName: "", logo: "", contactName: "", address: "", phone: "", email: "", website: "", notes: "" };
+
 export interface Project {
   id: number;
   /** null for a one-off job whose contact details belong to the project */
@@ -328,6 +332,8 @@ export const api = {
   /** Saves a final render (PNG data URL) where the owner chooses; null if they cancel. */
   saveRender: (dataUrl: string, name: string) => invoke<string | null>("save_render", { dataUrl, name }),
   getBasket: (projectId: number) => invoke<Basket>("get_basket", { projectId }),
+  businessGet: () => invoke<BusinessProfile>("business_get"),
+  businessSave: (profile: BusinessProfile) => invoke<BusinessProfile>("business_save", { profile }),
   addToBasket: (projectId: number, productId: number, quantity: number) =>
     changed(invoke<Basket>("add_to_basket", { projectId, productId, quantity })),
   setBasketQuantity: (itemId: number, quantity: number) =>

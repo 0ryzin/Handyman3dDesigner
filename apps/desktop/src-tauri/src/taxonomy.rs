@@ -62,7 +62,12 @@ pub const CATEGORIES: [(&str, &[&str]); 6] = [
     ),
     (
         "utility",
-        &["Units and cabinets", "Sinks and taps", "Appliances", "Storage and shelving"],
+        &[
+            "Units and cabinets",
+            "Sinks and taps",
+            "Appliances",
+            "Storage and shelving",
+        ],
     ),
     (
         "flooring",
@@ -95,7 +100,9 @@ pub const CATEGORIES: [(&str, &[&str]); 6] = [
 
 /// Whether `category` is one of the app's categories for `room`.
 pub fn is_category(room: &str, category: &str) -> bool {
-    CATEGORIES.iter().any(|(r, cats)| *r == room && cats.contains(&category))
+    CATEGORIES
+        .iter()
+        .any(|(r, cats)| *r == room && cats.contains(&category))
 }
 
 pub fn is_room(id: &str) -> bool {
@@ -195,7 +202,9 @@ pub fn guess(text: &str) -> Option<(&'static str, &'static str)> {
         .iter()
         .find(|(k, _, _)| {
             let k = k.trim();
-            t.contains(&format!(" {k} ")) || t.contains(&format!(" {k}s ")) || t.contains(&format!(" {k}es "))
+            t.contains(&format!(" {k} "))
+                || t.contains(&format!(" {k}s "))
+                || t.contains(&format!(" {k}es "))
         })
         .map(|(_, r, c)| (*r, *c))
 }
@@ -217,17 +226,34 @@ mod tests {
     fn keyword_guesses_use_known_rooms_and_categories() {
         for (_, room, cat) in KEYWORDS {
             assert!(is_room(room), "{room}");
-            let cats = CATEGORIES.iter().find(|(r, _)| r == room).map(|(_, c)| *c).unwrap_or(&[]);
+            let cats = CATEGORIES
+                .iter()
+                .find(|(r, _)| r == room)
+                .map(|(_, c)| *c)
+                .unwrap_or(&[]);
             assert!(cat.is_empty() || cats.contains(cat), "{room}/{cat}");
         }
-        assert_eq!(guess("Oak effect worktop 3m"), Some(("kitchen", "Worktops")));
+        assert_eq!(
+            guess("Oak effect worktop 3m"),
+            Some(("kitchen", "Worktops"))
+        );
         assert_eq!(guess("Basin tap, chrome"), Some(("bathroom", "Taps")));
-        assert_eq!(guess("Chrome mixer tap"), Some(("kitchen", "Sinks and taps")));
+        assert_eq!(
+            guess("Chrome mixer tap"),
+            Some(("kitchen", "Sinks and taps"))
+        );
         assert_eq!(guess("Plain white thing"), None);
         assert_eq!(guess("Recovered cover"), None, "no partial-word matches");
         assert_eq!(guess("Tall unit"), Some(("kitchen", "Tall cabinets")));
-        assert_eq!(guess("Base units"), Some(("kitchen", "Base cabinets")), "plurals match");
-        assert_eq!(guess("Wickes Ohio Sage Wall Unit 600mm"), Some(("kitchen", "Wall cabinets")));
+        assert_eq!(
+            guess("Base units"),
+            Some(("kitchen", "Base cabinets")),
+            "plurals match"
+        );
+        assert_eq!(
+            guess("Wickes Ohio Sage Wall Unit 600mm"),
+            Some(("kitchen", "Wall cabinets"))
+        );
         // A unit sold "with doors" is still a unit, not a door.
         assert_eq!(
             guess("Kitchen Kit Base Unit 1000mm W Shaker Cabinet Door Ultra Matt Cashmere"),

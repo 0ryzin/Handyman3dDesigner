@@ -1,3 +1,4 @@
+import { ProposalDialog } from "./Proposal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, Basket, BASKET_CHANGED, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
 import { ProductLibrary } from "./ProductLibrary";
@@ -36,6 +37,7 @@ type Dialog =
   | { kind: "configure"; config: ProductConfig; editing?: ItemView }
   | { kind: "shop" }
   | { kind: "render" }
+  | { kind: "proposal" }
   | { kind: "surface"; product: LibraryProduct }
   | { kind: "variant"; config: ProductConfig; snap: Snap }
   | { kind: "removeItem"; item: ItemView }
@@ -319,6 +321,9 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
     if (dialog.kind === "render") {
       return <FinalRender name={project.name} onClose={() => setDialog(null)} render={finalRender} />;
     }
+    if (dialog.kind === "proposal" && view?.room) {
+      return <ProposalDialog project={project} view={view} render={finalRender} onClose={() => setDialog(null)} />;
+    }
     if (dialog.kind === "shop") {
       return (
         <Modal title="Real products" onClose={() => { setDialog(null); setLibVersion((v) => v + 1); }} huge>
@@ -452,6 +457,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
           <button role="radio" aria-checked={quality === "high"} className={quality === "high" ? "on" : ""} onClick={() => setQuality("high")} title="Softer shading and sharper shadows. Use it if the room still moves smoothly.">High quality</button>
         </div>
         <button className="btn sm" disabled={viewKind !== "3d"} onClick={() => setDialog({ kind: "render" })} title="A finished picture of this view, up to 4K, for the customer">Final render…</button>
+        <button className="btn sm" disabled={viewKind !== "3d" || !view?.room} onClick={() => setDialog({ kind: "proposal" })} title="Pictures, plan, elevations, products and prices for the customer, to print or save as a PDF">Customer proposal…</button>
         <div className="seg sm" role="radiogroup" aria-label="Walls">
           {([["auto", "Walls cut away", "Walls between you and the room fade so you can see in"], ["up", "All walls", "Show every wall"], ["see-through", "See-through", "Make every wall see-through"]] as const).map(([id, label, tip]) => (
             <button key={id} role="radio" aria-checked={wallMode === id} className={wallMode === id ? "on" : ""} title={tip} onClick={() => setWallMode(id)}>{label}</button>

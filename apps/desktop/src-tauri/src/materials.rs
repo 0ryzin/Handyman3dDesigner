@@ -71,7 +71,14 @@ pub fn pack_m2(name: &str) -> Option<f64> {
     let lower = n.to_lowercase();
     let i = lower.rfind("m2")?;
     let head = &lower[..i];
-    let num: String = head.chars().rev().take_while(|c| c.is_ascii_digit() || *c == '.').collect::<Vec<_>>().into_iter().rev().collect();
+    let num: String = head
+        .chars()
+        .rev()
+        .take_while(|c| c.is_ascii_digit() || *c == '.')
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
     let v: f64 = num.trim_matches('.').parse().ok()?;
     (0.2..20.0).contains(&v).then_some(v)
 }
@@ -83,7 +90,11 @@ pub fn pack_m2(name: &str) -> Option<f64> {
 pub fn smart_cut(board_w: f64, board_h: f64, pieces: &[Piece]) -> Vec<Board> {
     let mut boards: Vec<Board> = Vec::new();
     let mut order: Vec<&Piece> = pieces.iter().collect();
-    order.sort_by(|a, b| b.w_mm.partial_cmp(&a.w_mm).unwrap_or(std::cmp::Ordering::Equal));
+    order.sort_by(|a, b| {
+        b.w_mm
+            .partial_cmp(&a.w_mm)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
     for p in order {
         let need = p.w_mm.min(board_w);
         let fits = |b: &Board| {
@@ -98,7 +109,13 @@ pub fn smart_cut(board_w: f64, board_h: f64, pieces: &[Piece]) -> Vec<Board> {
                 b.left_mm -= need + KERF_MM;
                 b.reused = true;
             }
-            None => boards.push(Board { w_mm: board_w, h_mm: board_h, cuts: vec![(0.0, need, p.place.clone())], left_mm: board_w - need, reused: false }),
+            None => boards.push(Board {
+                w_mm: board_w,
+                h_mm: board_h,
+                cuts: vec![(0.0, need, p.place.clone())],
+                left_mm: board_w - need,
+                reused: false,
+            }),
         }
     }
     for b in &mut boards {
@@ -143,26 +160,79 @@ pub fn for_room(room: &RoomView) -> Vec<MaterialLine> {
             .openings
             .iter()
             .filter(|o| o.spec.wall == w.index)
-            .filter_map(|o| o.span.map(|s| [s[0], s[1], o.spec.sill_mm as f64, (o.spec.sill_mm + o.spec.height_mm) as f64]))
+            .filter_map(|o| {
+                o.span.map(|s| {
+                    [
+                        s[0],
+                        s[1],
+                        o.spec.sill_mm as f64,
+                        (o.spec.sill_mm + o.spec.height_mm) as f64,
+                    ]
+                })
+            })
             .collect();
-        let band = w.band.as_ref().map(|b| (b.key.clone(), (b.height_mm as f64).min(ceiling)));
+        let band = w
+            .band
+            .as_ref()
+            .map(|b| (b.key.clone(), (b.height_mm as f64).min(ceiling)));
         let split = band.as_ref().map(|b| b.1).unwrap_or(0.0);
         if let Some((key, h)) = &band {
             if let Some(k) = shop_key(key) {
-                walls.push((k, Region { place: format!("Wall {} (up to {} mm)", w.label, *h as i64), len: w.length_mm, y0: 0.0, y1: *h, holes: holes.clone() }));
+                walls.push((
+                    k,
+                    Region {
+                        place: format!("Wall {} (up to {} mm)", w.label, *h as i64),
+                        len: w.length_mm,
+                        y0: 0.0,
+                        y1: *h,
+                        holes: holes.clone(),
+                    },
+                ));
             }
         }
         // Panels placed on part of the wall (holes measured from the area's own start).
         for a in room.panel_areas.iter().filter(|a| a.wall == w.index) {
             if let Some(k) = shop_key(&a.key) {
-                let shifted: Vec<[f64; 4]> = holes.iter().map(|h| [h[0] - a.from_mm, h[1] - a.from_mm, h[2], h[3]]).collect();
-                let place = format!("Wall {} ({}–{} mm along, {}–{} mm high)", w.label, a.from_mm.round(), a.to_mm.round(), a.bottom_mm.round(), a.top_mm.round());
-                walls.push((k, Region { place, len: a.to_mm - a.from_mm, y0: a.bottom_mm, y1: a.top_mm, holes: shifted }));
+                let shifted: Vec<[f64; 4]> = holes
+                    .iter()
+                    .map(|h| [h[0] - a.from_mm, h[1] - a.from_mm, h[2], h[3]])
+                    .collect();
+                let place = format!(
+                    "Wall {} ({}–{} mm along, {}–{} mm high)",
+                    w.label,
+                    a.from_mm.round(),
+                    a.to_mm.round(),
+                    a.bottom_mm.round(),
+                    a.top_mm.round()
+                );
+                walls.push((
+                    k,
+                    Region {
+                        place,
+                        len: a.to_mm - a.from_mm,
+                        y0: a.bottom_mm,
+                        y1: a.top_mm,
+                        holes: shifted,
+                    },
+                ));
             }
         }
         if let Some(k) = shop_key(&w.finish) {
-            let place = if split > 0.0 { format!("Wall {} (above {} mm)", w.label, split as i64) } else { format!("Wall {}", w.label) };
-            walls.push((k, Region { place, len: w.length_mm, y0: split, y1: ceiling, holes }));
+            let place = if split > 0.0 {
+                format!("Wall {} (above {} mm)", w.label, split as i64)
+            } else {
+                format!("Wall {}", w.label)
+            };
+            walls.push((
+                k,
+                Region {
+                    place,
+                    len: w.length_mm,
+                    y0: split,
+                    y1: ceiling,
+                    holes,
+                },
+            ));
         }
     }
     let mut out = Vec::new();
@@ -180,8 +250,14 @@ pub fn for_room(room: &RoomView) -> Vec<MaterialLine> {
         if !seen.insert(k.clone()) {
             continue;
         }
-        let Some(item) = crate::shop::items().iter().find(|i| i.key == k) else { continue };
-        let regions: Vec<&Region> = walls.iter().filter(|(kk, _)| *kk == k).map(|(_, r)| r).collect();
+        let Some(item) = crate::shop::items().iter().find(|i| i.key == k) else {
+            continue;
+        };
+        let regions: Vec<&Region> = walls
+            .iter()
+            .filter(|(kk, _)| *kk == k)
+            .map(|(_, r)| r)
+            .collect();
         out.push(wall_line(item, &regions));
     }
     out
@@ -212,20 +288,33 @@ fn base_line(item: &crate::shop::ShopItem, kind: &str) -> MaterialLine {
 }
 
 fn surface_num(item: &crate::shop::ShopItem, k: &str) -> f64 {
-    item.spec.surface.get(k).and_then(|v| v.as_f64()).unwrap_or(0.0)
+    item.spec
+        .surface
+        .get(k)
+        .and_then(|v| v.as_f64())
+        .unwrap_or(0.0)
 }
 
 fn floor_line(item: &crate::shop::ShopItem, room: &RoomView) -> MaterialLine {
     let mut l = base_line(item, "floor");
     l.surfaces.push("Floor".into());
     l.area_m2 = room.area_m2;
-    let pattern = item.spec.surface.get("kind").and_then(|v| v.as_str()).unwrap_or("");
+    let pattern = item
+        .spec
+        .surface
+        .get("kind")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     let (pw, pl) = match pattern {
         "planks" | "herringbone" => (surface_num(item, "plankW"), surface_num(item, "plankL")),
         "tiles" => (surface_num(item, "w"), surface_num(item, "h")),
         _ => (0.0, 0.0),
     };
-    let joint = if pattern == "tiles" { surface_num(item, "joint") } else { 0.0 };
+    let joint = if pattern == "tiles" {
+        surface_num(item, "joint")
+    } else {
+        0.0
+    };
     l.allowance = if pattern == "herringbone" { 0.15 } else { 0.10 };
     // Pieces at their real size across the floor (from the room's first corner): whole ones and
     // the ones cut at the walls.
@@ -233,19 +322,37 @@ fn floor_line(item: &crate::shop::ShopItem, room: &RoomView) -> MaterialLine {
         let (sw, sl) = (pw + joint, pl + joint);
         let xs: Vec<f64> = room.corners.iter().map(|c| c[0]).collect();
         let ys: Vec<f64> = room.corners.iter().map(|c| c[1]).collect();
-        let (x0, x1) = (xs.iter().cloned().fold(f64::INFINITY, f64::min), xs.iter().cloned().fold(f64::NEG_INFINITY, f64::max));
-        let (y0, y1) = (ys.iter().cloned().fold(f64::INFINITY, f64::min), ys.iter().cloned().fold(f64::NEG_INFINITY, f64::max));
+        let (x0, x1) = (
+            xs.iter().cloned().fold(f64::INFINITY, f64::min),
+            xs.iter().cloned().fold(f64::NEG_INFINITY, f64::max),
+        );
+        let (y0, y1) = (
+            ys.iter().cloned().fold(f64::INFINITY, f64::min),
+            ys.iter().cloned().fold(f64::NEG_INFINITY, f64::max),
+        );
         let (mut full, mut cut) = (0i64, 0i64);
         let mut row = 0;
         let mut y = y0;
         while y < y1 - 0.5 {
             // Planks are staggered by a third of their length from row to row.
-            let shift = if pattern == "planks" { -(sl / 3.0) * (row % 3) as f64 } else { 0.0 };
+            let shift = if pattern == "planks" {
+                -(sl / 3.0) * (row % 3) as f64
+            } else {
+                0.0
+            };
             let mut x = x0 + shift;
             while x < x1 - 0.5 {
                 // Corners pulled in by half a millimetre, so a piece lying along a wall counts as inside.
-                let pts = [[x + 0.5, y + 0.5], [x + pl - 0.5, y + 0.5], [x + 0.5, y + pw - 0.5], [x + pl - 0.5, y + pw - 0.5]];
-                let ins = pts.iter().filter(|q| point_in(&room.corners, q[0], q[1])).count();
+                let pts = [
+                    [x + 0.5, y + 0.5],
+                    [x + pl - 0.5, y + 0.5],
+                    [x + 0.5, y + pw - 0.5],
+                    [x + pl - 0.5, y + pw - 0.5],
+                ];
+                let ins = pts
+                    .iter()
+                    .filter(|q| point_in(&room.corners, q[0], q[1]))
+                    .count();
                 let centre_in = point_in(&room.corners, x + pl / 2.0, y + pw / 2.0);
                 if ins == 4 {
                     full += 1;
@@ -258,7 +365,13 @@ fn floor_line(item: &crate::shop::ShopItem, room: &RoomView) -> MaterialLine {
             row += 1;
         }
         l.full_pieces = full;
-        l.cut_pieces = (0..cut).map(|_| Piece { place: "Floor edge".into(), w_mm: 0.0, h_mm: 0.0 }).collect();
+        l.cut_pieces = (0..cut)
+            .map(|_| Piece {
+                place: "Floor edge".into(),
+                w_mm: 0.0,
+                h_mm: 0.0,
+            })
+            .collect();
         l.pieces_to_buy = full + cut;
     }
     let need_m2 = l.area_m2 * (1.0 + l.allowance);
@@ -278,7 +391,11 @@ fn floor_line(item: &crate::shop::ShopItem, room: &RoomView) -> MaterialLine {
         }
         None => {
             l.buy_qty = l.pieces_to_buy.max(0);
-            l.buy_unit = if pattern == "tiles" { "tile".into() } else { "piece".into() };
+            l.buy_unit = if pattern == "tiles" {
+                "tile".into()
+            } else {
+                "piece".into()
+            };
             l.notes.push("The retailer doesn't state how much a pack covers, so packs can't be worked out: the count is in pieces.".into());
         }
     }
@@ -287,19 +404,35 @@ fn floor_line(item: &crate::shop::ShopItem, room: &RoomView) -> MaterialLine {
 }
 
 fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine {
-    let pattern = item.spec.surface.get("kind").and_then(|v| v.as_str()).unwrap_or("");
+    let pattern = item
+        .spec
+        .surface
+        .get("kind")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     let panel = item.category == "Wall panels";
     let mut l = base_line(item, if panel { "panels" } else { "tiles" });
     for r in regions {
         l.surfaces.push(r.place.clone());
-        let holes: f64 = r.holes.iter().map(|h| overlap(0.0, r.len, h[0], h[1]) * overlap(r.y0, r.y1, h[2], h[3])).sum();
+        let holes: f64 = r
+            .holes
+            .iter()
+            .map(|h| overlap(0.0, r.len, h[0], h[1]) * overlap(r.y0, r.y1, h[2], h[3]))
+            .sum();
         l.area_m2 += ((r.len * (r.y1 - r.y0)) - holes).max(0.0) / 1e6;
     }
     if panel {
         // Panels stand upright, side by side from the wall's start; the last one is cut to width.
         let (pw, ph) = {
-            let (a, b) = (item.width_mm as f64, item.height_mm.max(item.depth_mm) as f64);
-            if a > 0.0 && b > 0.0 { (a.min(b), a.max(b)) } else { (1000.0, 2400.0) }
+            let (a, b) = (
+                item.width_mm as f64,
+                item.height_mm.max(item.depth_mm) as f64,
+            );
+            if a > 0.0 && b > 0.0 {
+                (a.min(b), a.max(b))
+            } else {
+                (1000.0, 2400.0)
+            }
         };
         let mut pieces = Vec::new();
         for r in regions {
@@ -308,10 +441,18 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
             let rem = r.len - n as f64 * pw;
             l.full_pieces += n;
             for _ in 0..n {
-                pieces.push(Piece { place: r.place.clone(), w_mm: pw, h_mm: h.min(ph) });
+                pieces.push(Piece {
+                    place: r.place.clone(),
+                    w_mm: pw,
+                    h_mm: h.min(ph),
+                });
             }
             if rem > 2.0 {
-                let p = Piece { place: r.place.clone(), w_mm: rem.round(), h_mm: h.min(ph) };
+                let p = Piece {
+                    place: r.place.clone(),
+                    w_mm: rem.round(),
+                    h_mm: h.min(ph),
+                };
                 l.cut_pieces.push(p.clone());
                 pieces.push(p);
             }
@@ -319,7 +460,10 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
                 l.notes.push(format!("{} is {:.0} mm high but the panels are {ph:.0} mm: a joint or trim strip is needed above them.", r.place, h));
             }
             if !r.holes.is_empty() {
-                l.notes.push(format!("{}: panels are cut around its door or window.", r.place));
+                l.notes.push(format!(
+                    "{}: panels are cut around its door or window.",
+                    r.place
+                ));
             }
         }
         l.boards = smart_cut(pw, ph, &pieces);
@@ -327,7 +471,13 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
         let reused = l.boards.iter().filter(|b| b.reused).count();
         l.waste_m2 = l.boards.iter().map(|b| b.left_mm * b.h_mm).sum::<f64>() / 1e6;
         if reused > 0 {
-            l.notes.push(format!("Smart Cut: {reused} offcut{} reused for other walls, so {} panel{} instead of {}.", if reused == 1 { " is" } else { "s are" }, l.pieces_to_buy, if l.pieces_to_buy == 1 { "" } else { "s" }, pieces.len()));
+            l.notes.push(format!(
+                "Smart Cut: {reused} offcut{} reused for other walls, so {} panel{} instead of {}.",
+                if reused == 1 { " is" } else { "s are" },
+                l.pieces_to_buy,
+                if l.pieces_to_buy == 1 { "" } else { "s" },
+                pieces.len()
+            ));
         }
         // "Aquadry 1 panel … kit" is one panel; other kits don't say how many panels they hold.
         let lower = item.name.to_lowercase();
@@ -344,7 +494,10 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
     } else {
         // Tiles from the wall's start and the floor (or band) up, with their joints; the last
         // column and the top row are cut. Tiles inside a door or window aren't needed.
-        let (tw, th) = (surface_num(item, "w").max(1.0), surface_num(item, "h").max(1.0));
+        let (tw, th) = (
+            surface_num(item, "w").max(1.0),
+            surface_num(item, "h").max(1.0),
+        );
         let j = surface_num(item, "joint");
         l.allowance = 0.10;
         for r in regions {
@@ -354,11 +507,20 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
                 let ty = (r.y1 - y).min(th);
                 while x < r.len - 0.5 {
                     let tx = (r.len - x).min(tw);
-                    let in_hole = r.holes.iter().any(|h| x >= h[0] && x + tx <= h[1] && y >= h[2] && y + ty <= h[3]);
-                    let part_hole = r.holes.iter().any(|h| overlap(x, x + tx, h[0], h[1]) > 0.0 && overlap(y, y + ty, h[2], h[3]) > 0.0);
+                    let in_hole = r
+                        .holes
+                        .iter()
+                        .any(|h| x >= h[0] && x + tx <= h[1] && y >= h[2] && y + ty <= h[3]);
+                    let part_hole = r.holes.iter().any(|h| {
+                        overlap(x, x + tx, h[0], h[1]) > 0.0 && overlap(y, y + ty, h[2], h[3]) > 0.0
+                    });
                     if !in_hole {
                         if tx < tw - 0.5 || ty < th - 0.5 || part_hole {
-                            l.cut_pieces.push(Piece { place: r.place.clone(), w_mm: tx.round(), h_mm: ty.round() });
+                            l.cut_pieces.push(Piece {
+                                place: r.place.clone(),
+                                w_mm: tx.round(),
+                                h_mm: ty.round(),
+                            });
                         } else {
                             l.full_pieces += 1;
                         }
@@ -386,12 +548,22 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
 fn finish_cost(l: &mut MaterialLine, item: &crate::shop::ShopItem) {
     if l.unit_price_pence > 0 {
         l.total_pence = l.unit_price_pence * l.buy_qty;
-        let checked = item.spec.status.get("price").is_some_and(|v| v == "verified");
+        let checked = item
+            .spec
+            .status
+            .get("price")
+            .is_some_and(|v| v == "verified");
         if !checked {
-            l.notes.push(format!("The price was seen on {} and isn't confirmed.", item.checked_on));
+            l.notes.push(format!(
+                "The price was seen on {} and isn't confirmed.",
+                item.checked_on
+            ));
         }
-    } else if l.notes.iter().all(|n| !n.contains("no cost")) && l.notes.iter().all(|n| !n.contains("no price")) {
-        l.notes.push("No price is recorded for it: enter one in the basket.".into());
+    } else if l.notes.iter().all(|n| !n.contains("no cost"))
+        && l.notes.iter().all(|n| !n.contains("no price"))
+    {
+        l.notes
+            .push("No price is recorded for it: enter one in the basket.".into());
     }
 }
 
@@ -400,14 +572,27 @@ mod tests {
     use super::*;
 
     fn p(w: f64) -> Piece {
-        Piece { place: "x".into(), w_mm: w, h_mm: 2400.0 }
+        Piece {
+            place: "x".into(),
+            w_mm: w,
+            h_mm: 2400.0,
+        }
     }
 
     #[test]
     fn pack_sizes_come_from_the_name() {
-        assert_eq!(pack_m2("Wickes Hayfield Grey Oak 8mm Laminate Flooring - 2.22m2"), Some(2.22));
-        assert_eq!(pack_m2("GoodHome Albury Oak effect Laminate Flooring, 2.47m²"), Some(2.47));
-        assert_eq!(pack_m2("Rigid Core Flooring with Integrated Underlay 1.9m² Pack"), Some(1.9));
+        assert_eq!(
+            pack_m2("Wickes Hayfield Grey Oak 8mm Laminate Flooring - 2.22m2"),
+            Some(2.22)
+        );
+        assert_eq!(
+            pack_m2("GoodHome Albury Oak effect Laminate Flooring, 2.47m²"),
+            Some(2.47)
+        );
+        assert_eq!(
+            pack_m2("Rigid Core Flooring with Integrated Underlay 1.9m² Pack"),
+            Some(1.9)
+        );
         assert_eq!(pack_m2("Porcelain Wall & Floor Tile - 600 x 600mm"), None);
     }
 
@@ -429,7 +614,8 @@ mod tests {
         let total: usize = b.iter().map(|x| x.cuts.len()).sum();
         assert_eq!(total, pieces.len());
         for x in &b {
-            let used: f64 = x.cuts.iter().map(|c| c.1).sum::<f64>() + KERF_MM * (x.cuts.len() as f64 - 1.0);
+            let used: f64 =
+                x.cuts.iter().map(|c| c.1).sum::<f64>() + KERF_MM * (x.cuts.len() as f64 - 1.0);
             assert!(used <= x.w_mm + 1e-6, "{used}");
             let last = x.cuts.last().expect("cut");
             assert!(last.0 + last.1 <= x.w_mm + 1e-6);

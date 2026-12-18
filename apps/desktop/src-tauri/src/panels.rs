@@ -9,10 +9,18 @@ use crate::products::{bx, part_mesh, Part};
 
 /// A wall panel product's sheet: width, height and thickness (mm).
 pub fn sheet(item: &crate::shop::ShopItem) -> (f64, f64, f64) {
-    let mut d = [item.width_mm as f64, item.height_mm as f64, item.depth_mm as f64];
+    let mut d = [
+        item.width_mm as f64,
+        item.height_mm as f64,
+        item.depth_mm as f64,
+    ];
     d.sort_by(f64::total_cmp);
     let t = if d[0] >= 2.0 { d[0].min(20.0) } else { 10.0 };
-    let (w, h) = if d[1] > 0.0 && d[2] > 0.0 { (d[1], d[2]) } else { (1000.0, 2400.0) };
+    let (w, h) = if d[1] > 0.0 && d[2] > 0.0 {
+        (d[1], d[2])
+    } else {
+        (1000.0, 2400.0)
+    };
     (w, h, t)
 }
 
@@ -43,20 +51,39 @@ fn subtract(r: [f64; 4], holes: &[[f64; 4]]) -> Vec<[f64; 4]> {
         }
         out = next;
     }
-    out.into_iter().filter(|a| a[1] - a[0] > 0.1 && a[3] - a[2] > 0.1).collect()
+    out.into_iter()
+        .filter(|a| a[1] - a[0] > 0.1 && a[3] - a[2] > 0.1)
+        .collect()
 }
 
 /// The parts of the panelling on one wall region (wall frame: u along the wall's interior face
 /// from its start, v up, w towards the outside, so the room side is negative w). Each sheet's
 /// parts come with the u where the sheet starts (its decor starts there).
-pub fn region_parts(key: &str, sheet: (f64, f64, f64), len: f64, y0: f64, y1: f64, holes: &[[f64; 4]], ceiling: f64) -> Vec<(Part, f64)> {
+pub fn region_parts(
+    key: &str,
+    sheet: (f64, f64, f64),
+    len: f64,
+    y0: f64,
+    y1: f64,
+    holes: &[[f64; 4]],
+    ceiling: f64,
+) -> Vec<(Part, f64)> {
     area_parts(key, sheet, 0.0, len, y0, y1, holes, ceiling)
 }
 
 /// The same for panels covering only `from`..`to` along the wall: sheets laid from `from`, an
 /// edge trim at each end (a corner profile where the end is in a corner).
 #[allow(clippy::too_many_arguments)]
-pub fn area_parts(key: &str, sheet: (f64, f64, f64), from: f64, to: f64, y0: f64, y1: f64, holes: &[[f64; 4]], ceiling: f64) -> Vec<(Part, f64)> {
+pub fn area_parts(
+    key: &str,
+    sheet: (f64, f64, f64),
+    from: f64,
+    to: f64,
+    y0: f64,
+    y1: f64,
+    holes: &[[f64; 4]],
+    ceiling: f64,
+) -> Vec<(Part, f64)> {
     let (pw, ph, t) = sheet;
     let len = to;
     let mut out = Vec::new();
@@ -66,12 +93,31 @@ pub fn area_parts(key: &str, sheet: (f64, f64, f64), from: f64, to: f64, y0: f64
     while u < len - 1.0 {
         let u1 = (u + pw).min(len);
         for (k, r) in subtract([u, u1, y0, top], holes).into_iter().enumerate() {
-            out.push((bx(&format!("panel{n}-{k}"), key, [r[0], r[2], -t], [r[1], r[3], 0.0]), u));
+            out.push((
+                bx(
+                    &format!("panel{n}-{k}"),
+                    key,
+                    [r[0], r[2], -t],
+                    [r[1], r[3], 0.0],
+                ),
+                u,
+            ));
         }
         // The joint to the next sheet: a fine shadow line.
         if u1 < len - 1.0 {
-            for (k, r) in subtract([u1 - 0.75, u1 + 0.75, y0, top], holes).into_iter().enumerate() {
-                out.push((bx(&format!("panel{n}-joint{k}"), "shadow.gap", [r[0], r[2], -t - 0.3], [r[1], r[3], -t + 1.0]), 0.0));
+            for (k, r) in subtract([u1 - 0.75, u1 + 0.75, y0, top], holes)
+                .into_iter()
+                .enumerate()
+            {
+                out.push((
+                    bx(
+                        &format!("panel{n}-joint{k}"),
+                        "shadow.gap",
+                        [r[0], r[2], -t - 0.3],
+                        [r[1], r[3], -t + 1.0],
+                    ),
+                    0.0,
+                ));
             }
         }
         u = u1;
@@ -80,11 +126,30 @@ pub fn area_parts(key: &str, sheet: (f64, f64, f64), from: f64, to: f64, y0: f64
     // Corner trims at both ends of the wall, and a cap along the top where the panels stop short
     // of the ceiling (or the band ends).
     for (i, at) in [from, len - 12.0].iter().enumerate() {
-        out.push((bx(&format!("panel-corner{i}"), "trim.white", [*at, y0, -t - 2.0], [at + 12.0, top, -t + 0.5]), 0.0));
+        out.push((
+            bx(
+                &format!("panel-corner{i}"),
+                "trim.white",
+                [*at, y0, -t - 2.0],
+                [at + 12.0, top, -t + 0.5],
+            ),
+            0.0,
+        ));
     }
     if top < ceiling - 2.0 {
-        for (k, r) in subtract([from, len, top - 2.0, top + 10.0], holes).into_iter().enumerate() {
-            out.push((bx(&format!("panel-cap{k}"), "trim.white", [r[0], r[2], -t - 3.0], [r[1], r[3], 0.0]), 0.0));
+        for (k, r) in subtract([from, len, top - 2.0, top + 10.0], holes)
+            .into_iter()
+            .enumerate()
+        {
+            out.push((
+                bx(
+                    &format!("panel-cap{k}"),
+                    "trim.white",
+                    [r[0], r[2], -t - 3.0],
+                    [r[1], r[3], 0.0],
+                ),
+                0.0,
+            ));
         }
     }
     out
@@ -96,12 +161,28 @@ fn material_index(materials: &mut Vec<MaterialView>, key: &str) -> u32 {
     }
     let (name, color, roughness, metalness) = if key.starts_with("shop:") {
         let m = h3d_scene::material(key);
-        (if m.missing { "Wall panel".to_string() } else { m.name }, m.base_color, m.roughness, m.metalness)
+        (
+            if m.missing {
+                "Wall panel".to_string()
+            } else {
+                m.name
+            },
+            m.base_color,
+            m.roughness,
+            m.metalness,
+        )
     } else {
         let (n, rgb, r, m) = crate::products::material(key);
         (n.to_string(), h3d_scene::srgb_to_linear(rgb), r, m)
     };
-    materials.push(MaterialView { key: key.into(), name, color, roughness, metalness, transmission: 0.0 });
+    materials.push(MaterialView {
+        key: key.into(),
+        name,
+        color,
+        roughness,
+        metalness,
+        transmission: 0.0,
+    });
     (materials.len() - 1) as u32
 }
 
@@ -113,9 +194,22 @@ pub fn add(scene: &mut SceneView, room: &RoomView) {
             .openings
             .iter()
             .filter(|o| o.spec.wall == w.index)
-            .filter_map(|o| o.span.map(|s| [s[0], s[1], o.spec.sill_mm as f64, (o.spec.sill_mm + o.spec.height_mm) as f64]))
+            .filter_map(|o| {
+                o.span.map(|s| {
+                    [
+                        s[0],
+                        s[1],
+                        o.spec.sill_mm as f64,
+                        (o.spec.sill_mm + o.spec.height_mm) as f64,
+                    ]
+                })
+            })
             .collect();
-        let split = w.band.as_ref().map(|b| (b.height_mm as f64).min(ceiling)).unwrap_or(0.0);
+        let split = w
+            .band
+            .as_ref()
+            .map(|b| (b.height_mm as f64).min(ceiling))
+            .unwrap_or(0.0);
         let mut regions: Vec<(String, f64, f64)> = Vec::new();
         if let Some(b) = &w.band {
             regions.push((b.key.clone(), 0.0, split));
@@ -127,7 +221,12 @@ pub fn add(scene: &mut SceneView, room: &RoomView) {
             [dx / l, dy / l]
         };
         for (ri, (key, y0, y1)) in regions.iter().enumerate() {
-            let Some(item) = key.strip_prefix("shop:").and_then(|k| crate::shop::items().iter().find(|i| i.key == k)) else { continue };
+            let Some(item) = key
+                .strip_prefix("shop:")
+                .and_then(|k| crate::shop::items().iter().find(|i| i.key == k))
+            else {
+                continue;
+            };
             if item.category != "Wall panels" || y1 - y0 < 10.0 {
                 continue;
             }
@@ -140,8 +239,15 @@ pub fn add(scene: &mut SceneView, room: &RoomView) {
                 for ((q, n), t) in pos.iter().zip(&nor).zip(&uv) {
                     let x = w.start[0] + dir[0] * q[0] + w.outward[0] * q[2];
                     let y = w.start[1] + dir[1] * q[0] + w.outward[1] * q[2];
-                    positions.extend([(x / 1000.0) as f32, (q[1] / 1000.0) as f32, (-y / 1000.0) as f32]);
-                    let (nx, ny) = (dir[0] * n[0] + w.outward[0] * n[2], dir[1] * n[0] + w.outward[1] * n[2]);
+                    positions.extend([
+                        (x / 1000.0) as f32,
+                        (q[1] / 1000.0) as f32,
+                        (-y / 1000.0) as f32,
+                    ]);
+                    let (nx, ny) = (
+                        dir[0] * n[0] + w.outward[0] * n[2],
+                        dir[1] * n[0] + w.outward[1] * n[2],
+                    );
                     normals.extend([nx as f32, n[1] as f32, -ny as f32]);
                     // The decor starts at the sheet's own edge and runs up from the floor.
                     if n[2].abs() > 0.5 {
@@ -150,20 +256,48 @@ pub fn add(scene: &mut SceneView, room: &RoomView) {
                         uvs.extend([t[0] as f32, t[1] as f32]);
                     }
                 }
-                scene.meshes.push(MeshView { id: format!("wall:{}:panels{ri}:{}", w.id, p.name), material: mat, positions, normals, uvs, indices: idx });
+                scene.meshes.push(MeshView {
+                    id: format!("wall:{}:panels{ri}:{}", w.id, p.name),
+                    material: mat,
+                    positions,
+                    normals,
+                    uvs,
+                    indices: idx,
+                });
             }
         }
         // Panels placed on part of this wall.
         for a in room.panel_areas.iter().filter(|a| a.wall == w.index) {
-            let Some(item) = a.key.strip_prefix("shop:").and_then(|k| crate::shop::items().iter().find(|i| i.key == k)) else { continue };
-            let parts = area_parts(&a.key, sheet(item), a.from_mm, a.to_mm, a.bottom_mm, a.top_mm, &holes, ceiling);
+            let Some(item) = a
+                .key
+                .strip_prefix("shop:")
+                .and_then(|k| crate::shop::items().iter().find(|i| i.key == k))
+            else {
+                continue;
+            };
+            let parts = area_parts(
+                &a.key,
+                sheet(item),
+                a.from_mm,
+                a.to_mm,
+                a.bottom_mm,
+                a.top_mm,
+                &holes,
+                ceiling,
+            );
             push_parts(scene, w, dir, &format!("area{}", a.id), parts);
         }
     }
 }
 
 /// Adds wall-frame parts (u along the wall, v up, w outwards) to the scene for wall `w`.
-fn push_parts(scene: &mut SceneView, w: &crate::design::WallView, dir: [f64; 2], group: &str, parts: Vec<(Part, f64)>) {
+fn push_parts(
+    scene: &mut SceneView,
+    w: &crate::design::WallView,
+    dir: [f64; 2],
+    group: &str,
+    parts: Vec<(Part, f64)>,
+) {
     for (p, u0) in parts {
         let mat = material_index(&mut scene.materials, &p.material);
         let (pos, nor, uv, idx) = part_mesh(&p);
@@ -173,8 +307,15 @@ fn push_parts(scene: &mut SceneView, w: &crate::design::WallView, dir: [f64; 2],
         for ((q, n), t) in pos.iter().zip(&nor).zip(&uv) {
             let x = w.start[0] + dir[0] * q[0] + w.outward[0] * q[2];
             let y = w.start[1] + dir[1] * q[0] + w.outward[1] * q[2];
-            positions.extend([(x / 1000.0) as f32, (q[1] / 1000.0) as f32, (-y / 1000.0) as f32]);
-            let (nx, ny) = (dir[0] * n[0] + w.outward[0] * n[2], dir[1] * n[0] + w.outward[1] * n[2]);
+            positions.extend([
+                (x / 1000.0) as f32,
+                (q[1] / 1000.0) as f32,
+                (-y / 1000.0) as f32,
+            ]);
+            let (nx, ny) = (
+                dir[0] * n[0] + w.outward[0] * n[2],
+                dir[1] * n[0] + w.outward[1] * n[2],
+            );
             normals.extend([nx as f32, n[1] as f32, -ny as f32]);
             if n[2].abs() > 0.5 {
                 uvs.extend([((q[0] - u0) / 1000.0) as f32, (q[1] / 1000.0) as f32]);
@@ -182,7 +323,14 @@ fn push_parts(scene: &mut SceneView, w: &crate::design::WallView, dir: [f64; 2],
                 uvs.extend([t[0] as f32, t[1] as f32]);
             }
         }
-        scene.meshes.push(MeshView { id: format!("wall:{}:{group}:{}", w.id, p.name), material: mat, positions, normals, uvs, indices: idx });
+        scene.meshes.push(MeshView {
+            id: format!("wall:{}:{group}:{}", w.id, p.name),
+            material: mat,
+            positions,
+            normals,
+            uvs,
+            indices: idx,
+        });
     }
 }
 
@@ -192,8 +340,20 @@ mod tests {
 
     #[test]
     fn panels_stand_side_by_side_and_go_round_a_window() {
-        let parts = region_parts("shop:x", (1000.0, 2400.0, 10.0), 2500.0, 0.0, 2400.0, &[[1200.0, 2000.0, 900.0, 2100.0]], 2400.0);
-        let sheets: Vec<&Part> = parts.iter().map(|(p, _)| p).filter(|p| p.material == "shop:x").collect();
+        let parts = region_parts(
+            "shop:x",
+            (1000.0, 2400.0, 10.0),
+            2500.0,
+            0.0,
+            2400.0,
+            &[[1200.0, 2000.0, 900.0, 2100.0]],
+            2400.0,
+        );
+        let sheets: Vec<&Part> = parts
+            .iter()
+            .map(|(p, _)| p)
+            .filter(|p| p.material == "shop:x")
+            .collect();
         let area: f64 = sheets
             .iter()
             .map(|p| match p.shape {
@@ -202,19 +362,53 @@ mod tests {
             })
             .sum();
         // The wall less the window.
-        assert!((area - (2500.0 * 2400.0 - 800.0 * 1200.0)).abs() < 1.0, "{area}");
+        assert!(
+            (area - (2500.0 * 2400.0 - 800.0 * 1200.0)).abs() < 1.0,
+            "{area}"
+        );
         // Two joints (at 1000 and 2000 mm), corner trims, no top cap (they reach the ceiling).
-        assert!(parts.iter().any(|(p, _)| p.name.starts_with("panel0-joint")));
-        assert!(parts.iter().any(|(p, _)| p.name.starts_with("panel1-joint")));
+        assert!(parts
+            .iter()
+            .any(|(p, _)| p.name.starts_with("panel0-joint")));
+        assert!(parts
+            .iter()
+            .any(|(p, _)| p.name.starts_with("panel1-joint")));
         assert!(!parts.iter().any(|(p, _)| p.name.starts_with("panel-cap")));
         // A band up to 1200 mm gets a cap.
-        let band = region_parts("shop:x", (1000.0, 2400.0, 10.0), 2500.0, 0.0, 1200.0, &[], 2400.0);
+        let band = region_parts(
+            "shop:x",
+            (1000.0, 2400.0, 10.0),
+            2500.0,
+            0.0,
+            1200.0,
+            &[],
+            2400.0,
+        );
         assert!(band.iter().any(|(p, _)| p.name.starts_with("panel-cap")));
         // Part of a wall (a shower's back wall, 1200 mm from 300 mm along, up to 2000 mm): sheets
         // from 300, the second one cut to 200 mm, trims at both ends and a cap along the top.
-        let part = area_parts("shop:x", (1000.0, 2400.0, 10.0), 300.0, 1500.0, 0.0, 2000.0, &[], 2400.0);
-        let xs: Vec<(f64, f64)> = part.iter().filter(|(p, _)| p.material == "shop:x").filter_map(|(p, _)| match p.shape { crate::products::Shape::Box { min, max } => Some((min[0], max[0])), _ => None }).collect();
+        let part = area_parts(
+            "shop:x",
+            (1000.0, 2400.0, 10.0),
+            300.0,
+            1500.0,
+            0.0,
+            2000.0,
+            &[],
+            2400.0,
+        );
+        let xs: Vec<(f64, f64)> = part
+            .iter()
+            .filter(|(p, _)| p.material == "shop:x")
+            .filter_map(|(p, _)| match p.shape {
+                crate::products::Shape::Box { min, max } => Some((min[0], max[0])),
+                _ => None,
+            })
+            .collect();
         assert_eq!(xs, vec![(300.0, 1300.0), (1300.0, 1500.0)]);
-        assert!(part.iter().any(|(p, _)| p.name == "panel-corner0") && part.iter().any(|(p, _)| p.name.starts_with("panel-cap")));
+        assert!(
+            part.iter().any(|(p, _)| p.name == "panel-corner0")
+                && part.iter().any(|(p, _)| p.name.starts_with("panel-cap"))
+        );
     }
 }

@@ -25,15 +25,25 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
     let mut b = Builder::new(c);
     let w = c.width_mm;
     let under = c.style == "undermount";
-    let sides = c.options.get("drainerSides").map(String::as_str).unwrap_or("");
+    let sides = c
+        .options
+        .get("drainerSides")
+        .map(String::as_str)
+        .unwrap_or("");
     let fixed_bowls = c.options.get("bowlCount").map(String::as_str).unwrap_or("");
     let side_ok = |s: &str| -> Option<String> {
         if under {
-            return if s == "none" { ok() } else { no("An undermount sink has no steel drainer") };
+            return if s == "none" {
+                ok()
+            } else {
+                no("An undermount sink has no steel drainer")
+            };
         }
         match sides {
             "" => ok(),
-            "both" if s == "none" => no("This sink comes with a drainer (it can go on either side)"),
+            "both" if s == "none" => {
+                no("This sink comes with a drainer (it can go on either side)")
+            }
             "both" => ok(),
             "none" if s != "none" => no("This sink has no drainer"),
             "left" | "right" if s != sides => no(format!("This sink's drainer is on the {sides}")),
@@ -45,15 +55,31 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
         "Drainer",
         "Which side the drainer is on, as you face the sink.",
         "right",
-        vec![("right", "On the right", side_ok("right")), ("left", "On the left", side_ok("left")), ("none", "No drainer", side_ok("none"))],
+        vec![
+            ("right", "On the right", side_ok("right")),
+            ("left", "On the left", side_ok("left")),
+            ("none", "No drainer", side_ok("none")),
+        ],
     );
-    let zone = if drainer == "none" { w as f64 } else { w as f64 - (w as f64 * 0.42).round() };
+    let zone = if drainer == "none" {
+        w as f64
+    } else {
+        w as f64 - (w as f64 * 0.42).round()
+    };
     let bowls_ok = |n: &str, need: f64| -> Option<String> {
         if !fixed_bowls.is_empty() && fixed_bowls != n {
-            return no(format!("This sink has {} bowl{}", fixed_bowls, if fixed_bowls == "1" { "" } else { "s" }));
+            return no(format!(
+                "This sink has {} bowl{}",
+                fixed_bowls,
+                if fixed_bowls == "1" { "" } else { "s" }
+            ));
         }
         if zone < need {
-            return no(format!("There's only {} mm for bowls; this needs {} mm", zone.round(), need));
+            return no(format!(
+                "There's only {} mm for bowls; this needs {} mm",
+                zone.round(),
+                need
+            ));
         }
         ok()
     };
@@ -62,9 +88,19 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
         "Bowls",
         "",
         "1",
-        vec![("1", "One bowl", bowls_ok("1", 300.0)), ("1.5", "One and a half bowls", bowls_ok("1.5", 560.0)), ("2", "Two bowls", bowls_ok("2", 700.0))],
+        vec![
+            ("1", "One bowl", bowls_ok("1", 300.0)),
+            ("1.5", "One and a half bowls", bowls_ok("1.5", 560.0)),
+            ("2", "Two bowls", bowls_ok("2", 700.0)),
+        ],
     );
-    b.group("tap", "Tap", "A kitchen tap is usually bought separately.", "mixer", vec![("mixer", "Swan-neck mixer", ok()), ("none", "No tap", ok())]);
+    b.group(
+        "tap",
+        "Tap",
+        "A kitchen tap is usually bought separately.",
+        "mixer",
+        vec![("mixer", "Swan-neck mixer", ok()), ("none", "No tap", ok())],
+    );
     let g = &b.groups;
     let mounting = match c.style.as_str() {
         "undermount" => "Undermount",
@@ -88,9 +124,14 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
         }
     )];
     if value(g, "tap") == "mixer" {
-        components.push("Generic swan-neck mixer tap (not part of the sink; chosen separately)".into());
+        components
+            .push("Generic swan-neck mixer tap (not part of the sink; chosen separately)".into());
     }
-    ProductOptions { groups: b.groups, components, walls: Vec::new() }
+    ProductOptions {
+        groups: b.groups,
+        components,
+        walls: Vec::new(),
+    }
 }
 
 /// Where the bowl (or bowls) lie across the sink's width: the drainer takes about 42% on its
@@ -99,7 +140,11 @@ pub fn bowl_zone(c: &ProductConfig) -> (f64, f64) {
     let w = c.width_mm as f64;
     let opts = options(c);
     let drainer = value(&opts.groups, "drainer");
-    let dw = if drainer == "none" { 0.0 } else { (w * 0.42).round() };
+    let dw = if drainer == "none" {
+        0.0
+    } else {
+        (w * 0.42).round()
+    };
     match drainer.as_str() {
         "left" => (dw, w),
         "none" => (0.0, w),
@@ -145,8 +190,16 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
     // are let into a rebate, level with it; undermount sinks have none (the worktop is the deck).
     let top = if flush { e + 0.3 } else { e + 3.0 };
     let rim = 25.0;
-    let (zb0, zb1) = if under { (z0 + 8.0, d - 8.0) } else { (70.0_f64.min(d * 0.16), d - rim) };
-    let (bx0, bx1) = if under { (bz0 + 8.0, bz1 - 8.0) } else { ((bz0 + rim).max(x0 + rim), (bz1 - rim).min(x1 - rim)) };
+    let (zb0, zb1) = if under {
+        (z0 + 8.0, d - 8.0)
+    } else {
+        (70.0_f64.min(d * 0.16), d - rim)
+    };
+    let (bx0, bx1) = if under {
+        (bz0 + 8.0, bz1 - 8.0)
+    } else {
+        ((bz0 + rim).max(x0 + rim), (bz1 - rim).min(x1 - rim))
+    };
     let list = bowls(g, bx0, bx1, drainer == "left");
     let bowl_top = if under { e - WORKTOP_T + 0.5 } else { top };
     for (i, (a, b, half)) in list.iter().enumerate() {
@@ -155,21 +208,51 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
         out.push(Part {
             name: format!("sink-bowl{i}"),
             material: "sink.bowl".into(),
-            shape: Shape::Recess { outline, y_top: bowl_top, profile: vec![(8.0, 0.997), (dep * 0.5, 0.99), (dep - 14.0, 0.982), (dep, 0.965)] },
+            shape: Shape::Recess {
+                outline,
+                y_top: bowl_top,
+                profile: vec![
+                    (8.0, 0.997),
+                    (dep * 0.5, 0.99),
+                    (dep - 14.0, 0.982),
+                    (dep, 0.965),
+                ],
+            },
         });
         let (cx, cz) = ((a + b) / 2.0, (zb0 + zb1) / 2.0 + 10.0);
-        crate::fittings::waste(&mut out, &format!("sink-waste{i}"), cx, bowl_top - dep + 0.4, cz, if *half { 36.0 } else { 44.0 });
+        crate::fittings::waste(
+            &mut out,
+            &format!("sink-waste{i}"),
+            cx,
+            bowl_top - dep + 0.4,
+            cz,
+            if *half { 36.0 } else { 44.0 },
+        );
         if i == 0 || !*half {
-            crate::fittings::overflow(&mut out, &format!("sink{i}"), cx, bowl_top - 35.0, zb0 + 3.0);
+            crate::fittings::overflow(
+                &mut out,
+                &format!("sink{i}"),
+                cx,
+                bowl_top - 35.0,
+                zb0 + 3.0,
+            );
         }
     }
     if under {
         // A flange under the worktop, out of sight but closing the gap round the bowls.
-        out.push(bx("sink-flange", steel, [bx0 - 12.0, e - WORKTOP_T - 1.5, zb0 - 12.0], [bx1 + 12.0, e - WORKTOP_T, zb1 + 12.0]));
+        out.push(bx(
+            "sink-flange",
+            steel,
+            [bx0 - 12.0, e - WORKTOP_T - 1.5, zb0 - 12.0],
+            [bx1 + 12.0, e - WORKTOP_T, zb1 + 12.0],
+        ));
     } else {
         // Deck pieces round the bowl openings (square-cut, with a soft outer edge).
         let y0 = if flush { e - 3.0 } else { e };
-        let mut deck: Vec<(String, [f64; 3], [f64; 3])> = vec![("sink-deck-back".into(), [x0, y0, z0], [x1, top, zb0]), ("sink-deck-front".into(), [x0, y0, zb1], [x1, top, d])];
+        let mut deck: Vec<(String, [f64; 3], [f64; 3])> = vec![
+            ("sink-deck-back".into(), [x0, y0, z0], [x1, top, zb0]),
+            ("sink-deck-front".into(), [x0, y0, zb1], [x1, top, d]),
+        ];
         let mut x = x0;
         for (i, (a, b, _)) in list.iter().enumerate() {
             deck.push((format!("sink-deck-{i}"), [x, y0, zb0], [*a, top, zb1]));
@@ -183,21 +266,41 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
         }
         // The drainer: pressed ribs running towards the bowl, on its side of the deck.
         if drainer != "none" {
-            let (da, db) = if drainer == "left" { (x0 + rim + 20.0, bz0 - 20.0) } else { (bz1 + 20.0, x1 - rim - 20.0) };
+            let (da, db) = if drainer == "left" {
+                (x0 + rim + 20.0, bz0 - 20.0)
+            } else {
+                (bz1 + 20.0, x1 - rim - 20.0)
+            };
             let n = 7;
             for k in 0..n {
                 let z = zb0 + 25.0 + (zb1 - zb0 - 50.0) * k as f64 / (n - 1) as f64;
-                out.push(bx(&format!("sink-drainer-groove{k}"), "shadow.gap", [da, top, z - 2.5], [db, top + 0.25, z + 2.5]));
+                out.push(bx(
+                    &format!("sink-drainer-groove{k}"),
+                    "shadow.gap",
+                    [da, top, z - 2.5],
+                    [db, top + 0.25, z + 2.5],
+                ));
             }
         }
     }
     if value(g, "tap") == "mixer" {
         let (a, b, _) = list.first().copied().unwrap_or((bx0, bx1, false));
-        let main = list.iter().find(|(_, _, h)| !h).copied().unwrap_or((a, b, false));
+        let main = list
+            .iter()
+            .find(|(_, _, h)| !h)
+            .copied()
+            .unwrap_or((a, b, false));
         let cx = (main.0 + main.1) / 2.0;
         // On the deck behind the bowl; an undermount sink's tap stands on the worktop behind it.
         let (ty, tz) = if under { (e, -40.0) } else { (top, zb0 / 2.0) };
-        crate::fittings::kitchen_mixer(&mut out, "tap", cx, ty, tz, 205.0_f64.min(zb1 - tz - 60.0).max(150.0));
+        crate::fittings::kitchen_mixer(
+            &mut out,
+            "tap",
+            cx,
+            ty,
+            tz,
+            205.0_f64.min(zb1 - tz - 60.0).max(150.0),
+        );
     }
     out
 }
@@ -208,7 +311,10 @@ mod tests {
     use crate::products::defaults;
 
     fn sink_cfg(style: &str) -> ProductConfig {
-        let mut c = defaults().into_iter().find(|c| c.kind == "sink").expect("sink");
+        let mut c = defaults()
+            .into_iter()
+            .find(|c| c.kind == "sink")
+            .expect("sink");
         c.style = style.into();
         c
     }
@@ -218,13 +324,45 @@ mod tests {
         let inset = sink(&sink_cfg("inset"));
         let flush = sink(&sink_cfg("flush"));
         let under = sink(&sink_cfg("undermount"));
-        let top = |parts: &[Part]| parts.iter().filter(|p| p.name.starts_with("sink-deck")).filter_map(|p| if let Shape::RoundedBox { max, .. } = p.shape { Some(max[1]) } else { None }).fold(f64::MIN, f64::max);
+        let top = |parts: &[Part]| {
+            parts
+                .iter()
+                .filter(|p| p.name.starts_with("sink-deck"))
+                .filter_map(|p| {
+                    if let Shape::RoundedBox { max, .. } = p.shape {
+                        Some(max[1])
+                    } else {
+                        None
+                    }
+                })
+                .fold(f64::MIN, f64::max)
+        };
         let e = sink_cfg("inset").elevation_mm as f64;
         assert!(top(&inset) > e + 2.0, "an inset deck stands on the worktop");
-        assert!((top(&flush) - e).abs() < 1.0, "a flush deck is level with it");
-        assert!(!under.iter().any(|p| p.name.starts_with("sink-deck")), "an undermount sink has no deck");
-        let bowl_top = |parts: &[Part]| parts.iter().find_map(|p| if let Shape::Recess { y_top, .. } = p.shape { Some(y_top) } else { None }).unwrap();
-        assert!(bowl_top(&under) < e - 30.0, "undermount bowls hang under the worktop");
+        assert!(
+            (top(&flush) - e).abs() < 1.0,
+            "a flush deck is level with it"
+        );
+        assert!(
+            !under.iter().any(|p| p.name.starts_with("sink-deck")),
+            "an undermount sink has no deck"
+        );
+        let bowl_top = |parts: &[Part]| {
+            parts
+                .iter()
+                .find_map(|p| {
+                    if let Shape::Recess { y_top, .. } = p.shape {
+                        Some(y_top)
+                    } else {
+                        None
+                    }
+                })
+                .unwrap()
+        };
+        assert!(
+            bowl_top(&under) < e - 30.0,
+            "undermount bowls hang under the worktop"
+        );
     }
 
     #[test]
@@ -233,7 +371,11 @@ mod tests {
         c.options.insert("drainerSides".into(), "both".into());
         c.options.insert("drainer".into(), "none".into());
         let o = options(&c);
-        assert_ne!(value(&o.groups, "drainer"), "none", "a reversible-drainer sink always has its drainer");
+        assert_ne!(
+            value(&o.groups, "drainer"),
+            "none",
+            "a reversible-drainer sink always has its drainer"
+        );
         c.options.insert("drainerSides".into(), "none".into());
         assert_eq!(value(&options(&c).groups, "drainer"), "none");
         let mut u = sink_cfg("undermount");
@@ -247,8 +389,20 @@ mod tests {
         l.width_mm = 1160;
         l.options.insert("drainer".into(), "left".into());
         assert!(bowl_zone(&l).0 > 100.0 && bowl_zone(&sink_cfg("inset")).0 < 1.0);
-        assert_eq!(sink(&l).iter().filter(|p| p.name.starts_with("sink-bowl")).count(), 1);
+        assert_eq!(
+            sink(&l)
+                .iter()
+                .filter(|p| p.name.starts_with("sink-bowl"))
+                .count(),
+            1
+        );
         l.options.insert("bowls".into(), "1.5".into());
-        assert_eq!(sink(&l).iter().filter(|p| p.name.starts_with("sink-bowl")).count(), 2);
+        assert_eq!(
+            sink(&l)
+                .iter()
+                .filter(|p| p.name.starts_with("sink-bowl"))
+                .count(),
+            2
+        );
     }
 }

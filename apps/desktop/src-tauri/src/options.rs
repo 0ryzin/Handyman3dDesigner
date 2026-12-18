@@ -41,7 +41,38 @@ pub struct ProductOptions {
 /// Keys in a product's options that describe how the real product is built (checked against its
 /// photos): its front layout, base, cornice, basin or pan shape, and whether doors or handles come
 /// with it. They aren't choices in the configurator.
-pub const MODEL_DETAILS: &[&str] = &["fronts", "base", "top", "foot", "openBack", "shape", "pan", "doors", "body", "drawerH", "shelfY", "legMm", "sink", "drainerSides", "bowlCount", "wastes", "worktopEdge", "worktopMaterial", "worktopT", "worktopD", "worktopJoin", "handleOrientation", "handleLength", "blindDoorW", "blindPost", "blindFront", "cornerPost", "cornerHandles", "narrowMm", "cornerDoorW"];
+pub const MODEL_DETAILS: &[&str] = &[
+    "fronts",
+    "base",
+    "top",
+    "foot",
+    "openBack",
+    "shape",
+    "pan",
+    "doors",
+    "body",
+    "drawerH",
+    "shelfY",
+    "legMm",
+    "sink",
+    "drainerSides",
+    "bowlCount",
+    "wastes",
+    "worktopEdge",
+    "worktopMaterial",
+    "worktopT",
+    "worktopD",
+    "worktopJoin",
+    "handleOrientation",
+    "handleLength",
+    "blindDoorW",
+    "blindPost",
+    "blindFront",
+    "cornerPost",
+    "cornerHandles",
+    "narrowMm",
+    "cornerDoorW",
+];
 
 /// Builds option groups one after another, so later groups can depend on earlier answers.
 pub struct Builder<'a> {
@@ -51,15 +82,30 @@ pub struct Builder<'a> {
 
 impl<'a> Builder<'a> {
     pub fn new(config: &'a ProductConfig) -> Self {
-        Self { config, groups: Vec::new() }
+        Self {
+            config,
+            groups: Vec::new(),
+        }
     }
 
     /// Adds a group. `choices` are (value, label, reason-if-unavailable). The first available
     /// choice that equals `preferred` is the default; otherwise the first available one.
-    pub fn group(&mut self, key: &str, label: &str, help: &str, preferred: &str, choices: Vec<(&str, &str, Option<String>)>) -> String {
+    pub fn group(
+        &mut self,
+        key: &str,
+        label: &str,
+        help: &str,
+        preferred: &str,
+        choices: Vec<(&str, &str, Option<String>)>,
+    ) -> String {
         let choices: Vec<Choice> = choices
             .into_iter()
-            .map(|(v, l, why)| Choice { value: v.into(), label: l.into(), available: why.is_none(), reason: why.unwrap_or_default() })
+            .map(|(v, l, why)| Choice {
+                value: v.into(),
+                label: l.into(),
+                available: why.is_none(),
+                reason: why.unwrap_or_default(),
+            })
             .collect();
         let default = choices
             .iter()
@@ -72,13 +118,29 @@ impl<'a> Builder<'a> {
         let value = match choices.iter().find(|c| c.value == chosen) {
             Some(c) if c.available => chosen.clone(),
             Some(c) => {
-                let to = choices.iter().find(|x| x.value == default).map(|x| x.label.clone()).unwrap_or_default();
-                changed = format!("{} isn't possible here ({}), so {} is used.", c.label, lower_first(&c.reason), to);
+                let to = choices
+                    .iter()
+                    .find(|x| x.value == default)
+                    .map(|x| x.label.clone())
+                    .unwrap_or_default();
+                changed = format!(
+                    "{} isn't possible here ({}), so {} is used.",
+                    c.label,
+                    lower_first(&c.reason),
+                    to
+                );
                 default
             }
             None => default,
         };
-        self.groups.push(OptionGroup { key: key.into(), label: label.into(), help: help.into(), value: value.clone(), choices, changed });
+        self.groups.push(OptionGroup {
+            key: key.into(),
+            label: label.into(),
+            help: help.into(),
+            value: value.clone(),
+            choices,
+            changed,
+        });
         value
     }
 }
@@ -96,12 +158,18 @@ pub fn for_config(c: &ProductConfig) -> ProductOptions {
     match c.kind.as_str() {
         "showerTray" => crate::shower::options(c),
         "sink" => crate::sink::options(c),
-        "mirror" | "mirrorCabinet" | "towelRail" | "radiator" | "accessory" | "bath" => crate::bathroom::options(c),
+        "mirror" | "mirrorCabinet" | "towelRail" | "radiator" | "accessory" | "bath" => {
+            crate::bathroom::options(c)
+        }
         _ => ProductOptions::default(),
     }
 }
 
 /// The resolved value of one option (the person's choice when it suits, else the default).
 pub fn value(groups: &[OptionGroup], key: &str) -> String {
-    groups.iter().find(|g| g.key == key).map(|g| g.value.clone()).unwrap_or_default()
+    groups
+        .iter()
+        .find(|g| g.key == key)
+        .map(|g| g.value.clone())
+        .unwrap_or_default()
 }

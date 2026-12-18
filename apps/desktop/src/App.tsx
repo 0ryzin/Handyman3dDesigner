@@ -7,6 +7,7 @@ import { ProjectsScreen } from "./screens/Projects";
 import { CustomersScreen } from "./screens/Customers";
 import { CatalogueScreen } from "./screens/CatalogueScreen";
 import { AboutScreen } from "./screens/About";
+import { BusinessScreen } from "./screens/BusinessScreen";
 import { ProjectScreen } from "./screens/ProjectScreen";
 import { ToastProvider } from "./components/Toast";
 import { ShopScreen } from "./screens/ShopScreen";
@@ -14,13 +15,14 @@ import type { ProductConfig } from "./api";
 import { registerProductFinishes } from "./design/finishes";
 import { setRealWorktops } from "./design/products";
 
-type View = "projects" | "customers" | "shop" | "catalogue" | "about";
+type View = "projects" | "customers" | "shop" | "catalogue" | "business" | "about";
 
 const NAV: { id: View; label: string; icon: string }[] = [
   { id: "projects", label: "Projects", icon: "projects" },
   { id: "customers", label: "Customers", icon: "customers" },
   { id: "shop", label: "Shop", icon: "shop" },
   { id: "catalogue", label: "Catalogue", icon: "catalogue" },
+  { id: "business", label: "Your business", icon: "business" },
   { id: "about", label: "About", icon: "about" },
 ];
 
@@ -101,6 +103,8 @@ export default function App() {
               <ShopScreen onPlace={(p, c) => { setPending(c); void open(p); }} />
             ) : view === "catalogue" ? (
               <CatalogueScreen />
+            ) : view === "business" ? (
+              <BusinessScreen />
             ) : (
               <AboutScreen info={info} />
             )}

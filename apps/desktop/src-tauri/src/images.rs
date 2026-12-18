@@ -17,7 +17,8 @@ pub fn images_dir(data_dir: &Path) -> PathBuf {
 
 /// Reads the picked file, shrinks it and stores it. Returns the stored file name.
 pub fn import_image(src: &Path, images_dir: &Path) -> Result<String, String> {
-    let meta = std::fs::metadata(src).map_err(|_| "That photo file could not be opened.".to_string())?;
+    let meta =
+        std::fs::metadata(src).map_err(|_| "That photo file could not be opened.".to_string())?;
     if !meta.is_file() {
         return Err("That is not a photo file.".into());
     }
@@ -29,9 +30,13 @@ pub fn import_image(src: &Path, images_dir: &Path) -> Result<String, String> {
 }
 
 pub fn store_bytes(bytes: &[u8], images_dir: &Path) -> Result<String, String> {
-    let guessed = image::guess_format(bytes)
-        .map_err(|_| "That file is not a photo this app can read. Use a JPG, PNG or WebP picture.".to_string())?;
-    if !matches!(guessed, ImageFormat::Jpeg | ImageFormat::Png | ImageFormat::WebP) {
+    let guessed = image::guess_format(bytes).map_err(|_| {
+        "That file is not a photo this app can read. Use a JPG, PNG or WebP picture.".to_string()
+    })?;
+    if !matches!(
+        guessed,
+        ImageFormat::Jpeg | ImageFormat::Png | ImageFormat::WebP
+    ) {
         return Err("Only JPG, PNG and WebP photos are supported.".into());
     }
     let img = image::load_from_memory_with_format(bytes, guessed)
@@ -51,7 +56,13 @@ pub fn store_bytes(bytes: &[u8], images_dir: &Path) -> Result<String, String> {
         .encode_image(&rgb)
         .map_err(|e| format!("The photo could not be prepared: {e}"))?;
     let digest = Sha256::digest(&out);
-    let name = format!("{}.jpg", digest[..8].iter().map(|b| format!("{b:02x}")).collect::<String>());
+    let name = format!(
+        "{}.jpg",
+        digest[..8]
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    );
     std::fs::create_dir_all(images_dir).map_err(|e| e.to_string())?;
     let target = images_dir.join(&name);
     if !target.exists() {
@@ -76,11 +87,16 @@ pub fn read_data_url(images_dir: &Path, name: &str) -> Result<String, String> {
 
 /// Deletes stored photos that no product or basket line refers to any more.
 pub fn remove_unused(images_dir: &Path, referenced: &std::collections::HashSet<String>) -> usize {
-    let Ok(rd) = std::fs::read_dir(images_dir) else { return 0 };
+    let Ok(rd) = std::fs::read_dir(images_dir) else {
+        return 0;
+    };
     let mut n = 0;
     for e in rd.flatten() {
         let name = e.file_name().to_string_lossy().to_string();
-        if valid_image_name(&name) && !referenced.contains(&name) && std::fs::remove_file(e.path()).is_ok() {
+        if valid_image_name(&name)
+            && !referenced.contains(&name)
+            && std::fs::remove_file(e.path()).is_ok()
+        {
             n += 1;
         }
     }
@@ -113,10 +129,18 @@ mod tests {
         assert!(valid_image_name(&name), "{name}");
         let img = image::open(dir.join(&name)).expect("reopen");
         assert_eq!((img.width(), img.height()), (1000, 500));
-        assert_eq!(store_bytes(&png_bytes(3000, 1500, 255), &dir).expect("again"), name);
+        assert_eq!(
+            store_bytes(&png_bytes(3000, 1500, 255), &dir).expect("again"),
+            name
+        );
         assert_eq!(std::fs::read_dir(&dir).expect("dir").count(), 1);
-        assert!(read_data_url(&dir, &name).expect("url").starts_with("data:image/jpeg;base64,"));
-        assert_eq!(read_data_url(&dir, "0123456789abcdef.jpg").expect("missing"), "");
+        assert!(read_data_url(&dir, &name)
+            .expect("url")
+            .starts_with("data:image/jpeg;base64,"));
+        assert_eq!(
+            read_data_url(&dir, "0123456789abcdef.jpg").expect("missing"),
+            ""
+        );
         assert!(read_data_url(&dir, "../x").is_err());
         let _ = std::fs::remove_dir_all(&dir);
     }

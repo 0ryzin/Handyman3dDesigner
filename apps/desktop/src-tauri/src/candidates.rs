@@ -29,7 +29,8 @@ pub struct Candidate {
 
 impl Candidate {
     pub fn set(&mut self, field: &str, status: &str) {
-        self.field_status.insert(field.to_string(), status.to_string());
+        self.field_status
+            .insert(field.to_string(), status.to_string());
     }
 }
 
@@ -70,16 +71,33 @@ pub fn check(c: &Connection, mut cands: Vec<Candidate>) -> Result<Vec<Candidate>
         if let Err(e) = catalogue::validate_input(&list, &cand.input) {
             cand.errors.push(e);
         }
-        let Some(retailer) = retailers::resolve(&list, &cand.input.retailer) else { continue };
+        let Some(retailer) = retailers::resolve(&list, &cand.input.retailer) else {
+            continue;
+        };
         let i = &cand.input;
         if !i.code.trim().is_empty() {
-            cand.duplicate = idx.check(&retailer, &i.code, &i.product_url, &i.name, &i.colour, &i.finish);
+            cand.duplicate = idx.check(
+                &retailer,
+                &i.code,
+                &i.product_url,
+                &i.name,
+                &i.colour,
+                &i.finish,
+            );
             if let Some(d) = &cand.duplicate {
                 if d.product_id.is_none() && d.kind != "variant" {
-                    cand.errors.push(format!("{} Untick one of the two rows.", d.message));
+                    cand.errors
+                        .push(format!("{} Untick one of the two rows.", d.message));
                 }
             }
-            idx.add_batch_row(&retailer, &i.code, &i.product_url, &i.name, &i.colour, &i.finish);
+            idx.add_batch_row(
+                &retailer,
+                &i.code,
+                &i.product_url,
+                &i.name,
+                &i.colour,
+                &i.finish,
+            );
         }
     }
     Ok(cands)
@@ -120,7 +138,11 @@ fn merge_with_existing(old: &catalogue::Product, input: &mut ProductInput) {
 }
 
 /// Saves the given rows in one transaction. Rows that fail are reported; the rest are saved.
-pub fn commit(c: &Connection, cands: Vec<Candidate>, mode: DupMode) -> Result<CommitReport, String> {
+pub fn commit(
+    c: &Connection,
+    cands: Vec<Candidate>,
+    mode: DupMode,
+) -> Result<CommitReport, String> {
     let list = retailers::list(c)?;
     let tx = c.unchecked_transaction().map_err(|e| e.to_string())?;
     let mut report = CommitReport::default();
@@ -131,7 +153,9 @@ pub fn commit(c: &Connection, cands: Vec<Candidate>, mode: DupMode) -> Result<Co
             input.source = "manual".into();
         }
         let existing = match retailers::resolve(&list, &input.retailer) {
-            Some(r) if !input.code.trim().is_empty() => catalogue::find_by_code(&tx, &r, &input.code)?,
+            Some(r) if !input.code.trim().is_empty() => {
+                catalogue::find_by_code(&tx, &r, &input.code)?
+            }
             _ => None,
         };
         if let Some(old) = &existing {
@@ -144,10 +168,12 @@ pub fn commit(c: &Connection, cands: Vec<Candidate>, mode: DupMode) -> Result<Co
             }
         }
         // A savepoint per row so one bad row never undoes the others.
-        tx.execute_batch("SAVEPOINT row_save").map_err(|e| e.to_string())?;
+        tx.execute_batch("SAVEPOINT row_save")
+            .map_err(|e| e.to_string())?;
         match catalogue::save_product_with(&tx, &list, &input, "manual") {
             Ok(_) => {
-                tx.execute_batch("RELEASE row_save").map_err(|e| e.to_string())?;
+                tx.execute_batch("RELEASE row_save")
+                    .map_err(|e| e.to_string())?;
                 if existing.is_some() {
                     report.updated += 1;
                 } else {
@@ -155,8 +181,12 @@ pub fn commit(c: &Connection, cands: Vec<Candidate>, mode: DupMode) -> Result<Co
                 }
             }
             Err(e) => {
-                tx.execute_batch("ROLLBACK TO row_save; RELEASE row_save").map_err(|e| e.to_string())?;
-                report.failed.push(RowIssue { row: pos, message: e });
+                tx.execute_batch("ROLLBACK TO row_save; RELEASE row_save")
+                    .map_err(|e| e.to_string())?;
+                report.failed.push(RowIssue {
+                    row: pos,
+                    message: e,
+                });
             }
         }
     }
@@ -170,7 +200,10 @@ mod tests {
     use crate::catalogue::{count_products, sample_input, test_conn};
 
     fn cand(retailer: &str, code: &str) -> Candidate {
-        Candidate { input: sample_input(retailer, code), ..Candidate::default() }
+        Candidate {
+            input: sample_input(retailer, code),
+            ..Candidate::default()
+        }
     }
 
     #[test]
@@ -183,12 +216,35 @@ mod tests {
         dup_in_batch.input.name = "Another".into();
         let mut same_code_twice = cand("IKEA", "N2");
         same_code_twice.input.name = "Different name".into();
-        let out = check(&c, vec![cand("IKEA", "E1"), bad, dup_in_batch, same_code_twice, cand("Nowhere", "X")]).expect("check");
-        assert_eq!(out[0].duplicate.as_ref().map(|d| (d.kind.as_str(), d.product_id.is_some())), Some(("same-code", true)));
-        assert!(out[0].errors.is_empty(), "already in the catalogue is a choice, not an error");
+        let out = check(
+            &c,
+            vec![
+                cand("IKEA", "E1"),
+                bad,
+                dup_in_batch,
+                same_code_twice,
+                cand("Nowhere", "X"),
+            ],
+        )
+        .expect("check");
+        assert_eq!(
+            out[0]
+                .duplicate
+                .as_ref()
+                .map(|d| (d.kind.as_str(), d.product_id.is_some())),
+            Some(("same-code", true))
+        );
+        assert!(
+            out[0].errors.is_empty(),
+            "already in the catalogue is a choice, not an error"
+        );
         assert!(out[1].errors[0].contains("decimal places"));
         assert!(out[2].errors.is_empty());
-        assert!(out[3].errors[0].contains("earlier in this batch"), "{:?}", out[3].errors);
+        assert!(
+            out[3].errors[0].contains("earlier in this batch"),
+            "{:?}",
+            out[3].errors
+        );
         assert!(out[4].errors[0].contains("not a known supplier"));
     }
 
@@ -206,15 +262,33 @@ mod tests {
         bad.input.price = "".into();
         bad.row = Some(7);
         let good = cand("Wickes", "G1");
-        let r = commit(&c, vec![upd.clone(), bad.clone(), good.clone()], DupMode::Skip).expect("skip");
+        let r = commit(
+            &c,
+            vec![upd.clone(), bad.clone(), good.clone()],
+            DupMode::Skip,
+        )
+        .expect("skip");
         assert_eq!((r.created, r.updated, r.skipped_existing), (1, 0, 1));
-        assert_eq!(r.failed, vec![RowIssue { row: 7, message: "Please enter a price.".into() }]);
+        assert_eq!(
+            r.failed,
+            vec![RowIssue {
+                row: 7,
+                message: "Please enter a price.".into()
+            }]
+        );
         assert_eq!(count_products(&c).expect("n"), 2);
         let r = commit(&c, vec![upd], DupMode::Update).expect("update");
         assert_eq!((r.created, r.updated), (0, 1));
         let p = catalogue::get_product(&c, existing.id).expect("p");
-        assert_eq!((p.name.as_str(), p.price_pence, p.colour.as_str()), ("New name", 2000, "Birch"));
-        assert_eq!(catalogue::price_history(&c, p.id).expect("h").len(), 2, "the price change was recorded");
+        assert_eq!(
+            (p.name.as_str(), p.price_pence, p.colour.as_str()),
+            ("New name", 2000, "Birch")
+        );
+        assert_eq!(
+            catalogue::price_history(&c, p.id).expect("h").len(),
+            2,
+            "the price change was recorded"
+        );
     }
 
     #[test]

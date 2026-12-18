@@ -43,7 +43,12 @@ pub fn parse_money(input: &str) -> Result<i64, String> {
         Some((w, f)) => (w, f),
         None => (s.as_str(), ""),
     };
-    let bad = || format!("“{}” is not a valid price. Use a number such as 129.99.", input.trim());
+    let bad = || {
+        format!(
+            "“{}” is not a valid price. Use a number such as 129.99.",
+            input.trim()
+        )
+    };
     if whole.is_empty() && frac.is_empty() {
         return Err(bad());
     }
@@ -56,7 +61,11 @@ pub fn parse_money(input: &str) -> Result<i64, String> {
             input.trim()
         ));
     }
-    let whole_n: i64 = if whole.is_empty() { 0 } else { whole.parse().map_err(|_| bad())? };
+    let whole_n: i64 = if whole.is_empty() {
+        0
+    } else {
+        whole.parse().map_err(|_| bad())?
+    };
     let frac_n: i64 = match frac.len() {
         0 => 0,
         1 => frac.parse::<i64>().map_err(|_| bad())? * 10,
@@ -108,7 +117,10 @@ pub fn parse_dimension_mm(input: &str, default_unit: &str) -> Result<i64, String
     };
     let mm = (v * factor).round();
     if !mm.is_finite() || mm < 0.0 || mm > MAX_DIMENSION_MM as f64 {
-        return Err(format!("“{}” is outside the sizes this app accepts.", input.trim()));
+        return Err(format!(
+            "“{}” is outside the sizes this app accepts.",
+            input.trim()
+        ));
     }
     Ok(mm as i64)
 }
@@ -132,11 +144,24 @@ pub fn normalise_date(input: &str) -> Result<String, String> {
     let head = s.split(['T', ' ']).next().unwrap_or(s);
     let parts: Vec<&str> = head.split(['-', '/', '.']).collect();
     let bad = || format!("“{s}” is not a valid date. Use YYYY-MM-DD or DD/MM/YYYY.");
-    if parts.len() != 3 || parts.iter().any(|p| p.is_empty() || !p.chars().all(|c| c.is_ascii_digit())) {
+    if parts.len() != 3
+        || parts
+            .iter()
+            .any(|p| p.is_empty() || !p.chars().all(|c| c.is_ascii_digit()))
+    {
         return Err(bad());
     }
-    let n: Vec<i64> = parts.iter().map(|p| p.parse::<i64>().unwrap_or(-1)).collect();
-    let (y, m, d) = if parts[0].len() == 4 { (n[0], n[1], n[2]) } else if parts[2].len() == 4 { (n[2], n[1], n[0]) } else { return Err(bad()) };
+    let n: Vec<i64> = parts
+        .iter()
+        .map(|p| p.parse::<i64>().unwrap_or(-1))
+        .collect();
+    let (y, m, d) = if parts[0].len() == 4 {
+        (n[0], n[1], n[2])
+    } else if parts[2].len() == 4 {
+        (n[2], n[1], n[0])
+    } else {
+        return Err(bad());
+    };
     if !(2000..=2100).contains(&y) || !(1..=12).contains(&m) || d < 1 || d > days_in_month(y, m) {
         return Err(bad());
     }
@@ -146,7 +171,7 @@ pub fn normalise_date(input: &str) -> Result<String, String> {
 /// Converts an Excel serial date number to `YYYY-MM-DD`.
 pub fn excel_serial_to_iso(serial: f64) -> String {
     let days = serial.floor() as i64 - 25569; // days since 1970-01-01
-    // Howard Hinnant's civil_from_days.
+                                              // Howard Hinnant's civil_from_days.
     let z = days + 719_468;
     let era = z.div_euclid(146_097);
     let doe = z.rem_euclid(146_097);
@@ -193,7 +218,10 @@ pub fn iso_to_days(s: &str) -> Option<i64> {
 /// slash, no query string or fragment. Empty when the link is empty.
 pub fn url_key(url: &str) -> String {
     let u = url.trim().to_lowercase();
-    let rest = u.strip_prefix("https://").or_else(|| u.strip_prefix("http://")).unwrap_or(&u);
+    let rest = u
+        .strip_prefix("https://")
+        .or_else(|| u.strip_prefix("http://"))
+        .unwrap_or(&u);
     let rest = rest.split(['?', '#']).next().unwrap_or("");
     let rest = rest.strip_prefix("www.").unwrap_or(rest);
     rest.trim_end_matches('/').to_string()
@@ -229,7 +257,16 @@ mod tests {
 
     #[test]
     fn money_is_exact() {
-        for (s, p) in [("12.99", 1299), ("£1,299.00", 129_900), ("GBP 5", 500), ("12,99", 1299), ("0.5", 50), (" £7 ", 700), ("1,299", 129_900), ("1.299,50", 0)] {
+        for (s, p) in [
+            ("12.99", 1299),
+            ("£1,299.00", 129_900),
+            ("GBP 5", 500),
+            ("12,99", 1299),
+            ("0.5", 50),
+            (" £7 ", 700),
+            ("1,299", 129_900),
+            ("1.299,50", 0),
+        ] {
             if s == "1.299,50" {
                 assert!(parse_money(s).is_err(), "ambiguous");
                 continue;
@@ -267,7 +304,10 @@ mod tests {
         assert_eq!(normalise_date("2026-12-01").expect("a"), "2026-12-01");
         assert_eq!(normalise_date("1/12/2026").expect("b"), "2026-12-01");
         assert_eq!(normalise_date("01-12-2026").expect("c"), "2026-12-01");
-        assert_eq!(normalise_date("2026-12-01T10:00:00").expect("d"), "2026-12-01");
+        assert_eq!(
+            normalise_date("2026-12-01T10:00:00").expect("d"),
+            "2026-12-01"
+        );
         assert_eq!(normalise_date("").expect("e"), "");
         assert!(normalise_date("2026-02-30").is_err());
         assert!(normalise_date("31/04/2026").is_err());
@@ -287,19 +327,40 @@ mod tests {
     fn day_numbers_and_link_keys() {
         assert_eq!(iso_to_days("1970-01-01"), Some(0));
         assert_eq!(iso_to_days("2000-03-01"), Some(11_017));
-        assert_eq!(iso_to_days("2026-12-10").map(|d| d - iso_to_days("2026-12-01").unwrap_or(0)), Some(9));
+        assert_eq!(
+            iso_to_days("2026-12-10").map(|d| d - iso_to_days("2026-12-01").unwrap_or(0)),
+            Some(9)
+        );
         assert_eq!(iso_to_days("nope"), None);
         assert!(iso_to_days(&today_iso()).unwrap_or(0) > 20_000);
-        assert_eq!(url_key("https://www.Example.co.uk/p/Thing/?a=1#x"), "example.co.uk/p/thing");
-        assert_eq!(url_key("http://example.co.uk/p/thing"), "example.co.uk/p/thing");
+        assert_eq!(
+            url_key("https://www.Example.co.uk/p/Thing/?a=1#x"),
+            "example.co.uk/p/thing"
+        );
+        assert_eq!(
+            url_key("http://example.co.uk/p/thing"),
+            "example.co.uk/p/thing"
+        );
         assert_eq!(url_key(""), "");
     }
 
     #[test]
     fn only_https_links_pass() {
-        assert_eq!(check_https_url("https://www.example.co.uk/p/123?a=1").expect("ok"), "https://www.example.co.uk/p/123?a=1");
+        assert_eq!(
+            check_https_url("https://www.example.co.uk/p/123?a=1").expect("ok"),
+            "https://www.example.co.uk/p/123?a=1"
+        );
         assert_eq!(check_https_url("").expect("empty"), "");
-        for bad in ["http://example.com", "javascript:alert(1)", "file:///C:/x", "https://", "https://localhost/x", "https://exa mple.com", "ftp://a.com", "example.com"] {
+        for bad in [
+            "http://example.com",
+            "javascript:alert(1)",
+            "file:///C:/x",
+            "https://",
+            "https://localhost/x",
+            "https://exa mple.com",
+            "ftp://a.com",
+            "example.com",
+        ] {
             assert!(check_https_url(bad).is_err(), "{bad}");
         }
     }

@@ -15,7 +15,7 @@ export function AboutScreen({ info }: { info: AppInfo }) {
       </div>
       <div className="card">
         <h3>This build</h3>
-        <p>This is an internal development build, not the first release. It includes customers, projects (saved on this computer), a product catalogue you fill with real products (manual entry or spreadsheet import, with photos and links) and a basket for each project. The catalogue starts empty and nothing is invented. Room design, 2D and 3D editing and product placement come in later builds.</p>
+        <p>This is a development build, not the first release. It has customers and projects (saved on this computer), room design in 2D and 3D with real retailer products, a basket and quote for each project, customer proposals and final renders. Products are drawn from each retailer's stated details; where something isn't stated the product's note says so.</p>
       </div>
       <div className="card">
         <h3>Measurement engine check</h3>
