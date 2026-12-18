@@ -8,6 +8,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finishMaterial } from "./finishes";
+import { spansAgainstWalls } from "./PanelPlacer";
 import { addMirrors } from "./mirror";
 import { ItemView, ProductConfig, RoomView, SceneView } from "../api";
 import { disposeGroup, meshesFrom, productMaterial } from "./ProductPreview3D";
@@ -261,11 +262,19 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         toCam.y = 0;
         if (toCam.dot(out) > 0.05) faded.add(i);
       });
+      // Wall cupboards, mirrors and other things hung high on a cut-down wall would float with their
+      // backs to the camera: they're hidden with the wall (things standing on the floor stay).
+      const onCutWall = new Set<string>();
+      if (mode === "auto") {
+        for (const p of props.current.placed) {
+          if ((p.config.elevationMm || 0) >= 900 && spansAgainstWalls(r, p).some(([wi]) => faded.has(wi))) onCutWall.add(p.id);
+        }
+      }
       const openDoors = new Set(r.openings.filter((o) => o.openDegrees > 0).map((o) => o.label));
       for (const it of c.items) {
         // The selected door/window, and the leaf of an open door, stay whole even when their wall is cut down.
         const keep = it.item != null || it.opening != null && ((sel?.kind === "opening" && sel.label === it.opening) || (openDoors.has(it.opening) && it.part.startsWith("leaf")));
-        const hidden = it.wall != null && faded.has(it.wall) && !keep;
+        const hidden = (it.wall != null && faded.has(it.wall) && !keep) || (it.item != null && onCutWall.has(it.item) && !(sel?.kind === "item" && sel.id === it.item));
         const look: Look = !hidden ? "full" : mode === "see-through" ? "ghost" : "cut";
         const m = it.material;
         const isSel = sel != null && ((sel.kind === "wall" && it.wall === sel.index && it.opening == null && it.item == null && it.panel == null) || (sel.kind === "opening" && it.opening === sel.label) || (sel.kind === "item" && it.item === sel.id) || (sel.kind === "panel" && it.panel === sel.id));
