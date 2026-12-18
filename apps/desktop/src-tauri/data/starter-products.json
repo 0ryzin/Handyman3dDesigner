@@ -1877,14 +1877,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#B48A5C",
-      "#BB9163",
-      "#AD8356",
-      "#C09768"
+      "#C09B7B",
+      "#E3C7B0",
+      "#D1B399",
+      "#A0775B"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#7E5F3D"
+     "seam": "#956B47"
     },
     "status": {
      "width": "verified",
@@ -1897,7 +1897,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "wk-clovelly-light-oak-12",
@@ -1923,14 +1923,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#D3B98F",
-      "#D9C097",
-      "#CDB288",
-      "#DCC49C"
+      "#AB9882",
+      "#C6B5A3",
+      "#7A6D5D",
+      "#DCD9D4"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#9E8763"
+     "seam": "#7E6B55"
     },
     "status": {
      "width": "verified",
@@ -1943,7 +1943,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "wk-elderwood-grey-oak-12",
@@ -1969,14 +1969,13 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#A8A39B",
-      "#AEA9A1",
-      "#A29D95",
-      "#B2ACA3"
+      "#A8A1A0",
+      "#938B8A",
+      "#E1DDDA"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#7A766F"
+     "seam": "#786F6E"
     },
     "status": {
      "width": "verified",
@@ -1989,7 +1988,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Seen at £12 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "Seen at £12 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-albury-oak-7",
@@ -2015,14 +2014,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#BC9366",
-      "#C1986B",
-      "#B78E61",
-      "#C39C70"
+      "#B5A498",
+      "#786457",
+      "#948174",
+      "#D3C6BC"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#8A6845"
+     "seam": "#887161"
     },
     "status": {
      "width": "verified",
@@ -2035,7 +2034,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "The code is B&Q's listing number. Seen at £7.90 per m² on offer. Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "The code is B&Q's listing number. Seen at £7.90 per m² on offer. Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-goldcoast-oak-7",
@@ -2061,14 +2060,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#BC9366",
-      "#C1986B",
-      "#B78E61",
-      "#C39C70"
+      "#A67C5B",
+      "#926646",
+      "#B39173",
+      "#794B2C"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#8A6845"
+     "seam": "#75573F"
     },
     "status": {
      "width": "verified",
@@ -2081,7 +2080,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "The code is B&Q's listing number. Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "The code is B&Q's listing number. Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-tamworth-oak-7",
@@ -2107,14 +2106,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#B48A5C",
-      "#BB9163",
-      "#AD8356",
-      "#C09768"
+      "#553423",
+      "#6A4735",
+      "#3D2216",
+      "#826552"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#7E5F3D"
+     "seam": "#3B2419"
     },
     "status": {
      "width": "verified",
@@ -2127,7 +2126,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-stoke-oak-10",
@@ -2153,14 +2152,13 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#BC9366",
-      "#C1986B",
-      "#B78E61",
-      "#C39C70"
+      "#AB8F7D",
+      "#BC9F8B",
+      "#997B6A"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#8A6845"
+     "seam": "#7E6351"
     },
     "status": {
      "width": "verified",
@@ -2173,7 +2171,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Seen at £11 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "Seen at £11 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-broome-oak-8",
@@ -2199,14 +2197,13 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#D3B98F",
-      "#D9C097",
-      "#CDB288",
-      "#DCC49C"
+      "#D7C8B8",
+      "#EEEAE4",
+      "#C4B09D"
      ],
      "plankW": 194,
      "plankL": 1286,
-     "seam": "#9E8763"
+     "seam": "#AC8D6B"
     },
     "status": {
      "width": "verified",
@@ -2219,7 +2216,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Seen at £9.52 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "Seen at £9.52 per m². Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-devonport-oak-8",
@@ -2245,14 +2242,13 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#B48A5C",
-      "#BB9163",
-      "#AD8356",
-      "#C09768"
+      "#2B271E",
+      "#705A43",
+      "#504430"
      ],
      "plankW": 194,
      "plankL": 1286,
-     "seam": "#7E5F3D"
+     "seam": "#1E1B15"
     },
     "status": {
      "width": "verified",
@@ -2265,7 +2261,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Price is per pack (£12 per m²). Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "Price is per pack (£12 per m²). Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-oldbury-grey-oak-10",
@@ -2291,14 +2287,13 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#A8A39B",
-      "#AEA9A1",
-      "#A29D95",
-      "#B2ACA3"
+      "#6B5D4E",
+      "#897766",
+      "#AA947D"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#7A766F"
+     "seam": "#4B4137"
     },
     "status": {
      "width": "verified",
@@ -2311,7 +2306,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-addington-grey-oak-8",
@@ -2337,14 +2332,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#C4C0B8",
-      "#CAC6BE",
-      "#BEBAB2",
-      "#CFCBC3"
+      "#8B8377",
+      "#CAC8C3",
+      "#A6A198",
+      "#646158"
      ],
      "plankW": 194,
      "plankL": 1286,
-     "seam": "#99958E"
+     "seam": "#615C53"
     },
     "status": {
      "width": "verified",
@@ -2357,7 +2352,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "The code is B&Q's listing number. Price is per pack (£14.25 per m²). Plank size from the product page; the colour is drawn from its colour name, so compare with the photo."
+   "note": "The code is B&Q's listing number. Price is per pack (£14.25 per m²). Plank size from the product page; the colour is drawn from its colour name, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "wk-livingstone-grey-600",
@@ -2383,7 +2378,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#8E8F8E",
+     "color": "#9B958A",
      "vary": 0.04,
      "grout": "#7A7B7A",
      "w": 600,
@@ -2401,7 +2396,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Price is per pack of 3 (1.08 m², £18 per m²). Tile size from the product page; the colour is drawn from its colour name."
+   "note": "Price is per pack of 3 (1.08 m², £18 per m²). Tile size from the product page; the colour is drawn from its colour name. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "wk-porto-grey-600",
@@ -2472,7 +2467,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#A6A7A8",
+     "color": "#ACAAA5",
      "vary": 0.04,
      "grout": "#8D8E8F",
      "w": 600,
@@ -2490,7 +2485,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Price is per pack of 3 (1.08 m², £23 per m²). Thickness is 9.5 mm. Tile size from the product page; the colour is drawn from its colour name."
+   "note": "Price is per pack of 3 (1.08 m², £23 per m²). Thickness is 9.5 mm. Tile size from the product page; the colour is drawn from its colour name. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "wk-onyx-grey-ice-600",
@@ -2516,7 +2511,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#C9CACB",
+     "color": "#43413A",
      "vary": 0.04,
      "grout": "#AFB0B1",
      "w": 600,
@@ -2535,7 +2530,7 @@
     "options": {}
    },
    "checkedOn": "2026-12-11",
-   "note": "Price is per pack of 3 (1.08 m², £16 per m²). Thickness is 9.5 mm. Tile size from the product page; the colour is drawn from its colour name."
+   "note": "Price is per pack of 3 (1.08 m², £16 per m²). Thickness is 9.5 mm. Tile size from the product page; the colour is drawn from its colour name. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-aquadry-grey-marble",
@@ -2560,8 +2555,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#A9A8A5",
-     "vein": "#7E7D7A",
+     "color": "#C7C6C6",
+     "vein": "#BAB8B6",
      "sheet": 1000,
      "sheetH": 2400
     },
@@ -2579,7 +2574,7 @@
     }
    },
    "checkedOn": "2026-12-18",
-   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. B&Q's page says the tongue and groove panels click together, so no joining strip is needed between them. Price re-read on B&Q's page on 18 Dec 2026: £110.",
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. B&Q's page says the tongue and groove panels click together, so no joining strip is needed between them. Price re-read on B&Q's page on 18 Dec 2026: £110. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-aquadry",
    "variantLabel": "Grey marble"
   },
@@ -2606,8 +2601,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#F0EFEC",
-     "vein": "#B9B7B2",
+     "color": "#E6EBEE",
+     "vein": "#AEBEC8",
      "sheet": 1000,
      "sheetH": 2400
     },
@@ -2625,7 +2620,7 @@
     }
    },
    "checkedOn": "2026-12-18",
-   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. B&Q's page says the tongue and groove panels click together, so no joining strip is needed between them. Price re-read on B&Q's page on 18 Dec 2026: £110.",
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. B&Q's page says the tongue and groove panels click together, so no joining strip is needed between them. Price re-read on B&Q's page on 18 Dec 2026: £110. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-aquadry",
    "variantLabel": "White marble"
   },
@@ -2652,8 +2647,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#EFEEEA",
-     "vein": "#C2C0BB",
+     "color": "#E1E2E2",
+     "vein": "#B3B7B6",
      "sheet": 1000,
      "sheetH": 2400
     },
@@ -2670,7 +2665,7 @@
     }
    },
    "checkedOn": "2026-12-18",
-   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. Price re-read on B&Q's page on 18 Dec 2026: £66.99."
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. Price re-read on B&Q's page on 18 Dec 2026: £66.99. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-subtle-grey-marble",
@@ -2695,8 +2690,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#D3D2CF",
-     "vein": "#A6A5A1",
+     "color": "#BBB9B3",
+     "vein": "#2E2E2E",
      "sheet": 1000,
      "sheetH": 2400
     },
@@ -2713,7 +2708,7 @@
     }
    },
    "checkedOn": "2026-12-18",
-   "note": "Model SP05. Panel size from the product page; the marble pattern is drawn, so compare with the photo. Price re-read on B&Q's page on 18 Dec 2026: not shown (sold out)."
+   "note": "Model SP05. Panel size from the product page; the marble pattern is drawn, so compare with the photo. Price re-read on B&Q's page on 18 Dec 2026: not shown (sold out). Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo."
   },
   {
    "key": "bq-mira-flight-quad-800",
@@ -17312,7 +17307,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#F2F2F0",
+     "color": "#BEBEBE",
      "vary": 0.03,
      "grout": "#DADAD6",
      "w": 300,
@@ -17335,7 +17330,7 @@
      "kitIncludes": "internalCorner:1,endCap:2"
     }
    },
-   "note": "Sizes and code from the product page. Two-sided kit (2 panels, corner, end caps, adhesive). The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2.",
+   "note": "Sizes and code from the product page. Two-sided kit (2 panels, corner, end caps, adhesive). The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-tile-2side",
    "variantLabel": "White",
    "finish": "",
@@ -17363,7 +17358,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#A9AAAB",
+     "color": "#CDCDCA",
      "vary": 0.03,
      "grout": "#8E8F90",
      "w": 300,
@@ -17386,7 +17381,7 @@
      "kitIncludes": "internalCorner:1,endCap:2"
     }
    },
-   "note": "Sizes and code from the product page. Two-sided kit. The page lists the panel as 1200 × 2420 mm; drawn as 1200 wide × 2420 high like the other kits. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2.",
+   "note": "Sizes and code from the product page. Two-sided kit. The page lists the panel as 1200 × 2420 mm; drawn as 1200 wide × 2420 high like the other kits. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-tile-2side",
    "variantLabel": "Grey",
    "finish": "",
@@ -17414,7 +17409,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#EDE6D6",
+     "color": "#BABAB9",
      "vary": 0.03,
      "grout": "#D3CBB9",
      "w": 300,
@@ -17437,7 +17432,7 @@
      "kitIncludes": "internalCorner:1,endCap:2"
     }
    },
-   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2.",
+   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-tile-2side",
    "variantLabel": "Cream",
    "finish": "",
@@ -17465,7 +17460,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#222324",
+     "color": "#18171C",
      "vary": 0.03,
      "grout": "#3A3B3C",
      "w": 300,
@@ -17488,7 +17483,7 @@
      "kitIncludes": "internalCorner:1,endCap:2"
     }
    },
-   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £400; the kit includes internalCorner × 1, endCap × 2.",
+   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £400; the kit includes internalCorner × 1, endCap × 2. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-tile-2side",
    "variantLabel": "Black",
    "finish": "",
@@ -17516,7 +17511,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#A9AAAB",
+     "color": "#CDCDCA",
      "vary": 0.03,
      "grout": "#8E8F90",
      "w": 300,
@@ -17539,7 +17534,7 @@
      "kitIncludes": "internalCorner:2,endCap:2"
     }
    },
-   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £660; the kit includes internalCorner × 2, endCap × 2.",
+   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £660; the kit includes internalCorner × 2, endCap × 2. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-tile-3side",
    "variantLabel": "Grey",
    "finish": "",
@@ -17567,7 +17562,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#7A5E4A",
+     "color": "#CBC9C5",
      "vary": 0.03,
      "grout": "#644B3A",
      "w": 300,
@@ -17590,7 +17585,7 @@
      "kitIncludes": "internalCorner:2,endCap:2"
     }
    },
-   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £660; the kit includes internalCorner × 2, endCap × 2.",
+   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £660; the kit includes internalCorner × 2, endCap × 2. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-tile-3side",
    "variantLabel": "Coffee",
    "finish": "",
@@ -17618,8 +17613,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#B98A6A",
-     "vein": "#8F6448",
+     "color": "#42372E",
+     "vein": "#352C25",
      "sheet": 1200,
      "sheetH": 2420
     },
@@ -17638,7 +17633,7 @@
      "kitIncludes": "internalCorner:1,endCap:2,baseProfile:1"
     }
    },
-   "note": "Sizes and code from the product page. Two-panel laminate kit. Pattern drawn from the colour name; compare with the real panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £670; the kit includes internalCorner × 1, endCap × 2, baseProfile × 1.",
+   "note": "Sizes and code from the product page. Two-panel laminate kit. Pattern drawn from the colour name; compare with the real panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £670; the kit includes internalCorner × 1, endCap × 2, baseProfile × 1. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "finish": "",
    "material": "",
    "checkedOn": "2026-12-18"
@@ -17664,8 +17659,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E6E2DA",
-     "vein": "#B3ADA2",
+     "color": "#969394",
+     "vein": "#767474",
      "sheet": 1200,
      "sheetH": 2420
     },
@@ -17682,7 +17677,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "Sizes and code from the product page. Post-formed edges, no trims needed. Marble-type pattern drawn from the name; compare with the real panel. Sold by B&Q. B&Q's page says the post-formed Elite panels need no trims, so Smart Fit adds none. Price re-read on B&Q's page on 18 Dec 2026: £865.",
+   "note": "Sizes and code from the product page. Post-formed edges, no trims needed. Marble-type pattern drawn from the name; compare with the real panel. Sold by B&Q. B&Q's page says the post-formed Elite panels need no trims, so Smart Fit adds none. Price re-read on B&Q's page on 18 Dec 2026: £865. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "finish": "",
    "material": "",
    "checkedOn": "2026-12-18"
@@ -17708,8 +17703,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#EEEBE6",
-     "vein": "#D2CDC5",
+     "color": "#C4BFB5",
+     "vein": "#A4A097",
      "sheet": 1200,
      "sheetH": 2420
     },
@@ -17727,7 +17722,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "Sizes and code from the product page. Clean-cut edges. Drawn as a pale sheet; compare with the real panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £540.",
+   "note": "Sizes and code from the product page. Clean-cut edges. Drawn as a pale sheet; compare with the real panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £540. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "finish": "",
    "material": "",
    "checkedOn": "2026-12-18"
@@ -17753,8 +17748,8 @@
     ],
     "surface": {
      "kind": "vinyl",
-     "color": "#DCDAD5",
-     "mottle": "#C4C1BB"
+     "color": "#C5C0BE",
+     "mottle": "#B6B0AE"
     },
     "status": {
      "width": "verified",
@@ -17769,7 +17764,7 @@
      "trimSystem": "splashwall-laminate"
     }
    },
-   "note": "Sizes and code from the product page. Single laminate panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £305.",
+   "note": "Sizes and code from the product page. Single laminate panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £305. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-laminate-panel",
    "variantLabel": "White concrete",
    "finish": "",
@@ -17797,8 +17792,8 @@
     ],
     "surface": {
      "kind": "vinyl",
-     "color": "#E3DCCD",
-     "mottle": "#CBC2B0"
+     "color": "#C8C2C2",
+     "mottle": "#B9B1B1"
     },
     "status": {
      "width": "verified",
@@ -17813,7 +17808,7 @@
      "trimSystem": "splashwall-laminate"
     }
    },
-   "note": "Sizes and code from the product page. Single laminate panel; 11 mm thickness taken from the other Splashwall laminate panels. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £305.",
+   "note": "Sizes and code from the product page. Single laminate panel; 11 mm thickness taken from the other Splashwall laminate panels. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £305. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-laminate-panel",
    "variantLabel": "Cream concrete",
    "finish": "",
@@ -17842,14 +17837,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#B9AA95",
-      "#C2B39E",
-      "#AFA08B",
-      "#C8BAA6"
+      "#C3C6C2",
+      "#D8DBD5",
+      "#A6A8A5",
+      "#E8EAE2"
      ],
      "plankW": 150,
      "plankL": 2420,
-     "seam": "#8C7F6C"
+     "seam": "#878D85"
     },
     "status": {
      "width": "verified",
@@ -17864,7 +17859,7 @@
      "trimSystem": "splashwall-laminate"
     }
    },
-   "note": "Sizes and code from the product page. Single laminate panel with a wood-board look; the board width isn't stated, so it's drawn with 150 mm boards. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £295.",
+   "note": "Sizes and code from the product page. Single laminate panel with a wood-board look; the board width isn't stated, so it's drawn with 150 mm boards. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £295. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-splashwall-laminate-panel",
    "variantLabel": "Shabby wood",
    "finish": "",
@@ -17892,8 +17887,8 @@
     ],
     "surface": {
      "kind": "vinyl",
-     "color": "#9C9C9A",
-     "mottle": "#878785"
+     "color": "#8A8987",
+     "mottle": "#7F7E7C"
     },
     "status": {
      "width": "verified",
@@ -17907,7 +17902,7 @@
      "panelJoint": "unknown"
     }
    },
-   "note": "Sizes and code from the product page. Tongue-and-groove PVC panel; thickness isn't stated. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £65.",
+   "note": "Sizes and code from the product page. Tongue-and-groove PVC panel; thickness isn't stated. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £65. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "finish": "",
    "material": "",
    "checkedOn": "2026-12-18"
@@ -17935,14 +17930,13 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#B48A5C",
-      "#BB9163",
-      "#AD8356",
-      "#C09768"
+      "#8D7557",
+      "#796146",
+      "#665039"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#7E5F3D"
+     "seam": "#63523D"
     },
     "status": {
      "width": "verified",
@@ -17954,7 +17948,7 @@
     },
     "options": {}
    },
-   "note": "Plank size from the product page. 48-hour splash protection, AC4. Colour drawn from the decor name, so compare with the real floor.",
+   "note": "Plank size from the product page. 48-hour splash protection, AC4. Colour drawn from the decor name, so compare with the real floor. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "wickes-mr-laminate-8",
    "variantLabel": "Sherwood medium oak",
    "finish": "",
@@ -17983,14 +17977,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#D3B98F",
-      "#D9C097",
-      "#CDB288",
-      "#DCC49C"
+      "#BA9767",
+      "#CDA97B",
+      "#A07F54",
+      "#795D3E"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#9E8763"
+     "seam": "#8B6B3F"
     },
     "status": {
      "width": "verified",
@@ -18002,7 +17996,7 @@
     },
     "options": {}
    },
-   "note": "Plank width 192 mm from the page; length taken from Sherwood in the same range. Colour drawn from the decor name, so compare with the real floor.",
+   "note": "Plank width 192 mm from the page; length taken from Sherwood in the same range. Colour drawn from the decor name, so compare with the real floor. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "wickes-mr-laminate-8",
    "variantLabel": "Haywood light oak",
    "finish": "",
@@ -18079,14 +18073,13 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#D3B98F",
-      "#D9C097",
-      "#CDB288",
-      "#DCC49C"
+      "#AC896E",
+      "#BC9B81",
+      "#9E7B61"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#9E8763"
+     "seam": "#7E5F48"
     },
     "status": {
      "width": "uncertain",
@@ -18098,7 +18091,7 @@
     },
     "options": {}
    },
-   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor.",
+   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "wickes-laminate-8",
    "variantLabel": "Windsor light oak",
    "finish": "",
@@ -18127,14 +18120,13 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#A8A39B",
-      "#AEA9A1",
-      "#A29D95",
-      "#B2ACA3"
+      "#7D7167",
+      "#8C8278",
+      "#60554C"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#7A766F"
+     "seam": "#574F48"
     },
     "status": {
      "width": "uncertain",
@@ -18146,7 +18138,7 @@
     },
     "options": {}
    },
-   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Suitable for underfloor heating. Colour drawn from the decor name, so compare with the real floor.",
+   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Suitable for underfloor heating. Colour drawn from the decor name, so compare with the real floor. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "wickes-laminate-8",
    "variantLabel": "Shimla grey oak",
    "finish": "",
@@ -18175,14 +18167,14 @@
     "surface": {
      "kind": "planks",
      "colors": [
-      "#6F5038",
-      "#77573E",
-      "#674A33",
-      "#7E5D43"
+      "#8C7D68",
+      "#AE9E89",
+      "#CEBDA9",
+      "#695C4C"
      ],
      "plankW": 192,
      "plankL": 1285,
-     "seam": "#4A3424"
+     "seam": "#625749"
     },
     "status": {
      "width": "uncertain",
@@ -18194,7 +18186,7 @@
     },
     "options": {}
    },
-   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor.",
+   "note": "Plank size (1285 × 192 mm) is that of Wickes' other 8 mm 2.22 m² packs of nine; this page's own size wasn't shown. Colour drawn from the decor name, so compare with the real floor. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "wickes-laminate-8",
    "variantLabel": "Galloway brown oak",
    "finish": "",
@@ -20887,7 +20879,7 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -20897,16 +20889,16 @@
     "surface": {
      "kind": "boards",
      "colors": [
-      "#B88E5E",
-      "#C09766",
-      "#AE8557",
-      "#BB9262"
+      "#9F7B56",
+      "#956F4B",
+      "#A8855F",
+      "#865E3D"
      ],
      "boardW": 180,
      "roughness": 0.55
     }
    },
-   "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). Postformed (rounded) front edge; Wickes listed it as limited stock. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). Postformed (rounded) front edge; Wickes listed it as limited stock. The price was read from a Wickes page copy whose date isn't certain and Wickes often runs kitchen offers, so check it before quoting. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "wickes-lifestyle-worktop-postform",
    "variantLabel": "Chalet Oak",
    "checkedOn": "2026-12-11"
@@ -20986,7 +20978,7 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "missing"
     },
     "options": {
@@ -20995,16 +20987,16 @@
     "surface": {
      "kind": "boards",
      "colors": [
-      "#B48D63",
-      "#A98259",
-      "#BC966C",
-      "#B08960"
+      "#A58660",
+      "#B1956E",
+      "#997753",
+      "#8A6643"
      ],
      "boardW": 170,
      "roughness": 0.55
     }
    },
-   "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). Edge profile not stated on the page. No price was readable. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. The page doesn't say which front edge it has, so it is drawn with a rounded edge; check before ordering.",
+   "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). Edge profile not stated on the page. No price was readable. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. The page doesn't say which front edge it has, so it is drawn with a rounded edge; check before ordering. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "wickes-bespoke-worktop",
    "variantLabel": "Colmar Oak",
    "checkedOn": "2026-12-11"
@@ -21083,7 +21075,7 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "missing"
     },
     "options": {
@@ -21092,16 +21084,16 @@
     "surface": {
      "kind": "boards",
      "colors": [
-      "#A39684",
-      "#958672",
-      "#AFA290",
-      "#8C7D69"
+      "#88807A",
+      "#8F8882",
+      "#7E7770",
+      "#98918B"
      ],
      "boardW": 160,
      "roughness": 0.55
     }
    },
-   "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). Edge profile not stated on the page. No price was readable. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. The page doesn't say which front edge it has, so it is drawn with a rounded edge; check before ordering.",
+   "note": "Sizes from the product name and details (3 m × 600 mm × 38 mm). Edge profile not stated on the page. No price was readable. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. The page doesn't say which front edge it has, so it is drawn with a rounded edge; check before ordering. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "wickes-bespoke-worktop",
    "variantLabel": "Silver Grain",
    "checkedOn": "2026-12-11"
@@ -24626,7 +24618,7 @@
      "depth": "uncertain",
      "price": "uncertain",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -24635,8 +24627,8 @@
     },
     "surface": {
      "kind": "stone",
-     "color": "#F1F0EC",
-     "vein": "#B2AFA8",
+     "color": "#B8B8B7",
+     "vein": "#828180",
      "sheet": 3000,
      "sheetH": 620,
      "veins": 6,
@@ -24644,7 +24636,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-kala-38",
    "variantLabel": "Matt white marble effect"
   },
@@ -24673,7 +24665,7 @@
      "depth": "uncertain",
      "price": "uncertain",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -24683,10 +24675,9 @@
     "surface": {
      "kind": "boards",
      "colors": [
-      "#9A7350",
-      "#A57D58",
-      "#8E6A48",
-      "#AE8762"
+      "#4F4235",
+      "#605142",
+      "#40352A"
      ],
      "boardW": 140,
      "knots": 4,
@@ -24694,7 +24685,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-kala-38",
    "variantLabel": "Matt rustic wood effect"
   },
@@ -24723,7 +24714,7 @@
      "depth": "uncertain",
      "price": "missing",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -24733,17 +24724,17 @@
     "surface": {
      "kind": "boards",
      "colors": [
-      "#D2B48C",
-      "#CBAD84",
-      "#D8BC96",
-      "#C8A97F"
+      "#C1A98A",
+      "#B49C7C",
+      "#81694A",
+      "#927A5A"
      ],
      "boardW": 160,
      "roughness": 0.6
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kala range). The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-kala-38",
    "variantLabel": "Matt light wood effect"
   },
@@ -24772,7 +24763,7 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -24781,17 +24772,18 @@
     },
     "surface": {
      "kind": "concrete",
-     "color": "#8A8A88",
+     "color": "#BAB9B5",
      "tones": [
-      "#7B7B79",
-      "#9C9C99"
+      "#BAB9B5",
+      "#9C9992",
+      "#C8C8C4"
      ],
-     "fleck": "#5F5F5D",
+     "fleck": "#77736C",
      "roughness": 0.4
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-kala-38",
    "variantLabel": "Pietra satin grey"
   },
@@ -24820,7 +24812,7 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -24829,14 +24821,14 @@
     },
     "surface": {
      "kind": "quartz",
-     "color": "#F2F1ED",
-     "fleck": "#E6E4DF",
+     "color": "#D4D4D4",
+     "fleck": "#C5C5C5",
      "sparkle": false,
      "roughness": 0.85
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-berberis-38",
    "variantLabel": "Super matt white"
   },
@@ -24865,7 +24857,7 @@
      "depth": "verified",
      "price": "missing",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -24874,14 +24866,14 @@
     },
     "surface": {
      "kind": "quartz",
-     "color": "#F3F2EE",
-     "fleck": "#E7E5E0",
+     "color": "#E8E8E8",
+     "fleck": "#D8D8D8",
      "sparkle": false,
      "roughness": 0.35
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-berberis-38",
    "variantLabel": "Satin white"
   },
@@ -24910,7 +24902,7 @@
      "depth": "uncertain",
      "price": "uncertain",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -24919,14 +24911,14 @@
     },
     "surface": {
      "kind": "quartz",
-     "color": "#7C7D7F",
-     "fleck": "#B9BABC",
+     "color": "#5B5950",
+     "fleck": "#55534A",
      "sparkle": true,
      "roughness": 0.15
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Berberis range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Berberis range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-berberis-38",
    "variantLabel": "Gloss grey glitter effect"
   },
@@ -24955,7 +24947,7 @@
      "depth": "uncertain",
      "price": "missing",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -24965,10 +24957,9 @@
     "surface": {
      "kind": "chevron",
      "colors": [
-      "#C39E74",
-      "#B99368",
-      "#CCA87F",
-      "#BE996E"
+      "#9F8F74",
+      "#907F64",
+      "#AD9F83"
      ],
      "plankW": 110,
      "plankL": 550,
@@ -24976,7 +24967,7 @@
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Berberis range). The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Berberis range). The surface is drawn with the nearest of the app's worktop finishes. No price recorded. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-berberis-38",
    "variantLabel": "Chevron matt oak effect"
   },
@@ -25005,7 +24996,7 @@
      "depth": "uncertain",
      "price": "uncertain",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -25015,17 +25006,17 @@
     "surface": {
      "kind": "boards",
      "colors": [
-      "#6A4A34",
-      "#75533B",
-      "#5F422E",
-      "#7D5A40"
+      "#563A29",
+      "#876853",
+      "#684A35",
+      "#4C3121"
      ],
      "boardW": 170,
      "roughness": 0.6
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kabsa range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details (as given for the Kabsa range). The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-kabsa-postformed",
    "variantLabel": "Matt walnut effect"
   },
@@ -25054,7 +25045,7 @@
      "depth": "verified",
      "price": "uncertain",
      "colour": "verified",
-     "pattern": "uncertain",
+     "pattern": "approximated",
      "edge": "verified"
     },
     "options": {
@@ -25064,17 +25055,17 @@
     "surface": {
      "kind": "boards",
      "colors": [
-      "#A49C92",
-      "#9A9188",
-      "#ADA59B",
-      "#938A80"
+      "#595552",
+      "#474440",
+      "#36322E",
+      "#726F6C"
      ],
      "boardW": 165,
      "roughness": 0.6
     }
    },
    "checkedOn": "2026-12-11",
-   "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample.",
+   "note": "Length and thickness from the product name; 620 mm depth from the product details. The surface is drawn with the nearest of the app's worktop finishes. The price was read from a B&Q page copy whose date isn't certain, so check it before quoting. Sold by B&Q. Its pattern is drawn by the app from the retailer's own description of the décor (colour, pattern and finish): an approximation, not the retailer's picture, so compare with a sample. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "family": "bq-goodhome-kabsa-postformed",
    "variantLabel": "Matt grey oak effect"
   },
@@ -30193,11 +30184,12 @@
     ],
     "surface": {
      "kind": "granite",
-     "base": "#ECEBE8",
+     "base": "#C2C2C1",
      "colors": [
-      "#9A9893",
-      "#C9C8C5",
-      "#C8C6BF"
+      "#CFCFCE",
+      "#DBDBDB",
+      "#B5B4B4",
+      "#EAE9EA"
      ]
     },
     "status": {
@@ -30212,7 +30204,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-corlea",
    "variantLabel": "White granite"
@@ -30240,8 +30232,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#F1F0EC",
-     "vein": "#B4B1AA",
+     "color": "#E7E9EA",
+     "vein": "#404040",
      "sheet": 1000,
      "sheetH": 2400
     },
@@ -30257,7 +30249,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-corlea",
    "variantLabel": "White marble"
@@ -30285,7 +30277,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#B9B2A6",
+     "color": "#91775B",
      "vary": 0.12,
      "grout": "#7E776D",
      "w": 300,
@@ -30305,7 +30297,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-corlea",
    "variantLabel": "Ledgestone"
@@ -30333,8 +30325,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E9E6E0",
-     "vein": "#8E8A83",
+     "color": "#C1BCB5",
+     "vein": "#3A322A",
      "sheet": 1000,
      "sheetH": 2400
     },
@@ -30350,7 +30342,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-corlea",
    "variantLabel": "Pergamon marble"
@@ -30378,13 +30370,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#5E6266",
+     "color": "#847C70",
      "tones": [
-      "#55585C",
-      "#5E6266",
-      "#666A6E"
+      "#847C70",
+      "#A0978A",
+      "#6C655A"
      ],
-     "fleck": "#424547"
+     "fleck": "#514C44"
     },
     "status": {
      "width": "verified",
@@ -30398,7 +30390,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-corlea",
    "variantLabel": "Matt slate"
@@ -30426,8 +30418,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#DCCFBC",
-     "vein": "#C2B39C",
+     "color": "#D2C9BB",
+     "vein": "#312A27",
      "sheet": 1000,
      "sheetH": 2400
     },
@@ -30443,7 +30435,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-corlea",
    "variantLabel": "Travertine beige"
@@ -30471,8 +30463,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#F3F4F4",
-     "vein": "#C9CDD0",
+     "color": "#C3C5C5",
+     "vein": "#ADB1B1",
      "sheet": 1000,
      "sheetH": 2400
     },
@@ -30488,7 +30480,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-corlea",
    "variantLabel": "White arctic"
@@ -30516,8 +30508,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#C4BFB4",
+     "vein": "#726B5C",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30535,7 +30527,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Corinthia gloss"
@@ -30563,8 +30555,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#545D56",
+     "vein": "#3D3729",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30582,7 +30574,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Jade gloss"
@@ -30610,8 +30602,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#58575B",
+     "vein": "#403F44",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30629,7 +30621,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Monsoon gloss"
@@ -30657,8 +30649,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#3D3D39",
+     "vein": "#2A2926",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30676,7 +30668,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Galaxy gloss"
@@ -30704,8 +30696,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#A39D92",
+     "vein": "#70695A",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30723,7 +30715,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Sargasso gloss"
@@ -30751,8 +30743,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#C7C3BA",
+     "vein": "#B3AA9D",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30770,7 +30762,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Corinthia matt"
@@ -30798,8 +30790,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#AFAFAD",
+     "vein": "#989997",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30817,7 +30809,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Elbrus matt"
@@ -30845,8 +30837,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#CBC4C0",
+     "vein": "#6C6356",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30864,7 +30856,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Kara matt"
@@ -30892,8 +30884,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#B9B5AE",
+     "vein": "#8A8479",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30911,7 +30903,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Olympus matt"
@@ -30939,8 +30931,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#847E77",
+     "vein": "#6F6961",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -30958,7 +30950,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Tempest matt"
@@ -30986,8 +30978,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#BCC1C1",
+     "vein": "#313731",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -31005,7 +30997,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Taranaki matt"
@@ -31033,8 +31025,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E4E2DE",
-     "vein": "#A9A6A0",
+     "color": "#484247",
+     "vein": "#3A3539",
      "sheet": 950,
      "sheetH": 2400
     },
@@ -31052,7 +31044,7 @@
      "panelsPerPack": "2"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-aquawall",
    "variantLabel": "Blue Moon gloss"
@@ -31081,14 +31073,14 @@
     "surface": {
      "kind": "herringbone",
      "colors": [
-      "#F1F1EF",
-      "#F1F1EF",
-      "#E7E7E5",
-      "#F8F8F6"
+      "#958E84",
+      "#AFA89E",
+      "#D5D2CD",
+      "#686057"
      ],
      "plankW": 50,
      "plankL": 150,
-     "seam": "#D8D8D4"
+     "seam": "#6A645B"
     },
     "status": {
      "width": "verified",
@@ -31103,7 +31095,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-herringbone",
    "variantLabel": "Alpine white herringbone"
@@ -31132,14 +31124,14 @@
     "surface": {
      "kind": "herringbone",
      "colors": [
-      "#D9B6AA",
-      "#D9B6AA",
-      "#D0AFA3",
-      "#E0BBAF"
+      "#B99F98",
+      "#A08078",
+      "#CCBFBB",
+      "#83655B"
      ],
      "plankW": 50,
      "plankL": 150,
-     "seam": "#E9E2DC"
+     "seam": "#8C695F"
     },
     "status": {
      "width": "verified",
@@ -31154,7 +31146,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-herringbone",
    "variantLabel": "Antique rose herringbone"
@@ -31183,14 +31175,13 @@
     "surface": {
      "kind": "herringbone",
      "colors": [
-      "#9FB1BD",
-      "#9FB1BD",
-      "#99AAB5",
-      "#A4B6C3"
+      "#61717D",
+      "#445462",
+      "#ABAAA3"
      ],
      "plankW": 50,
      "plankL": 150,
-     "seam": "#E6E8E8"
+     "seam": "#444F58"
     },
     "status": {
      "width": "verified",
@@ -31205,7 +31196,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-herringbone",
    "variantLabel": "Misty blue herringbone"
@@ -31234,14 +31225,13 @@
     "surface": {
      "kind": "herringbone",
      "colors": [
-      "#A8B39C",
-      "#A8B39C",
-      "#A1AC96",
-      "#ADB8A1"
+      "#918D7D",
+      "#6A6454",
+      "#C6C2B8"
      ],
      "plankW": 50,
      "plankL": 150,
-     "seam": "#E6E8E2"
+     "seam": "#666357"
     },
     "status": {
      "width": "verified",
@@ -31256,7 +31246,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-herringbone",
    "variantLabel": "Sage green herringbone"
@@ -31284,13 +31274,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#D9D9D6",
+     "color": "#A3A097",
      "tones": [
-      "#C4C4C0",
-      "#D9D9D6",
-      "#EAEAE8"
+      "#A3A097",
+      "#868279",
+      "#736E63"
      ],
-     "fleck": "#9B9B93"
+     "fleck": "#56524A"
     },
     "status": {
      "width": "verified",
@@ -31305,7 +31295,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £183 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £183 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-contemporary",
    "variantLabel": "Arctic stone"
@@ -31333,8 +31323,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E7DDCB",
-     "vein": "#CDBFA6",
+     "color": "#DFD9CB",
+     "vein": "#C4BAA8",
      "sheet": 598,
      "sheetH": 2400
     },
@@ -31351,7 +31341,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £183 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £183 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-contemporary",
    "variantLabel": "Marfil cream"
@@ -31379,7 +31369,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#EDEBE7",
+     "color": "#E2DCD3",
      "vary": 0.04,
      "grout": "#CFCCC6",
      "w": 598,
@@ -31400,7 +31390,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £233 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £233 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18"
   },
   {
@@ -31426,8 +31416,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#F2F1EE",
-     "vein": "#A7A49E",
+     "color": "#BDAD9C",
+     "vein": "#685340",
      "sheet": 1200,
      "sheetH": 2400
     },
@@ -31444,7 +31434,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-pure",
    "variantLabel": "Crystal marble"
@@ -31472,8 +31462,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#7A6A63",
-     "vein": "#D9D2CB",
+     "color": "#979691",
+     "vein": "#282D2D",
      "sheet": 1200,
      "sheetH": 2700
     },
@@ -31490,7 +31480,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-pure",
    "variantLabel": "Levanto marble"
@@ -31518,8 +31508,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E8E6E2",
-     "vein": "#8C8A86",
+     "color": "#C6C0B9",
+     "vein": "#5A5543",
      "sheet": 1200,
      "sheetH": 2700
     },
@@ -31536,7 +31526,7 @@
      "trimSystem": "multipanel"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-multipanel-pure",
    "variantLabel": "Valmasino marble"
@@ -31564,7 +31554,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#F3F3F1",
+     "color": "#C8C1BB",
      "vary": 0.02,
      "grout": "#D9D9D5",
      "w": 200,
@@ -31584,7 +31574,7 @@
      "panelJoint": "unknown"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £214 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £214 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-concept",
    "variantLabel": "White metro"
@@ -31612,7 +31602,7 @@
     ],
     "surface": {
      "kind": "tiles",
-     "color": "#A3A6A8",
+     "color": "#9E9B99",
      "vary": 0.03,
      "grout": "#D6D7D7",
      "w": 200,
@@ -31632,7 +31622,7 @@
      "panelJoint": "unknown"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £214 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £214 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-concept",
    "variantLabel": "Grey metro"
@@ -31660,11 +31650,10 @@
     ],
     "surface": {
      "kind": "granite",
-     "base": "#E6E1DA",
+     "base": "#B1B0AC",
      "colors": [
-      "#8C7F73",
-      "#C4BFB9",
-      "#B6A596"
+      "#A2A09B",
+      "#C5C4BE"
      ]
     },
     "status": {
@@ -31679,7 +31668,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £239 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £239 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-elite",
    "variantLabel": "Terrazzo"
@@ -31707,8 +31696,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#D8C7AF",
-     "vein": "#BFAA8E",
+     "color": "#B7B1AC",
+     "vein": "#756E67",
      "sheet": 600,
      "sheetH": 2420
     },
@@ -31724,7 +31713,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £245 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £245 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-elite",
    "variantLabel": "Warm travertine"
@@ -31752,8 +31741,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#E7DCCB",
-     "vein": "#B98F6A",
+     "color": "#CDC3B3",
+     "vein": "#625649",
      "sheet": 1200,
      "sheetH": 2420
     },
@@ -31769,7 +31758,7 @@
      "panelJoint": "tongueGroove"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £514 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £514 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18"
   },
   {
@@ -31795,8 +31784,8 @@
     ],
     "surface": {
      "kind": "stone",
-     "color": "#8E8C89",
-     "vein": "#D8D6D2",
+     "color": "#AEAFAF",
+     "vein": "#8B8A88",
      "sheet": 585,
      "sheetH": 2420
     },
@@ -31813,7 +31802,7 @@
      "trimSystem": "wetwall-mermaid"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £254 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £254 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-mermaid",
    "variantLabel": "Brera marble"
@@ -31841,13 +31830,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#D3C8B7",
+     "color": "#C2BFB8",
      "tones": [
-      "#C4B59F",
-      "#D3C8B7",
-      "#DFD7CB"
+      "#C2BFB8",
+      "#CDCAC4",
+      "#D7D4CE"
      ],
-     "fleck": "#A6906E"
+     "fleck": "#8C847B"
     },
     "status": {
      "width": "verified",
@@ -31862,7 +31851,7 @@
      "trimSystem": "wetwall-mermaid"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £130 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £130 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-mermaid",
    "variantLabel": "Moonlit sand"
@@ -31930,13 +31919,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#A79A88",
+     "color": "#D0C8BE",
      "tones": [
-      "#9A8B77",
-      "#A79A88",
-      "#B1A696"
+      "#D0C8BE",
+      "#F2F0EC",
+      "#BAB2A5"
      ],
-     "fleck": "#7A6D5A"
+     "fleck": "#948873"
     },
     "status": {
      "width": "verified",
@@ -31950,7 +31939,7 @@
      "panelJoint": "unknown"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £437 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £437 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-fossil",
    "variantLabel": "1200 mm wide"
@@ -31978,13 +31967,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#A79A88",
+     "color": "#D0C8BE",
      "tones": [
-      "#9A8B77",
-      "#A79A88",
-      "#B1A696"
+      "#D0C8BE",
+      "#F2F0EC",
+      "#BAB2A5"
      ],
-     "fleck": "#7A6D5A"
+     "fleck": "#948873"
     },
     "status": {
      "width": "verified",
@@ -31998,7 +31987,7 @@
      "panelJoint": "unknown"
     }
    },
-   "note": "From Wickes' product page, read 18 Dec 2026: £221 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "note": "From Wickes' product page, read 18 Dec 2026: £221 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo. Colours sampled from the retailer's product photo on 18 Dec 2026; the pattern (plank, tile, vein layout) is drawn by the app at the product's real size, not copied from the photo.",
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-fossil",
    "variantLabel": "600 mm wide"

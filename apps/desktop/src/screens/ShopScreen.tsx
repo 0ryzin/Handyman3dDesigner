@@ -15,7 +15,7 @@ export function ShopScreen({ onPlace }: { onPlace: (project: Project, config: Pr
       <header className="page-head">
         <div>
           <h1>Shop Products</h1>
-          <p className="muted">Real products from B&Q, IKEA and Wickes with their sizes checked on the retailers' own pages. Open one to see how it will look in a room.</p>
+          <p className="muted">Real products from B&Q, IKEA, Wickes and Howdens with their sizes checked on the retailers' own pages, and the date each price was checked (Howdens trade prices aren't public, so they show as unconfirmed). Open one to see how it will look in a room.</p>
         </div>
       </header>
       <ShopBrowser onAddToRoom={(config, entry) => setChoosing({ config, entry })} />
