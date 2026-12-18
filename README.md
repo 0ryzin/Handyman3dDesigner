@@ -4,12 +4,12 @@
 
 ![The 3D designer with an L-shaped kitchen built from real catalogue products](docs/screenshots/designer-3d.png)
 
-> **Status: development build `0.1.0-dev.14` (pre-release), 12 December 2026.**
+> **Status: development build `0.1.0-dev.15`, 18 December 2026.**
 > The application installs and runs on Windows, and every feature listed under [What it can do](#what-it-can-do) is built and covered by automated tests on Windows.
 > **It has not yet been tested by hand on the owner's own Windows PC.** That test is the condition for the first proper release (`0.1.0`).
 > Features that are planned but not built are listed separately under [Not built yet](#not-built-yet).
 
-**Download:** [Windows installer, `0.1.0-dev.14`](https://github.com/0ryzin/Handyman3dDesigner/releases/download/v0.1.0-dev.14/Handyman-3D-Designer-v0.1.0-dev.14-setup.exe) · [release page](https://github.com/0ryzin/Handyman3dDesigner/releases/tag/v0.1.0-dev.14) (see [Installing](#installing-on-windows)).
+**Download:** development installers are handed to the owner directly; none is published as a GitHub release yet (see [Installing](#installing-on-windows)).
 
 ---
 
@@ -98,6 +98,7 @@ Everything in this section is built and covered by automated tests in the Window
 
 ### Finishes, materials and quantities
 - Floors (laminate, wood, LVT, vinyl, ceramic, porcelain, carpet, herringbone) and walls (paint colours, tiles, panels), on the whole room or one wall.
+- **Wall panels are drawn as the real sheets**: their own width, height and thickness, laid from the wall's start corner as the materials list lays them out, with the joint between sheets, corner trims, a cap along the top when they stop short of the ceiling, and cut round doors and windows. Each sheet carries the decor from its own edge.
 - **Tiled band**: tiles or panelling up to a chosen height, with paint above.
 - **Real retailer floors, tiles and wall panels**, laid at their real plank, tile or panel size.
 - **Materials and quantities**: pieces needed (whole and cut), packs (only where the pack size is stated), cutting allowance (10% planks and tiles, 15% herringbone) and cost. A basket line added from here follows the room's size.
@@ -108,12 +109,14 @@ Products are 3D models **generated from each product's own details** (sizes, lay
 
 - **Kitchen**:
   - base, wall, tall, drawer, sink and oven-housing cabinets, worktops, hobs and fridge freezers
-  - shaker or slab doors, bar, knob or cup handles (or none / sold separately)
+  - shaker or slab doors; bar, bow, knob or cup handles, J-pull fronts, a finger grip, or none (sold separately)
+  - **handles as fitted on the real product**: where the retailer's photo shows it, its type and position (e.g. Wickes Madison and B&Q Garcinia J-pulls, Wickes Dakota bow handles across the doors, Ohio handles centred on the shaker stile); pairs of doors have their handles at the meeting edges; drawer handles are on each drawer front and sized to it (about 40% of its width, on standard fixing centres); full-height doors get a long handle at hand height; upright or across the door, and the size, can be chosen
   - adjustable legs and plinth
 - **Kitchen corners**:
   - blind corner base and wall units, with a 50 mm filler so doors and handles clear the other run
   - **L-shaped corner base and wall units** with two doors meeting in the corner; the base unit carries its own L-shaped worktop
-  - where two runs of base units meet, the **worktops are joined automatically** from where the units stand: one length runs into the corner and the other butts up to it on a straight cut, the rounded front edge is mitred round the inside corner, a joint line is drawn, and the grain changes direction at the joint; the kickboards meet in the corner
+  - **Smart Corner Join**: where two runs of base units meet, the worktops are joined the way the worktop calls for, worked out from where the units stand: a **45° mitre** for square-edged worktops (along the diagonal when the depths differ), a **mason's mitre** for worktops with a rounded (bullnose or post-formed) front edge, and a **butt joint** for solid wood or when two different worktops meet. The choice can be changed per worktop. Both lengths keep their thickness and edge profile, the grain turns at the joint, a fine joint line is drawn, and the kickboards meet in the corner. The L-shaped corner unit's own worktop is joined the same way. Selecting a unit says how its worktop is joined and why
+  - **retailer worktops** (Howdens, B&Q, Wickes): each with its own thickness (12–40 mm), depth (600–620 mm), front edge and decor, drawn from the retailer's description of the décor; a kitchen has one worktop, so choosing one puts it on every base unit
   - a unit whose door or drawer the other run would block is refused, with the reason
 - **Sinks** are products of their own, placed along a worktop:
   - **inset** (rim resting on the worktop), **flush-mounted** (level with it) or **undermount** (bowl under the worktop, its cut edge showing)
@@ -179,7 +182,7 @@ Products are 3D models **generated from each product's own details** (sizes, lay
 
 ## Installing on Windows
 
-1. Download **[`Handyman-3D-Designer-v0.1.0-dev.14-setup.exe`](https://github.com/0ryzin/Handyman3dDesigner/releases/download/v0.1.0-dev.14/Handyman-3D-Designer-v0.1.0-dev.14-setup.exe)** (from the [release page](https://github.com/0ryzin/Handyman3dDesigner/releases/tag/v0.1.0-dev.14)). No GitHub account is needed.
+1. Get the installer (`Handyman 3D Designer_0.1.0_x64-setup.exe`): development builds are given to the owner directly. Every push also builds one on GitHub Actions: open the latest successful **Desktop app (Windows)** run on the [Actions page](https://github.com/0ryzin/Handyman3dDesigner/actions) and download **windows-installer** (needs a GitHub sign-in; it's a ZIP holding the installer).
 2. Run it. The installer isn't code-signed yet, so Windows SmartScreen may warn: choose **More info → Run anyway**.
 3. It installs for your user only (no administrator rights needed) and adds a Start menu shortcut.
 
@@ -224,8 +227,9 @@ These figures have not yet been measured on a real laptop. The 4K render was mea
 | | |
 |---|---|
 | ![Projects](docs/screenshots/projects.png) **Projects** | ![2D plan](docs/screenshots/plan.png) **2D plan editor** |
-| ![Kitchen render](docs/screenshots/render-kitchen.jpg) **Final render (kitchen, blind corner)** | ![Bathroom render](docs/screenshots/render-bathroom.jpg) **Final render (bathroom)** |
-| ![L-shaped corner unit](docs/screenshots/render-kitchen-l-corner.jpg) **L-shaped corner base unit, undermount sink** | ![Corner join before and after](docs/screenshots/corner-join-before-after.jpg) **Worktop corner join: before (left) and now (right)** |
+| ![Kitchen render](docs/screenshots/render-kitchen.jpg) **Final render at 4K (L-shaped kitchen, blind corner, walnut laminate worktop)** | ![Bathroom render](docs/screenshots/render-bathroom.jpg) **Final render at 4K (bathroom, marble-effect wall panels)** |
+| ![L-shaped corner unit](docs/screenshots/render-kitchen-l-corner.jpg) **L-shaped corner base unit, undermount sink (build 14)** | ![Corner join before and after](docs/screenshots/corner-join-before-after.jpg) **Smart Corner Join: build 14 (top), mason's mitre and 45° mitre now** |
+| ![Handles](docs/screenshots/handles.jpg) **Handles as fitted on the real products** | ![Worktop and panel materials](docs/screenshots/materials.jpg) **Retailer worktop and wall panel decors** |
 
 ## Architecture and technology
 
@@ -277,7 +281,7 @@ Every push is checked on GitHub Actions:
 
 - **Engine** (Windows and Linux): formatting, lint and the engine's tests.
 - **App** (Windows):
-  - the interface type-check, an installer build and the app's **131 unit tests** (storage, upgrades, catalogue, room design, placement, corner joins, sinks, products, basket and costs, quantities, Smart Cut)
+  - the interface type-check, an installer build and the app's **136 unit tests** (storage, upgrades, catalogue, room design, placement, corner joins and their coverage of the corner, sinks, products, wall panels, basket and costs, quantities, Smart Cut)
   - test rooms and every Shop product's model written out for visual review
 - **Install test** (Windows): installs silently, launches, checks the database on a fresh install and after upgrading a real older database, reopens the app and uninstalls.
 
@@ -295,7 +299,9 @@ Screens and renders are also checked in a browser build of the interface. Result
   - glass is see-through but doesn't bend light
 - Corner base units have no carousel or LeMans fittings drawn; ceramic Belfast/butler sinks aren't modelled yet (stainless inset, flush and undermount sinks are).
 - Some Howdens and B&Q sink cabinets are sold without doors, and are drawn that way (an open cabinet) until doors are added.
-- Wickes products have not been compared with their photos (Wickes's site was down for maintenance during the checks), and B&Q and Wickes entries can't be re-read automatically.
+- Only some products have been compared with the retailer's photos (Wickes Ohio, Orlando, Madison and Dakota kitchen units, B&Q Garcinia); handles on the others follow the retailer's stated details and the range's photos. B&Q and Wickes entries can't be re-read automatically.
+- Worktop decors are drawn by the app from the retailer's description, not from the retailer's pictures: compare with a sample. Four Wickes worktop pages don't say which front edge they have; those are drawn rounded and say so.
+- Corner drawer units aren't modelled. Kickboards meet in a corner with a butt joint (not mitred).
 - Tiles have no cost or pack count where the price basis or pack size isn't recorded; enter the price in the basket.
 - Cooker hoods, sinks sold on their own and built-in appliances are listed for the quote but not drawn (the housing cabinet goes in the room).
 - The plan editor has no curved walls, and all walls have the same thickness.
@@ -317,11 +323,12 @@ These are planned and **not** in the application:
 
 | Version | Date | What it is |
 |---|---|---|
-| `0.1.0-dev.14` | 12 Dec 2026 | Development build (pre-release). Corner worktop joins, L-shaped corner base unit, sinks as separate products with worktop cut-outs, complete shower rails, tray drain positions |
+| `0.1.0-dev.15` | 18 Dec 2026 | Development build, given to the owner directly. Smart Corner Join (mitre, mason's mitre, butt joint), retailer worktops with their own edge, thickness and decor, product-specific handles (bow, J-pull, sized to each front), wall panels drawn as real sheets, better stone, concrete and wood-print materials |
+| `0.1.0-dev.14` | 12 Dec 2026 | Corner worktop joins, L-shaped corner base unit, sinks as separate products with worktop cut-outs, complete shower rails, tray drain positions (not published as a release) |
 | `0.1.0-dev.13` | 12 Dec 2026 | Higher-detail models, final render at Full HD and 4K (not published as a release) |
 | `0.1.0` | — | First proper release, after the hand test on the owner's Windows PC and the owner's approval |
 
-Development builds are published as GitHub **pre-releases** with the Windows installer attached. A tag is only published if the installer passed the Windows install test in the same run. All releases: <https://github.com/0ryzin/Handyman3dDesigner/releases>.
+Development builds are not published as GitHub releases for now: the installer from a build that passed the Windows install test is given to the owner directly. The workflow can still publish a pre-release from a `v*` tag, which is only done with the owner's approval.
 
 ## Documentation
 

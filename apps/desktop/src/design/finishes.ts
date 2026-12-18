@@ -605,7 +605,9 @@ function draw(f: Finish): Drawn {
     for (let row = 0; row < rows; row++) {
       const y = row * t.boardW * s;
       const h = t.boardW * s * (0.85 + r() * 0.3);
-      const base = shade(t.colors[Math.floor(r() * t.colors.length)], (r() - 0.5) * 0.07);
+      // Printed boards differ only gently in tone (a print, not a stack of real boards).
+      const pick = new THREE.Color(t.colors[Math.floor(r() * t.colors.length)]).lerp(new THREE.Color(t.colors[0]), 0.55);
+      const base = shade(`#${pick.getHexString()}`, (r() - 0.5) * 0.04);
       woodGrain(g, 0, y, PX, Math.max(h, t.boardW * s), base, r, s, { straight: t.straight, knots: t.knots, highlight: t.highlight });
       g.globalAlpha = 0.18;
       g.fillStyle = shade(base, -0.3);
