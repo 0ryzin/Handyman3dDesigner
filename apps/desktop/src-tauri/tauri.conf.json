@@ -21,7 +21,7 @@
         "minHeight": 640,
         "center": true,
         "resizable": true,
-        "backgroundColor": "#090F1C"
+        "backgroundColor": "#070C17"
       }
     ],
     "security": {
@@ -47,7 +47,10 @@
         "displayLanguageSelector": false,
         "languages": [
           "English"
-        ]
+        ],
+        "installerIcon": "icons/icon.ico",
+        "headerImage": "icons/nsis-header.bmp",
+        "sidebarImage": "icons/nsis-sidebar.bmp"
       }
     }
   }

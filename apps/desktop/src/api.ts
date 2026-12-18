@@ -502,6 +502,12 @@ export interface LibraryProduct {
   pricePence: number; colour: string; imageUrl: string; imageFile: string; url: string;
   fit: Compatibility["status"] | "surface"; fitMessage: string; config: ProductConfig | null;
   spec: ProductSpec | null;
+  /** Listed under this within its category (the same as in the Shop). */
+  subcategory: string;
+  /** Versions of one product share a family; `variantLabel` says what this version is. */
+  family: string; variantLabel: string;
+  /** When its price was last checked (yyyy-mm-dd), if known. */
+  checkedOn: string;
 }
 /** A real product in the built-in catalogue (Shop). */
 export interface ShopEntry {
@@ -517,6 +523,8 @@ export interface ShopEntry {
   accessories: Accessory[];
   /** Versions of one product share a family; `variantLabel` says what this version is. */
   family: string; variantLabel: string;
+  /** Listed under this within its category. */
+  subcategory: string;
 }
 export interface Accessory { part: string; status: "included" | "separate" | "notStated"; note: string }
 export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }

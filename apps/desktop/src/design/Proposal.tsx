@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { api, Basket, BasketItem, BusinessProfile, dateText, DesignView, errorText, ItemView, money, Project, roomLabel, RoomView } from "../api";
+import { Logo } from "../components/Logo";
 import { Modal } from "../components/Modal";
 import { labourVat } from "../components/QuoteView";
 import { spansAgainstWalls } from "./PanelPlacer";
@@ -28,7 +29,7 @@ function PlanSvg({ room, items }: { room: RoomView; items: ItemView[] }) {
   const fWall = big / 48, fItem = big / 75;
   return (
     <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="pp-plan" role="img" aria-label="Floor plan">
-      <polygon points={room.corners.map((c) => P(c)).join(" ")} fill="#F7F6F2" stroke="#090F1C" strokeWidth={60} strokeLinejoin="miter" />
+      <polygon points={room.corners.map((c) => P(c)).join(" ")} fill="#F7F6F2" stroke="#070C17" strokeWidth={60} strokeLinejoin="miter" />
       {room.openings.filter((o) => o.span).map((o) => {
         const w = room.walls[o.wall];
         const len = w.lengthMm || 1;
@@ -52,7 +53,7 @@ function PlanSvg({ room, items }: { room: RoomView; items: ItemView[] }) {
         return (
           <g key={it.id}>
             <polygon points={it.corners.map((c) => P(c)).join(" ")} fill={high ? "none" : "#568F72"} fillOpacity={0.18} stroke="#568F72" strokeWidth={14} strokeDasharray={high ? "40 30" : undefined} />
-            <text x={lx} y={ly} fontSize={high ? fItem * 0.85 : fItem} textAnchor="middle" dominantBaseline="middle" fill={high ? "#3D6B54" : "#090F1C"}>{it.id}</text>
+            <text x={lx} y={ly} fontSize={high ? fItem * 0.85 : fItem} textAnchor="middle" dominantBaseline="middle" fill={high ? "#3D6B54" : "#070C17"}>{it.id}</text>
           </g>
         );
       })}
@@ -81,7 +82,7 @@ function ElevationSvg({ room, wall, items }: { room: RoomView; wall: number; ite
   const pad = 200;
   return (
     <svg viewBox={`${-pad} ${-pad} ${L + 2 * pad} ${H + 2 * pad}`} className="pp-elev" role="img" aria-label={`Wall ${w.label}`}>
-      <rect x={0} y={0} width={L} height={H} fill="#FBFAF7" stroke="#090F1C" strokeWidth={20} />
+      <rect x={0} y={0} width={L} height={H} fill="#FBFAF7" stroke="#070C17" strokeWidth={20} />
       {room.openings.filter((o) => o.wall === wall && o.span).map((o) => {
         const [a, b] = X(...(o.span as [number, number]));
         return <rect key={o.label} x={a} y={H - o.sillMm - o.heightMm} width={b - a} height={o.heightMm} fill="#DCE9F5" stroke="#6B8FB5" strokeWidth={12} />;
@@ -93,7 +94,7 @@ function ElevationSvg({ room, wall, items }: { room: RoomView; wall: number; ite
         return (
           <g key={it.id}>
             <rect x={a} y={H - top} width={b - a} height={top - bottom} fill="#568F72" fillOpacity={0.2} stroke="#3D6B54" strokeWidth={10} />
-            <text x={(a + b) / 2} y={H - (top + bottom) / 2} fontSize={90} textAnchor="middle" dominantBaseline="middle" fill="#090F1C">{it.id}</text>
+            <text x={(a + b) / 2} y={H - (top + bottom) / 2} fontSize={90} textAnchor="middle" dominantBaseline="middle" fill="#070C17">{it.id}</text>
           </g>
         );
       })}
@@ -290,7 +291,7 @@ export function ProposalDialog({ project, view, render, onClose }: { project: Pr
           </ul>
           {business.notes && <p className="small pp-terms">{business.notes}</p>}
         </section>
-        <footer className="pp-foot small muted">{[business.tradingName, business.phone, "Prepared with Handyman 3D Designer"].filter(Boolean).join(" · ")}</footer>
+        <footer className="pp-foot small muted">{[business.tradingName, business.phone].filter(Boolean).join(" · ")}{(business.tradingName || business.phone) ? " · " : ""}<span className="pp-made"><Logo size={13} /> Prepared with Handyman 3D Designer</span></footer>
       </>
   );
   return (

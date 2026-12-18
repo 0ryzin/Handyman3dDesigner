@@ -235,3 +235,108 @@ mod tests {
         );
     }
 }
+
+/// The subcategory a product is listed under within its category (the same everywhere: Shop, My
+/// Catalogue and the designer), worked out from what kind of product it is and how it is built or
+/// fitted, or from words in its name where that is the only clue. Empty when the category isn't split.
+pub fn subcategory(kind: &str, style: &str, mounting: &str, name: &str) -> &'static str {
+    let n = name.to_lowercase();
+    let has = |w: &str| n.contains(w);
+    match kind {
+        "baseCabinet" if style.to_lowercase().contains("corner") => "Corner units",
+        "baseCabinet" => "Door units",
+        "ovenCabinet" => "Under-oven housings",
+        "wallCabinet" if has("corner") => "Corner wall units",
+        "wallCabinet" if has("glass") || has("glazed") => "Glazed wall units",
+        "wallCabinet" => "Wall units",
+        "tallCabinet" if has("oven") || has("housing") || has("appliance") => "Oven and appliance housings",
+        "tallCabinet" if has("larder") => "Larders",
+        "tallCabinet" => "Tall units",
+        "hob" if style == "gas" || has("gas") => "Gas hobs",
+        "hob" if has("induction") => "Induction hobs",
+        "hob" if has("ceramic") => "Ceramic hobs",
+        "hob" => "Electric hobs",
+        "hood" => "Cooker hoods",
+        "integrated" | "fridge" | "oven" | "appliance" => {
+            if has("fridge freezer") || has("fridge-freezer") || has("fridgefreezer") {
+                "Fridge freezers"
+            } else if has("freezer") {
+                "Freezers"
+            } else if has("fridge") || has("refrigerator") {
+                "Fridges"
+            } else if has("dishwasher") {
+                "Dishwashers"
+            } else if has("washer dryer") || has("washing machine") {
+                "Washing machines"
+            } else if has("microwave") {
+                "Microwaves"
+            } else if has("double oven") {
+                "Double ovens"
+            } else if has("oven") {
+                "Single ovens"
+            } else {
+                ""
+            }
+        }
+        "worktop" if has("laminate") => "Laminate worktops",
+        "worktop" if has("quartz") || has("granite") || has("stone") => "Stone and quartz",
+        "worktop" if has("solid") || has("oak") || has("wood") || has("walnut") || has("beech") => "Solid wood",
+        "worktop" if has("compact") => "Compact worktops",
+        "worktop" => "Worktops",
+        "toilet" => match style {
+            "closeCoupled" => "Close-coupled",
+            "backToWall" => "Back-to-wall",
+            "wallHung" => "Wall-hung",
+            _ => "",
+        },
+        "basin" => match style {
+            "pedestal" => "Full pedestal",
+            "semiPedestal" => "Semi-pedestal",
+            "countertop" => "Countertop",
+            _ if mounting == "wall" => "Wall-hung",
+            _ => "",
+        },
+        "vanityUnit" => match mounting {
+            "wall" => "Wall-hung",
+            "floor" => "Floor-standing",
+            _ => "",
+        },
+        "bath" => match style {
+            "freestanding" => "Freestanding",
+            s if s.starts_with("showerBath") || s.starts_with("pShaped") || s.starts_with("lShaped") => "Shower baths",
+            "corner" => "Corner baths",
+            _ => "Straight baths",
+        },
+        "showerTray" => match style {
+            "quadrant" => "Quadrant",
+            "offsetQuadrant" => "Offset quadrant",
+            "square" => "Square",
+            _ => "Rectangular",
+        },
+        "towelRail" => "Heated towel rails",
+        "radiator" => "Radiators",
+        "mirrorCabinet" => "Mirror cabinets",
+        "bathroomWallCabinet" => "Wall cabinets",
+        "tallBathroomCabinet" => "Tall cabinets",
+        "mirror" if has("led") || has("illuminated") || has("light") => "Illuminated mirrors",
+        "mirror" => "Mirrors",
+        "wardrobe" if style == "sliding" || has("sliding") => "Sliding door",
+        "wardrobe" => "Hinged door",
+        _ => "",
+    }
+}
+
+#[cfg(test)]
+mod subcategory_tests {
+    use super::subcategory;
+
+    #[test]
+    fn products_fall_into_plain_subcategories() {
+        assert_eq!(subcategory("baseCabinet", "lCornerRight", "", "Ohio corner unit"), "Corner units");
+        assert_eq!(subcategory("tallCabinet", "", "", "Tall oven housing 600"), "Oven and appliance housings");
+        assert_eq!(subcategory("integrated", "", "", "Integrated fridge freezer 70/30"), "Fridge freezers");
+        assert_eq!(subcategory("vanityUnit", "", "wall", "Vanity"), "Wall-hung");
+        assert_eq!(subcategory("bath", "pShapedLeft", "", "P-shaped shower bath"), "Shower baths");
+        assert_eq!(subcategory("chestOfDrawers", "", "", "MALM"), "");
+    }
+}

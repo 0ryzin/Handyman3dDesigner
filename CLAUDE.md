@@ -24,7 +24,7 @@ Handyman 3D Designer: a Windows desktop app for interior room design (kitchens, 
 - 2D and 3D edit the **same room model** through the same commands, with one undo history.
 - Design Mode must never show vertices, wireframes, mesh edges, handles on unselected items, wall cross-sections or technical overlays; those belong to Advanced Mode or temporary selection. Doors are closed by default.
 - VAT is configurable, never assumed. Labour is separate from materials.
-- Branding: navy `#090F1C`, muted green `#568F72`, soft off-white, slate navy panels. Product name: Handyman 3D Designer.
+- Branding: navy `#070C17` (darkened from `#090F1C` at the owner's request in v0.2), logo mark: house drawn as a floor plan, muted green `#568F72`, soft off-white, slate navy panels. Product name: Handyman 3D Designer.
 - Must run acceptably on an ordinary office laptop (integrated graphics); quality settings adapt.
 - B&Q planner screenshots are functional references only. Do not copy its interface, assets or wording.
 

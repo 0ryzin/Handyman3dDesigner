@@ -1,3 +1,4 @@
+import { subcategoriesOf } from "./productFilters";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, designApi, errorText, money, ProductConfig, RoomInfo, SceneView, ShopEntry, Supplier } from "../api";
 import { Icon } from "./Icon";
@@ -61,6 +62,7 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
   const [taxonomy, setTaxonomy] = useState<RoomInfo[]>([]);
   const [room, setRoom] = useState(startRoom && ROOMS.some(([r]) => r === startRoom) ? startRoom : "bathroom");
   const [category, setCategory] = useState<string | null>(null);
+  const [sub, setSub] = useState<string | null>(null);
   const [retailer, setRetailer] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("name");
@@ -86,10 +88,11 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
   const cats = (taxonomy.find((t) => t.id === room)?.categories ?? []).filter((c) => inRoomList.some((e) => e.category === c));
   useEffect(() => { if (category && !cats.includes(category)) setCategory(null); }, [room]); // eslint-disable-line react-hooks/exhaustive-deps
   const retailers = Array.from(new Set(inRoomList.map((e) => e.retailer))).sort();
+  const subs = subcategoriesOf(inRoomList, category);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     const l = inRoomList.filter((e) =>
-      (!category || e.category === category) && (!retailer || e.retailer === retailer) && (!onlyFits || e.fit === "generated")
+      (!category || e.category === category) && (!sub || e.subcategory === sub) && (!retailer || e.retailer === retailer) && (!onlyFits || e.fit === "generated")
       && (!q || `${e.name} ${e.code} ${e.colour} ${e.retailer}`.toLowerCase().includes(q)));
     const by: Record<string, (a: ShopEntry, b: ShopEntry) => number> = {
       name: (a, b) => a.name.localeCompare(b.name),
@@ -101,7 +104,7 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
     // Versions of one product show as one card (the first in the sort order).
     const seen = new Set<string>();
     return sorted.filter((e) => !e.family || (seen.has(e.family) ? false : (seen.add(e.family), true)));
-  }, [entries, room, category, retailer, query, sort, onlyFits]);
+  }, [entries, room, category, sub, retailer, query, sort, onlyFits]);
   const versions = (e: ShopEntry) => (e.family ? (entries ?? []).filter((x) => x.family === e.family) : [e]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Photos load by themselves for the products on screen: each product's own page is read once,
@@ -138,7 +141,7 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
       <div className="shopb-top">
         <div className="seg" role="tablist" aria-label="Room">
           {ROOMS.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={room === id} className={room === id ? "on" : ""} onClick={() => { setRoom(id); setCategory(null); }}>{label}</button>
+            <button key={id} role="tab" aria-selected={room === id} className={room === id ? "on" : ""} onClick={() => { setRoom(id); setCategory(null); setSub(null); }}>{label}</button>
           ))}
         </div>
         <input className="input" placeholder="Search names, codes and colours" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search products" />
@@ -151,9 +154,14 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
       </div>
       <div className="shopb-body">
         <nav className="shopb-cats" aria-label="Categories">
-          <button className={!category ? "on" : ""} onClick={() => setCategory(null)}>All {ROOMS.find(([r]) => r === room)?.[1].toLowerCase()} products <span>{inRoomList.length}</span></button>
+          <button className={!category ? "on" : ""} onClick={() => { setCategory(null); setSub(null); }}>All {ROOMS.find(([r]) => r === room)?.[1].toLowerCase()} products <span>{inRoomList.length}</span></button>
           {cats.map((c) => (
-            <button key={c} className={category === c ? "on" : ""} onClick={() => setCategory(c)}>{c} <span>{inRoomList.filter((e) => e.category === c).length}</span></button>
+            <div key={c} className="shopb-cat">
+              <button className={category === c && !sub ? "on" : ""} onClick={() => { setCategory(c); setSub(null); }}>{c} <span>{inRoomList.filter((e) => e.category === c).length}</span></button>
+              {category === c && subs.map(([sc, n]) => (
+                <button key={sc} className={`shopb-sub ${sub === sc ? "on" : ""}`} onClick={() => setSub(sc)}>{sc} <span>{n}</span></button>
+              ))}
+            </div>
           ))}
           <div className="shopb-filters">
             <h4>Retailer</h4>

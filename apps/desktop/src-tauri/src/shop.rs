@@ -122,6 +122,8 @@ pub struct ShopEntry {
     pub fit_notes: Vec<String>,
     /// What comes with it and what has to be bought separately (from what the retailer states).
     pub accessories: Vec<crate::accessories::Accessory>,
+    /// Where it is listed within its category (see `taxonomy::subcategory`).
+    pub subcategory: String,
 }
 
 pub fn items() -> &'static [ShopItem] {
@@ -212,6 +214,7 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
         config: fit.config,
         fit_notes: fit.notes,
         accessories: crate::accessories::for_product(&i.spec.kind, &i.name, &i.summary, &i.spec.tap),
+        subcategory: crate::taxonomy::subcategory(&i.spec.kind, &i.spec.style, &i.spec.mounting, &i.name).into(),
     })
 }
 
@@ -312,6 +315,13 @@ pub struct LibraryProduct {
     pub fit_message: String,
     pub config: Option<crate::products::ProductConfig>,
     pub spec: Option<ProductSpec>,
+    /// Where it is listed within its category (the same as in the Shop).
+    pub subcategory: String,
+    /// Versions of one product (sizes, colours) share a family; `variant_label` says which this is.
+    pub family: String,
+    pub variant_label: String,
+    /// When its price was last checked (yyyy-mm-dd), if known.
+    pub checked_on: String,
 }
 
 /// Every product the app knows: the built-in list plus everything in My Catalogue, without
@@ -367,6 +377,10 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             fit_message: fit.message,
             config: fit.config,
             spec: Some(product.spec.clone().unwrap_or_else(|| i.spec.clone())),
+            subcategory: crate::taxonomy::subcategory(&i.spec.kind, &i.spec.style, &i.spec.mounting, &i.name).into(),
+            family: i.family.clone(),
+            variant_label: i.variant_label.clone(),
+            checked_on: if product.last_verified.is_empty() { i.checked_on.clone() } else { product.last_verified.clone() },
         });
     }
     for p in catalogue.iter().filter(|p| !used.contains(&p.id)) {
@@ -397,8 +411,18 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             url: p.product_url.clone(),
             fit: fit.status,
             fit_message: fit.message,
+            subcategory: p
+                .spec
+                .as_ref()
+                .map(|sp| crate::taxonomy::subcategory(&sp.kind, &sp.style, &sp.mounting, &p.name))
+                .or_else(|| fit.config.as_ref().map(|c| crate::taxonomy::subcategory(&c.kind, &c.style, "", &p.name)))
+                .unwrap_or("")
+                .into(),
             config: fit.config,
             spec: p.spec.clone(),
+            family: String::new(),
+            variant_label: String::new(),
+            checked_on: p.last_verified.clone(),
         });
     }
     Ok(out)

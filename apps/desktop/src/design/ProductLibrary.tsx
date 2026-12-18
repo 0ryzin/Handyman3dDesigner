@@ -3,15 +3,19 @@ import { api, LibraryProduct, money, ProductConfig, Supplier } from "../api";
 import { ProductImage } from "../components/ProductImage";
 import { Icon } from "../components/Icon";
 import { ModelThumb } from "../components/ModelThumb";
+import { useTaxonomy } from "../components/hooks";
+import { applyFilter, categoriesOf, checkedText, groupVersions, retailersOf, subcategoriesOf } from "../components/productFilters";
 import { KINDS, kindInfo } from "./products";
 import { productFinishKey, swatchImage } from "./finishes";
 
-const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors & walls"], ["all", "All"]];
+const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors and walls"], ["all", "Every room"]];
 
 /**
  * The designer's product library: every built-in product and everything in My Catalogue (once
- * each), by room and category. Clicking a product opens its options (it is never placed by the
- * click); dragging it into the room places it there. Shop is not needed to see them.
+ * each), sorted into room, category and subcategory the same way as the Shop, with a retailer
+ * filter and search. Versions of one product (sizes, colours) share one card with a choice of
+ * version. Clicking a product opens its options (it is never placed by the click); dragging it
+ * into the room places it there.
  */
 export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStart, onDragEnd, onShop, onSurface }: {
   /** A floor or wall product was chosen (apply it to the room's surfaces). */
@@ -29,7 +33,11 @@ export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStar
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [room, setRoom] = useState(ROOMS.some(([r]) => r === roomType) ? roomType : "all");
   const [category, setCategory] = useState<string | null>(null);
+  const [sub, setSub] = useState<string | null>(null);
+  const [retailer, setRetailer] = useState<string | null>(null);
+  const [chosen, setChosen] = useState<Record<string, string>>({});
   const [q, setQ] = useState("");
+  const taxonomy = useTaxonomy();
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     api.productLibrary().then(setAll).catch((e) => { setAll([]); setError(String(e)); });
@@ -37,67 +45,99 @@ export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStar
   }, [version]);
   const pictures = (r: string) => suppliers.find((s) => s.name === r)?.showPictures ?? true;
   const inRoom = (all ?? []).filter((p) => room === "all" || p.room === room);
-  const cats = Array.from(new Set(inRoom.map((p) => p.category).filter(Boolean)));
-  const shown = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    return inRoom
-      .filter((p) => (!category || p.category === category) && (!t || `${p.name} ${p.retailer} ${p.code} ${p.colour}`.toLowerCase().includes(t)))
-      .sort((a, b) => Number(b.fit === "generated") - Number(a.fit === "generated") || a.name.localeCompare(b.name));
-  }, [all, room, category, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const order = room === "all" ? taxonomy.flatMap((t) => t.categories) : taxonomy.find((t) => t.id === room)?.categories ?? [];
+  const cats = categoriesOf(inRoom, order);
+  const subs = subcategoriesOf(inRoom, category);
+  const retailers = retailersOf(inRoom);
+  const groups = useMemo(() => {
+    const list = applyFilter(inRoom, { category, subcategory: sub, retailer, query: q })
+      .sort((a, b) => Number(b.fit === "generated" || b.fit === "surface") - Number(a.fit === "generated" || a.fit === "surface") || a.name.localeCompare(b.name));
+    return groupVersions(list);
+  }, [all, room, category, sub, retailer, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  const count = groups.reduce((n, g) => n + g.length, 0);
+  const pick = (g: LibraryProduct[]) => g.find((p) => p.id === chosen[g[0].family]) ?? g[0];
 
   return (
     <div className="library">
-      <div className="seg sm lib-rooms" role="tablist" aria-label="Room">
-        {ROOMS.map(([id, label]) => (
-          <button key={id} role="tab" aria-selected={room === id} className={room === id ? "on" : ""} onClick={() => { setRoom(id); setCategory(null); }}>{label}</button>
-        ))}
-      </div>
-      <input className="input sm" placeholder="Search products" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" />
-      <div className="chips lib-cats">
-        <button className={`chip ${!category ? "on" : ""}`} onClick={() => setCategory(null)}>All</button>
-        {cats.map((c) => <button key={c} className={`chip ${category === c ? "on" : ""}`} onClick={() => setCategory(c)}>{c}</button>)}
+      <div className="lib-filters">
+        <div className="lib-row">
+          <select className="input sm" value={room} aria-label="Room" onChange={(e) => { setRoom(e.target.value); setCategory(null); setSub(null); }}>
+            {ROOMS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+          <select className="input sm" value={retailer ?? ""} aria-label="Retailer" onChange={(e) => setRetailer(e.target.value || null)}>
+            <option value="">All retailers</option>
+            {retailers.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+        </div>
+        <input className="input sm" placeholder="Search names, codes, colours" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search products" />
+        <select className="input sm" value={category ?? ""} aria-label="Category" onChange={(e) => { setCategory(e.target.value || null); setSub(null); }}>
+          <option value="">All categories ({inRoom.length})</option>
+          {cats.map(([c, n]) => <option key={c} value={c}>{c} ({n})</option>)}
+        </select>
+        {subs.length > 0 && (
+          <div className="chips lib-cats">
+            <button className={`chip ${!sub ? "on" : ""}`} onClick={() => setSub(null)}>All</button>
+            {subs.map(([c, n]) => <button key={c} className={`chip ${sub === c ? "on" : ""}`} onClick={() => setSub(c)}>{c} <span className="muted">{n}</span></button>)}
+          </div>
+        )}
+        <span className="muted small">{count} product{count === 1 ? "" : "s"}{groups.length < count ? ` (${groups.length} with versions grouped)` : ""}</span>
       </div>
       {error && <p className="problem small">{error}</p>}
-      {all === null ? <p className="muted small">Loading products…</p> : shown.length === 0 ? <p className="muted small">No products here yet.</p> : (
+      {all === null ? <p className="muted small">Loading products…</p> : groups.length === 0 ? <p className="muted small">No products match. Try another category or retailer, or clear the search.</p> : (
         <div className="lib-real">
-          {shown.map((p) => {
+          {groups.map((g) => {
+            const p = pick(g);
             const k = kindInfo(p.kind);
+            const price = p.pricePence ? `${money(p.pricePence)}${checkedText(p.checkedOn) ? ` · ${checkedText(p.checkedOn)}` : ""}` : "Price not shown";
+            const versions = g.length > 1 && (
+              <select className="input sm lib-version" value={p.id} aria-label={`Version of ${p.name}`} onChange={(e) => setChosen({ ...chosen, [p.family]: e.target.value })}>
+                {g.map((v) => <option key={v.id} value={v.id}>{v.variantLabel || `${v.widthMm} × ${v.heightMm} × ${v.depthMm} mm`}{v.pricePence ? ` · ${money(v.pricePence)}` : ""}</option>)}
+              </select>
+            );
             if (p.fit === "surface") {
               const src = swatchImage(productFinishKey(p.shopKey));
               return (
-                <button key={p.id} className="lib-real-card" onClick={() => onSurface(p)} title={`Apply ${p.name} to the floor or walls`}>
-                  <span className="lib-icon">{src && <img src={src} alt="" style={{ width: 44, height: 44, borderRadius: 8 }} />}</span>
-                  <span className="lib-real-text">
-                    <strong>{p.name}</strong>
-                    <span className="muted small">{p.retailer} · {p.category} · {p.widthMm} × {p.depthMm} mm{p.pricePence ? ` · ${money(p.pricePence)}` : ""}</span>
-                    <span className="small ok-text">Click to put it on the floor or walls</span>
-                  </span>
-                </button>
+                <div key={p.id} className="lib-item">
+                  <button className="lib-real-card" onClick={() => onSurface(p)} title={`Apply ${p.name} to the floor or walls`}>
+                    <span className="lib-icon">{src && <img src={src} alt="" style={{ width: 44, height: 44, borderRadius: 8 }} />}</span>
+                    <span className="lib-real-text">
+                      <strong>{p.name}</strong>
+                      <span className="muted small">{p.retailer} · {p.subcategory || p.category}</span>
+                      <span className="small lib-price">{price}</span>
+                      <span className="small ok-text">Click to put it on the floor or walls</span>
+                    </span>
+                  </button>
+                  {versions}
+                </div>
               );
             }
             const ok = p.fit === "generated" && p.config;
             return (
-              <button key={p.id} className={`lib-real-card ${ok ? "" : "disabled"}`} draggable={!!ok} disabled={!ok}
-                title={ok ? `${p.name} (${p.retailer} ${p.code})` : p.fitMessage}
-                onClick={() => ok && onOpen(p.config!)}
-                onDragStart={(e) => {
-                  if (!ok) return;
-                  e.dataTransfer.setData("application/x-h3d-product", p.config!.kind);
-                  e.dataTransfer.effectAllowed = "copy";
-                  onDragStart(p.config!);
-                }}
-                onDragEnd={onDragEnd}>
-                {p.imageUrl || p.imageFile
-                  ? <ProductImage file={p.imageFile} url={p.imageUrl} allowUrl={pictures(p.retailer)} size={22} className="thumb" />
-                  : p.config ? <ModelThumb config={p.config} className="thumb" />
-                  : <span className="lib-icon">{k && <svg viewBox="0 0 100 100" aria-hidden="true"><path d={k.icon} /></svg>}</span>}
-                <span className="lib-real-text">
-                  <strong>{p.name}</strong>
-                  <span className="muted small">{p.retailer} · {p.widthMm || "?"}×{p.heightMm || "?"}×{p.depthMm || "?"} mm{p.pricePence ? ` · ${money(p.pricePence)}` : ""}</span>
-                  {!ok && <span className="small warn-text">{p.fitMessage}</span>}
-                  {p.catalogueId && <span className="small ok-text">In My Catalogue</span>}
-                </span>
-              </button>
+              <div key={p.id} className="lib-item">
+                <button className={`lib-real-card ${ok ? "" : "disabled"}`} draggable={!!ok} disabled={!ok}
+                  title={ok ? `${p.name} (${p.retailer} ${p.code})` : p.fitMessage}
+                  onClick={() => ok && onOpen(p.config!)}
+                  onDragStart={(e) => {
+                    if (!ok) return;
+                    e.dataTransfer.setData("application/x-h3d-product", p.config!.kind);
+                    e.dataTransfer.effectAllowed = "copy";
+                    onDragStart(p.config!);
+                  }}
+                  onDragEnd={onDragEnd}>
+                  {p.imageUrl || p.imageFile
+                    ? <ProductImage file={p.imageFile} url={p.imageUrl} allowUrl={pictures(p.retailer)} size={22} className="thumb" />
+                    : p.config ? <ModelThumb config={p.config} className="thumb" />
+                    : <span className="lib-icon">{k && <svg viewBox="0 0 100 100" aria-hidden="true"><path d={k.icon} /></svg>}</span>}
+                  <span className="lib-real-text">
+                    <strong>{p.name}</strong>
+                    <span className="muted small">{p.retailer}{p.code ? ` ${p.code}` : ""} · {p.widthMm || "?"} × {p.heightMm || "?"} × {p.depthMm || "?"} mm</span>
+                    <span className="small lib-price">{price}</span>
+                    {!ok && <span className="small warn-text">{p.fitMessage}</span>}
+                    {p.catalogueId && <span className="small ok-text">In My Catalogue</span>}
+                  </span>
+                </button>
+                {versions}
+              </div>
             );
           })}
         </div>
