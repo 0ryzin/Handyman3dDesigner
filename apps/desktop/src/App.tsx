@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, AppInfo, errorText, Project } from "./api";
 import { Splash } from "./components/Splash";
 import { Tutorial } from "./components/Tutorial";
@@ -35,6 +35,12 @@ export default function App() {
   const [openProject, setOpenProject] = useState<Project | null>(null);
   const [pending, setPending] = useState<ProductConfig | null>(null);
 
+  const skipSplash = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    const k = () => skipSplash.current?.();
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
   const [step, setStep] = useState<{ text: string; progress: number }>({ text: "Starting…", progress: 0.05 });
   useEffect(() => {
     let alive = true;
@@ -56,13 +62,18 @@ export default function App() {
         if (!alive) return;
         setInfo(i);
         // Shown for at least 2.5 seconds in all, so it doesn't just flash; never longer than start-up needs beyond that.
+        // A click or a key skips the rest of the wait once everything has loaded.
         const wait = Math.max(0, 2500 - (performance.now() - started));
-        setTimeout(() => {
-          if (!alive) return;
+        let left = false;
+        const go = () => {
+          if (!alive || left) return;
+          left = true;
           setSplash("leaving");
           setTimeout(() => alive && setSplash("gone"), 450);
           api.appReady().catch(() => undefined);
-        }, wait);
+        };
+        skipSplash.current = go;
+        setTimeout(go, wait);
       } catch (e) {
         if (alive) setBootError(`Handyman 3D Designer could not start: ${errorText(e)}`);
       }
@@ -113,7 +124,7 @@ export default function App() {
         </div>
       )}
       {splash === "gone" && !bootError && <Tutorial />}
-      {splash !== "gone" && <Splash leaving={splash === "leaving"} error={bootError} step={step.text} progress={step.progress} />}
+      {splash !== "gone" && <Splash leaving={splash === "leaving"} error={bootError} step={step.text} progress={step.progress} onSkip={() => skipSplash.current?.()} />}
     </ToastProvider>
   );
 }

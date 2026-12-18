@@ -1,12 +1,12 @@
-import { Logo } from "./Logo";
+import { DrawnLogo } from "./Logo";
 
 /** Start-up screen: shows what is being prepared and how far along it is. */
-export function Splash({ leaving, error, step, progress }: { leaving: boolean; error: string | null; step?: string; progress?: number }) {
+export function Splash({ leaving, error, step, progress, onSkip }: { leaving: boolean; error: string | null; step?: string; progress?: number; onSkip?: () => void }) {
   return (
-    <div className={`splash ${leaving ? "splash-leave" : ""}`}>
+    <div className={`splash ${leaving ? "splash-leave" : ""}`} onClick={onSkip}>
       <div className="splash-inner">
-        <Logo size={88} />
-        <h1>Handyman 3D Designer</h1>
+        <DrawnLogo size={88} />
+        <h1 className="splash-title">Handyman 3D Designer</h1>
         <p className="splash-sub">Room design and costing</p>
         {error ? (
           <p className="splash-error">{error}</p>

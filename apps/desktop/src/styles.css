@@ -865,3 +865,15 @@ dd { margin: 0; }
 .card.inset { background: #f7f8fa; box-shadow: none; margin-top: 8px; }
 .trade-form > label:not(.check) { display: flex; flex-direction: column; gap: 4px; }
 .trade-form > label.check { align-self: center; }
+
+/* Start-up: the logo draws itself like a plan being sketched, then the name fades in. */
+.logo-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation-name: logo-draw; animation-timing-function: ease-out; animation-fill-mode: forwards; }
+@keyframes logo-draw { to { stroke-dashoffset: 0; } }
+.logo-drawn .logo-tile { animation: logo-tile .35s ease-out both; transform-origin: 50% 50%; }
+@keyframes logo-tile { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.splash-title, .splash-sub { animation: splash-rise .5s ease-out 1.2s both; }
+@keyframes splash-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .logo-draw { animation: none; stroke-dashoffset: 0; }
+  .logo-drawn .logo-tile, .splash-title, .splash-sub { animation: none; }
+}
