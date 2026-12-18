@@ -10,7 +10,9 @@ export function FinishPicker({ surface, roomType, value, onPick }: {
   surface: "floor" | "wall"; roomType: string; value: string; onPick: (key: string) => void;
 }) {
   const groups = useMemo(() => {
-    const list = FINISHES.filter((f) => f.surface === surface || f.also?.includes(surface));
+    // Real wall panels are placed as sheets on the walls chosen (Real products → the panel), not
+    // spread over every wall as a finish.
+    const list = FINISHES.filter((f) => (f.surface === surface || f.also?.includes(surface)) && !(surface === "wall" && f.group === "Wall panels: real products"));
     const names = Array.from(new Set(list.map((f) => f.group)));
     // Groups with something suggested for this room first.
     const score = (g: string) => (g.endsWith("real products") ? -1 : list.some((f) => f.group === g && f.suits?.includes(roomType)) ? 0 : 1);

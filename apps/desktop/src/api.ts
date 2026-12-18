@@ -528,7 +528,11 @@ export type Edit =
   | { edit: "addItem"; item: PlacedItem }
   | { edit: "updateItem"; item: PlacedItem }
   | { edit: "removeItem"; id: string }
-  | { edit: "setWorktop"; finish: string; options: Record<string, string> };
+  | { edit: "setWorktop"; finish: string; options: Record<string, string> }
+  | { edit: "setPanels"; area: PanelArea }
+  | { edit: "removePanels"; id: string };
+/** Wall panels on part of a wall: from/to along it (from its start corner) and bottom/top heights. */
+export interface PanelArea { id: string; wall: number; key: string; fromMm: number; toMm: number; bottomMm: number; topMm: number }
 
 export interface WallView {
   index: number; label: string; id: number; lengthMm: number; thicknessMm: number;
@@ -544,7 +548,7 @@ export interface OpeningView extends OpeningSpec {
 export interface RoomView {
   name: string; recipe: RoomRecipe; walls: WallView[]; corners: [number, number][]; openings: OpeningView[];
   areaM2: number; perimeterMm: number; ceilingMm: number; floorFinish: string; wallFinish: string;
-  wallBand: WallBand | null;
+  wallBand: WallBand | null; panelAreas?: PanelArea[];
   status: "ok" | "unsure" | "problem"; notes: string[]; problem: string | null;
 }
 export interface MaterialView { key: string; name: string; color: [number, number, number]; roughness: number; metalness: number; transmission: number }

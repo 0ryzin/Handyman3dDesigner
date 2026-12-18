@@ -50,10 +50,18 @@ fn subtract(r: [f64; 4], holes: &[[f64; 4]]) -> Vec<[f64; 4]> {
 /// from its start, v up, w towards the outside, so the room side is negative w). Each sheet's
 /// parts come with the u where the sheet starts (its decor starts there).
 pub fn region_parts(key: &str, sheet: (f64, f64, f64), len: f64, y0: f64, y1: f64, holes: &[[f64; 4]], ceiling: f64) -> Vec<(Part, f64)> {
+    area_parts(key, sheet, 0.0, len, y0, y1, holes, ceiling)
+}
+
+/// The same for panels covering only `from`..`to` along the wall: sheets laid from `from`, an
+/// edge trim at each end (a corner profile where the end is in a corner).
+#[allow(clippy::too_many_arguments)]
+pub fn area_parts(key: &str, sheet: (f64, f64, f64), from: f64, to: f64, y0: f64, y1: f64, holes: &[[f64; 4]], ceiling: f64) -> Vec<(Part, f64)> {
     let (pw, ph, t) = sheet;
+    let len = to;
     let mut out = Vec::new();
     let top = y1.min(y0 + ph);
-    let mut u = 0.0;
+    let mut u = from;
     let mut n = 0;
     while u < len - 1.0 {
         let u1 = (u + pw).min(len);
@@ -71,11 +79,11 @@ pub fn region_parts(key: &str, sheet: (f64, f64, f64), len: f64, y0: f64, y1: f6
     }
     // Corner trims at both ends of the wall, and a cap along the top where the panels stop short
     // of the ceiling (or the band ends).
-    for (i, at) in [0.0, len - 12.0].iter().enumerate() {
+    for (i, at) in [from, len - 12.0].iter().enumerate() {
         out.push((bx(&format!("panel-corner{i}"), "trim.white", [*at, y0, -t - 2.0], [at + 12.0, top, -t + 0.5]), 0.0));
     }
     if top < ceiling - 2.0 {
-        for (k, r) in subtract([0.0, len, top - 2.0, top + 10.0], holes).into_iter().enumerate() {
+        for (k, r) in subtract([from, len, top - 2.0, top + 10.0], holes).into_iter().enumerate() {
             out.push((bx(&format!("panel-cap{k}"), "trim.white", [r[0], r[2], -t - 3.0], [r[1], r[3], 0.0]), 0.0));
         }
     }
@@ -145,6 +153,36 @@ pub fn add(scene: &mut SceneView, room: &RoomView) {
                 scene.meshes.push(MeshView { id: format!("wall:{}:panels{ri}:{}", w.id, p.name), material: mat, positions, normals, uvs, indices: idx });
             }
         }
+        // Panels placed on part of this wall.
+        for a in room.panel_areas.iter().filter(|a| a.wall == w.index) {
+            let Some(item) = a.key.strip_prefix("shop:").and_then(|k| crate::shop::items().iter().find(|i| i.key == k)) else { continue };
+            let parts = area_parts(&a.key, sheet(item), a.from_mm, a.to_mm, a.bottom_mm, a.top_mm, &holes, ceiling);
+            push_parts(scene, w, dir, &format!("area{}", a.id), parts);
+        }
+    }
+}
+
+/// Adds wall-frame parts (u along the wall, v up, w outwards) to the scene for wall `w`.
+fn push_parts(scene: &mut SceneView, w: &crate::design::WallView, dir: [f64; 2], group: &str, parts: Vec<(Part, f64)>) {
+    for (p, u0) in parts {
+        let mat = material_index(&mut scene.materials, &p.material);
+        let (pos, nor, uv, idx) = part_mesh(&p);
+        let mut positions = Vec::with_capacity(pos.len() * 3);
+        let mut normals = Vec::with_capacity(nor.len() * 3);
+        let mut uvs = Vec::with_capacity(pos.len() * 2);
+        for ((q, n), t) in pos.iter().zip(&nor).zip(&uv) {
+            let x = w.start[0] + dir[0] * q[0] + w.outward[0] * q[2];
+            let y = w.start[1] + dir[1] * q[0] + w.outward[1] * q[2];
+            positions.extend([(x / 1000.0) as f32, (q[1] / 1000.0) as f32, (-y / 1000.0) as f32]);
+            let (nx, ny) = (dir[0] * n[0] + w.outward[0] * n[2], dir[1] * n[0] + w.outward[1] * n[2]);
+            normals.extend([nx as f32, n[1] as f32, -ny as f32]);
+            if n[2].abs() > 0.5 {
+                uvs.extend([((q[0] - u0) / 1000.0) as f32, (q[1] / 1000.0) as f32]);
+            } else {
+                uvs.extend([t[0] as f32, t[1] as f32]);
+            }
+        }
+        scene.meshes.push(MeshView { id: format!("wall:{}:{group}:{}", w.id, p.name), material: mat, positions, normals, uvs, indices: idx });
     }
 }
 
@@ -172,5 +210,11 @@ mod tests {
         // A band up to 1200 mm gets a cap.
         let band = region_parts("shop:x", (1000.0, 2400.0, 10.0), 2500.0, 0.0, 1200.0, &[], 2400.0);
         assert!(band.iter().any(|(p, _)| p.name.starts_with("panel-cap")));
+        // Part of a wall (a shower's back wall, 1200 mm from 300 mm along, up to 2000 mm): sheets
+        // from 300, the second one cut to 200 mm, trims at both ends and a cap along the top.
+        let part = area_parts("shop:x", (1000.0, 2400.0, 10.0), 300.0, 1500.0, 0.0, 2000.0, &[], 2400.0);
+        let xs: Vec<(f64, f64)> = part.iter().filter(|(p, _)| p.material == "shop:x").filter_map(|(p, _)| match p.shape { crate::products::Shape::Box { min, max } => Some((min[0], max[0])), _ => None }).collect();
+        assert_eq!(xs, vec![(300.0, 1300.0), (1300.0, 1500.0)]);
+        assert!(part.iter().any(|(p, _)| p.name == "panel-corner0") && part.iter().any(|(p, _)| p.name.starts_with("panel-cap")));
     }
 }

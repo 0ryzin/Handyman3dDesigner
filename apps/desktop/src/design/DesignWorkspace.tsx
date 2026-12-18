@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, Basket, BASKET_CHANGED, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
 import { ProductLibrary } from "./ProductLibrary";
 import { ProductConfigurator } from "./ProductConfigurator";
+import { PanelPlacer } from "./PanelPlacer";
 import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, worktopName, worktopOptions } from "./products";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
@@ -330,6 +331,14 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
       const key = productFinishKey(p.shopKey);
       const uses = p.spec?.uses ?? ["floor"];
       const done = (ok: boolean) => { if (ok) setDialog(null); };
+      // Wall panels are placed as the physical sheets, on the walls (or parts of walls) chosen.
+      if (p.category === "Wall panels" && view) {
+        return (
+          <Modal title={`Where should ${p.name} go?`} onClose={() => setDialog(null)}>
+            <PanelPlacer product={p} view={view} apply={apply} onDone={() => setDialog(null)} />
+          </Modal>
+        );
+      }
       return (
         <Modal title={`Where should ${p.name} go?`} onClose={() => setDialog(null)}>
           <div className="form">

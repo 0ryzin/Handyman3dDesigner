@@ -93,6 +93,24 @@ pub struct RoomRecipe {
     pub wall_thickness_mm: i64,
 }
 
+/// Wall panels placed on one part of one wall: a real wall panel product (`shop:` key) covering
+/// the wall from `from_mm` to `to_mm` along it (from its start corner, as seen from inside) and
+/// from `bottom_mm` to `top_mm` above the floor.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PanelArea {
+    /// "W1", "W2"… Empty when adding.
+    #[serde(default)]
+    pub id: String,
+    pub wall: usize,
+    pub key: String,
+    pub from_mm: f64,
+    pub to_mm: f64,
+    #[serde(default)]
+    pub bottom_mm: f64,
+    pub top_mm: f64,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct OpeningSpec {
@@ -190,6 +208,9 @@ pub enum Edit {
         #[serde(default)]
         options: BTreeMap<String, String>,
     },
+    /// Places wall panels on part of a wall (empty id), or changes a placed area (matching id).
+    SetPanels { area: PanelArea },
+    RemovePanels { id: String },
 }
 
 impl Edit {
@@ -216,6 +237,8 @@ impl Edit {
             ),
             Edit::RemoveItem { .. } => "removing a product".into(),
             Edit::SetWorktop { .. } => "changing the worktop".into(),
+            Edit::SetPanels { .. } => "the wall panels".into(),
+            Edit::RemovePanels { .. } => "removing wall panels".into(),
         }
     }
 }
@@ -245,6 +268,7 @@ struct State {
     /// Band on every wall (key, height mm), and per-wall changes (None: no band on that wall).
     wall_band: Option<(String, i64)>,
     band_overrides: BTreeMap<usize, Option<(String, i64)>>,
+    panel_areas: Vec<PanelArea>,
     floor_finish: Option<String>,
     items: Vec<PlacedItem>,
 }
@@ -337,6 +361,14 @@ fn apply_edit(s: &mut State, e: &Edit) {
             }
         }
         Edit::RemoveItem { id } => s.items.retain(|x| &x.id != id),
+        Edit::SetPanels { area } => {
+            if let Some(a) = s.panel_areas.iter_mut().find(|a| a.id == area.id) {
+                *a = area.clone();
+            } else {
+                s.panel_areas.push(area.clone());
+            }
+        }
+        Edit::RemovePanels { id } => s.panel_areas.retain(|a| &a.id != id),
         Edit::SetWorktop { finish, options } => {
             for it in s.items.iter_mut().filter(|it| it.config.worktop && it.config.kind != "worktop" && crate::products::band(&it.config).0 < 1.0) {
                 it.config.worktop_finish = finish.clone();
@@ -1057,8 +1089,9 @@ pub fn product_preview(config: &crate::products::ProductConfig) -> Result<SceneV
     })
 }
 
-/// The preview with faint walls where the product meets them (e.g. a shower's valve wall), so
-/// wall-fixed parts don't look as if they float. Used by the configurator only.
+/// The preview with a faint line on the floor where the product meets a wall (e.g. a shower's
+/// valve wall). No wall is drawn: a shower is its tray, glass and fittings, and the walls round it
+/// are finished separately (wall panels, tiles or paint). Used by the configurator only.
 pub fn product_preview_in_context(config: &crate::products::ProductConfig) -> Result<SceneView, String> {
     let mut view = product_preview(config)?;
     let walls = crate::options::for_config(config).walls;
@@ -1075,11 +1108,11 @@ pub fn product_preview_in_context(config: &crate::products::ProductConfig) -> Re
             let (z0, z1) = (l[1].min(l[3]), l[1].max(l[3]));
             // Thicken the line away from the product (behind the back wall, outside a side wall).
             let (min, max) = if (z1 - z0).abs() < 1e-6 {
-                ([x0, 0.0, z0 - t], [x1, 2300.0, z0])
+                ([x0, 0.0, z0 - t], [x1, 3.0, z0])
             } else if x0 < 1.0 {
-                ([x0 - t, 0.0, z0 - t], [x0, 2300.0, z1])
+                ([x0 - t, 0.0, z0 - t], [x0, 3.0, z1])
             } else {
-                ([x0, 0.0, z0 - t], [x0 + t, 2300.0, z1])
+                ([x0, 0.0, z0 - t], [x0 + t, 3.0, z1])
             };
             crate::products::Part { name: format!("context-wall{i}"), material: "context.wall".into(), shape: crate::products::Shape::Box { min, max } }
         })
@@ -1152,6 +1185,9 @@ pub struct RoomView {
     pub wall_finish: String,
     /// The band on every wall (before per-wall changes), if any.
     pub wall_band: Option<WallBand>,
+    /// Wall panels placed on parts of walls.
+    #[serde(default)]
+    pub panel_areas: Vec<PanelArea>,
     /// "ok", "unsure" (shape not fully fixed by the measurements) or "problem".
     pub status: String,
     /// Plain-English notes about the measurements (not errors).
@@ -1356,6 +1392,7 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
         floor_finish: room.finishes.floor.clone(),
         wall_finish: room.finishes.walls.clone(),
         wall_band: state.wall_band.clone().map(|(key, height_mm)| WallBand { key, height_mm }),
+        panel_areas: state.panel_areas.clone(),
         status: status.into(),
         notes,
         problem,
@@ -1781,6 +1818,39 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
         Edit::RemoveItem { id } => {
             if !before.items.iter().any(|x| &x.id == id) {
                 return Err("That product could not be found.".into());
+            }
+        }
+        Edit::SetPanels { area } => {
+            let Some(item) = area.key.strip_prefix("shop:").and_then(|k| crate::shop::items().iter().find(|i| i.key == k)) else {
+                return Err("Choose a wall panel product.".into());
+            };
+            if item.category != "Wall panels" {
+                return Err(format!("{} isn't a wall panel.", item.name));
+            }
+            let built = build(&before)?;
+            let room = built.as_ref().and_then(|b| room_view(&before, b)).ok_or("Create the room first.")?;
+            let wall = room.walls.get(area.wall).ok_or("Choose a wall for the panels.")?;
+            let ceiling = room.ceiling_mm as f64;
+            area.from_mm = area.from_mm.max(0.0);
+            area.to_mm = area.to_mm.min(wall.length_mm);
+            area.bottom_mm = area.bottom_mm.max(0.0);
+            area.top_mm = area.top_mm.min(ceiling);
+            if area.to_mm - area.from_mm < 50.0 {
+                return Err(format!("The panels must cover at least 50 mm of wall {} (it is {} mm long).", wall.label, wall.length_mm.round()));
+            }
+            if area.top_mm - area.bottom_mm < 50.0 {
+                return Err("The panels must be at least 50 mm high.".into());
+            }
+            if area.id.is_empty() {
+                let n = before.panel_areas.iter().filter_map(|a| a.id.strip_prefix('W').and_then(|n| n.parse::<u32>().ok())).max().unwrap_or(0);
+                area.id = format!("W{}", n + 1);
+            } else if !before.panel_areas.iter().any(|a| a.id == area.id) {
+                return Err("Those wall panels could not be found.".into());
+            }
+        }
+        Edit::RemovePanels { id } => {
+            if !before.panel_areas.iter().any(|a| &a.id == id) {
+                return Err("Those wall panels could not be found.".into());
             }
         }
         Edit::ReshapeRoom { points, wall_map } => {

@@ -152,6 +152,14 @@ pub fn for_room(room: &RoomView) -> Vec<MaterialLine> {
                 walls.push((k, Region { place: format!("Wall {} (up to {} mm)", w.label, *h as i64), len: w.length_mm, y0: 0.0, y1: *h, holes: holes.clone() }));
             }
         }
+        // Panels placed on part of the wall (holes measured from the area's own start).
+        for a in room.panel_areas.iter().filter(|a| a.wall == w.index) {
+            if let Some(k) = shop_key(&a.key) {
+                let shifted: Vec<[f64; 4]> = holes.iter().map(|h| [h[0] - a.from_mm, h[1] - a.from_mm, h[2], h[3]]).collect();
+                let place = format!("Wall {} ({}–{} mm along, {}–{} mm high)", w.label, a.from_mm.round(), a.to_mm.round(), a.bottom_mm.round(), a.top_mm.round());
+                walls.push((k, Region { place, len: a.to_mm - a.from_mm, y0: a.bottom_mm, y1: a.top_mm, holes: shifted }));
+            }
+        }
         if let Some(k) = shop_key(&w.finish) {
             let place = if split > 0.0 { format!("Wall {} (above {} mm)", w.label, split as i64) } else { format!("Wall {}", w.label) };
             walls.push((k, Region { place, len: w.length_mm, y0: split, y1: ceiling, holes }));
