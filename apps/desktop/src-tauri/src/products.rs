@@ -293,6 +293,15 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     }
+    // Ceiling lights go on the ceiling, chosen in the room's Ceiling card.
+    if p.spec.as_ref().is_some_and(|s| s.kind == "ceilingLight") {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "A ceiling light: choose it in the room's Ceiling card, with how many, and it is drawn on the ceiling in final pictures and added to the quote.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     // Joining profiles and trims for wall panels: Smart Fit places and counts them.
     if p.spec.as_ref().is_some_and(|s| s.kind == "panelTrim") {
         return Compatibility {

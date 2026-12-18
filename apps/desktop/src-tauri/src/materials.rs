@@ -213,6 +213,23 @@ pub fn for_room(room: &RoomView) -> Vec<MaterialLine> {
             }
         }
     }
+    // The room's real ceiling lights.
+    if let Some(cl) = &room.ceiling_light {
+        if let Some(t) = crate::shop::items().iter().find(|i| format!("shop:{}", i.key) == cl.key) {
+            let mut l = base_line(t, "lights");
+            l.surfaces = vec!["Ceiling".into()];
+            l.pieces_to_buy = cl.count as i64;
+            l.buy_qty = cl.count as i64;
+            l.buy_unit = "light".into();
+            l.unit_price_pence = t.price_pence;
+            l.total_pence = t.price_pence * cl.count as i64;
+            l.notes = vec![format!("{} spread evenly over the ceiling. Fitting and any new wiring are labour, not included here.", if cl.count == 1 { "One light".to_string() } else { format!("{} lights", cl.count) })];
+            if !cl.bathroom_ok {
+                l.notes.push("Not rated for bathrooms (no IP44 rating given).".into());
+            }
+            out.push(l);
+        }
+    }
     // Smart Fit: the joining profiles and trims the placed panels need, less those in the kits.
     let kits: Vec<(String, i64)> = out.iter().filter(|l| l.buy_unit == "kit").map(|l| (format!("shop:{}", l.key), l.buy_qty)).collect();
     for f in crate::smartfit::lines(room, &kits) {

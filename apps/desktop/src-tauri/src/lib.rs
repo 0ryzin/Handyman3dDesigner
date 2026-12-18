@@ -21,6 +21,7 @@ mod options;
 mod panels;
 mod smartfit;
 mod smartpaint;
+mod ceilinglight;
 mod openings_style;
 mod shower;
 mod images;

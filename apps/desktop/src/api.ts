@@ -494,6 +494,8 @@ export interface ProductSpec {
   tap?: string; waste?: string;
   /** Floor and wall products: surfaces it goes on, and how it's drawn. */
   uses?: string[]; surface?: Record<string, unknown> | null;
+  /** The product's own option values (e.g. a light's IP rating, a paint's coverage). */
+  options?: Record<string, string>;
   status: Record<string, "verified" | "uncertain" | "missing">;
 }
 /** One product in the shared library (built-in products and My Catalogue, once each). */
@@ -540,6 +542,7 @@ export type Edit =
   | { edit: "removeOpening"; label: string }
   | { edit: "setFinish"; target: string; key: string }
   | { edit: "setPaintCoats"; coats: number }
+  | { edit: "setCeilingLight"; key: string; count: number }
   | { edit: "setWallBand"; target: string; key: string; heightMm: number }
   | { edit: "addItem"; item: PlacedItem }
   | { edit: "updateItem"; item: PlacedItem }
@@ -559,6 +562,11 @@ export interface WallView {
   band: WallBand | null;
 }
 export interface WallBand { key: string; heightMm: number }
+export interface CeilingLightView {
+  key: string; name: string; retailer: string; code: string; widthMm: number; heightMm: number;
+  shape: string; style: string; colour: string; pricePence: number; count: number;
+  positions: [number, number][]; bathroomOk: boolean;
+}
 export interface OpeningView extends OpeningSpec {
   id: number | null; name: string; span: [number, number] | null; problem: string | null;
   openDegrees: number; swingNote: string | null; fromLeftMm: number | null; fromRightMm: number | null;
@@ -571,6 +579,8 @@ export interface RoomView {
   ceilingFinish?: string;
   /** Coats of paint Smart Paint allows for. */
   paintCoats?: number;
+  /** The real ceiling light chosen and where each goes; null: plain recessed downlights. */
+  ceilingLight?: CeilingLightView | null;
   status: "ok" | "unsure" | "problem"; notes: string[]; problem: string | null;
 }
 export interface MaterialView { key: string; name: string; color: [number, number, number]; roughness: number; metalness: number; transmission: number }
@@ -580,7 +590,7 @@ export interface DesignView { room: RoomView | null; items: ItemView[]; scene: S
 export interface MaterialPiece { place: string; wMm: number; hMm: number }
 export interface MaterialBoard { wMm: number; hMm: number; cuts: [number, number, string][]; leftMm: number; reused: boolean }
 export interface MaterialLine {
-  key: string; name: string; retailer: string; code: string; kind: "floor" | "panels" | "tiles" | "trims" | "paint";
+  key: string; name: string; retailer: string; code: string; kind: "floor" | "panels" | "tiles" | "trims" | "paint" | "lights";
   surfaces: string[]; areaM2: number; fullPieces: number; cutPieces: MaterialPiece[]; piecesToBuy: number;
   packs: number | null; buyQty: number; buyUnit: string; unitPricePence: number; totalPence: number;
   wasteM2: number; allowance: number; notes: string[]; boards: MaterialBoard[];

@@ -194,6 +194,9 @@ pub enum Edit {
     SetFinish { target: String, key: String },
     /// How many coats of paint Smart Paint allows for (walls and ceiling).
     SetPaintCoats { coats: u8 },
+    /// The room's ceiling lights: a real product ("shop:…") and how many, or an empty key for
+    /// plain recessed downlights (not a product).
+    SetCeilingLight { key: String, count: u8 },
     /// A band of tiles or panelling up to a height on the walls, with the wall finish above.
     /// target: "walls" or "wall:<index>"; an empty key takes the band off.
     SetWallBand {
@@ -231,6 +234,7 @@ impl Edit {
             Edit::SetFinish { target, .. } if target == "floor" => "changing the floor".into(),
             Edit::SetFinish { target, .. } if target == "ceiling" => "changing the ceiling".into(),
             Edit::SetPaintCoats { .. } => "changing the coats of paint".into(),
+            Edit::SetCeilingLight { .. } => "changing the ceiling lights".into(),
             Edit::SetFinish { .. } => "changing the wall colour".into(),
             Edit::ReshapeRoom { .. } => "reshaping the room".into(),
             Edit::SetWallBand { key, .. } if key.is_empty() => "taking off the tiled band".into(),
@@ -280,6 +284,7 @@ struct State {
     floor_finish: Option<String>,
     ceiling_finish: Option<String>,
     paint_coats: Option<u8>,
+    ceiling_light: Option<(String, u8)>,
     items: Vec<PlacedItem>,
 }
 
@@ -427,6 +432,9 @@ fn apply_edit(s: &mut State, e: &Edit) {
             }
         },
         Edit::SetPaintCoats { coats } => s.paint_coats = Some((*coats).clamp(1, 4)),
+        Edit::SetCeilingLight { key, count } => {
+            s.ceiling_light = if key.is_empty() { None } else { Some((key.clone(), (*count).clamp(1, 12))) };
+        }
         Edit::SetWallBand { target, key, height_mm } => {
             let band = if key.is_empty() { None } else { Some((key.clone(), *height_mm)) };
             if target == "walls" {
@@ -1226,6 +1234,9 @@ pub struct RoomView {
     /// Coats of paint Smart Paint allows for.
     #[serde(default)]
     pub paint_coats: u8,
+    /// The real ceiling light chosen, where each one goes; None: plain recessed downlights.
+    #[serde(default)]
+    pub ceiling_light: Option<crate::ceilinglight::CeilingLightView>,
     /// The band on every wall (before per-wall changes), if any.
     pub wall_band: Option<WallBand>,
     /// Wall panels placed on parts of walls.
@@ -1417,14 +1428,25 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
             _ => ("ok", None),
         },
     };
-    let notes = b
+    let mut notes: Vec<String> = b
         .solution
         .issues
         .iter()
         .filter(|_| problem.is_none())
         .map(|i| i.message.clone())
         .collect();
+    let corners = b.solution.points();
+    let ceiling_light = state
+        .ceiling_light
+        .as_ref()
+        .and_then(|(k, n)| crate::ceilinglight::view(k, *n, &corners));
+    if let Some(l) = &ceiling_light {
+        if recipe.room_type == "bathroom" && !l.bathroom_ok {
+            notes.push(format!("{} isn't rated for bathrooms (the retailer gives no IP44 rating): choose a bathroom-rated light.", l.name));
+        }
+    }
     Some(RoomView {
+        ceiling_light,
         name: recipe.name.clone(),
         walls,
         corners: b.solution.points(),

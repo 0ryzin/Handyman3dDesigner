@@ -964,7 +964,32 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         // Real reflections in the room's mirrors.
         const mirrors = addMirrors(scene, box.getCenter(new THREE.Vector3()), Math.min(2048, Math.max(1024, W / 2)));
         added.push(...mirrors);
-        if (eyeLevel) {
+        const realLight = room.ceilingLight && room.ceilingLight.widthMm > 0 ? room.ceilingLight : null;
+        if (eyeLevel && realLight) {
+          // The real ceiling light chosen, at its own size and finish: a lit diffuser under a body in
+          // the product's colour, and light spread down and out into the room from each one.
+          const wM = realLight.widthMm / 1000, hM = Math.max(0.02, Math.min(0.3, realLight.heightMm / 1000));
+          const c = realLight.colour.toLowerCase();
+          const bodyColour = /black/.test(c) ? "#1E1F22" : /brass|gold/.test(c) ? "#B08D57" : /chrome|nickel|silver/.test(c) ? "#C9CCD1" : "#F2F2EF";
+          const metal = /chrome|nickel|silver|brass|gold/.test(c) ? 0.85 : 0.05;
+          for (const [px0, py0] of realLight.positions) {
+            const px = px0 / 1000, py = py0 / 1000;
+            const glow = new THREE.PointLight("#FFF1DE", 2.4, 7, 1.6);
+            glow.position.set(px, ceiling - hM - 0.05, -py);
+            glow.castShadow = false;
+            scene.add(glow);
+            added.push(glow as unknown as THREE.Mesh);
+            const square = realLight.shape === "square";
+            const bodyGeo = square ? new THREE.BoxGeometry(wM, hM * 0.55, wM) : new THREE.CylinderGeometry(wM / 2, wM / 2 * 0.96, hM * 0.55, 48);
+            const body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({ color: bodyColour, roughness: 0.35, metalness: metal }));
+            body.position.set(px, ceiling - hM * 0.275, -py);
+            const dGeo = square ? new THREE.BoxGeometry(wM * 0.9, hM * 0.45, wM * 0.9) : new THREE.CylinderGeometry(wM / 2 * 0.9, wM / 2 * 0.82, hM * 0.45, 48);
+            const diffuser = new THREE.Mesh(dGeo, new THREE.MeshStandardMaterial({ color: "#FFFFFF", emissive: new THREE.Color("#FFF6E8"), emissiveIntensity: 1.4, roughness: 0.6 }));
+            diffuser.position.set(px, ceiling - hM * 0.55 - hM * 0.225, -py);
+            scene.add(body, diffuser);
+            added.push(body, diffuser);
+          }
+        } else if (eyeLevel) {
           // Recessed downlights in the ceiling: a soft pool of light under each, as in a finished room.
           const xs = room.corners.map((q) => q[0] / 1000), ys = room.corners.map((q) => q[1] / 1000);
           const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];

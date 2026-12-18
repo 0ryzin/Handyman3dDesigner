@@ -59,7 +59,7 @@ fn cheapest(tins: &[&ShopItem], need: f64) -> Vec<(usize, i64)> {
     #[allow(clippy::too_many_arguments)]
     fn walk(tins: &[&ShopItem], i: usize, have: f64, cost: i64, count: i64, pick: &mut Vec<(usize, i64)>, need: f64, max: &dyn Fn(usize) -> i64, best: &mut Option<(i64, i64, Vec<(usize, i64)>)>) {
         if have >= need - 1e-9 {
-            if best.as_ref().map_or(true, |b| (cost, count) < (b.0, b.1)) {
+            if best.as_ref().is_none_or(|b| (cost, count) < (b.0, b.1)) {
                 *best = Some((cost, count, pick.clone()));
             }
             return;

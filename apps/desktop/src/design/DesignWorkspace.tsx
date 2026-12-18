@@ -2,7 +2,7 @@ import { PanelAreaEditor, sheetOf } from "./PanelAreaEditor";
 import { SmoothnessReadout, smoothnessOn } from "./Smoothness";
 import { ProposalDialog } from "./Proposal";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, Basket, BASKET_CHANGED, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
+import { api, Basket, BASKET_CHANGED, LibraryProduct, money, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
 import { ProductLibrary } from "./ProductLibrary";
 import { ProductConfigurator } from "./ProductConfigurator";
 import { PanelPlacer, spansAgainstWalls } from "./PanelPlacer";
@@ -134,7 +134,13 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
   const [panelPlacing, setPanelPlacing] = useState<LibraryProduct | null>(null);
   const [panelProducts, setPanelProducts] = useState<LibraryProduct[]>([]);
   const selectNewPanel = useRef(false);
-  useEffect(() => { api.productLibrary().then((l) => setPanelProducts(l.filter((p) => p.category === "Wall panels"))).catch(() => setPanelProducts([])); }, []);
+  const [lightProducts, setLightProducts] = useState<LibraryProduct[]>([]);
+  useEffect(() => {
+    api.productLibrary().then((l) => {
+      setPanelProducts(l.filter((p) => p.category === "Wall panels"));
+      setLightProducts(l.filter((p) => p.kind === "ceilingLight"));
+    }).catch(() => setPanelProducts([]));
+  }, []);
   useEffect(() => {
     if (!panelPlacing) return;
     const k = (e: KeyboardEvent) => { if (e.key === "Escape") setPanelPlacing(null); };
@@ -645,6 +651,25 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
               ))}
               {room.ceilingFinish?.startsWith("shop:") && <span className="chip on">{room.ceilingFinish.replace("shop:", "")}</span>}
             </div>
+            <label className="small ceil-light">Ceiling lights
+              <select className="input" value={room.ceilingLight?.key ?? ""} onChange={(e) => void apply({ edit: "setCeilingLight", key: e.target.value, count: room.ceilingLight?.count ?? 1 }, e.target.value ? "Ceiling light chosen" : "Plain downlights")}>
+                <option value="">Plain recessed downlights (not a product)</option>
+                {(project.roomType === "bathroom" ? [...lightProducts].sort((a, b) => Number(!/IP4[4-9]|IP[56]/.test(a.spec?.options?.lightIp ?? "")) - Number(!/IP4[4-9]|IP[56]/.test(b.spec?.options?.lightIp ?? ""))) : lightProducts).map((p) => (
+                  <option key={p.shopKey} value={`shop:${p.shopKey}`}>{p.name} · {p.retailer} · {p.pricePence ? money(p.pricePence) : "no price"}{p.spec?.options?.lightIp === "IP44" ? " · IP44" : ""}</option>
+                ))}
+              </select>
+            </label>
+            {room.ceilingLight && (
+              <div className="ceil-light-row">
+                <label className="small">How many
+                  <select className="input sm" value={room.ceilingLight.count} onChange={(e) => void apply({ edit: "setCeilingLight", key: room.ceilingLight!.key, count: Number(e.target.value) }, `${e.target.value} ceiling light(s)`)}>
+                    {[1, 2, 3, 4, 6].map((n) => <option key={n} value={n}>{n}</option>)}
+                  </select>
+                </label>
+                <span className="muted small">{room.ceilingLight.widthMm ? `${room.ceilingLight.widthMm} mm across, ` : "Size not given by the retailer, "}{room.ceilingLight.heightMm} mm deep · spread evenly over the ceiling · in the materials list.</span>
+                {!room.ceilingLight.bathroomOk && project.roomType === "bathroom" && <span className="warn-text small">Not rated for bathrooms: choose an IP44 light.</span>}
+              </div>
+            )}
           </section>
           <section className="d-card">
             <h3>Materials and quantities</h3>

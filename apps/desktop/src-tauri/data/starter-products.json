@@ -35356,6 +35356,907 @@
    "family": "wickes-leyland-trade-brilliant-white-matt",
    "variantLabel": "10 L",
    "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340048154",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Wapta Flush Matt Metal & plastic White Bathroom LED Ceiling light",
+   "code": "5059340048154",
+   "url": "https://www.diy.com/departments/goodhome-wapta-flush-matt-metal-plastic-white-bathroom-led-ceiling-light/5059340048154_BQ.prd",
+   "widthMm": 283,
+   "heightMm": 60,
+   "depthMm": 283,
+   "pricePence": 3800,
+   "colour": "White",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, white, 283 mm across, 1200 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "1200",
+     "lightColour": "Cool white & warm white",
+     "bathroomZone": "Zones 2 & 3",
+     "modelNumber": "AW125-W"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £38 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-wapta-flush-matt-metal-plastic-white-bathroom-led-ceiling-light~5059340048154_01c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340048147",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Wapta Flush Matt Metal & plastic Black Bathroom LED Ceiling light",
+   "code": "5059340048147",
+   "url": "https://www.diy.com/departments/goodhome-wapta-flush-matt-metal-plastic-black-bathroom-led-ceiling-light/5059340048147_BQ.prd",
+   "widthMm": 283,
+   "heightMm": 60,
+   "depthMm": 283,
+   "pricePence": 3800,
+   "colour": "Black",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, black, 283 mm across, 1200 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "1200",
+     "lightColour": "Cool white & warm white",
+     "bathroomZone": "Zones 2 & 3",
+     "modelNumber": "AW125-B"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £38 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-wapta-flush-matt-metal-plastic-black-bathroom-led-ceiling-light~5059340048147_03i_bq",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340048130",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Wapta Flush Brushed Metal & plastic Chrome effect Bathroom LED Ceiling light",
+   "code": "5059340048130",
+   "url": "https://www.diy.com/departments/goodhome-wapta-flush-brushed-metal-plastic-chrome-effect-bathroom-led-ceiling-light/5059340048130_BQ.prd",
+   "widthMm": 283,
+   "heightMm": 60,
+   "depthMm": 283,
+   "pricePence": 2400,
+   "colour": "Brushed chrome effect",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, brushed chrome effect, 283 mm across, 1200 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "1200",
+     "lightColour": "Cool white & warm white",
+     "bathroomZone": "Zones 2 & 3",
+     "modelNumber": "AW125-BC"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £24 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-wapta-flush-brushed-metal-plastic-chrome-effect-bathroom-led-ceiling-light~5059340048130_01c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340048123",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Wapta Flush Metal & plastic Chrome effect Bathroom LED Ceiling light",
+   "code": "5059340048123",
+   "url": "https://www.diy.com/departments/goodhome-wapta-flush-metal-plastic-chrome-effect-bathroom-led-ceiling-light/5059340048123_BQ.prd",
+   "widthMm": 283,
+   "heightMm": 60,
+   "depthMm": 283,
+   "pricePence": 2400,
+   "colour": "Chrome effect",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, chrome effect, 283 mm across, 1200 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "1200",
+     "lightColour": "Cool white & warm white",
+     "bathroomZone": "Zones 2 & 3",
+     "modelNumber": "AW125-SC"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £24 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-wapta-flush-metal-plastic-chrome-effect-bathroom-led-ceiling-light~5059340048123_01c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340227139",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Round Matt Plastic White LED Ceiling light",
+   "code": "5059340227139",
+   "url": "https://www.diy.com/departments/goodhome-round-matt-plastic-white-led-ceiling-light/5059340227139_BQ.prd",
+   "widthMm": 420,
+   "heightMm": 25,
+   "depthMm": 420,
+   "pricePence": 4000,
+   "colour": "White",
+   "finish": "",
+   "material": "Plastic",
+   "summary": "Round flush ceiling light, white, 420 mm across, 3000 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "3000",
+     "lightColour": "Cool, natural & warm white",
+     "bathroomZone": "Zones 2 & 3",
+     "modelNumber": "184532"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £40 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-round-matt-plastic-white-led-ceiling-light~5059340227139_22c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340227153",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Matt Plastic Black LED Ceiling light",
+   "code": "5059340227153",
+   "url": "https://www.diy.com/departments/goodhome-matt-plastic-black-led-ceiling-light/5059340227153_BQ.prd",
+   "widthMm": 420,
+   "heightMm": 25,
+   "depthMm": 420,
+   "pricePence": 4000,
+   "colour": "Matt black",
+   "finish": "",
+   "material": "Plastic",
+   "summary": "Round flush ceiling light, matt black, 420 mm across, 3000 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "3000",
+     "lightColour": "Cool, natural & warm white",
+     "bathroomZone": "Zones 2 & 3",
+     "modelNumber": "184533"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £40 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-matt-plastic-black-led-ceiling-light~5059340227153_06c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340227030",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Dea Round Satin Metal & plastic White Brushed effect LED Ceiling light",
+   "code": "5059340227030",
+   "url": "https://www.diy.com/departments/goodhome-dea-round-satin-metal-plastic-white-brushed-effect-led-ceiling-light/5059340227030_BQ.prd",
+   "widthMm": 250,
+   "heightMm": 80,
+   "depthMm": 250,
+   "pricePence": 1600,
+   "colour": "White",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, white, 250 mm across, 1000 lumens.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "None",
+     "lightLumens": "1000",
+     "lightColour": "Neutral white",
+     "bathroomZone": "Not suitable for bathrooms",
+     "modelNumber": "C12509"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-dea-round-satin-metal-plastic-white-brushed-effect-led-ceiling-light~5059340227030_01i",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340226156",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Braxton Matt Metal & plastic Black LED Ceiling light",
+   "code": "5059340226156",
+   "url": "https://www.diy.com/departments/goodhome-braxton-matt-metal-plastic-black-led-ceiling-light/5059340226156_BQ.prd",
+   "widthMm": 520,
+   "heightMm": 130,
+   "depthMm": 520,
+   "pricePence": 8400,
+   "colour": "Matt black",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, matt black, 520 mm across, 2000 lumens.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "None",
+     "lightLumens": "2000",
+     "lightColour": "Warm white",
+     "bathroomZone": "Not suitable for bathrooms",
+     "modelNumber": "LR33868C1B"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £84 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-braxton-matt-metal-plastic-black-led-ceiling-light~5059340226156_06c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340981390",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Alani Matt Metal & plastic Brass effect 3 Lamp LED Ceiling light",
+   "code": "5059340981390",
+   "url": "https://www.diy.com/departments/goodhome-alani-matt-metal-plastic-brass-effect-3-lamp-led-ceiling-light/5059340981390_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 95,
+   "depthMm": 0,
+   "pricePence": 6500,
+   "colour": "Brass effect",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Multi-lamp flush ceiling light, brass effect, 2100 lumens.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "missing",
+     "depth": "missing",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "multi",
+     "lightStyle": "flush",
+     "lightIp": "None",
+     "lightLumens": "2100",
+     "lightColour": "Warm white",
+     "bathroomZone": "Not suitable for bathrooms",
+     "modelNumber": "61200GLD"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £65 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-alani-matt-metal-plastic-brass-effect-3-lamp-led-ceiling-light~5059340981390_02i",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340227399",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Botero Round Matt Metal & plastic Black LED Ceiling light",
+   "code": "5059340227399",
+   "url": "https://www.diy.com/departments/goodhome-botero-round-matt-metal-plastic-black-led-ceiling-light/5059340227399_BQ.prd",
+   "widthMm": 300,
+   "heightMm": 40,
+   "depthMm": 300,
+   "pricePence": 2200,
+   "colour": "Matt black",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, matt black, 300 mm across, 2100 lumens.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "None",
+     "lightLumens": "2100",
+     "lightColour": "Warm white",
+     "bathroomZone": "Not suitable for bathrooms",
+     "modelNumber": "184262"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £22 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-botero-round-matt-metal-plastic-black-led-ceiling-light~5059340227399_06c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340227078",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Aius Round Brushed Metal & plastic White LED Ceiling light (Dia)21.5cm",
+   "code": "5059340227078",
+   "url": "https://www.diy.com/departments/goodhome-aius-round-brushed-metal-plastic-white-led-ceiling-light-dia-21-5cm/5059340227078_BQ.prd",
+   "widthMm": 215,
+   "heightMm": 25,
+   "depthMm": 215,
+   "pricePence": 3200,
+   "colour": "White",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, white, 215 mm across, 1200 lumens.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "None",
+     "lightLumens": "1200",
+     "lightColour": "Cool white",
+     "bathroomZone": "Not suitable for bathrooms",
+     "modelNumber": "1157184001"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-aius-round-brushed-metal-plastic-white-led-ceiling-light-dia-21-5cm~5059340227078_09i",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340226200",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Dossi Metal & plastic Chrome effect LED Ceiling light",
+   "code": "5059340226200",
+   "url": "https://www.diy.com/departments/goodhome-dossi-metal-plastic-chrome-effect-led-ceiling-light/5059340226200_BQ.prd",
+   "widthMm": 380,
+   "heightMm": 120,
+   "depthMm": 380,
+   "pricePence": 8200,
+   "colour": "Chrome effect",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, chrome effect, 380 mm across, 3000 lumens.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "None",
+     "lightLumens": "3000",
+     "lightColour": "Warm white",
+     "bathroomZone": "Not suitable for bathrooms",
+     "modelNumber": "LR34607C5"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £82 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-dossi-metal-plastic-chrome-effect-led-ceiling-light~5059340226200_06c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340227382",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Uldino Round Matt Metal & plastic White LED Ceiling light",
+   "code": "5059340227382",
+   "url": "https://www.diy.com/departments/goodhome-uldino-round-matt-metal-plastic-white-led-ceiling-light/5059340227382_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 9500,
+   "colour": "White",
+   "finish": "",
+   "material": "Metal & plastic",
+   "summary": "Round flush ceiling light, white, 3300 lumens.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "missing",
+     "depth": "missing",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "None",
+     "lightLumens": "3300",
+     "lightColour": "Warm white",
+     "bathroomZone": "Not suitable for bathrooms",
+     "modelNumber": "184261"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £95 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-uldino-round-matt-metal-plastic-white-led-ceiling-light~5059340227382_06c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5059340048277",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Myvat Acrylic & metal Chrome effect 5 Lamp Bathroom LED Ceiling light",
+   "code": "5059340048277",
+   "url": "https://www.diy.com/departments/goodhome-myvat-acrylic-metal-chrome-effect-5-lamp-bathroom-led-ceiling-light/5059340048277_BQ.prd",
+   "widthMm": 280,
+   "heightMm": 155,
+   "depthMm": 280,
+   "pricePence": 8900,
+   "colour": "Chrome effect",
+   "finish": "",
+   "material": "Acrylic & metal",
+   "summary": "Multi-lamp flush ceiling light, chrome effect, 280 mm across, 1200 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "multi",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "1200",
+     "lightColour": "White",
+     "bathroomZone": "Zones 2 & 3",
+     "modelNumber": "LR32085C5"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £89 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-myvat-acrylic-metal-chrome-effect-5-lamp-bathroom-led-ceiling-light~5059340048277_02i_bq",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-light-5063022068354",
+   "retailer": "B&Q",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "GoodHome Round Matt Glass & metal Black Antique brass effect LED Ceiling light",
+   "code": "5063022068354",
+   "url": "https://www.diy.com/departments/goodhome-round-matt-glass-metal-black-antique-brass-effect-led-ceiling-light/5063022068354_BQ.prd",
+   "widthMm": 240,
+   "heightMm": 275,
+   "depthMm": 240,
+   "pricePence": 4500,
+   "colour": "Matt black & antique brass effect",
+   "finish": "",
+   "material": "Glass & metal",
+   "summary": "Round pendant ceiling light, matt black & antique brass effect, 240 mm across.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "pendant",
+     "lightIp": "None",
+     "lightLumens": "",
+     "lightColour": "",
+     "bathroomZone": "Not suitable for bathrooms",
+     "modelNumber": "61458"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £45 including VAT. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "https://media.diy.com/is/image/Kingfisher/goodhome-round-matt-glass-metal-black-antique-brass-effect-led-ceiling-light~5063022068354_06c",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-light-169722",
+   "retailer": "Wickes",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "Sensio Glass & Chrome Cora Dome LED Ceiling Light - 12W",
+   "code": "169722",
+   "url": "https://www.wickes.co.uk/Sensio-Glass+Chrome-Cora-Dome-LED-Ceiling-Light---12W/p/169722",
+   "widthMm": 248,
+   "heightMm": 100,
+   "depthMm": 248,
+   "pricePence": 11500,
+   "colour": "White & chrome",
+   "finish": "",
+   "material": "Glass & chrome",
+   "summary": "Round flush ceiling light, white & chrome, 248 mm across, 1050 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "1050",
+     "lightColour": "Warm white (3000 K)",
+     "bathroomZone": "All living areas & bathrooms"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £115 as shown in the page's product data. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-light-310109",
+   "retailer": "Wickes",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "Sylvania Sylcircle IP44 Surface LED Ceiling & Wall Light - 1025lm",
+   "code": "310109",
+   "url": "https://www.wickes.co.uk/Sylvania-Sylcircle-IP44-Surface-LED-Ceiling+Wall-Light---1025lm/p/310109",
+   "widthMm": 252,
+   "heightMm": 83,
+   "depthMm": 252,
+   "pricePence": 1800,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Round flush ceiling light, white, 252 mm across, 1000 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "uncertain"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "1000",
+     "lightColour": "3000 K or 4000 K",
+     "bathroomZone": "All living areas & bathrooms",
+     "modelNumber": "43497"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £18 as shown in the page's product data. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-light-315017",
+   "retailer": "Wickes",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "Sensio Altair Square Correlated Colour Temperature Ceiling Lighting - Chrome",
+   "code": "315017",
+   "url": "https://www.wickes.co.uk/Sensio-Altair-Square-Correlated-Colour-Temperature-Ceiling-Lighting---Chrome/p/315017",
+   "widthMm": 300,
+   "heightMm": 60,
+   "depthMm": 300,
+   "pricePence": 8400,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Square flush ceiling light, chrome, 300 mm across, 630 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "square",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "630",
+     "lightColour": "Natural or warm white",
+     "bathroomZone": "All living areas & bathrooms (zone 2)",
+     "modelNumber": "SE00111"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £84 as shown in the page's product data. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-light-315018",
+   "retailer": "Wickes",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "Sensio Altair Square Correlated Colour Temperature Ceiling Lighting - Black",
+   "code": "315018",
+   "url": "https://www.wickes.co.uk/Sensio-Altair-Square-Correlated-Colour-Temperature-Ceiling-Lighting---Black/p/315018",
+   "widthMm": 300,
+   "heightMm": 60,
+   "depthMm": 300,
+   "pricePence": 8400,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Square flush ceiling light, black, 300 mm across, 630 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "square",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "630",
+     "lightColour": "Natural or warm white",
+     "bathroomZone": "All living areas & bathrooms (zone 2)",
+     "modelNumber": "SE00112"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £84 as shown in the page's product data. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-light-315019",
+   "retailer": "Wickes",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "Sensio Altair Round Correlated Colour Temperature Ceiling Lighting - Chrome",
+   "code": "315019",
+   "url": "https://www.wickes.co.uk/Sensio-Altair-Round-Correlated-Colour-Temperature-Ceiling-Lighting---Chrome/p/315019",
+   "widthMm": 300,
+   "heightMm": 60,
+   "depthMm": 300,
+   "pricePence": 6825,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "",
+   "summary": "Round flush ceiling light, chrome, 300 mm across, 820 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "820",
+     "lightColour": "Natural or warm white",
+     "bathroomZone": "All living areas & bathrooms (zone 2)",
+     "modelNumber": "SE00113"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £68.25 as shown in the page's product data. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-light-486923",
+   "retailer": "Wickes",
+   "room": "general",
+   "category": "Lighting and electrical fittings",
+   "name": "Orla IP44 Integrated LED Ceiling Light - Black",
+   "code": "486923",
+   "url": "https://www.wickes.co.uk/Orla-IP44-Integrated-LED-Ceiling-Light---Black/p/486923",
+   "widthMm": 300,
+   "heightMm": 78,
+   "depthMm": 300,
+   "pricePence": 4000,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Round flush ceiling light, black, 300 mm across, 810 lumens, IP44.",
+   "spec": {
+    "kind": "ceilingLight",
+    "uses": [
+     "ceiling"
+    ],
+    "status": {
+     "price": "verified",
+     "width": "verified",
+     "depth": "verified",
+     "height": "verified"
+    },
+    "options": {
+     "lightShape": "round",
+     "lightStyle": "flush",
+     "lightIp": "IP44",
+     "lightLumens": "810",
+     "lightColour": "Warm white (3000 K)",
+     "bathroomZone": "All living areas & bathrooms"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £40 as shown in the page's product data. Sizes, lumens and IP rating are the page's own figures.",
+   "imageUrl": "",
+   "family": "",
+   "variantLabel": "",
+   "checkedOn": "2026-12-18"
   }
  ]
 }

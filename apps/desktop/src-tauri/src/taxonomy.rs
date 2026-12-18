@@ -328,6 +328,8 @@ pub fn subcategory(kind: &str, style: &str, mounting: &str, name: &str) -> &'sta
         "panelTrim" if has("end cap") || has("end trim") || has("panel profile") => "End caps",
         "panelTrim" if has("joint") || has("h-section") => "Straight joints",
         "panelTrim" => "Other profiles",
+        "ceilingLight" if has("bathroom") || has("ip44") => "Bathroom ceiling lights",
+        "ceilingLight" => "Ceiling lights",
         _ => "",
     }
 }
