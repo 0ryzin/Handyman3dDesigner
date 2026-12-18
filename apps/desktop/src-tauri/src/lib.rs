@@ -18,6 +18,7 @@ mod worktop;
 mod sink;
 mod fronts;
 mod options;
+mod panels;
 mod openings_style;
 mod shower;
 mod images;

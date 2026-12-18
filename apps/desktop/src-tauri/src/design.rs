@@ -1019,6 +1019,10 @@ fn add_part_meshes(
                 out.extend([s as f32, t as f32]);
             }
             out
+        } else if part.name.starts_with("drawer") && (part.material.contains("oak") || part.material.contains("walnut")) {
+            // Wood-effect drawer fronts are cut with the grain running across them (doors run it
+            // up the door), as on the real fronts.
+            uv.iter().flat_map(|v| [v[1] as f32, v[0] as f32]).collect()
         } else {
             uv.iter().flatten().map(|v| *v as f32).collect()
         };
@@ -1565,6 +1569,11 @@ fn view_of(doc: &DesignDoc, saved_at: i64) -> Result<DesignView, String> {
         Some(b) => (room_view(&state, b), scene_view(&state, b)),
         None => (None, None),
     };
+    // Walls finished with wall panel products get the sheets themselves (joints, trims, cut-outs).
+    let mut scene = scene;
+    if let (Some(r), Some(s)) = (&room, scene.as_mut()) {
+        crate::panels::add(s, r);
+    }
     let items = state
         .items
         .iter()

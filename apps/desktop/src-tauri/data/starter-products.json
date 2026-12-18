@@ -2562,7 +2562,8 @@
      "kind": "stone",
      "color": "#A9A8A5",
      "vein": "#7E7D7A",
-     "sheet": 1000
+     "sheet": 1000,
+     "sheetH": 2400
     },
     "status": {
      "width": "verified",
@@ -2604,7 +2605,8 @@
      "kind": "stone",
      "color": "#F0EFEC",
      "vein": "#B9B7B2",
-     "sheet": 1000
+     "sheet": 1000,
+     "sheetH": 2400
     },
     "status": {
      "width": "verified",
@@ -2646,7 +2648,8 @@
      "kind": "stone",
      "color": "#EFEEEA",
      "vein": "#C2C0BB",
-     "sheet": 1000
+     "sheet": 1000,
+     "sheetH": 2400
     },
     "status": {
      "width": "verified",
@@ -2686,7 +2689,8 @@
      "kind": "stone",
      "color": "#D3D2CF",
      "vein": "#A6A5A1",
-     "sheet": 1000
+     "sheet": 1000,
+     "sheetH": 2400
     },
     "status": {
      "width": "verified",
@@ -17576,7 +17580,8 @@
      "kind": "stone",
      "color": "#B98A6A",
      "vein": "#8F6448",
-     "sheet": 1200
+     "sheet": 1200,
+     "sheetH": 2420
     },
     "status": {
      "width": "verified",
@@ -17616,7 +17621,8 @@
      "kind": "stone",
      "color": "#E6E2DA",
      "vein": "#B3ADA2",
-     "sheet": 1200
+     "sheet": 1200,
+     "sheetH": 2420
     },
     "status": {
      "width": "verified",
@@ -17656,7 +17662,8 @@
      "kind": "stone",
      "color": "#EEEBE6",
      "vein": "#D2CDC5",
-     "sheet": 1200
+     "sheet": 1200,
+     "sheetH": 2420
     },
     "status": {
      "width": "verified",
