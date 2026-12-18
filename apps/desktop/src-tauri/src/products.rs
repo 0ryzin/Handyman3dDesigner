@@ -1654,6 +1654,23 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                 };
                 if c.kind == "baseCabinet" && corner_fronts(&mut out, c, w, d, y0, y, fz, false) {
                     // A blind corner unit: drawn above.
+                } else if let Some(spaces) = tall_oven_spaces(c, y0, y) {
+                    // A tall oven housing: doors below and above, ovens at eye level between.
+                    let a = if c.appliance_finish.is_empty() { "appliance.black-glass" } else { c.appliance_finish.as_str() };
+                    let (low, high) = (spaces.first().map(|s| s.1).unwrap_or(y0), spaces.last().map(|s| s.2).unwrap_or(y));
+                    for (k, (b0, b1)) in [(y0, low), (high, y)].iter().enumerate() {
+                        if b1 - b0 > 60.0 {
+                            if doors >= 2 && w > 700.0 {
+                                front(&mut out, c, &format!("door{k}-l"), 0.0, w / 2.0, *b0, *b1, fz, HandleAt::Right);
+                                front(&mut out, c, &format!("door{k}-r"), w / 2.0, w, *b0, *b1, fz, HandleAt::Left);
+                            } else {
+                                front(&mut out, c, &format!("door{k}"), 0.0, w, *b0, *b1, fz, if k == 0 { HandleAt::Left } else { HandleAt::LowRight });
+                            }
+                        }
+                    }
+                    for (i, (kind, b0, b1)) in spaces.iter().enumerate() {
+                        built_in_oven(&mut out, &format!("oven{i}"), a, w, *b0, *b1, fz, kind);
+                    }
                 } else if doors > 0 && y - y0 > 60.0 {
                     let tall = c.kind == "tallCabinet" && y - y0 > 1400.0;
                     // Tall cabinets get an upper and lower door on each side.
@@ -2539,6 +2556,67 @@ fn tube_mesh(from: V3, to: V3, r: f64, pos: &mut Vec<V3>, nor: &mut Vec<V3>, uv:
     }
 }
 
+/// The oven spaces of a tall housing as (kind, bottom, top) from the floor, or None when it is a
+/// plain larder (or too short for the layout chosen). Ovens sit at eye level: the main oven's space
+/// starts a base unit's height above the plinth where the unit allows it.
+fn tall_oven_spaces(c: &ProductConfig, y0: f64, y1: f64) -> Option<Vec<(&'static str, f64, f64)>> {
+    if c.kind != "tallCabinet" || c.width_mm < 560 {
+        return None;
+    }
+    let layout = c.options.get("ovens").map(String::as_str).unwrap_or("none");
+    let need = crate::options::oven_layout_needs(layout);
+    if need <= 0.0 || y1 - y0 < need {
+        return None;
+    }
+    let stack: Vec<(&'static str, f64)> = match layout {
+        "single" => vec![("single", 600.0)],
+        "singleCompact" => vec![("single", 600.0), ("compact", 455.0)],
+        "double" => vec![("double", 888.0)],
+        _ => return None,
+    };
+    let total: f64 = stack.iter().map(|s| s.1).sum();
+    // Below: a base door's height (720) if there is room, never less than 250, never so much that
+    // less than 250 is left above.
+    let below = 720.0_f64.min(y1 - y0 - total - 250.0).max(250.0);
+    let mut at = y0 + below;
+    let mut out = Vec::new();
+    for (kind, h) in stack {
+        out.push((kind, at, at + h));
+        at += h;
+    }
+    Some(out)
+}
+
+/// A built-in oven filling a housing space from `bottom` to `top`: a single oven (control strip,
+/// glazed door with a bar handle), a compact oven (control strip and glazed door), or a double
+/// oven (control strip, a small top oven and the main oven below).
+#[allow(clippy::too_many_arguments)]
+fn built_in_oven(out: &mut Vec<Part>, name: &str, a: &str, w: f64, bottom: f64, top: f64, fz: f64, kind: &str) {
+    let t = top - 2.0;
+    out.push(rbx(&format!("{name}-controls"), a, [GAP, t - 88.0, fz], [w - GAP, t, fz + 22.0], 3.0));
+    for i in 0..4 {
+        let x = w / 2.0 - 120.0 + i as f64 * 80.0;
+        let cy = t - 44.0;
+        out.push(Part { name: format!("{name}-knob{i}"), material: "metal.brushed-steel".into(), shape: Shape::Tube { from: [x, cy, fz + 22.0], to: [x, cy, fz + 38.0], radius: 14.0 } });
+    }
+    let mut door = |n: &str, d0: f64, d1: f64| {
+        out.push(rbx(&format!("{name}-{n}"), a, [GAP, d0, fz], [w - GAP, d1, fz + 24.0], 4.0));
+        out.push(bx(&format!("{name}-{n}-window"), "appliance.oven-glass", [70.0, d0 + 70.0, fz + 24.0], [w - 70.0, d1 - 110.0, fz + 25.0]));
+        out.push(bx(&format!("{name}-{n}-handle"), "metal.brushed-steel", [80.0, d1 - 60.0, fz + 46.0], [w - 80.0, d1 - 46.0, fz + 58.0]));
+        for (i, x) in [80.0, w - 80.0].iter().enumerate() {
+            out.push(bx(&format!("{name}-{n}-handle-post{i}"), "metal.brushed-steel", [x - 6.0, d1 - 58.0, fz + 24.0], [x + 6.0, d1 - 48.0, fz + 46.0]));
+        }
+    };
+    let below_controls = t - 90.0;
+    if kind == "double" {
+        let split = below_controls - (below_controls - bottom - 2.0) * 0.38;
+        door("top-door", split + 2.0, below_controls);
+        door("door", bottom + 2.0, split - 2.0);
+    } else {
+        door("door", bottom + 2.0, below_controls);
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2747,5 +2825,27 @@ mod tests {
         // Sold without doors (B&Q Caraway): the open carcass, no posts.
         l.options.insert("doors".into(), "separate".into());
         assert!(!generate(&l).iter().any(|q| q.name.starts_with("corner-post") || q.name.starts_with("door")));
+    }
+
+    #[test]
+    fn tall_housings_hold_ovens_at_eye_level() {
+        let mut c = defaults().into_iter().find(|c| c.kind == "tallCabinet").expect("tall");
+        c.height_mm = 2150;
+        c.depth_mm = 575;
+        for (layout, part) in [("single", "oven0-door"), ("singleCompact", "oven1-door"), ("double", "oven0-top-door")] {
+            c.options.insert("ovens".into(), layout.into());
+            let parts = generate(&c);
+            assert!(parts.iter().any(|p| p.name == part), "{layout}: {part} missing");
+            assert!(parts.iter().any(|p| p.name.starts_with("door0")) && parts.iter().any(|p| p.name.starts_with("door1")), "{layout}: doors below and above");
+            // The main oven's space starts at least 250 mm above the plinth: at eye level, not on the floor.
+            let ys: Vec<f64> = parts.iter().filter(|p| p.name.starts_with("oven0-door") && !p.name.contains("window") && !p.name.contains("handle")).filter_map(|p| match &p.shape { Shape::RoundedBox { min, .. } => Some(min[1]), _ => None }).collect();
+            assert!(ys.iter().all(|y| *y > 600.0), "{layout}: oven too low {ys:?}");
+        }
+        // Too short for a double oven: the option says why and the unit stays a larder.
+        c.height_mm = 1300;
+        c.options.insert("ovens".into(), "double".into());
+        let o = crate::options::for_config(&c);
+        assert!(!o.groups[0].changed.is_empty());
+        assert!(!generate(&c).iter().any(|p| p.name.starts_with("oven")));
     }
 }

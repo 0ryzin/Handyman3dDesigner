@@ -41,7 +41,7 @@ pub struct ProductOptions {
 /// Keys in a product's options that describe how the real product is built (checked against its
 /// photos): its front layout, base, cornice, basin or pan shape, and whether doors or handles come
 /// with it. They aren't choices in the configurator.
-pub const MODEL_DETAILS: &[&str] = &["fronts", "base", "top", "foot", "openBack", "shape", "pan", "doors", "body", "drawerH", "shelfY", "legMm", "sink", "drainerSides", "bowlCount", "wastes", "worktopEdge", "worktopMaterial", "worktopT", "worktopD", "worktopJoin", "handleOrientation", "handleLength", "blindDoorW", "blindPost", "blindFront", "cornerPost", "cornerHandles", "narrowMm", "cornerDoorW"];
+pub const MODEL_DETAILS: &[&str] = &["fronts", "base", "top", "foot", "openBack", "shape", "pan", "doors", "body", "drawerH", "shelfY", "legMm", "sink", "drainerSides", "bowlCount", "wastes", "worktopEdge", "worktopMaterial", "worktopT", "worktopD", "worktopJoin", "handleOrientation", "handleLength", "blindDoorW", "blindPost", "blindFront", "cornerPost", "cornerHandles", "narrowMm", "cornerDoorW", "ovens"];
 
 /// Builds option groups one after another, so later groups can depend on earlier answers.
 pub struct Builder<'a> {
@@ -97,8 +97,54 @@ pub fn for_config(c: &ProductConfig) -> ProductOptions {
         "showerTray" => crate::shower::options(c),
         "sink" => crate::sink::options(c),
         "mirror" | "mirrorCabinet" | "towelRail" | "radiator" | "accessory" | "bath" => crate::bathroom::options(c),
+        "tallCabinet" => tall_options(c),
         _ => ProductOptions::default(),
     }
+}
+
+/// Height inside a tall unit (above its plinth) each built-in oven layout needs: the oven space
+/// itself plus at least a door's worth above and below.
+pub fn oven_layout_needs(layout: &str) -> f64 {
+    match layout {
+        "single" => 600.0 + 2.0 * 300.0,
+        "singleCompact" => 600.0 + 455.0 + 2.0 * 250.0,
+        "double" => 888.0 + 2.0 * 300.0,
+        _ => 0.0,
+    }
+}
+
+/// A tall unit can be a larder (doors only) or a housing for built-in ovens at eye level.
+fn tall_options(c: &ProductConfig) -> ProductOptions {
+    let mut b = Builder::new(c);
+    let body = c.height_mm as f64 - crate::products::leg_h(c);
+    let fits = |l: &str| -> Option<String> {
+        if c.width_mm < 560 {
+            Some("built-in ovens need a 600 mm wide housing".into())
+        } else if body < oven_layout_needs(l) {
+            Some(format!("this unit is too short for it (needs {} mm above the plinth)", oven_layout_needs(l)))
+        } else {
+            None
+        }
+    };
+    let chosen = b.group(
+        "ovens",
+        "Built-in ovens",
+        "A space for ovens at eye level (doors above and below), or doors only for a larder.",
+        "none",
+        vec![
+            ("none", "Doors only (larder or storage)", None),
+            ("single", "Single oven at eye level", fits("single")),
+            ("singleCompact", "Single oven with a compact oven or microwave above", fits("singleCompact")),
+            ("double", "Built-in double oven", fits("double")),
+        ],
+    );
+    let components = match chosen.as_str() {
+        "single" => vec!["Tall housing with a 600 mm oven space".to_string(), "Built-in single oven (shown as a generic oven)".to_string()],
+        "singleCompact" => vec!["Tall housing with spaces for a single oven and a 455 mm compact oven".to_string(), "Built-in ovens (shown as generic ovens)".to_string()],
+        "double" => vec!["Tall housing with an 888 mm double-oven space".to_string(), "Built-in double oven (shown as a generic oven)".to_string()],
+        _ => Vec::new(),
+    };
+    ProductOptions { groups: b.groups, components, ..Default::default() }
 }
 
 /// The resolved value of one option (the person's choice when it suits, else the default).
