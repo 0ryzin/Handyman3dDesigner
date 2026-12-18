@@ -26285,7 +26285,8 @@
      "handle": "verified"
     },
     "options": {
-     "cornerPost": "55"
+     "cornerPost": "55",
+     "cornerDoorW": "300"
     }
    },
    "note": "From Wickes' page (read 18 Dec 2026): £274, 925 mm wide, 570 mm deep, 875 mm with legs, two 300 mm doors, a base corner filler and one Ohio handle. The photo shows the two doors meeting at the filler in the inside corner. The filler is drawn 55 mm wide on each face (925 − 570 − 300).",
@@ -26330,7 +26331,8 @@
     },
     "options": {
      "cornerPost": "55",
-     "cornerHandles": "both"
+     "cornerHandles": "both",
+     "cornerDoorW": "300"
     }
    },
    "note": "From Wickes' page (read 18 Dec 2026): £276, 925 × 925 mm, 875 mm with legs, two doors, J-pull. The photo shows the doors meeting at a post in the inside corner; the post is drawn 55 mm as on the Ohio 925 mm unit (not stated for Madison).",
@@ -26375,7 +26377,8 @@
     },
     "options": {
      "doors": "separate",
-     "cornerPost": "59"
+     "cornerPost": "59",
+     "cornerDoorW": "300"
     }
    },
    "note": "From B&Q's page (read 18 Dec 2026): £131, 93 × 57 × 87 cm (with legs), one shelf, seven legs. Additional parts required: 30 cm doors, a 5.9 cm corner post and 165° hinges, so it's drawn as the open L-shaped carcass until doors are chosen.",
@@ -26419,7 +26422,8 @@
     },
     "options": {
      "doors": "separate",
-     "cornerPost": "59"
+     "cornerPost": "59",
+     "cornerDoorW": "300"
     }
    },
    "note": "From B&Q's page (read 18 Dec 2026): £177; additional parts required: Caraway Innovo wall batten, 30 cm doors, 5.9 cm corner post and 165° hinges. Its panels are cut for the Innovo handleless rail and it stands taller so the worktop clears the rail; the exact height isn't given, so it's drawn at the Caraway range's 870 mm. Drawn as the open carcass until doors are chosen.",

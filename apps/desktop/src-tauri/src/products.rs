@@ -843,6 +843,12 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("height", h, 250, 1600)?;
             range("depth", d, 250, 700)?;
         }
+        // Blind corner units run up to about 1.3 m (IKEA METOD 128 cm).
+        "baseCabinet" | "wallCabinet" if c.style.starts_with("corner") => {
+            range("width", w, 150, 1300)?;
+            range("height", h, 200, 2400)?;
+            range("depth", d, 200, 700)?;
+        }
         _ => {
             range("width", w, 150, 1200)?;
             range("height", h, 200, 2400)?;
@@ -1402,7 +1408,12 @@ fn l_corner_base(c: &ProductConfig, w: f64, a: f64, h: f64) -> Vec<Part> {
     // Retailer units with a corner post (Wickes, B&Q): an L-shaped post in the inside corner and a
     // door on each face hinged at its outer end, the handle(s) next to the post. Without a post
     // (IKEA METOD): a folding pair hinged together in the corner.
-    let post = opt_mm(c, "cornerPost").unwrap_or(0.0);
+    // With the door width stated, the post fills the rest of each face (the carcass depth given
+    // by retailers is behind the doors; our faces are measured from the door's back).
+    let post = match opt_mm(c, "cornerDoorW") {
+        Some(dw) => (s - k - dw).max(0.0),
+        None => opt_mm(c, "cornerPost").unwrap_or(0.0),
+    };
     let both = c.options.get("cornerHandles").is_some_and(|v| v == "both");
     let mut b = Vec::new();
     if post > 0.0 {
@@ -2726,6 +2737,7 @@ mod tests {
         (l.width_mm, l.depth_mm) = (925, 570);
         l.style = "lCornerRight".into();
         l.options.insert("cornerPost".into(), "55".into());
+        l.options.insert("cornerDoorW".into(), "300".into());
         let p = generate(&l);
         assert!((width(&p, "door-a") - (300.0 - GAP)).abs() < 1.0, "{}", width(&p, "door-a"));
         assert!(p.iter().any(|q| q.name == "corner-post-a") && p.iter().any(|q| q.name == "corner-post-b"));
