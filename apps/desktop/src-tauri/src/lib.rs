@@ -839,6 +839,11 @@ pub fn run() {
                 );
             }
             app.manage(Db(Mutex::new(conn)));
+            // Give the window the app's own icon explicitly (title bar and taskbar), rather than
+            // relying on Windows finding it in the program file.
+            if let (Some(icon), Some(w)) = (app.default_window_icon().cloned(), app.get_webview_window("main")) {
+                let _ = w.set_icon(icon);
+            }
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
