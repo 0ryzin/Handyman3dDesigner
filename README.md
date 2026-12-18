@@ -4,7 +4,7 @@
 
 ![The 3D designer with an L-shaped kitchen built from real catalogue products](docs/screenshots/designer-3d.png)
 
-> **Status: development build `0.1.0-dev.15`, 18 December 2026.**
+> **Status: version `0.2.0` (development milestone), 18 December 2026.**
 > The application installs and runs on Windows, and every feature listed under [What it can do](#what-it-can-do) is built and covered by automated tests on Windows.
 > **It has not yet been tested by hand on the owner's own Windows PC.** That test is the condition for the first proper release (`0.1.0`).
 > Features that are planned but not built are listed separately under [Not built yet](#not-built-yet).
@@ -79,8 +79,8 @@ Everything in this section is built and covered by automated tests in the Window
 
 ### Doors and windows
 - Doors and windows positioned from a corner (as seen from inside), with standard UK sizes, hinge side and opening direction. They are drawn closed by default.
-- **Window types**: casement, side-hung, top-hung, tilt-and-turn, French casement, sliding, traditional sliding sash and fixed. Each has a choice of panes, frame colour and clear or frosted glass.
-- **Door types**: panel, flush, glazed, part-glazed, external, sliding, pocket and bifold, in a choice of colours.
+- **Window types**: casement (opening part on the left or right, as seen from inside), side-hung and tilt-and-turn (hinged left or right), top-hung, **bottom-hung awning (opens outwards)**, **multi-section** (2–5 sections, each fixed, hinged left or right, top-hung or bottom-hung, and the whole arrangement can be mirrored), French casement, sliding, traditional sliding sash and fixed. Each has a choice of panes and frame colour, and clear, frosted (satin), obscure patterned or privacy glass.
+- **Door types**: panel, flush, glazed, part-glazed, external, sliding, pocket and bifold, in a choice of colours. Hinged doors hang on **butt hinges** (two, or three on external doors or when chosen) and have handles on both faces at 1 m: **lever on a round rose**, **lever on a backplate with a keyhole** or a **round knob**, in satin chrome, polished chrome, matt black or brushed brass.
 - Drag along the wall in 3D or on the plan, with live distances. Windows can also be moved up and down.
 - Doors open and close in 3D. You're warned if an open door would hit something.
 
@@ -94,11 +94,12 @@ Everything in this section is built and covered by automated tests in the Window
 - Orbit, slide and zoom (with a trackpad-friendly mode); **Whole room**, **From above** and **Turn** buttons.
 - Walls between you and the room are cut down automatically. You can also show all walls, or make them see-through.
 - Click a wall, door, window or product to select it. Nothing technical (wireframes, handles on unselected items) is drawn.
-- **Standard** and **High quality** settings. High adds corner shading, sharper shadows and finer curves; Standard is the default for ordinary laptops.
+- **Standard** and **High quality** settings. Standard renders at a lower pixel ratio with hard-edged shadows and drops to a lower resolution while you move the camera; High adds corner shading, soft shadows, finer curves and a sharper image. Standard is the default for ordinary laptops.
 
 ### Finishes, materials and quantities
 - Floors (laminate, wood, LVT, vinyl, ceramic, porcelain, carpet, herringbone) and walls (paint colours, tiles, panels), on the whole room or one wall.
 - **Wall panels are drawn as the real sheets**: their own width, height and thickness, laid from the wall's start corner as the materials list lays them out, with the joint between sheets, corner trims, a cap along the top when they stop short of the ceiling, and cut round doors and windows. Each sheet carries the decor from its own edge.
+- **Wall panels are placed as products**: choose a panel product, then the wall and exactly which part of it (from–to along the wall, bottom–top). Panels go only where they're put: one or two walls of a shower, part of a wall, round a corner as two areas, or different panel products on different walls. "Round a shower or bath" puts them on the walls the shower or bath stands against. Each area can be removed. Showers no longer bring their own back walls.
 - **Tiled band**: tiles or panelling up to a chosen height, with paint above.
 - **Real retailer floors, tiles and wall panels**, laid at their real plank, tile or panel size.
 - **Materials and quantities**: pieces needed (whole and cut), packs (only where the pack size is stated), cutting allowance (10% planks and tiles, 15% herringbone) and cost. A basket line added from here follows the room's size.
@@ -109,10 +110,12 @@ Products are 3D models **generated from each product's own details** (sizes, lay
 
 - **Kitchen**:
   - base, wall, tall, drawer, sink and oven-housing cabinets, worktops, hobs and fridge freezers
+  - **tall oven housings with ovens at eye level**: single oven, single oven with a compact oven or microwave above, or a double oven, with doors below and above (offered only when the unit is 600 mm wide and tall enough, and says why when not). The oven drawn in the space is a generic built-in oven; the oven itself is a separate product
   - shaker or slab doors; bar, bow, knob or cup handles, J-pull fronts, a finger grip, or none (sold separately)
   - **handles as fitted on the real product**: where the retailer's photo shows it, its type and position (e.g. Wickes Madison and B&Q Garcinia J-pulls, Wickes Dakota bow handles across the doors, Ohio handles centred on the shaker stile); pairs of doors have their handles at the meeting edges; drawer handles are on each drawer front and sized to it (about 40% of its width, on standard fixing centres); full-height doors get a long handle at hand height; upright or across the door, and the size, can be chosen
   - adjustable legs and plinth
 - **Kitchen corners**:
+  - **real retailer corner units** with their own door layout (see the catalogue): Wickes Ohio and Madison 1000 mm blind corners (door, corner post and open blind part), Wickes Ohio and Madison 925 mm L-shaped corners (two doors and a corner post), B&Q Caraway and Caraway Innovo L-shaped corners, IKEA METOD 128 cm blind corner (door and a closed blind panel) and METOD carousel corner, and Howdens' 1000 mm corner carcass
   - blind corner base and wall units, with a 50 mm filler so doors and handles clear the other run
   - **L-shaped corner base and wall units** with two doors meeting in the corner; the base unit carries its own L-shaped worktop
   - **Smart Corner Join**: where two runs of base units meet, the worktops are joined the way the worktop calls for, worked out from where the units stand: a **45° mitre** for square-edged worktops (along the diagonal when the depths differ), a **mason's mitre** for worktops with a rounded (bullnose or post-formed) front edge, and a **butt joint** for solid wood or when two different worktops meet. The choice can be changed per worktop. Both lengths keep their thickness and edge profile, the grain turns at the joint, a fine joint line is drawn, and the kickboards meet in the corner. The L-shaped corner unit's own worktop is joined the same way. Selecting a unit says how its worktop is joined and why
@@ -128,7 +131,8 @@ Products are 3D models **generated from each product's own details** (sizes, lay
   - shower trays (waste position chosen only where the tray allows it: either end, opposite corners, or any corner of a square tray; centre wastes are fixed) with a **shower configurator**:
     - enclosure: walk-in, hinged, pivot, sliding, folding, double doors, corner entry, quadrant or offset quadrant
     - glass and frame options
-    - shower type: bar mixer, rigid riser, concealed valve or electric
+    - shower type: bar mixer, rigid riser, concealed valve or electric; the handset, hose, slide rail and holder, rigid riser with overhead head, and thermostatic bar valve are drawn as separate fittings
+  - baths: straight, freestanding and **P-shaped shower baths** (left or right), each with **bath taps** (bath filler, bath-shower mixer with handset, or pillar taps) and an optional **shower over the bath** (deck-mounted shower mixer, or thermostatic bar with rigid riser and overhead head)
   - mirrors, mirror cabinets, bathroom cabinets, towel rails, radiators, accessories and bath screens
 - **Bedroom**: wardrobes (hinged or sliding doors), chests of drawers and bedside tables.
 - **Placing**:
@@ -139,7 +143,8 @@ Products are 3D models **generated from each product's own details** (sizes, lay
   - The engine refuses a product that would go through a wall, overlap another unit, stop a door opening or cover a window, and says why.
 
 ### Basket, live total and quotation
-- **Add to Room** and **Add to Basket** are separate actions. The basket shows what is placed but not yet priced, and nothing is counted twice.
+- **The basket follows the room**: a product placed in the room appears in the basket by itself; placing another adds to the quantity; removing it takes it away. Lines you add or change by hand (a spare, a basket-only item) are yours and are left alone. Nothing is counted twice.
+- **Background price checks**: about 30 seconds after the app starts, IKEA prices not checked for a week are re-read quietly in the background (a few at a time, stopping at the first refusal), without slowing start-up. Each price shows the date it was last checked. B&Q, Wickes and Howdens refuse automatic reading, so their prices come from checks made by hand and are dated.
 - The **project total** is always visible top-right and updates after every change.
 - Lines can be marked bought or supplied by the customer. Prices can be typed in, and each price shows whether it is checked, typed in, unconfirmed or missing.
 - **Quote**:
@@ -148,14 +153,23 @@ Products are 3D models **generated from each product's own details** (sizes, lay
   - **VAT is never assumed**: retailer prices are shown as the retailer gives them, and VAT on labour is added only if you choose a rate
   - **Print or save as PDF** through Windows printing
 
+### Customer proposal (PDF)
+- **Your business**: trading name, logo, contact name, address, telephone, email, website and notes for the end of every proposal. Nothing is filled in for you.
+- **Customer proposal…** in the designer makes a document to print or save as PDF: your business details and logo, the customer and room, rendered pictures of the finished room (eye level, the other corner, overview, from above), a floor plan with wall lengths, doors, windows and every product's footprint, wall elevations seen from inside, room measurements, and every product with a picture of its model, supplier, code, quantity, unit price and line total, grouped with subtotals; labour separate; VAT on labour only if you set it; notes and assumptions. "Prepared with Handyman 3D Designer" is in the footer.
+
 ### Final render
-- A separate **Final render** mode: an automatic eye-level picture (or the view on screen) at **4K (3840 × 2160)** or **Full HD (1920 × 1080)**, drawn at full size (never enlarged).
+- A separate **Final render** mode at **4K (3840 × 2160)** or **Full HD (1920 × 1080)**, drawn at full size (never enlarged), from five views: eye level, from the other corner, overview, from above, or the view on screen.
+- **Real mirror reflections**: every mirror (bathroom mirrors, mirror cabinets, mirrored wardrobe doors) reflects the room from where the camera stands, as a planar reflection drawn for the final picture only.
+- The **ceiling** is drawn, with downlights spaced about every 1.4 m that light the room and cast shadows.
 - Soft daylight and ceiling-light shadows, contact shading, smooth edges from 16 passes, and finer models used only for the picture.
 - Shows progress, can be cancelled and saves the picture as PNG. The everyday designer stays light.
 
 ### Saving and safety
 - Everything is saved automatically after every change, in a local SQLite database. The design is stored as a list of edits, so **undo and redo survive closing the app**.
 - Database upgrades take a backup first and change nothing if anything fails. A database from a newer version is refused untouched.
+
+### Finding products
+- The Shop and the designer's product list sort products the same way: room, category and **subcategory** (for example Base cabinets → Corner units, Tall cabinets → Oven and appliance housings, Baths → Shower baths, Vanity units → Wall-hung), with a **retailer** filter, search, a picture, price with the date it was checked, sizes, and **versions** (sizes and colours of one product) grouped on one card with a choice of version.
 
 ## Room types and product categories
 
@@ -303,14 +317,17 @@ Screens and renders are also checked in a browser build of the interface. Result
 - Worktop decors are drawn by the app from the retailer's description, not from the retailer's pictures: compare with a sample. Four Wickes worktop pages don't say which front edge they have; those are drawn rounded and say so.
 - Corner drawer units aren't modelled. Kickboards meet in a corner with a butt joint (not mitred).
 - Tiles have no cost or pack count where the price basis or pack size isn't recorded; enter the price in the basket.
-- Cooker hoods, sinks sold on their own and built-in appliances are listed for the quote but not drawn (the housing cabinet goes in the room).
+- Cooker hoods and built-in appliances are listed for the quote but not drawn themselves (the housing goes in the room; a tall oven housing shows a generic oven).
+- Obscure and privacy glass are drawn as less see-through, rougher glass; their pattern isn't drawn. Window handles and door ironmongery are generic shapes, not a particular product.
+- Standard and High quality haven't been timed on real hardware (an RTX 4060 desktop or an integrated-graphics laptop); only in a browser build with software graphics.
+- The catalogue is far smaller than the long-term target of about 500 kitchen and 500 bathroom products per retailer (see the report for counts).
 - The plan editor has no curved walls, and all walls have the same thickness.
 
 ## Not built yet
 
 These are planned and **not** in the application:
 
-- technical drawings (elevations, printed plans to scale)
+- technical drawings to scale (the proposal's plan and elevations are for the customer, not to a stated scale)
 - an export centre
 - cross-retailer matching (SmartMatch) and whole-basket price optimisation (SmartSave)
 - importing manufacturer 3D models (GLB/glTF)
@@ -323,6 +340,7 @@ These are planned and **not** in the application:
 
 | Version | Date | What it is |
 |---|---|---|
+| `0.2.0` | 18 Dec 2026 | Development milestone, given to the owner directly. Real retailer corner units, wall panels placed per wall or part of a wall, shower fittings and shower-over-bath, bath taps, P-shaped shower baths, real mirror reflections, ceiling and downlights, five render views, basket that follows the room, background IKEA price checks, business profile and customer proposal (PDF), window and door types with real hinges and handles, tall oven housings, new logo and darker navy, product menus with subcategories |
 | `0.1.0-dev.15` | 18 Dec 2026 | Development build, given to the owner directly. Smart Corner Join (mitre, mason's mitre, butt joint), retailer worktops with their own edge, thickness and decor, product-specific handles (bow, J-pull, sized to each front), wall panels drawn as real sheets, better stone, concrete and wood-print materials |
 | `0.1.0-dev.14` | 12 Dec 2026 | Corner worktop joins, L-shaped corner base unit, sinks as separate products with worktop cut-outs, complete shower rails, tray drain positions (not published as a release) |
 | `0.1.0-dev.13` | 12 Dec 2026 | Higher-detail models, final render at Full HD and 4K (not published as a release) |
