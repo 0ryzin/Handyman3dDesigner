@@ -1,3 +1,4 @@
+import { SmoothnessReadout, smoothnessOn } from "./Smoothness";
 import { ProposalDialog } from "./Proposal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, Basket, BASKET_CHANGED, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
@@ -604,6 +605,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
           </>}
         </aside>
         <section className="d-view">
+          {smoothnessOn() && viewKind === "3d" && <SmoothnessReadout />}
           {viewKind === "plan" && room.walls.length >= 3 ? (
             <PlanEditor room={room} items={view.items} selected={selected} onSelect={setSelected} apply={apply} onDragOpening={onDragOpening} onMoveItem={onMoveItem} />
           ) : view.scene ? (

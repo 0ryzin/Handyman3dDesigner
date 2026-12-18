@@ -262,6 +262,7 @@ export interface PickedFile { path: string; name: string }
 
 export const api = {
   appInfo: () => invoke<AppInfo>("app_info"),
+  perfInfo: () => invoke<{ lastBuildMs: number }>("perf_info"),
   appReady: () => invoke<void>("app_ready"),
   listCustomers: (query = "") => invoke<Customer[]>("list_customers", { query }),
   saveCustomer: (customer: CustomerInput) => invoke<Customer>("save_customer", { customer }),

@@ -23,7 +23,7 @@ const NAV: { id: View; label: string; icon: string }[] = [
   { id: "shop", label: "Shop", icon: "shop" },
   { id: "catalogue", label: "Catalogue", icon: "catalogue" },
   { id: "business", label: "Your business", icon: "business" },
-  { id: "about", label: "About", icon: "about" },
+  { id: "about", label: "Help & about", icon: "about" },
 ];
 
 export default function App() {

@@ -1625,7 +1625,42 @@ fn state_of(doc: &DesignDoc) -> State {
     s
 }
 
+/// Recently built views, so opening a room and the screens that read it at the same moment (the
+/// design, its materials list, the basket) build the room once rather than once each. Keyed by
+/// the design's whole content, when it was saved and the drawing detail.
+static VIEW_CACHE: std::sync::Mutex<Vec<(u64, DesignView)>> = std::sync::Mutex::new(Vec::new());
+
+/// How long the last room build took (ms), for the "Show smoothness" readout.
+pub static LAST_BUILD_MS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+fn view_key(doc: &DesignDoc, saved_at: i64) -> u64 {
+    use std::hash::{Hash, Hasher};
+    let mut h = std::collections::hash_map::DefaultHasher::new();
+    serde_json::to_string(doc).unwrap_or_default().hash(&mut h);
+    saved_at.hash(&mut h);
+    crate::products::detail().hash(&mut h);
+    h.finish()
+}
+
 fn view_of(doc: &DesignDoc, saved_at: i64) -> Result<DesignView, String> {
+    let key = view_key(doc, saved_at);
+    if let Ok(cache) = VIEW_CACHE.lock() {
+        if let Some((_, v)) = cache.iter().find(|(k, _)| *k == key) {
+            return Ok(v.clone());
+        }
+    }
+    let t0 = std::time::Instant::now();
+    let v = build_view(doc, saved_at)?;
+    LAST_BUILD_MS.store(t0.elapsed().as_millis() as u64, std::sync::atomic::Ordering::Relaxed);
+    if let Ok(mut cache) = VIEW_CACHE.lock() {
+        cache.retain(|(k, _)| *k != key);
+        cache.insert(0, (key, v.clone()));
+        cache.truncate(4);
+    }
+    Ok(v)
+}
+
+fn build_view(doc: &DesignDoc, saved_at: i64) -> Result<DesignView, String> {
     let state = state_of(doc);
     let built = build(&state)?;
     let (room, scene) = match &built {

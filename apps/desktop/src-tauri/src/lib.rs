@@ -611,6 +611,12 @@ fn business_file(app: &tauri::AppHandle) -> std::path::PathBuf {
     data_dir(app).join("business.json")
 }
 
+/// Timings for the "Show smoothness" readout: how long the last room build took.
+#[tauri::command]
+fn perf_info() -> serde_json::Value {
+    serde_json::json!({ "lastBuildMs": design::LAST_BUILD_MS.load(std::sync::atomic::Ordering::Relaxed) })
+}
+
 #[tauri::command]
 fn business_get(app: tauri::AppHandle) -> Result<BusinessProfile, String> {
     match std::fs::read_to_string(business_file(&app)) {
@@ -847,6 +853,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            perf_info,
             business_get,
             business_save,
             app_info,

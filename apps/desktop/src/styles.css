@@ -832,3 +832,6 @@ dd { margin: 0; }
 .shopb-cat { display: flex; flex-direction: column; }
 .shopb-cats .shopb-sub { padding-left: 26px; font-size: 13px; }
 .shopb-filters .check { white-space: normal; align-items: flex-start; }
+
+.smoothness { position: absolute; right: 10px; bottom: 10px; z-index: 5; background: rgba(7, 12, 23, 0.78); color: #EEF1EC; font-size: 11.5px; padding: 6px 9px; border-radius: 6px; display: flex; flex-direction: column; gap: 2px; pointer-events: none; }
+.smoothness span { color: #B9C4D0; }

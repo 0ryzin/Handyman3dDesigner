@@ -1,5 +1,17 @@
+import { useState } from "react";
 import { AppInfo } from "../api";
 import { Logo } from "../components/Logo";
+import { SMOOTHNESS_KEY, smoothnessOn } from "../design/Smoothness";
+
+function SmoothnessToggle() {
+  const [on, setOn] = useState(smoothnessOn());
+  return (
+    <label className="check">
+      <input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); try { localStorage.setItem(SMOOTHNESS_KEY, e.target.checked ? "1" : "0"); } catch { /* not kept */ } }} />
+      Show how smoothly the 3D view runs (a small readout in its corner)
+    </label>
+  );
+}
 
 export function AboutScreen({ info }: { info: AppInfo }) {
   const engine = "Ok" in info.engine ? info.engine.Ok : null;
@@ -24,6 +36,11 @@ export function AboutScreen({ info }: { info: AppInfo }) {
         ) : (
           <p className="error">Engine check failed: {engineErr}</p>
         )}
+      </div>
+      <div className="card">
+        <h3>Checking smoothness on this computer</h3>
+        <p className="small">Turn this on, open a room in 3D and turn the view. The corner shows how long each picture takes while the view moves (under 17 ms is about 60 pictures a second, under 33 ms about 30), how much is drawn and how long the room took to build. Try it with Standard and High quality.</p>
+        <SmoothnessToggle />
       </div>
       <div className="card">
         <h3>Your data</h3>

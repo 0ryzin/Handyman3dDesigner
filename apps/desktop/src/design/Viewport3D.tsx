@@ -52,6 +52,18 @@ interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; 
 /** Final render views: the best eye-level view, the eye-level view from the second-best corner,
  * a high three-quarter overview, a plan from above, or the view on screen. */
 export type RenderView = "eye" | "eye2" | "overview" | "plan" | "current";
+/** Recent frame timings (time spent drawing, draw calls, triangles), for the "Show smoothness" readout. */
+export const framePerf = {
+  times: [] as number[],
+  calls: 0,
+  tris: 0,
+  push(ms: number, calls: number, tris: number) {
+    this.times.push(ms);
+    if (this.times.length > 120) this.times.shift();
+    this.calls = calls;
+    this.tris = tris;
+  },
+};
 const toScene = (p: [number, number], h = 0) => new THREE.Vector3(p[0] / 1000, h, -p[1] / 1000);
 
 /**
@@ -130,6 +142,10 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     renderer.localClippingEnabled = true;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // The sun doesn't move with the camera, so its shadows are drawn again only when the room
+    // changes (a wall cut away, a product moved), not on every frame while turning the view.
+    renderer.shadowMap.autoUpdate = false;
+    renderer.shadowMap.needsUpdate = true;
     el.appendChild(renderer.domElement);
     renderer.domElement.className = "viewport-canvas";
 
@@ -179,7 +195,10 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const lamp = new THREE.PointLight("#ffe9cf", 6, 0, 2);
     world.add(lamp);
 
+    const perf = framePerf;
+    (window as unknown as { __h3dViewport?: unknown }).__h3dViewport = { renderer, camera, controls, perf, render: () => { if (!frame) frame = requestAnimationFrame(loop); } };
     let frame = 0;
+    let lastFrame = 0;
     let anim: { from: [THREE.Vector3, THREE.Vector3]; to: [THREE.Vector3, THREE.Vector3]; t0: number } | null = null;
     const loop = () => {
       frame = 0;
@@ -209,6 +228,10 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       }
       if (cc?.composer && !busy) cc.composer.render();
       else renderer.render(world, camera);
+      // While the view moves, the time from one picture to the next is how smooth it feels.
+      const now = performance.now();
+      if (busy && lastFrame > 0 && now - lastFrame < 1000) perf.push(now - lastFrame, renderer.info.render.calls, renderer.info.render.triangles);
+      lastFrame = busy ? now : 0;
       placeHandles();
       placeItemHandles();
       if (anim || moving) frame = requestAnimationFrame(loop);
@@ -253,6 +276,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
           // Cut-away walls are swapped for real low walls (see the stubs below), so nothing is clipped.
           it.mesh.visible = look !== "cut" && !(ghostRef.current?.moving && it.item === ghostRef.current.moving);
           it.mesh.castShadow = look === "full" && !it.glass;
+          renderer.shadowMap.needsUpdate = true;
         }
         m.emissive.copy(isSel ? SELECT : BLACK);
         m.emissiveIntensity = isSel ? 0.6 : 0;
@@ -479,6 +503,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       ghostRef.current = { group, config, rot, moving, snap: null };
       const c = ctx.current;
       if (moving && c) for (const it of c.items) if (it.item === moving) it.mesh.visible = false;
+      renderer.shadowMap.needsUpdate = true;
     }
     function clearGhost() {
       const gh = ghostRef.current;
@@ -488,6 +513,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       ghostRef.current = null;
       const c = ctx.current;
       if (c) for (const it of c.items) it.mesh.visible = true;
+      renderer.shadowMap.needsUpdate = true;
       if (readout.current) readout.current.style.display = "none";
       render();
     }
@@ -635,6 +661,12 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const wallIndexById = new Map(room.walls.map((w) => [w.id, w.index]));
     const openingById = new Map(room.openings.filter((o) => o.id != null).map((o) => [o.id as number, o]));
     const items: Item[] = [];
+    // Meshes are merged per owner (a product, door/window or wall) and material, so a room is drawn
+    // in a few dozen draw calls instead of hundreds (every screw and hinge was its own mesh). Mirrors
+    // stay separate: each needs its own reflection plane in the final render.
+    type Bucket = { geoms: THREE.BufferGeometry[]; def: (typeof scene.materials)[number] | undefined; key: string; wall: number | null; opening: string | null; item: string | null; part: string; glass: boolean; realMaterial: boolean; uv: boolean };
+    const buckets = new Map<string, Bucket>();
+    let solo = 0;
     for (const m of scene.meshes) {
       // The ceiling is left off so the room can be seen from above (it would hide everything).
       if (m.id.endsWith(":ceiling")) continue;
@@ -653,29 +685,41 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const g = new THREE.BufferGeometry();
       g.setAttribute("position", new THREE.Float32BufferAttribute(m.positions, 3));
       g.setAttribute("normal", new THREE.Float32BufferAttribute(m.normals, 3));
-      if (m.uvs && m.uvs.length) g.setAttribute("uv", new THREE.Float32BufferAttribute(m.uvs, 2));
+      const uv = !!(m.uvs && m.uvs.length);
+      if (uv) g.setAttribute("uv", new THREE.Float32BufferAttribute(m.uvs, 2));
       g.setIndex(m.indices);
-      g.computeBoundingSphere();
-      // Floors and wall finishes from the library get drawn textures; everything else uses the engine's colours.
-      const lib = def && !glass && m.uvs?.length ? finishMaterial(def.key, aniso) : null;
       // Products get real-world materials (ceramic, chrome, glass…); the room keeps its own.
       const realMaterial = parts[0] === "item" || (!!def && /^(glass|metal|front|sanitary)\./.test(def.key));
-      const mat = lib ?? (realMaterial ? productMaterial(def) : null) ?? new THREE.MeshStandardMaterial({
+      const leaf = part.startsWith("leaf");
+      const mirror = def?.key === "glass.mirror";
+      const key = mirror ? `solo${solo++}` : `${parts[0]}:${parts[1]}|${m.material}|${leaf ? "leaf" : ""}|${uv ? "uv" : ""}`;
+      const b = buckets.get(key);
+      if (b) b.geoms.push(g);
+      else buckets.set(key, { geoms: [g], def, key: def?.key ?? "", wall, opening, item, part: leaf ? "leaf" : part, glass, realMaterial, uv });
+    }
+    for (const b of buckets.values()) {
+      const g = b.geoms.length === 1 ? b.geoms[0] : (mergeGeometries(b.geoms) ?? b.geoms[0]);
+      if (b.geoms.length > 1) for (const x of b.geoms) if (x !== g) x.dispose();
+      g.computeBoundingSphere();
+      const def = b.def;
+      // Floors and wall finishes from the library get drawn textures; everything else uses the engine's colours.
+      const lib = def && !b.glass && b.uv ? finishMaterial(def.key, aniso) : null;
+      const mat = lib ?? (b.realMaterial ? productMaterial(def) : null) ?? new THREE.MeshStandardMaterial({
         color: def ? new THREE.Color().setRGB(def.color[0], def.color[1], def.color[2], THREE.LinearSRGBColorSpace) : new THREE.Color("#cccccc"),
         roughness: def?.roughness ?? 0.8,
         metalness: def?.metalness ?? 0,
-        transparent: glass,
-        opacity: glass ? 0.28 : 1,
-        depthWrite: !glass,
+        transparent: b.glass,
+        opacity: b.glass ? 0.28 : 1,
+        depthWrite: !b.glass,
         side: THREE.FrontSide,
       });
       const mesh = new THREE.Mesh(g, mat);
-      mesh.castShadow = !glass;
+      mesh.castShadow = !b.glass;
       mesh.receiveShadow = true;
       c.group.add(mesh);
-      if (wall != null && item == null) mesh.userData.roomWall = true;
-      mesh.userData.matKey = def?.key ?? "";
-      items.push({ mesh, wall, opening, item, part, material: mat, glass, look: "full" });
+      if (b.wall != null && b.item == null) mesh.userData.roomWall = true;
+      mesh.userData.matKey = b.key;
+      items.push({ mesh, wall: b.wall, opening: b.opening, item: b.item, part: b.part, material: mat, glass: b.glass, look: "full" });
     }
     c.items = items;
 
@@ -728,6 +772,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     sc.updateProjectionMatrix();
     c.lamp.position.set(centre.x, Math.max(size.y, 2.4) - 0.25, centre.z);
     c.lamp.intensity = 2.2 * Math.max(1, (size.x * size.z) / 12);
+    c.renderer.shadowMap.needsUpdate = true;
 
     if (!c.fitted) {
       c.fitted = true;
