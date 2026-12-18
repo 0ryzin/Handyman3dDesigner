@@ -183,6 +183,13 @@ pub enum Edit {
     /// Moves, turns or reconfigures a placed product (matched by id).
     UpdateItem { item: PlacedItem },
     RemoveItem { id: String },
+    /// Puts one worktop on every base unit in the room (a kitchen has one worktop): its finish and
+    /// the worktop product's own thickness, depth, edge, material and joint (`worktop…` options).
+    SetWorktop {
+        finish: String,
+        #[serde(default)]
+        options: BTreeMap<String, String>,
+    },
 }
 
 impl Edit {
@@ -208,6 +215,7 @@ impl Edit {
                 crate::products::kind_name(&item.config.kind).to_lowercase()
             ),
             Edit::RemoveItem { .. } => "removing a product".into(),
+            Edit::SetWorktop { .. } => "changing the worktop".into(),
         }
     }
 }
@@ -329,6 +337,15 @@ fn apply_edit(s: &mut State, e: &Edit) {
             }
         }
         Edit::RemoveItem { id } => s.items.retain(|x| &x.id != id),
+        Edit::SetWorktop { finish, options } => {
+            for it in s.items.iter_mut().filter(|it| it.config.worktop && it.config.kind != "worktop" && crate::products::band(&it.config).0 < 1.0) {
+                it.config.worktop_finish = finish.clone();
+                it.config.options.retain(|k, _| !k.starts_with("worktop"));
+                for (k, v) in options.iter().filter(|(k, _)| k.starts_with("worktop")) {
+                    it.config.options.insert(k.clone(), v.clone());
+                }
+            }
+        }
         Edit::SetFinish { target, key } => match target.as_str() {
             "walls" => {
                 s.wall_finish = Some(key.clone());
@@ -1183,6 +1200,9 @@ pub struct ItemView {
     /// Footprint corners in plan (mm): back-left, back-right, front-right, front-left.
     pub corners: [[f64; 2]; 4],
     pub problem: Option<String>,
+    /// How its worktop is joined to the others at corners, in plain words.
+    #[serde(default)]
+    pub joins: Vec<String>,
 }
 
 #[derive(Serialize, Debug, Clone, Default)]
@@ -1556,6 +1576,7 @@ fn view_of(doc: &DesignDoc, saved_at: i64) -> Result<DesignView, String> {
                 depth_mm: fr.d,
                 corners: fr.corners(0.0),
                 problem: built.as_ref().and_then(|b| item_problem(&state, b, it)),
+                joins: crate::kitchen::corner_joins(&state.items, it),
             }
         })
         .collect();

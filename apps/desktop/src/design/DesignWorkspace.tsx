@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api, Basket, BASKET_CHANGED, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
 import { ProductLibrary } from "./ProductLibrary";
 import { ProductConfigurator } from "./ProductConfigurator";
-import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, WORKTOPS } from "./products";
+import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, worktopName, worktopOptions } from "./products";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
 import { ShopBrowser } from "../components/ShopBrowser";
@@ -300,7 +300,19 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
       return (
         <ProductConfigurator initial={dialog.config} editing={!!ed} onClose={() => setDialog(null)}
           onAdd={(c) => { setDialog(null); remember(c); void startPlacing(c, false); }}
-          onSave={async (c) => { if (ed && (await updateItem(ed, { config: c }, "Saved"))) { remember(c); setDialog(null); } }} />
+          onSave={async (c) => {
+            if (!ed) return;
+            // A changed worktop goes on every base unit in the room (a kitchen has one worktop).
+            const before = ed.config;
+            const worktopChanged = c.worktop && (c.worktopFinish !== before.worktopFinish || JSON.stringify(worktopOptions(c)) !== JSON.stringify(worktopOptions(before)));
+            if (await updateItem(ed, { config: c }, "Saved")) {
+              if (worktopChanged && (view?.items ?? []).some((o) => o.id !== ed.id && o.config.worktop && o.config.kind !== "worktop")) {
+                await apply({ edit: "setWorktop", finish: c.worktopFinish, options: worktopOptions(c) }, `Worktop: ${worktopName(c)} on every base unit`);
+              }
+              remember(c);
+              setDialog(null);
+            }
+          }} />
       );
     }
     if (dialog.kind === "render") {
@@ -450,9 +462,10 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
               <p className="muted small">
                 {selItem.config.widthMm} × {selItem.config.heightMm} × {selItem.config.depthMm} mm
                 {selItem.config.front && ` · ${optionName(FRONTS, selItem.config.front)}`}
-                {selItem.config.worktop && ` · ${optionName(WORKTOPS, selItem.config.worktopFinish)} worktop`}
+                {selItem.config.worktop && ` · ${worktopName(selItem.config)} worktop`}
               </p>
               {selItem.problem && <p className="problem">{selItem.problem}</p>}
+              {(selItem.joins ?? []).map((j) => <p key={j} className="muted small">{j}</p>)}
               {selItem.config.source && (
                 <div className="item-source">
                   <p className="small"><strong>{selItem.config.source.name}</strong><br /><span className="muted">{selItem.config.source.retailer} · code {selItem.config.source.code}</span></p>

@@ -373,6 +373,13 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             if h == 0 {
                 notes.push("No thickness was given, so it's shown 38 mm thick.".into());
             }
+            // The worktop's own thickness and depth, used when it is put on base units.
+            c.options.insert("worktopT".into(), c.height_mm.to_string());
+            c.options.insert("worktopD".into(), d.to_string());
+            // Its own pattern and colour (drawn from the retailer's description of the finish).
+            if spec.is_some_and(|s| s.surface.is_object()) {
+                c.worktop_finish = crate::worktop::product_key(&p.retailer, &p.code);
+            }
         }
         _ if with_worktop => {
             c.height_mm = h - WORKTOP_T as i64;
@@ -438,7 +445,9 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         if !s.front.is_empty() {
             // A worktop's "front" is its surface finish.
             if kind == "worktop" && s.front.starts_with("worktop.") {
-                c.worktop_finish = s.front.clone();
+                if !c.worktop_finish.starts_with("worktop.p.") {
+                    c.worktop_finish = s.front.clone();
+                }
             } else {
                 c.front = s.front.clone();
             }
@@ -691,7 +700,7 @@ pub fn band(c: &ProductConfig) -> (f64, f64) {
     let top = bottom
         + c.height_mm as f64
         + if c.worktop && c.kind != "worktop" {
-            WORKTOP_T
+            crate::worktop::thickness(c)
         } else {
             0.0
         };
@@ -1078,6 +1087,36 @@ pub(crate) enum HandleAt {
     Centre,
 }
 
+/// Standard handle fixing centres (mm).
+const CENTRES: [f64; 9] = [64.0, 96.0, 128.0, 160.0, 192.0, 224.0, 256.0, 320.0, 448.0];
+
+fn nearest_centres(want: f64) -> f64 {
+    CENTRES.iter().copied().min_by(|a, b| (a - want).abs().total_cmp(&(b - want).abs())).unwrap_or(160.0)
+}
+
+/// Handle length (fixing centres): the product's own when stated (`handleLength`); otherwise as
+/// fitted on real units: a long one on full-height doors, about 40% of a drawer's width on drawers
+/// (a wide pan drawer gets a long handle), a standard 128–160 mm one on ordinary doors.
+pub(crate) fn handle_length(c: &ProductConfig, upright: bool, w: f64, h: f64) -> f64 {
+    if let Some(v) = c.options.get("handleLength").and_then(|v| v.parse::<f64>().ok()) {
+        return v.clamp(32.0, 1200.0);
+    }
+    if c.handle == "bow" {
+        return 128.0;
+    }
+    if upright {
+        if h > 1200.0 {
+            320.0
+        } else if h < 450.0 {
+            128.0
+        } else {
+            160.0
+        }
+    } else {
+        nearest_centres((w * 0.42).clamp(96.0, 448.0))
+    }
+}
+
 #[allow(clippy::too_many_arguments)]
 fn handle(
     out: &mut Vec<Part>,
@@ -1091,17 +1130,33 @@ fn handle(
     at: HandleAt,
 ) {
     let mat = c.handle_finish.as_str();
-    let inset = 45.0;
+    let (fw, fh) = (x1 - x0, y1 - y0);
+    // Shaker doors carry the handle on the middle of the frame's stile (or the drawer's top rail).
+    let rail = 70.0_f64.min(fw / 4.0).min(fh / 4.0);
+    let shaker = c.door_style == "shaker" && rail > 25.0;
+    let inset = if shaker { rail / 2.0 } else { 45.0 };
+    let door = matches!(at, HandleAt::Left | HandleAt::Right | HandleAt::LowLeft | HandleAt::LowRight);
+    let low = matches!(at, HandleAt::LowLeft | HandleAt::LowRight);
+    let opens_left = matches!(at, HandleAt::Left | HandleAt::LowLeft);
+    // Some ranges fit their door handles across the door (e.g. bow handles near the top corner).
+    let across = door && (c.options.get("handleOrientation").is_some_and(|o| o == "horizontal") || c.handle == "bow");
+    let upright = door && !across;
+    let len = handle_length(c, upright, fw, fh);
     // Base-unit doors carry their handle near the top. Full-height doors (wardrobes, tall
     // cabinets) carry it at hand height, about 1050 mm off the floor, as fitted on the real ones.
-    let upright_y = if y1 - y0 > 1200.0 { 1050.0_f64.clamp(y0 + 150.0, y1 - 150.0) } else { y1 - 140.0 };
-    let (cx, cy, upright) = match at {
-        HandleAt::Left => (x0 + inset, upright_y, true),
-        HandleAt::Right => (x1 - inset, upright_y, true),
-        HandleAt::LowRight => (x1 - inset, y0 + 140.0, true),
-        HandleAt::LowLeft => (x0 + inset, y0 + 140.0, true),
-        HandleAt::Top => ((x0 + x1) / 2.0, y1 - 45.0_f64.min((y1 - y0) / 2.0), false),
-        HandleAt::Centre => ((x0 + x1) / 2.0, (y0 + y1) / 2.0, false),
+    let upright_y = if fh > 1200.0 { 1050.0_f64.clamp(y0 + 150.0 + len / 2.0, y1 - 150.0 - len / 2.0) } else { y1 - 50.0 - len / 2.0 };
+    let (cx, cy) = match at {
+        _ if across => {
+            // Across the door, starting near its opening edge, near the top (or bottom on wall units).
+            let x = if opens_left { x0 + 40.0 + len / 2.0 + 6.0 } else { x1 - 40.0 - len / 2.0 - 6.0 };
+            (x.clamp(x0 + len / 2.0 + 10.0, x1 - len / 2.0 - 10.0), if low { y0 + 55.0 } else { y1 - 55.0 })
+        }
+        HandleAt::Left => (x0 + inset, upright_y),
+        HandleAt::Right => (x1 - inset, upright_y),
+        HandleAt::LowRight => (x1 - inset, (y0 + 50.0 + len / 2.0).min(y1 - 60.0)),
+        HandleAt::LowLeft => (x0 + inset, (y0 + 50.0 + len / 2.0).min(y1 - 60.0)),
+        HandleAt::Top => ((x0 + x1) / 2.0, if shaker { y1 - rail / 2.0 } else { y1 - 45.0_f64.min(fh / 2.0) }),
+        HandleAt::Centre => ((x0 + x1) / 2.0, (y0 + y1) / 2.0),
     };
     match c.handle.as_str() {
         // A fixed panel: no handle and no grip.
@@ -1109,17 +1164,30 @@ fn handle(
         "none" => {
             // Handleless fronts: a finger-grip shadow line along the opening edge.
             let (a, b) = if upright {
-                let gx = if matches!(at, HandleAt::Left | HandleAt::LowLeft) { x0 } else { x1 - 9.0 };
+                let gx = if opens_left { x0 } else { x1 - 9.0 };
                 ([gx, y0 + 2.0, face - 0.5], [gx + 9.0, y1 - 2.0, face + 0.4])
             } else {
                 ([x0 + 2.0, y1 - 9.0, face - 0.5], [x1 - 2.0, y1, face + 0.4])
             };
             out.push(bx(&format!("{name}-grip"), "shadow.gap", a, b));
         }
+        "jpull" => {
+            // A J-pull: the door's own edge is shaped into a lip with a finger groove behind it,
+            // along the top of base doors and drawers, the bottom of wall-unit doors.
+            let fm = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+            let (g0, g1) = if low { (y0 + 22.0, y0 + 30.0) } else { (y1 - 30.0, y1 - 22.0) };
+            out.push(bx(&format!("{name}-jpull-groove"), "shadow.gap", [x0 + 1.0, g0, face - 0.6], [x1 - 1.0, g1, face + 0.3]));
+            let (l0, l1) = if low { (y0 + 1.0, y0 + 22.0) } else { (y1 - 22.0, y1 - 1.0) };
+            out.push(rbx(&format!("{name}-jpull-lip"), fm, [x0 + 0.5, l0, face - 1.0], [x1 - 0.5, l1, face + 3.0], 1.5));
+        }
         "knob" => {
-            // A round knob on a short stem.
-            out.push(Part { name: format!("{name}-knob-stem"), material: mat.into(), shape: Shape::Tube { from: [cx, cy, face], to: [cx, cy, face + 16.0], radius: 6.0 } });
-            out.push(rbx(&format!("{name}-knob"), mat, [cx - 14.0, cy - 14.0, face + 14.0], [cx + 14.0, cy + 14.0, face + 30.0], 8.0));
+            // A round knob on a short stem (two on a wide drawer).
+            let xs: Vec<f64> = if !door && fw > 800.0 { vec![x0 + fw / 4.0, x1 - fw / 4.0] } else { vec![cx] };
+            for (i, kx) in xs.iter().enumerate() {
+                let suffix = if i == 0 { String::new() } else { format!("{i}") };
+                out.push(Part { name: format!("{name}-knob-stem{suffix}"), material: mat.into(), shape: Shape::Tube { from: [*kx, cy, face], to: [*kx, cy, face + 16.0], radius: 6.0 } });
+                out.push(rbx(&format!("{name}-knob{suffix}"), mat, [kx - 14.0, cy - 14.0, face + 14.0], [kx + 14.0, cy + 14.0, face + 30.0], 8.0));
+            }
         }
         "cup" => {
             let half = 48.0;
@@ -1131,26 +1199,33 @@ fn handle(
                 6.0,
             ));
         }
+        "bow" => {
+            // A bow handle: a slim bar curving out from two fixings.
+            let (a, b) = ([cx - len / 2.0, cy, face + 4.0], [cx + len / 2.0, cy, face + 4.0]);
+            let mut path = vec![[a[0] - 8.0, cy, face + 3.0]];
+            path.extend(bow(a, b, [0.0, 0.0, 1.0], 22.0, 16));
+            path.push([b[0] + 8.0, cy, face + 3.0]);
+            out.push(Part { name: format!("{name}-bow"), material: mat.into(), shape: Shape::Sweep { path, radius: 4.0, closed: false } });
+        }
         _ => {
-            // A 160 mm bar on two posts.
-            let len = 160.0_f64.min(if upright { y1 - y0 - 40.0 } else { x1 - x0 - 40.0 });
+            // A bar (T-bar) on two posts.
+            let len = len.min(if upright { fh - 40.0 } else { fw - 40.0 });
             if len < 40.0 {
                 return;
             }
-            // A round bar standing off the front on two posts.
             let (a, b) = if upright {
                 ([cx, cy - len / 2.0, face + 28.0], [cx, cy + len / 2.0, face + 28.0])
             } else {
                 ([cx - len / 2.0, cy, face + 28.0], [cx + len / 2.0, cy, face + 28.0])
             };
-            // A bar with rounded ends (a 12 mm T-bar), slightly longer than its fixing centres.
-            let (lo, hi) = ([a[0].min(b[0]) - 6.0, a[1].min(b[1]) - 6.0, face + 22.0], [a[0].max(b[0]) + 6.0, a[1].max(b[1]) + 6.0, face + 34.0]);
+            // A bar with rounded ends (a 12 mm T-bar), a little longer than its fixing centres.
+            let over = (len * 0.12).clamp(12.0, 40.0);
+            let (lo, hi) = (
+                [a[0].min(b[0]) - if upright { 6.0 } else { over }, a[1].min(b[1]) - if upright { over } else { 6.0 }, face + 22.0],
+                [a[0].max(b[0]) + if upright { 6.0 } else { over }, a[1].max(b[1]) + if upright { over } else { 6.0 }, face + 34.0],
+            );
             out.push(rbx(&format!("{name}-bar"), mat, lo, hi, 5.9));
-            let posts = if upright {
-                [[cx, cy - len / 2.0 + 14.0], [cx, cy + len / 2.0 - 14.0]]
-            } else {
-                [[cx - len / 2.0 + 14.0, cy], [cx + len / 2.0 - 14.0, cy]]
-            };
+            let posts = if upright { [[cx, cy - len / 2.0], [cx, cy + len / 2.0]] } else { [[cx - len / 2.0, cy], [cx + len / 2.0, cy]] };
             for (i, p) in posts.iter().enumerate() {
                 out.push(Part {
                     name: format!("{name}-post{i}"),
@@ -1324,16 +1399,8 @@ fn l_corner_base(c: &ProductConfig, w: f64, a: f64, h: f64) -> Vec<Part> {
         }
     }
     if c.worktop {
-        let wm = if c.worktop_finish.is_empty() { "worktop.oak" } else { c.worktop_finish.as_str() };
-        let (t0, t1) = (y1, y1 + WORKTOP_T);
-        let e = WORKTOP_D - WORKTOP_T / 2.0;
-        // The back length runs to the side wall; the side length butts against its front line.
-        out.push(bx("worktop", wm, [0.0, t0, 0.0], [s, t1, e]));
-        out.push(bx("worktop-b", wm, [0.0, t0, e], [e, t1, s]));
-        let ym = t0 + WORKTOP_T / 2.0;
-        out.push(Part { name: "worktop-edge".into(), material: wm.into(), shape: Shape::Tube { from: [s, ym, e], to: [e, ym, e], radius: WORKTOP_T / 2.0 } });
-        out.push(Part { name: "worktop-edge-b".into(), material: wm.into(), shape: Shape::Tube { from: [e, ym, e], to: [e, ym, s], radius: WORKTOP_T / 2.0 } });
-        out.push(bx("worktop-joint", "shadow.gap", [0.0, t1, e - 0.6], [e, t1 + 0.25, e + 0.6]));
+        // Its own L-shaped worktop, joined in the corner as the worktop calls for (see `worktop`).
+        crate::worktop::l_corner(&mut out, c, s, y1);
     }
     if c.style == "lCornerRight" {
         crate::shower::mirror_all(&mut out, w);
@@ -1401,39 +1468,9 @@ fn worktop(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64) {
     worktop_with_cutout(out, c, w, top, None);
 }
 
-/// The worktop, optionally with a rectangular cut-out [x0, x1, z0, z1] (for an inset sink).
+/// The worktop, optionally with a rectangular cut-out [x0, x1, z0, z1] (for a sink).
 fn worktop_with_cutout(out: &mut Vec<Part>, c: &ProductConfig, w: f64, top: f64, cut: Option<[f64; 4]>) {
-    if !c.worktop {
-        return;
-    }
-    let m = if c.worktop_finish.is_empty() {
-        "worktop.oak"
-    } else {
-        c.worktop_finish.as_str()
-    };
-    // Square-cut ends so the worktops of units standing side by side meet without a groove and
-    // read as one length; a slightly rounded front edge (a separate strip) as on real worktops.
-    let (y0, y1, d) = (top, top + WORKTOP_T, WORKTOP_D - WORKTOP_T / 2.0);
-    match cut {
-        None => out.push(bx("worktop", m, [0.0, y0, 0.0], [w, y1, d])),
-        Some([x0, x1, z0, z1]) => {
-            // The pieces round the hole (a hole reaching an end of the unit leaves no piece there).
-            let (a, b) = (x0.max(0.0), x1.min(w));
-            if a > 0.5 {
-                out.push(bx("worktop", m, [0.0, y0, 0.0], [a, y1, d]));
-            }
-            if b < w - 0.5 {
-                out.push(bx("worktop-r", m, [b, y0, 0.0], [w, y1, d]));
-            }
-            if z0 > 0.5 {
-                out.push(bx("worktop-back", m, [a, y0, 0.0], [b, y1, z0]));
-            }
-            if z1 < d - 0.5 {
-                out.push(bx("worktop-front", m, [a, y0, z1], [b, y1, d]));
-            }
-        }
-    }
-    out.push(Part { name: "worktop-edge".into(), material: m.into(), shape: Shape::Tube { from: [0.0, top + WORKTOP_T / 2.0, d], to: [w, top + WORKTOP_T / 2.0, d], radius: WORKTOP_T / 2.0 } });
+    crate::worktop::straight(out, c, w, top, cut);
 }
 
 /// Builds the parts of a product.
@@ -1590,7 +1627,7 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                 worktop_with_cutout(&mut out, c, w, y1, if sink { Some([sx0 + 6.0, sx0 + bw - 6.0, sz0 + 6.0, sz1 - 6.0]) } else { CUTOUT.with(|k| k.get()) });
             }
             if sink {
-                let top = y1 + WORKTOP_T;
+                let top = y1 + crate::worktop::thickness(c);
                 let steel = "metal.brushed-steel";
                 // Rim round the cut-out.
                 out.push(bx("sink-rim-back", steel, [sx0, top, sz0], [sx0 + bw, top + 2.0, sz0 + 18.0]));

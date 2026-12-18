@@ -14,10 +14,18 @@ type Tex =
   | { kind: "carpet"; color: string }
   | { kind: "vinyl"; color: string; mottle: string }
   | { kind: "panel"; color: string; groove: number; grooveColor: string; slats?: boolean }
-  | { kind: "stone"; color: string; vein: string; sheet: number }
+  | { kind: "stone"; color: string; vein: string; sheet: number; sheetH?: number; veins?: number }
   | { kind: "quartz"; color: string; fleck: string; sparkle?: boolean }
   | { kind: "granite"; colors: string[]; base: string }
-  | { kind: "veneer"; colors: string[]; grain: string };
+  | { kind: "veneer"; colors: string[]; grain: string }
+  /** Wood-effect laminate print: long boards (no end joints in a worktop's length). */
+  | { kind: "boards"; colors: string[]; boardW: number; straight?: boolean; knots?: number; highlight?: string }
+  /** Solid wood block worktop: narrow staves finger-jointed end to end. */
+  | { kind: "staves"; colors: string[]; staveW: number; minL: number; maxL: number }
+  /** Chevron: planks meeting in V shapes. */
+  | { kind: "chevron"; colors: string[]; plankW: number; plankL: number }
+  /** Stone and concrete effects: soft clouds of a few tones with fine dark pores. */
+  | { kind: "concrete"; color: string; tones: string[]; fleck: string; streaks?: boolean };
 
 export interface Finish {
   key: string;
@@ -90,11 +98,17 @@ export const finishByKey = new Map(FINISHES.map((f) => [f.key, f]));
 export interface SurfaceProduct {
   shopKey: string; name: string; retailer: string; code: string; url: string; category: string;
   widthMm: number; depthMm: number; heightMm: number; pricePence: number; finish?: string;
-  spec: { uses?: string[]; surface?: Record<string, unknown> | null } | null;
+  spec: { kind?: string; uses?: string[]; surface?: Record<string, unknown> | null } | null;
 }
 
 /** The finish key a real floor or wall product is stored under in a design. */
 export const productFinishKey = (shopKey: string) => `shop:${shopKey}`;
+
+/** The finish key of a real worktop product (the same rule as the engine's `worktop::product_key`). */
+export const worktopFinishKey = (retailer: string, code: string) => {
+  const slug = (t: string) => t.replace(/[^A-Za-z0-9]/g, "").toLowerCase();
+  return `worktop.p.${slug(retailer)}-${slug(code)}`;
+};
 
 /**
  * Makes real floor and wall products available as finishes: their pattern is drawn from the
@@ -102,15 +116,27 @@ export const productFinishKey = (shopKey: string) => `shop:${shopKey}`;
  */
 export function registerProductFinishes(products: SurfaceProduct[]) {
   for (const p of products) {
-    const tex = p.spec?.surface as unknown as Tex | undefined;
+    const tex = p.spec?.surface as unknown as (Tex & { roughness?: number }) | undefined;
     if (!tex || !("kind" in tex)) continue;
+    // A worktop's surface: drawn on the base units' worktops, not offered for floors or walls.
+    if (p.spec?.kind === "worktop") {
+      const key = worktopFinishKey(p.retailer, p.code);
+      if (finishByKey.has(key)) continue;
+      const f: Finish = {
+        key, name: p.name, group: "Worktops: real products", surface: "product", roughness: tex.roughness ?? 0.5, tex,
+        product: { retailer: p.retailer, code: p.code, url: p.url, pricePence: p.pricePence, size: `${p.widthMm} × ${p.depthMm} × ${p.heightMm} mm` },
+      };
+      FINISHES.push(f);
+      finishByKey.set(key, f);
+      continue;
+    }
     const key = productFinishKey(p.shopKey);
     if (finishByKey.has(key)) continue;
     const uses = (p.spec?.uses ?? ["floor"]).filter((u): u is "floor" | "wall" => u === "floor" || u === "wall");
     const glossy = /polish|gloss/i.test(`${p.finish ?? ""} ${p.name}`);
     const f: Finish = {
       key, name: p.name, group: `${p.category}: real products`, surface: uses[0] ?? "floor", also: uses.slice(1),
-      roughness: glossy ? 0.15 : tex.kind === "planks" || tex.kind === "herringbone" ? 0.55 : 0.4, tex,
+      roughness: tex.roughness ?? (glossy ? 0.15 : tex.kind === "planks" || tex.kind === "herringbone" ? 0.55 : 0.4), tex,
       product: { retailer: p.retailer, code: p.code, url: p.url, pricePence: p.pricePence, size: `${p.widthMm} × ${p.depthMm} × ${p.heightMm} mm` },
     };
     FINISHES.push(f);
@@ -177,7 +203,7 @@ function wrapped(g: CanvasRenderingContext2D, paint: () => void) {
  * wander gently along the board, the odd "cathedral" arch of the growth rings and a rare small
  * knot, at the scale of real timber (`pxPerMm` canvas pixels per millimetre).
  */
-function woodGrain(g: CanvasRenderingContext2D, x: number, y: number, len: number, h: number, base: string, r: () => number, pxPerMm: number) {
+function woodGrain(g: CanvasRenderingContext2D, x: number, y: number, len: number, h: number, base: string, r: () => number, pxPerMm: number, opts: { straight?: boolean; knots?: number; highlight?: string } = {}) {
   const lines = Math.max(8, Math.round(h / (pxPerMm * 1.4)));
   // Gentle light-to-dark across the board.
   const grad = g.createLinearGradient(0, y, 0, y + h);
@@ -209,8 +235,22 @@ function woodGrain(g: CanvasRenderingContext2D, x: number, y: number, len: numbe
     g.fillRect(x + r() * len, y + r() * h, 2 + r() * 6, 0.8);
   }
   g.globalAlpha = 1;
-  // Cathedral grain: nested arches pointing along the board.
-  if (r() < 0.55) {
+  // Light streaks some decors have (e.g. grey highlights in a dark pine).
+  if (opts.highlight) {
+    for (let i = 0; i < 3; i++) {
+      g.strokeStyle = opts.highlight;
+      g.globalAlpha = 0.12 + r() * 0.1;
+      g.lineWidth = Math.max(1, pxPerMm * (2 + r() * 4));
+      g.beginPath();
+      const gy = y + r() * h;
+      g.moveTo(x, gy);
+      g.lineTo(x + len, gy + (r() - 0.5) * h * 0.2);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+  // Cathedral grain: nested arches pointing along the board (none on straight-grained decors).
+  if (!opts.straight && r() < 0.55) {
     const cx = x + len * (0.25 + r() * 0.5);
     const cy = y + h * (0.3 + r() * 0.4);
     for (let k = 0; k < 6; k++) {
@@ -225,8 +265,8 @@ function woodGrain(g: CanvasRenderingContext2D, x: number, y: number, len: numbe
       g.stroke();
     }
   }
-  // A rare small knot.
-  if (r() < 0.08) {
+  // A rare small knot (more on rustic decors).
+  if (r() < 0.08 * (opts.knots ?? 1)) {
     const kx = x + len * (0.15 + r() * 0.7);
     const ky = y + h * (0.3 + r() * 0.4);
     const kr = Math.max(2, pxPerMm * (4 + r() * 6));
@@ -243,28 +283,69 @@ function woodGrain(g: CanvasRenderingContext2D, x: number, y: number, len: numbe
   g.globalAlpha = 1;
 }
 
+/**
+ * Soft cloudy noise that repeats seamlessly: a few octaves of smoothed random values on a
+ * 256 × 256 grid (values 0..1). `px`, `py` are the coarsest cell counts across and down (unequal
+ * counts stretch the clouds into streaks).
+ */
+function fbm(r: () => number, px: number, py: number, octaves = 5): Float32Array {
+  const N = 256;
+  const out = new Float32Array(N * N);
+  let amp = 1, total = 0;
+  for (let o = 0; o < octaves; o++) {
+    const cx = px << o, cy = py << o;
+    const lat = new Float32Array(cx * cy).map(() => r());
+    const sm = (t: number) => t * t * (3 - 2 * t);
+    for (let j = 0; j < N; j++) {
+      const fy = (j / N) * cy, y0 = Math.floor(fy), ty = sm(fy - y0), y1 = (y0 + 1) % cy;
+      for (let i = 0; i < N; i++) {
+        const fx = (i / N) * cx, x0 = Math.floor(fx), tx = sm(fx - x0), x1 = (x0 + 1) % cx;
+        const a = lat[y0 * cx + x0], b = lat[y0 * cx + x1], c = lat[y1 * cx + x0], d = lat[y1 * cx + x1];
+        out[j * N + i] += amp * (a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty);
+      }
+    }
+    total += amp;
+    amp *= 0.5;
+  }
+  for (let k = 0; k < out.length; k++) out[k] /= total;
+  return out;
+}
+
+/** Paints `field` over the whole canvas, blending between the tones (dark to light). */
+function cloud(g: CanvasRenderingContext2D, field: Float32Array, tones: string[], alpha = 1) {
+  const N = 256;
+  const small = document.createElement("canvas");
+  small.width = small.height = N;
+  const sg = small.getContext("2d") as CanvasRenderingContext2D;
+  const img = sg.createImageData(N, N);
+  // Canvas pixels are sRGB: take the tones' sRGB values (THREE.Color holds linear ones).
+  const cols = tones.map((t) => { const c = new THREE.Color(t); const o = { r: 0, g: 0, b: 0 }; c.getRGB(o, THREE.SRGBColorSpace); return o; });
+  // Stretch the field's contrast (sums of octaves bunch round the middle).
+  let lo = 1, hi = 0;
+  for (const v of field) { lo = Math.min(lo, v); hi = Math.max(hi, v); }
+  for (let k = 0; k < N * N; k++) {
+    const v = (field[k] - lo) / Math.max(1e-6, hi - lo);
+    const f = v * (cols.length - 1);
+    const i = Math.min(cols.length - 2, Math.floor(f));
+    const t = f - i;
+    const a = cols[i], b = cols[i + 1];
+    img.data[k * 4] = (a.r + (b.r - a.r) * t) * 255;
+    img.data[k * 4 + 1] = (a.g + (b.g - a.g) * t) * 255;
+    img.data[k * 4 + 2] = (a.b + (b.b - a.b) * t) * 255;
+    img.data[k * 4 + 3] = 255 * alpha;
+  }
+  sg.putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true;
+  g.imageSmoothingQuality = "high";
+  g.drawImage(small, 0, 0, PX, PX);
+}
+
 /** Marble: a cloudy base and soft veins (a blurred halo under a fine, darker core) that branch. */
 function marble(g: CanvasRenderingContext2D, base: string, vein: string, r: () => number, count: number, scale = 1) {
   g.fillStyle = base;
   g.fillRect(0, 0, PX, PX);
-  wrapped(g, () => {
-    for (let i = 0; i < 26; i++) {
-      const rg = g.createRadialGradient(0, 0, 0, 0, 0, 1);
-      const x = r() * PX, y = r() * PX, rad = (80 + r() * 260) * scale;
-      const cl = shade(base, (r() - 0.5) * 0.05);
-      rg.addColorStop(0, rgba(cl, 0.22));
-      rg.addColorStop(1, rgba(cl, 0));
-      g.save();
-      g.translate(x, y);
-      g.scale(rad, rad * (0.4 + r() * 0.6));
-      g.globalAlpha = 1;
-      g.fillStyle = rg;
-      g.beginPath();
-      g.arc(0, 0, 1, 0, Math.PI * 2);
-      g.fill();
-      g.restore();
-    }
-  });
+  // A soft, slightly drifting cloud in the stone's own tones.
+  cloud(g, fbm(r, 3, 2, 5), [shade(base, -0.045), base, shade(base, 0.025)]);
   const paths: { pts: [number, number][]; w: number }[] = [];
   for (let i = 0; i < count; i++) {
     let x = r() * PX, y = r() * PX;
@@ -319,7 +400,7 @@ function marble(g: CanvasRenderingContext2D, base: string, vein: string, r: () =
 
 function draw(f: Finish): Drawn {
   const t = f.tex;
-  const r = rng([...f.key].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7));
+  const r = rng([...f.key].reduce((a, ch) => (Math.imul(a, 31) + ch.charCodeAt(0)) >>> 0, 7));
   const [c, g] = canvas();
   let bump: HTMLCanvasElement | null = null;
   let size = 1000;
@@ -492,18 +573,137 @@ function draw(f: Finish): Drawn {
     noise(bg, 0.5, r, "#000", "#fff", 30000);
     bump = b;
   } else if (t.kind === "vinyl") {
+    // Soft, even mottling (sheet vinyl, concrete-effect prints), never blotches.
     g.fillStyle = t.color;
     g.fillRect(0, 0, PX, PX);
-    for (let i = 0; i < 60; i++) {
-      g.globalAlpha = 0.08 + r() * 0.1;
-      g.fillStyle = t.mottle;
+    cloud(g, fbm(r, 4, 4, 5), [shade(t.mottle, -0.02), t.color, shade(t.color, 0.03)]);
+    noise(g, 0.04, r);
+    size = 1500;
+  } else if (t.kind === "concrete") {
+    // Stone and concrete effects: broad soft clouds of the decor's tones (drawn out into streaks
+    // on decors with a directional texture), then fine dark pores and specks.
+    g.fillStyle = t.color;
+    g.fillRect(0, 0, PX, PX);
+    const tones = [...t.tones].sort((a, b) => new THREE.Color(a).getHSL({ h: 0, s: 0, l: 0 }).l - new THREE.Color(b).getHSL({ h: 0, s: 0, l: 0 }).l);
+    cloud(g, t.streaks ? fbm(r, 2, 8, 5) : fbm(r, 3, 3, 6), [tones[0], t.color, tones[tones.length - 1]]);
+    g.globalAlpha = 0.35;
+    cloud(g, fbm(r, 12, 12, 3), [shade(t.color, -0.05), t.color, shade(t.color, 0.04)], 0.5);
+    g.globalAlpha = 1;
+    // Pores.
+    for (let i = 0; i < 900; i++) {
+      g.globalAlpha = 0.15 + r() * 0.35;
+      g.fillStyle = t.fleck;
+      const rad = 0.4 + r() * 1.3;
       g.beginPath();
-      g.arc(r() * PX, r() * PX, 10 + r() * 60, 0, Math.PI * 2);
+      g.arc(r() * PX, r() * PX, rad, 0, Math.PI * 2);
       g.fill();
     }
     g.globalAlpha = 1;
-    noise(g, 0.05, r);
-    size = 1500;
+    noise(g, 0.035, r, shade(t.color, -0.25), shade(t.color, 0.2), 6000);
+    size = 1200;
+  } else if (t.kind === "boards") {
+    // A wood-effect print: long boards side by side, each running the whole repeat (worktops
+    // are printed in lengths with no end joints), the joins between them only faintly visible.
+    const rows = Math.max(6, Math.round(2400 / t.boardW));
+    size = rows * t.boardW;
+    const s = PX / size;
+    for (let row = 0; row < rows; row++) {
+      const y = row * t.boardW * s;
+      const h = t.boardW * s * (0.85 + r() * 0.3);
+      const base = shade(t.colors[Math.floor(r() * t.colors.length)], (r() - 0.5) * 0.07);
+      woodGrain(g, 0, y, PX, Math.max(h, t.boardW * s), base, r, s, { straight: t.straight, knots: t.knots, highlight: t.highlight });
+      g.globalAlpha = 0.18;
+      g.fillStyle = shade(base, -0.3);
+      g.fillRect(0, y, PX, Math.max(0.6, s * 0.5));
+      g.globalAlpha = 1;
+    }
+    noise(g, 0.02, r);
+  } else if (t.kind === "staves") {
+    // Solid block worktop: narrow staves, each made of shorter lengths finger-jointed end to end
+    // (the zigzag joints show on the surface), neighbouring staves in clearly different tones.
+    size = 1600;
+    const s = PX / size;
+    const rows = Math.round(size / t.staveW);
+    const [b, bg] = canvas();
+    bg.fillStyle = "#fff";
+    bg.fillRect(0, 0, PX, PX);
+    for (let row = 0; row < rows; row++) {
+      const y = row * t.staveW * s;
+      const h = t.staveW * s;
+      let x = -r() * t.maxL * s;
+      while (x < PX) {
+        const len = (t.minL + r() * (t.maxL - t.minL)) * s;
+        const base = shade(t.colors[Math.floor(r() * t.colors.length)], (r() - 0.5) * 0.12);
+        woodGrain(g, x, y, len + 2, h, base, r, s, { straight: true });
+        // Finger joint: interlocking teeth across the stave, 10 mm deep at a 6 mm pitch.
+        const teeth = Math.max(2, Math.round(t.staveW / 6));
+        g.strokeStyle = shade(base, -0.35);
+        g.globalAlpha = 0.55;
+        g.lineWidth = Math.max(0.6, s * 0.4);
+        g.beginPath();
+        for (let k = 0; k <= teeth; k++) {
+          const yy = y + (k / teeth) * h;
+          const xx = x + (k % 2 ? 10 * s : 0);
+          if (k === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy);
+        }
+        g.stroke();
+        g.globalAlpha = 1;
+        x += len;
+      }
+      g.globalAlpha = 0.35;
+      g.fillStyle = shade(t.colors[0], -0.35);
+      g.fillRect(0, y, PX, Math.max(0.6, s * 0.4));
+      g.globalAlpha = 1;
+      bg.fillStyle = "#c8c8c8";
+      bg.fillRect(0, y, PX, Math.max(1, s * 0.6));
+    }
+    noise(g, 0.03, r);
+    bump = b;
+  } else if (t.kind === "chevron") {
+    // Chevron: in each pair of columns the planks rise to the right, then fall, meeting on a
+    // straight line in V shapes. Repeat: two pairs of columns wide, a whole number of planks high.
+    const wc = t.plankL * Math.SQRT1_2;
+    const pitch = t.plankW * Math.SQRT2;
+    const wMm = 4 * wc;
+    const n = Math.max(2, Math.round(wMm / pitch));
+    const hMm = n * pitch;
+    const sx = PX / wMm, sy = PX / hMm;
+    g.fillStyle = t.colors[0];
+    g.fillRect(0, 0, PX, PX);
+    for (let col = 0; col < 4; col++) {
+      const x0 = col * wc;
+      const rise = col % 2 === 0 ? -1 : 1;
+      for (let k = -2; k < n + 4; k++) {
+        const y0 = k * pitch + (rise > 0 ? -wc : 0);
+        const pts: [number, number][] = rise < 0
+          ? [[x0, y0], [x0 + wc, y0 - wc], [x0 + wc, y0 - wc + pitch], [x0, y0 + pitch]]
+          : [[x0, y0], [x0 + wc, y0 + wc], [x0 + wc, y0 + wc + pitch], [x0, y0 + pitch]];
+        for (const dy of [0, hMm, -hMm]) {
+          g.save();
+          g.beginPath();
+          pts.forEach(([px, py], i) => (i ? g.lineTo(px * sx, (py + dy) * sy) : g.moveTo(px * sx, (py + dy) * sy)));
+          g.closePath();
+          g.clip();
+          const base = shade(t.colors[(k * 7 + col * 3 + 40) % t.colors.length], (((k * 13 + col * 5) % 7) - 3) * 0.012);
+          g.translate(x0 * sx, (y0 + dy) * sy);
+          g.scale(sx, sy);
+          g.rotate(rise * Math.PI / 4);
+          woodGrain(g, -20, -5, t.plankL + 40, pitch * Math.SQRT1_2 + 10, base, r, 1, { straight: true });
+          g.restore();
+          g.strokeStyle = shade(t.colors[0], -0.3);
+          g.globalAlpha = 0.4;
+          g.lineWidth = 1;
+          g.beginPath();
+          pts.forEach(([px, py], i) => (i ? g.lineTo(px * sx, (py + dy) * sy) : g.moveTo(px * sx, (py + dy) * sy)));
+          g.closePath();
+          g.stroke();
+          g.globalAlpha = 1;
+        }
+      }
+    }
+    noise(g, 0.02, r);
+    size = wMm;
+    (c as HTMLCanvasElement & { aspect?: [number, number] }).aspect = [wMm, hMm];
   } else if (t.kind === "panel") {
     size = t.slats ? 600 : 1000;
     const pitch = t.slats ? 60 : t.groove;
@@ -569,16 +769,21 @@ function draw(f: Finish): Drawn {
     }
     noise(g, 0.02, r);
   } else {
-    marble(g, t.color, t.vein, r, 5, 1);
+    marble(g, t.color, t.vein, r, t.veins ?? 5, 1);
     size = t.sheet;
-    const [b, bg] = canvas();
-    bg.fillStyle = "#fff";
-    bg.fillRect(0, 0, PX, PX);
-    bg.fillStyle = "#555";
-    bg.fillRect(0, 0, 3, PX);
-    g.fillStyle = shade(t.color, -0.2);
-    g.fillRect(0, 0, 2, PX);
-    bump = b;
+    // A sheet taller (or longer) than it is wide: one repeat is the whole sheet.
+    if (t.sheetH) (c as HTMLCanvasElement & { aspect?: [number, number] }).aspect = [t.sheet, t.sheetH];
+    // Wall panels show the joint between sheets; a stone-effect worktop is one length.
+    if (t.sheet <= 1500) {
+      const [b, bg] = canvas();
+      bg.fillStyle = "#fff";
+      bg.fillRect(0, 0, PX, PX);
+      bg.fillStyle = "#555";
+      bg.fillRect(0, 0, 3, PX);
+      g.fillStyle = shade(t.color, -0.2);
+      g.fillRect(0, 0, 2, PX);
+      bump = b;
+    }
   }
   return { color: c, bump, sizeMm: size };
 }
@@ -588,6 +793,14 @@ function drawn(f: Finish): Drawn {
   let d = drawnCache.get(f.key);
   if (!d) { d = draw(f); drawnCache.set(f.key, d); }
   return d;
+}
+
+/** The drawn texture of a finish (one repeat) and its size in mm; for checks and previews. */
+export function finishCanvas(key: string): { canvas: HTMLCanvasElement; sizeMm: number } | null {
+  const f = finishByKey.get(key);
+  if (!f) return null;
+  const d = drawn(f);
+  return { canvas: d.color, sizeMm: d.sizeMm };
 }
 
 /** A small picture of the finish for swatch buttons (data URL). */

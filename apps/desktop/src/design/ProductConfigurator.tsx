@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { designApi, errorText, ProductConfig, ProductOptions, SceneView } from "../api";
 import { Modal } from "../components/Modal";
-import { APPLIANCE_FINISHES, FRONTS, HANDLE_FINISHES, kindInfo, needsVariant, Option, SANITARY, WORKTOPS } from "./products";
+import { APPLIANCE_FINISHES, FRONTS, HANDLE_FINISHES, kindInfo, needsVariant, Option, REAL_WORKTOPS, SANITARY, worktopOptions, WORKTOPS } from "./products";
+import { swatchImage } from "./finishes";
 import { ProductPreview3D } from "./ProductPreview3D";
 import { LengthInput } from "./units";
 
@@ -86,6 +87,8 @@ const HANDLE_PICS: Record<string, string> = {
   bar: "M30 20v60M24 26h6M24 74h6",
   knob: "M50 50m-10 0a10 10 0 1 0 20 0a10 10 0 1 0-20 0",
   cup: "M30 44h40v12H30z",
+  bow: "M26 50q24 -22 48 0",
+  jpull: "M16 30h68M16 38h68",
   none: "M20 80L80 20",
 };
 
@@ -250,15 +253,23 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
             <section>
               <h4>Handles</h4>
               <div className="handle-row">
-                {(["bar", "knob", "cup", "none", "separate"] as const).map((h) => (
+                {(["bar", "bow", "knob", "cup", "jpull", "none", "separate"] as const).map((h) => (
                   <button key={h} className={`type-tile sm ${c.handle === h ? "on" : ""}`} onClick={() => set({ handle: h })}
                     title={h === "separate" ? "No handles: they're sold separately (e.g. IKEA PAX doors)" : h === "none" ? "Handleless: a finger grip along the edge" : undefined}>
                     <svg viewBox="0 0 100 100" aria-hidden="true"><path d={HANDLE_PICS[h === "separate" ? "none" : h]} /></svg>
-                    <span>{h === "bar" ? "Bar" : h === "knob" ? "Knob" : h === "cup" ? "Cup" : h === "none" ? "Finger grip" : "Sold separately"}</span>
+                    <span>{h === "bar" ? "Bar" : h === "bow" ? "Bow" : h === "knob" ? "Knob" : h === "cup" ? "Cup" : h === "jpull" ? "J-pull" : h === "none" ? "Finger grip" : "Sold separately"}</span>
                   </button>
                 ))}
               </div>
               {c.handle !== "none" && c.handle !== "separate" && <Swatches items={HANDLE_FINISHES} value={c.handleFinish} onPick={(k) => set({ handleFinish: k })} />}
+              {(c.handle === "bar" || c.handle === "cup") && (c.doors ?? 0) > 0 && (
+                <Seg label="Door handles" value={c.options?.handleOrientation ?? "vertical"} options={[["vertical", "Upright on doors"], ["horizontal", "Across the doors"]]}
+                  onPick={(v) => set({ options: { ...(c.options ?? {}), handleOrientation: v } })} />
+              )}
+              {(c.handle === "bar" || c.handle === "bow") && (
+                <Seg label="Handle size" value={c.options?.handleLength ?? "auto"} options={[["auto", "Size: to suit each front"], ["128", "128 mm"], ["160", "160 mm"], ["224", "224 mm"], ["320", "320 mm"]]}
+                  onPick={(v) => { const o = { ...(c.options ?? {}) }; if (v === "auto") delete o.handleLength; else o.handleLength = v; set({ options: o }); }} />
+              )}
             </section>
           )}
           {info.hasShelves && (
@@ -273,7 +284,37 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
               {info.hasWorktop && (
                 <label className="check"><input type="checkbox" checked={c.worktop} onChange={(e) => set({ worktop: e.target.checked })} /> Include a worktop on top</label>
               )}
-              {(c.worktop || c.kind === "worktop") && <Swatches items={WORKTOPS} value={c.worktopFinish} onPick={(k) => set({ worktopFinish: k })} />}
+              {(c.worktop || c.kind === "worktop") && <Swatches items={WORKTOPS} value={c.worktopFinish} onPick={(k) => set({ worktopFinish: k, options: Object.fromEntries(Object.entries(c.options ?? {}).filter(([o]) => !o.startsWith("worktop"))) })} />}
+              {c.worktop && c.kind !== "worktop" && REAL_WORKTOPS.length > 0 && (
+                <>
+                  <p className="muted small">Or a retailer's worktop (its own thickness, depth, front edge and pattern):</p>
+                  <div className="opt-swatches">
+                    {REAL_WORKTOPS.map((w) => {
+                      const on = c.worktopFinish === w.config.worktopFinish;
+                      const img = swatchImage(w.config.worktopFinish);
+                      return (
+                        <button key={w.key} className={`opt-swatch ${on ? "on" : ""}`} aria-pressed={on} title={`${w.name} (${w.retailer} ${w.code})`}
+                          onClick={() => set({ worktopFinish: w.config.worktopFinish, options: { ...Object.fromEntries(Object.entries(c.options ?? {}).filter(([o]) => !o.startsWith("worktop"))), ...worktopOptions(w.config) } })}>
+                          <span style={img ? { backgroundImage: `url(${img})`, backgroundSize: "cover" } : { background: "#ccc" }} />
+                          <small>{w.name.replace(/^(GoodHome|Howdens|Wickes)\s+/, "").slice(0, 42)}</small>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {c.worktop && c.kind !== "worktop" && (
+                <>
+                  <p className="muted small">
+                    {c.options?.worktopT ? `${c.options.worktopT} mm thick, ` : "38 mm thick, "}
+                    {({ square: "square front edge", bullnose: "bullnose front edge", postformed: "post-formed (rounded) front edge" } as Record<string, string>)[c.options?.worktopEdge ?? ""] ?? "rounded front edge"}.
+                    {" "}Where two lengths meet in a corner they are joined as this worktop calls for: mitred (square edges), mason's mitre (rounded edges) or butt-jointed (solid wood).
+                  </p>
+                  <Seg label="Corner joint" value={c.options?.worktopJoin ?? "auto"} options={[["auto", "Corner joint: automatic"], ["mitre", "Mitre"], ["masons", "Mason's mitre"], ["butt", "Butt joint"]]}
+                    onPick={(v) => set({ options: { ...(c.options ?? {}), worktopJoin: v } })} />
+                  {editing && <p className="muted small">A kitchen has one worktop: saving puts it on every base unit in the room (one step to undo).</p>}
+                </>
+              )}
             </section>
           )}
           {info.appliance && !info.hasFront && (

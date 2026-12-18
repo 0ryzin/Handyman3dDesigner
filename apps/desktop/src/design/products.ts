@@ -99,6 +99,19 @@ export const WORKTOPS: Option[] = [
   { key: "worktop.black-granite", name: "Black granite", swatch: "#2A2A2C" },
   { key: "worktop.grey-concrete", name: "Concrete effect", swatch: "#9B9995" },
 ];
+/** Real worktop products from the library (set once the library has loaded). */
+export interface RealWorktop { key: string; name: string; retailer: string; code: string; config: ProductConfig }
+export let REAL_WORKTOPS: RealWorktop[] = [];
+export function setRealWorktops(list: RealWorktop[]) { REAL_WORKTOPS = list; }
+/** The worktop details a base unit takes from a worktop product (its `worktop…` options). */
+export function worktopOptions(c: ProductConfig): Record<string, string> {
+  return Object.fromEntries(Object.entries(c.options ?? {}).filter(([k]) => k.startsWith("worktop")));
+}
+/** The name of a unit's worktop (a real product's name, or the generic finish's). */
+export function worktopName(c: ProductConfig): string {
+  const real = REAL_WORKTOPS.find((w) => w.config.worktopFinish === c.worktopFinish);
+  return real ? real.name : optionName(WORKTOPS, c.worktopFinish);
+}
 export const HANDLE_FINISHES: Option[] = [
   { key: "metal.brushed-steel", name: "Brushed steel", swatch: "#B4B7BA" },
   { key: "metal.black", name: "Matt black", swatch: "#1E1E1E" },
@@ -168,17 +181,21 @@ const FLOOR_UNITS = ["baseCabinet", "drawerCabinet", "sinkCabinet", "ovenCabinet
 const TOP_LINE_UNITS = ["wallCabinet", "tallCabinet"];
 /** A floor unit's leg height (150 mm unless levelled). */
 export function legMm(c: ProductConfig): number { const v = Number(c.options?.legMm); return Number.isFinite(v) && v > 0 ? v : 150; }
+/** Worktop depth from the wall: the worktop product's own (600, 616, 620…), else 600. */
+export function worktopD(c: ProductConfig): number { const v = Number(c.options?.worktopD); return Number.isFinite(v) && v > 0 ? Math.min(700, Math.max(560, v)) : 600; }
+/** Worktop thickness: the worktop product's own (from its `worktopT`), else the standard 38 mm. */
+export function worktopT(c: ProductConfig): number { const v = Number(c.options?.worktopT); return Number.isFinite(v) && v > 0 ? Math.min(60, Math.max(10, v)) : 38; }
 /** Bottom and top of a product above the floor (with its worktop). */
 function band(c: ProductConfig): [number, number] {
   const b = c.elevationMm || 0;
-  return [b, b + c.heightMm + (c.worktop && c.kind !== "worktop" ? 38 : 0)];
+  return [b, b + c.heightMm + (c.worktop && c.kind !== "worktop" ? worktopT(c) : 0)];
 }
 /** The top of a unit's body (not its worktop) above the floor. */
 function bodyTop(c: ProductConfig): number { return (c.elevationMm || 0) + c.heightMm; }
 /** The surface a countertop basin stands on: a vanity's top or a base unit's worktop. */
 function surfaceTop(c: ProductConfig): number | null {
   if (c.kind === "vanityUnit") return c.basin === "none" || !c.basin ? bodyTop(c) + 20 : null;
-  if (FLOOR_UNITS.includes(c.kind) && c.worktop) return bodyTop(c) + 38;
+  if (FLOOR_UNITS.includes(c.kind) && c.worktop) return bodyTop(c) + worktopT(c);
   return null;
 }
 
@@ -226,7 +243,7 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
       if (pointIn(p, it.corners)) {
         const fr = frame(it.xMm, it.yMm, it.rotationDeg, it.config.widthMm, it.depthMm);
         const [x, y] = fr.plan(it.config.widthMm / 2, 40 + d / 2);
-        const top = bodyTop(it.config) + (it.config.worktop ? 38 : 0);
+        const top = bodyTop(it.config) + (it.config.worktop ? worktopT(it.config) : 0);
         return { x, y, rot: it.rotationDeg, wall: null, patch: top !== c.elevationMm ? { elevationMm: Math.round(top) } : undefined, note: `set into the worktop of ${it.id}` };
       }
     }
@@ -247,9 +264,9 @@ export function snapItem(p: [number, number], c: ProductConfig, rot: number, roo
       at = Math.max(Math.min(at, it.config.widthMm - (b1 - b0) / 2), (b1 - b0) / 2);
       // Centred in the worktop's depth, or further back if the bowl would reach the cabinet's front.
       const bowlFront = c.depthMm - (c.style === "undermount" ? 8 : 25);
-      const z = Math.max(20, Math.min(Math.max(20, (600 - c.depthMm) / 2), it.config.depthMm - 18 - 23 - bowlFront));
+      const z = Math.max(20, Math.min(Math.max(20, (worktopD(it.config) - c.depthMm) / 2), it.config.depthMm - 18 - 23 - bowlFront));
       const [x, y] = fr.plan(at - bowlMid + c.widthMm / 2, z + c.depthMm / 2);
-      const top = bodyTop(it.config) + 38;
+      const top = bodyTop(it.config) + worktopT(it.config);
       return { x, y, rot: it.rotationDeg, wall: null, patch: top !== c.elevationMm ? { elevationMm: Math.round(top) } : undefined, note: `set into the worktop over ${it.id}${at === it.config.widthMm / 2 ? " (bowl centred)" : ""}` };
     }
   }

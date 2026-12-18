@@ -447,7 +447,7 @@ export interface ProductConfig {
   carcass: string;
   doors: number;
   drawers: number;
-  handle: "bar" | "knob" | "cup" | "none" | "separate";
+  handle: "bar" | "knob" | "cup" | "bow" | "jpull" | "none" | "separate";
   handleFinish: string;
   shelves: number;
   plinth: boolean;
@@ -514,7 +514,7 @@ export interface ShopEntry {
 }
 export interface Accessory { part: string; status: "included" | "separate" | "notStated"; note: string }
 export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }
-export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null }
+export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null; joins?: string[] }
 
 export type Edit =
   | { edit: "createRoom"; recipe: RoomRecipe }
@@ -527,7 +527,8 @@ export type Edit =
   | { edit: "setWallBand"; target: string; key: string; heightMm: number }
   | { edit: "addItem"; item: PlacedItem }
   | { edit: "updateItem"; item: PlacedItem }
-  | { edit: "removeItem"; id: string };
+  | { edit: "removeItem"; id: string }
+  | { edit: "setWorktop"; finish: string; options: Record<string, string> };
 
 export interface WallView {
   index: number; label: string; id: number; lengthMm: number; thicknessMm: number;

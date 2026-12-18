@@ -12,11 +12,10 @@
 //!   the worktop or the cabinet under them can't take.
 
 use crate::design::PlacedItem;
-use crate::products::{bx, footprint_depth, is_l_corner, Part, ProductConfig, Shape, WORKTOP_D, WORKTOP_T};
+use crate::products::{footprint_depth, is_l_corner, Part, ProductConfig, Shape, WORKTOP_D};
+use crate::worktop;
 
 const FLOOR: [&str; 4] = ["baseCabinet", "drawerCabinet", "sinkCabinet", "ovenCabinet"];
-/// Front-edge strip: its centre line sits this far from the wall (the worktop slab stops there).
-const EDGE_Z: f64 = WORKTOP_D - WORKTOP_T / 2.0;
 
 /// A unit's frame: x along its width, z from its back (the wall) to its front.
 struct Fr {
@@ -123,11 +122,40 @@ fn clamp_x(p: &mut Part, lo: f64, hi: f64) {
 }
 
 fn is_worktop_slab(p: &Part) -> bool {
-    p.material.starts_with("worktop.") && p.name.starts_with("worktop") && p.name != "worktop-edge" && !p.name.contains("joint")
+    p.material.starts_with("worktop.") && p.name.starts_with("worktop") && !worktop::is_edge(p) && !p.name.contains("joint")
+}
+
+/// Turns the slab pieces that reach into the corner zone (x between `lo` and `hi`) into prisms cut
+/// along the lines given: each cut is (p, q, a point on the side to keep); `split` cuts a piece in
+/// two along a line first (a mason's mitre's front strip), keeping both halves.
+fn cut_slabs(parts: &mut Vec<Part>, lo: f64, hi: f64, split: Option<([f64; 2], [f64; 2], [f64; 2], [f64; 2])>, cuts: &[([f64; 2], [f64; 2], [f64; 2])], only_split_side: bool) {
+    let mut out = Vec::with_capacity(parts.len());
+    for p in parts.drain(..) {
+        let reaches = is_worktop_slab(&p) && x_range(&p).or_else(|| worktop::outline(&p).map(|o| (o.0.iter().map(|q| q[0]).fold(f64::MAX, f64::min), o.0.iter().map(|q| q[0]).fold(f64::MIN, f64::max)))).is_some_and(|(a, b)| b > lo - 1.0 && a < hi + 1.0);
+        let Some((poly, y0, y1)) = worktop::outline(&p).filter(|_| reaches) else {
+            out.push(p);
+            continue;
+        };
+        // The halves to cut: the whole piece, or its two halves either side of `split`.
+        let halves: Vec<(Vec<[f64; 2]>, bool)> = match split {
+            Some((a, b, back, front)) => vec![(worktop::clip(&poly, a, b, back), false), (worktop::clip(&poly, a, b, front), true)],
+            None => vec![(poly, true)],
+        };
+        for (i, (mut h, cut)) in halves.into_iter().enumerate() {
+            if cut || !only_split_side {
+                for (a, b, keep) in cuts {
+                    h = worktop::clip(&h, *a, *b, *keep);
+                }
+            }
+            let name = if i == 0 { p.name.clone() } else { format!("{}-front", p.name) };
+            out.extend(worktop::piece(&name, &p.material, h, y0, y1));
+        }
+    }
+    *parts = out;
 }
 
 /// The model of a product as it stands in this room: its own parts, adjusted where it meets other
-/// units at a corner, and with a cut-out for a sink standing on its worktop.
+/// units at a corner (Smart Corner Join), and with a cut-out for a sink standing on its worktop.
 pub fn parts_in_room(items: &[PlacedItem], me: &PlacedItem) -> Vec<Part> {
     let cut = if worktop_unit(&me.config) { sink_cutout(items, me) } else { None };
     let mut parts = crate::products::generate_with_cutout(&me.config, cut);
@@ -135,63 +163,138 @@ pub fn parts_in_room(items: &[PlacedItem], me: &PlacedItem) -> Vec<Part> {
         return parts;
     }
     let fa = fr(me);
-    let top = parts.iter().filter(|p| is_worktop_slab(p)).filter_map(|p| if let Shape::Box { max, .. } = p.shape { Some(max[1]) } else { None }).fold(f64::MIN, f64::max);
+    let mc = &me.config;
+    let top = crate::products::band(mc).1;
+    let s_me = worktop::slab_front(mc);
     for other in items.iter().filter(|o| o.id != me.id && worktop_unit(&o.config)) {
+        let oc = &other.config;
+        let s_ot = worktop::slab_front(oc);
+        // Only worktops at the same height join.
+        if (crate::products::band(oc).1 - top).abs() > 1.0 {
+            continue;
+        }
         // `me` runs into the corner; `other` butts against its front.
         if let Some((end, lo, hi)) = butts(me, other) {
             let fb = fr(other);
-            // The other unit's front-edge centre line, and its kickboard's front face, across `me`.
-            let xc = fa.local(fb.plan(end, EDGE_Z))[0];
-            let back_high = fa.local(fb.plan(end, 0.0))[0] > xc;
+            // The other unit's lines across `me` (x in my frame): its slab front and its back (the wall).
+            let xs = fa.local(fb.plan(end, s_ot))[0];
+            let xw = fa.local(fb.plan(end, 0.0))[0];
+            let dir = if xw > xs { 1.0 } else { -1.0 };
+            let (mut join, _) = worktop::join_for(mc, oc);
+            // A mitre needs this worktop to reach the wall behind the other run.
+            if join != worktop::Join::Butt && (xw < -5.0 || xw > fa.w + 5.0) {
+                join = worktop::Join::Butt;
+            }
             for p in parts.iter_mut() {
-                if p.name == "worktop-edge" {
-                    if back_high {
-                        clamp_x(p, f64::MIN, xc);
-                    } else {
-                        clamp_x(p, xc, f64::MAX);
+                // Front edges stop where the other's matching edge line runs: they meet in a mitre.
+                if worktop::is_edge(p) {
+                    if let Some(z) = worktop::edge_line(p) {
+                        let xc = fa.local(fb.plan(end, s_ot + (z - s_me)))[0];
+                        if dir > 0.0 {
+                            clamp_x(p, f64::MIN, xc);
+                        } else {
+                            clamp_x(p, xc, f64::MAX);
+                        }
                     }
                 }
-                if p.name == "plinth" && other.config.plinth {
-                    let xp = fa.local(fb.plan(end, other.config.depth_mm as f64 - 50.0))[0];
-                    if back_high {
+                if p.name == "plinth" && oc.plinth {
+                    let xp = fa.local(fb.plan(end, oc.depth_mm as f64 - 50.0))[0];
+                    if dir > 0.0 {
                         clamp_x(p, f64::MIN, xp);
                     } else {
                         clamp_x(p, xp, f64::MAX);
                     }
                 }
             }
-            if top > 0.0 {
-                // The butt joint, on the surface along this worktop's front line.
-                let (x0, x1) = if back_high { (xc, hi.min(fa.w)) } else { (lo.max(0.0), xc) };
-                if x1 - x0 > 1.0 {
-                    parts.push(bx("worktop-joint", "shadow.gap", [x0, top, EDGE_Z - 0.6], [x1, top + 0.25, EDGE_Z + 0.6]));
+            let inside = [xs - dir * 300.0, s_me / 2.0];
+            let (zl, zh) = (lo.min(hi) - 1.0, lo.max(hi) + 1.0);
+            let path: Vec<[f64; 2]> = match join {
+                worktop::Join::Mitre => {
+                    cut_slabs(&mut parts, zl, zh, None, &[([xs, s_me], [xw, 0.0], inside)], false);
+                    vec![[xs, s_me], [xw, 0.0]]
                 }
-            }
+                worktop::Join::Masons => {
+                    let p = worktop::MASONS_CUT;
+                    let k = [xs + dir * p, s_me - p];
+                    // Behind the front strip the length runs to the wall; the strip is cut at 45°.
+                    let split = ([0.0, s_me - p], [1.0, s_me - p], [0.0, 0.0], [0.0, s_me]);
+                    cut_slabs(&mut parts, zl, zh, Some(split), &[([xs, s_me], k, [xs - dir * 300.0, s_me])], true);
+                    vec![[xw, s_me - p], k, [xs, s_me]]
+                }
+                worktop::Join::Butt => vec![[xw.clamp(0.0, fa.w), s_me], [xs.clamp(0.0, fa.w), s_me]],
+            };
+            parts.extend(worktop::seam(&path, top + 0.01));
         }
         // `other` runs into the corner; `me` butts against its front: carry my worktop, front edge
         // and kickboard on to meet it.
         if let Some((end, _, _)) = butts(other, me) {
             let fo = fr(other);
-            // My end, in the other unit's frame, then the lines I should reach.
+            // My end, in the other unit's frame, then the lines I should reach (x in my frame).
             let here = fo.local(fa.plan(end, fa.d / 2.0));
             let reach = |z: f64| fa.local(fo.plan(here[0], z))[0];
-            let slab_to = reach(EDGE_Z);
+            let (mut join, _) = worktop::join_for(oc, mc);
+            let xa_s = reach(s_ot);
+            let xa_w = reach(0.0);
+            let dir = if xa_w > xa_s { 1.0 } else { -1.0 };
+            // The other worktop must reach the wall behind me for a mitre.
+            let xo = fo.local(fa.plan(end, 0.0))[0];
+            if join != worktop::Join::Butt && (xo < -5.0 || xo > fo.w + 5.0) {
+                join = worktop::Join::Butt;
+            }
+            let slab_to = match join {
+                worktop::Join::Mitre => xa_w,
+                worktop::Join::Masons => reach(s_ot - worktop::MASONS_CUT),
+                worktop::Join::Butt => xa_s,
+            };
             for p in parts.iter_mut() {
-                if is_worktop_slab(p) || p.name == "worktop-edge" {
+                if is_worktop_slab(p) {
                     if let Some((a, b)) = x_range(p) {
                         if (a - end).abs() < 1.0 || (b - end).abs() < 1.0 {
                             move_end(p, end, slab_to);
                         }
                     }
                 }
-                if p.name == "plinth" && other.config.plinth {
-                    let to = reach(other.config.depth_mm as f64 - 66.0);
+                if worktop::is_edge(p) {
+                    if let (Some((a, b)), Some(z)) = (x_range(p), worktop::edge_line(p)) {
+                        if (a - end).abs() < 1.0 || (b - end).abs() < 1.0 {
+                            move_end(p, end, reach(s_ot + (z - s_me)));
+                        }
+                    }
+                }
+                if p.name == "plinth" && oc.plinth {
+                    let to = reach(oc.depth_mm as f64 - 66.0);
                     move_end(p, end, to);
                 }
+            }
+            let away = [xa_s - dir * 300.0, s_me / 2.0];
+            let (zl, zh) = (xa_w.min(end) - 1.0, xa_w.max(end) + 1.0);
+            match join {
+                worktop::Join::Mitre => cut_slabs(&mut parts, zl, zh, None, &[([xa_s, s_me], [xa_w, 0.0], away)], false),
+                worktop::Join::Masons => {
+                    let p = worktop::MASONS_CUT;
+                    cut_slabs(&mut parts, zl, zh, None, &[([xa_s, s_me], [slab_to, s_me - p], [xa_s - dir * 300.0, s_me])], false)
+                }
+                worktop::Join::Butt => {}
             }
         }
     }
     parts
+}
+
+/// How this unit's worktop is joined to the others at a corner, in plain words (for its details).
+pub fn corner_joins(items: &[PlacedItem], me: &PlacedItem) -> Vec<String> {
+    if !worktop_unit(&me.config) {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    for other in items.iter().filter(|o| o.id != me.id && worktop_unit(&o.config)) {
+        if butts(me, other).is_some() || butts(other, me).is_some() {
+            let (a, b) = if butts(me, other).is_some() { (&me.config, &other.config) } else { (&other.config, &me.config) };
+            let (j, why) = worktop::join_for(a, b);
+            out.push(format!("Worktop meets {} in a {}: {}.", other.id, j.name(), why));
+        }
+    }
+    out
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -242,20 +345,15 @@ fn sink_cutout(items: &[PlacedItem], me: &PlacedItem) -> Option<[f64; 4]> {
         let hi = [pts.iter().map(|p| p[0]).fold(f64::MIN, f64::max), pts.iter().map(|p| p[1]).fold(f64::MIN, f64::max)];
         // Only a sink standing on this unit's worktop (at its height).
         let level = (s.config.elevation_mm as f64 - crate::products::band(&me.config).1).abs() < 5.0;
-        if level && hi[0] > 1.0 && lo[0] < fa.w - 1.0 && hi[1] > 1.0 && lo[1] < EDGE_Z {
+        let front = worktop::slab_front(&me.config);
+        if level && hi[0] > 1.0 && lo[0] < fa.w - 1.0 && hi[1] > 1.0 && lo[1] < front {
             let a = lo[0].max(0.0);
             let b = hi[0].min(fa.w);
             // A hole reaching the unit's end leaves no strip of worktop there.
-            return Some([if a < 1.0 { -1.0 } else { a }, if b > fa.w - 1.0 { fa.w + 1.0 } else { b }, lo[1].max(0.0), hi[1].min(EDGE_Z)]);
+            return Some([if a < 1.0 { -1.0 } else { a }, if b > fa.w - 1.0 { fa.w + 1.0 } else { b }, lo[1].max(0.0), hi[1].min(front)]);
         }
     }
     None
-}
-
-/// Worktops that are solid enough to take an undermount or flush sink.
-fn solid_worktop(key: &str) -> bool {
-    let k = if key.is_empty() { "worktop.oak" } else { key };
-    ["quartz", "granite", "marble", "oak", "walnut", "solid", "stone", "concrete", "composite"].iter().any(|s| k.contains(s))
 }
 
 /// Why a sink can't go where it is, in plain words (None when it can).
@@ -268,7 +366,7 @@ pub fn sink_problem(items: &[PlacedItem], s: &PlacedItem) -> Option<String> {
         let p = fs.plan(x, z);
         units.iter().copied().any(|u| {
             let q = fr(u).local(p);
-            level(u) && q[0] > -1.0 && q[0] < u.config.width_mm as f64 + 1.0 && q[1] > -1.0 && q[1] < WORKTOP_D + 1.0
+            level(u) && q[0] > -1.0 && q[0] < u.config.width_mm as f64 + 1.0 && q[1] > -1.0 && q[1] < worktop::depth(&u.config) + 1.0
         })
     };
     let (w, d) = (fs.w, fs.d);
@@ -283,7 +381,7 @@ pub fn sink_problem(items: &[PlacedItem], s: &PlacedItem) -> Option<String> {
     let mid = fs.plan((b0 + b1) / 2.0, d / 2.0);
     let host = units.iter().copied().find(|u| {
         let q = fr(u).local(mid);
-        level(*u) && q[0] >= 0.0 && q[0] <= u.config.width_mm as f64 && q[1] >= 0.0 && q[1] <= WORKTOP_D
+        level(*u) && q[0] >= 0.0 && q[0] <= u.config.width_mm as f64 && q[1] >= 0.0 && q[1] <= worktop::depth(&u.config)
     });
     let Some(host) = host else {
         return Some("The sink's bowl has to be over a cabinet.".into());
@@ -318,7 +416,7 @@ pub fn sink_problem(items: &[PlacedItem], s: &PlacedItem) -> Option<String> {
             host.id, hc.depth_mm
         ));
     }
-    if matches!(s.config.style.as_str(), "undermount" | "flush") && !solid_worktop(&hc.worktop_finish) {
+    if matches!(s.config.style.as_str(), "undermount" | "flush") && !worktop::takes_undermount(hc) {
         return Some(format!(
             "{} sinks need a stone, quartz or solid wood worktop; a laminate worktop can't be cut and sealed for one.",
             if s.config.style == "undermount" { "Undermount" } else { "Flush-mounted" }
@@ -429,12 +527,13 @@ mod tests {
             // A's front edge stops where B's front edge runs, and B's reaches A's: they meet at one point.
             let Shape::Tube { from, to, .. } = get(&pa, "worktop-edge").shape else { panic!() };
             let Shape::Tube { from: bf, to: bt, .. } = get(&pb, "worktop-edge").shape else { panic!() };
-            let a_end = fa.plan(from[0].max(to[0]), EDGE_Z);
-            let b_ends = [fb.plan(bf[0], EDGE_Z), fb.plan(bt[0], EDGE_Z)];
+            let ez = worktop::slab_front(&a.config);
+            let a_end = fa.plan(from[0].max(to[0]), ez);
+            let b_ends = [fb.plan(bf[0], ez), fb.plan(bt[0], ez)];
             assert!(b_ends.iter().any(|q| (q[0] - a_end[0]).abs() < 1.0 && (q[1] - a_end[1]).abs() < 1.0), "{wa}/{wb}: edges meet at {a_end:?}, B {b_ends:?}");
             // B's worktop reaches A's slab (no gap), and a joint line is drawn on A.
             let reach = pb.iter().filter(|p| is_worktop_slab(p)).filter_map(x_range).map(|(lo, hi)| (fb.plan(lo, 300.0), fb.plan(hi, 300.0))).collect::<Vec<_>>();
-            assert!(reach.iter().any(|(p, q)| (p[1] - (3000.0 - EDGE_Z)).abs() < 1.0 || (q[1] - (3000.0 - EDGE_Z)).abs() < 1.0), "{wa}/{wb}: B's worktop reaches A's: {reach:?}");
+            assert!(reach.iter().any(|(p, q)| (p[1] - (3000.0 - ez)).abs() < 1.0 || (q[1] - (3000.0 - ez)).abs() < 1.0), "{wa}/{wb}: B's worktop reaches A's: {reach:?}");
             assert!(pa.iter().any(|p| p.name == "worktop-joint"));
             // Kickboards close the corner.
             let Shape::RoundedBox { min, max, .. } = get(&pb, "plinth").shape else { panic!() };
@@ -442,6 +541,63 @@ mod tests {
             assert!((end_y - (3000.0 - (a.config.depth_mm as f64 - 66.0))).abs() < 1.0, "{wa}/{wb}: B's plinth reaches A's: {end_y}");
             // A blind corner unit leaves room for doors and handles.
             assert_eq!(corner_problem(&items, &a), None, "{wa}/{wb}");
+        }
+    }
+
+    /// Every point of the corner square (inside both worktops' slab fronts) is covered by exactly
+    /// one slab, for each kind of joint and several sizes.
+    #[test]
+    fn smart_corner_join_covers_the_corner_once() {
+        let cases = [("square", "laminate", worktop::Join::Mitre), ("postformed", "laminate", worktop::Join::Masons), ("bullnose", "laminate", worktop::Join::Masons), ("square", "solidWood", worktop::Join::Butt)];
+        for (edge, mat, want) in cases {
+            for (wa, wb, depth) in [(1000, 600, "600"), (1200, 500, "620"), (1000, 800, "616")] {
+                let (mut a, mut b) = corner(wa, wb);
+                for c in [&mut a.config, &mut b.config] {
+                    c.worktop_finish = "worktop.p.test".into();
+                    c.options.insert("worktopEdge".into(), edge.into());
+                    c.options.insert("worktopMaterial".into(), mat.into());
+                    c.options.insert("worktopD".into(), depth.into());
+                }
+                assert_eq!(worktop::join_for(&a.config, &b.config).0, want, "{edge}/{mat}");
+                let items = vec![a.clone(), b.clone()];
+                let (pa, pb) = (parts_in_room(&items, &a), parts_in_room(&items, &b));
+                let slabs = |parts: &[Part], f: &Fr| -> Vec<Vec<[f64; 2]>> {
+                    parts.iter().filter(|p| is_worktop_slab(p)).filter_map(|p| worktop::outline(p)).map(|(o, _, _)| o.iter().map(|q| f.plan(q[0], q[1])).collect()).collect()
+                };
+                let mut all = slabs(&pa, &fr(&a));
+                all.extend(slabs(&pb, &fr(&b)));
+                let inside = |poly: &[[f64; 2]], p: [f64; 2]| {
+                    let n = poly.len();
+                    let mut c = false;
+                    for i in 0..n {
+                        let (u, v) = (poly[i], poly[(i + n - 1) % n]);
+                        if (u[1] > p[1]) != (v[1] > p[1]) && p[0] < (v[0] - u[0]) * (p[1] - u[1]) / (v[1] - u[1]) + u[0] {
+                            c = !c;
+                        }
+                    }
+                    c
+                };
+                // The corner square: x from the side wall (4000) back to B's slab front, y from the
+                // back wall (3000) to A's slab front.
+                let s = worktop::slab_front(&a.config);
+                let mut x = 4000.0 - s + 3.3;
+                while x < 4000.0 - 2.0 {
+                    let mut y = 3000.0 - s + 3.7;
+                    while y < 3000.0 - 2.0 {
+                        let n = all.iter().filter(|poly| inside(poly, [x, y])).count();
+                        assert_eq!(n, 1, "{edge}/{mat} {wa}/{wb}/{depth}: point ({x}, {y}) is under {n} slabs");
+                        y += 17.0;
+                    }
+                    x += 17.0;
+                }
+                // The joint line is drawn, and for a mitre it runs at 45° from the inside corner.
+                let j = pa.iter().find(|p| p.name == "worktop-joint").expect("joint line");
+                if want == worktop::Join::Mitre {
+                    let (o, _, _) = worktop::outline(j).expect("outline");
+                    let (dx, dz) = (o[1][0] - o[0][0], o[1][1] - o[0][1]);
+                    assert!((dx.abs() - dz.abs()).abs() < 1.0, "45° mitre: {dx} {dz}");
+                }
+            }
         }
     }
 

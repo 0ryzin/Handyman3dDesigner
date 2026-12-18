@@ -14,6 +14,7 @@ mod bathroom;
 mod furniture;
 mod fittings;
 mod kitchen;
+mod worktop;
 mod sink;
 mod fronts;
 mod options;
