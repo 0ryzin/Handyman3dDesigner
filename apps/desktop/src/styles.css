@@ -846,3 +846,13 @@ dd { margin: 0; }
 .fit-table { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
 .fit-table td { padding: 4px 0; border-bottom: 1px solid #EEF1F4; vertical-align: top; }
 .fit-table .num { text-align: right; white-space: nowrap; padding-left: 8px; }
+
+/* First-use tour */
+.tour { display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
+.tour h3 { margin: 4px 0 0; }
+.tour p { margin: 0; line-height: 1.5; }
+.tour-pic { width: 100%; height: auto; display: block; }
+.tour-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 6px; }
+.tour-dots { display: flex; gap: 6px; justify-content: center; }
+.tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: #C9D1DB; }
+.tour-dots span.on { background: var(--green); }

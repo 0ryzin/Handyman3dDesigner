@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { AppInfo } from "../api";
 import { Logo } from "../components/Logo";
+import { openTour } from "../components/Tutorial";
 import { SMOOTHNESS_KEY, smoothnessOn } from "../design/Smoothness";
 
 function SmoothnessToggle() {
@@ -36,6 +37,11 @@ export function AboutScreen({ info }: { info: AppInfo }) {
         ) : (
           <p className="error">Engine check failed: {engineErr}</p>
         )}
+      </div>
+      <div className="card">
+        <h3>Getting started</h3>
+        <p className="small">A short tour in eight steps: starting a project, measuring the room, plan and 3D, finding and placing products, finishes, Smart Cut, Smart Fit and Smart Paint, and the customer proposal.</p>
+        <div><button className="btn primary" onClick={openTour}>Show the tour</button></div>
       </div>
       <div className="card">
         <h3>Checking smoothness on this computer</h3>

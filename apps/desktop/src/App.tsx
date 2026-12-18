@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api, AppInfo, errorText, Project } from "./api";
 import { Splash } from "./components/Splash";
+import { Tutorial } from "./components/Tutorial";
 import { Logo } from "./components/Logo";
 import { Icon } from "./components/Icon";
 import { ProjectsScreen } from "./screens/Projects";
@@ -111,6 +112,7 @@ export default function App() {
           </main>
         </div>
       )}
+      {splash === "gone" && !bootError && <Tutorial />}
       {splash !== "gone" && <Splash leaving={splash === "leaving"} error={bootError} step={step.text} progress={step.progress} />}
     </ToastProvider>
   );
