@@ -513,10 +513,18 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
         crate::fittings::waste(&mut out, "waste", w / 2.0, 141.5, d / 2.0, 32.0);
     } else {
         // Straight bath: a broad rim round an inner tub with sloping sides, a plain front panel,
-        // and the waste at the tap end.
-        let inner = rounded_rect(75.0, 70.0, w - 75.0, d - 70.0, 150.0);
-        out.push(prism("tub", s, rounded_rect(0.0, 0.0, w, d, 25.0), 0.0, 68.0, 1.0));
-        out.push(rim("tub-rim", s, rounded_rect(0.0, 0.0, w, d, 25.0), inner.clone(), 68.0, h));
+        // and the waste at the tap end. A P-shaped shower bath widens into a curved front at the
+        // shower end (left for "pShapedLeft"), giving room to stand under the shower.
+        let p_shaped = c.style.starts_with("pShaped");
+        let narrow = c.options.get("narrowMm").and_then(|v| v.parse::<f64>().ok()).unwrap_or(if d > 760.0 { 700.0 } else { d - 120.0 }).clamp(500.0, d);
+        let xs = (w * 0.5).clamp(600.0, 900.0);
+        let (outer, inner) = if p_shaped {
+            (p_outline(0.0, 0.0, w, narrow, d, xs, 25.0), p_outline(75.0, 70.0, w - 75.0, narrow - 70.0, d - 75.0, xs, 140.0))
+        } else {
+            (rounded_rect(0.0, 0.0, w, d, 25.0), rounded_rect(75.0, 70.0, w - 75.0, d - 70.0, 150.0))
+        };
+        out.push(prism("tub", s, outer.clone(), 0.0, 68.0, 1.0));
+        out.push(rim("tub-rim", s, outer.clone(), inner.clone(), 68.0, h));
         out.push(Part {
             name: "tub-inside".into(),
             material: "sanitary.bowl".into(),
@@ -525,7 +533,13 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
         // Panels sit under the rim's lip, inside the bath's own size; a plinth recess at the foot.
         let panels = c.options.get("panels").map(String::as_str).unwrap_or("front");
         let p = "front.white-gloss";
-        if panels != "none" {
+        if panels != "none" && p_shaped {
+            // The curved front panel follows the bath's front, a little inside its edge.
+            let path: Vec<[f64; 2]> = outer.iter().filter(|q| q[1] >= narrow - 30.0).map(|q| [q[0].clamp(8.0, w - 8.0), q[1] - 15.0]).collect();
+            if path.len() >= 2 {
+                out.push(Part { name: "bath-panel".into(), material: p.into(), shape: Shape::Panel { path, thickness: 18.0, y0: 0.0, y1: h - 22.0 } });
+            }
+        } else if panels != "none" {
             out.push(rbx("bath-panel", p, [8.0, 60.0, d - 24.0], [w - 8.0, h - 22.0, d - 6.0], 3.0));
             out.push(bx("bath-panel-plinth", p, [8.0, 0.0, d - 44.0], [w - 8.0, 60.0, d - 26.0]));
         }
@@ -538,14 +552,52 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
         // The overflow: a round chrome cover on the tap-end wall of the tub.
         out.push(Part { name: "overflow".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [74.0, h - 110.0, d / 2.0], to: [79.0, h - 110.0, d / 2.0], radius: 28.0 } });
         out.push(Part { name: "overflow-dome".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [79.0, h - 110.0, d / 2.0], to: [82.0, h - 110.0, d / 2.0], radius: 22.0 } });
+        // Taps on the rim at the tap end: a bath filler, a bath shower mixer (with its handset)
+        // or a pair of ¾" pillar taps, on standard 180 mm centres.
+        let shower = c.options.get("bathShower").map(String::as_str).unwrap_or("none");
+        let tz = if p_shaped { narrow / 2.0 } else { d / 2.0 };
+        let metal = if c.handle_finish.is_empty() || !c.handle_finish.starts_with("metal.") { "metal.chrome" } else { c.handle_finish.as_str() };
         if !c.tap.is_empty() && c.tap != "none" {
-            tap_for(&mut out, c, w * 0.06, h, d / 2.0, 0.0);
+            let kind = if shower == "deckMixer" { "showerMixer" } else if c.tap == "pillars" { "pillars" } else { "filler" };
+            crate::fittings::bath_taps(&mut out, "tap", metal, 38.0, h, tz, kind);
         } else {
-            for (i, z) in [d / 2.0 - 80.0, d / 2.0 + 80.0].iter().enumerate() {
+            for (i, z) in [tz - 90.0, tz + 90.0].iter().enumerate() {
                 out.push(cyl(&format!("tap-hole{i}"), "shadow.gap", [38.0, h, *z], 17.0, 0.8));
             }
         }
+        // A shower over the bath on the back wall at the tap end: a thermostatic bar mixer with a
+        // rigid riser, an overhead head and a handset on a sliding holder.
+        if shower == "riser" {
+            let x = 420.0_f64.min(w / 2.0);
+            let outlet = crate::fittings::thermostatic_bar(&mut out, "shower-valve", metal, x, h + 520.0, true);
+            crate::fittings::rigid_riser(&mut out, "shower-riser", metal, outlet, 2050.0_f64.max(h + 1350.0), 100.0, true);
+        }
+        if p_shaped && c.style == "pShapedRight" {
+            crate::shower::mirror_all(&mut out, w);
+        }
     }
+    out
+}
+
+/// A P-shaped shower bath's plan outline: the back from `x0` to `x1` at `z0`, the narrow end's
+/// front at `zn`, and at the shower end (towards `x0`, the first `xs` mm) a curved front reaching
+/// out to `z1`. Corners rounded `r`. The same number of points for any size, so an outer and an
+/// inner outline can be joined.
+pub fn p_outline(x0: f64, z0: f64, x1: f64, zn: f64, z1: f64, xs: f64, r: f64) -> Vec<[f64; 2]> {
+    let r = r.min((zn - z0) / 2.0).max(0.0);
+    let mut out = Vec::new();
+    let arc = |out: &mut Vec<[f64; 2]>, cx: f64, cz: f64, rx: f64, rz: f64, from: f64, to: f64, n: usize| {
+        for k in 0..=n {
+            let a = (from + (to - from) * k as f64 / n as f64).to_radians();
+            out.push([cx + rx * a.cos(), cz + rz * a.sin()]);
+        }
+    };
+    arc(&mut out, x1 - r, zn - r, r, r, 0.0, 90.0, 6);
+    // The curved shower end: half an ellipse from the end of the straight front round to the end.
+    let rx = (xs - x0) / 2.0;
+    arc(&mut out, x0 + rx, zn, rx, z1 - zn, 0.0, 180.0, 14);
+    arc(&mut out, x0 + r, z0 + r, r, r, 180.0, 270.0, 6);
+    arc(&mut out, x1 - r, z0 + r, r, r, 270.0, 360.0, 6);
     out
 }
 

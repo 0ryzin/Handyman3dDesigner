@@ -2808,7 +2808,7 @@ mod tests {
                 (2, 1200.0, "bq-stevia-wall-600", None),
                 (1, 1800.0, "bq-stevia-wall-600", None),
             ]),
-            ("bathroom", 3000, 2600, Some("shop:wk-porto-grey-600"), Some("shop:bq-aquadry-white-marble"), vec![
+            ("bathroom", 3000, 2600, Some("shop:wk-porto-grey-600"), None, vec![
                 (0, 0.0, "bq-shaftesbury-1700", None),
                 (1, 1200.0, "bq-cl-lanzo-cc", None),
                 (1, 300.0, "bq-vito-semi-550", None),
@@ -2936,6 +2936,16 @@ mod tests {
                 match apply(&c, p, Edit::AddItem { item }) {
                     Ok(nv) => v = nv,
                     Err(e) => println!("H3D-QA {name}: {key} on wall {wall} at {at} mm: {e}"),
+                }
+            }
+            // Wall panels only where they belong: the two walls of the shower corner and behind the
+            // bath; the other walls stay painted.
+            if name == "bathroom" {
+                for (wall, from, to, top) in [(2, 2100.0, 3000.0, 2000.0), (3, 0.0, 900.0, 2000.0), (0, 0.0, 1700.0, 1200.0)] {
+                    let area = PanelArea { id: String::new(), wall, key: "shop:bq-aquadry-white-marble".into(), from_mm: from, to_mm: to, bottom_mm: 0.0, top_mm: top };
+                    if let Err(e) = apply(&c, p, Edit::SetPanels { area }) {
+                        println!("H3D-QA {name}: wall panels on wall {wall}: {e}");
+                    }
                 }
             }
             // One retailer worktop on every base unit: post-formed laminate (mason's mitre) in the

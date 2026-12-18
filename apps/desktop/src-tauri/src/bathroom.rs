@@ -180,6 +180,23 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
             if panels != "none" {
                 components.push(format!("{} (bought separately unless the bath comes with them)", label(&b.groups, "panels")));
             }
+            // Not every bath comes with a shower: this is the shower chosen to fit over it.
+            b.group(
+                "bathShower",
+                "Shower over the bath",
+                "Taps and showers are usually bought separately; show the ones you'll fit.",
+                "none",
+                vec![
+                    ("none", "No shower (bath only)", ok()),
+                    ("deckMixer", "Bath shower mixer (handset on the taps)", if c.tap == "none" || c.tap.is_empty() { no("Choose bath taps first: the handset comes with a bath shower mixer") } else { ok() }),
+                    ("riser", "Thermostatic shower with riser and overhead head", ok()),
+                ],
+            );
+            match value(&b.groups, "bathShower").as_str() {
+                "deckMixer" => components.push("Bath shower mixer with handset and hose".into()),
+                "riser" => components.push("Exposed thermostatic bar shower mixer, rigid riser rail, 200 mm overhead head and handset".into()),
+                _ => {}
+            }
             let screen = b.group(
                 "screen",
                 "Bath screen",

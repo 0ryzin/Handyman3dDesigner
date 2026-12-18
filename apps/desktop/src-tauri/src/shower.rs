@@ -846,8 +846,8 @@ fn hardware(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
             out.push(tube(&format!("rail-bracket{i}"), fm, at(rail_u, y, 0.0), at(rail_u, y, 42.0), 12.0));
         }
         out.push(bxw("handset-holder", fm, (rail_u - 22.0, rail_u + 22.0), (1640.0, 1700.0), (30.0, 75.0), 8.0));
-        out.push(tube("handset-handle", fm, at(rail_u, 1560.0, 70.0), at(rail_u, 1740.0, 95.0), 15.0));
-        out.push(tube("handset-head", fm, at(rail_u, 1740.0, 95.0), at(rail_u, 1755.0, 130.0), 50.0));
+        let (f0, f1) = (at(rail_u, 0.0, 0.0), at(rail_u, 0.0, 1.0));
+        crate::fittings::handset(out, "handset", fm, at(rail_u, 1500.0, 70.0), [f1[0] - f0[0], f1[2] - f0[2]]);
         // The hose hangs in a loop from the outlet up to the handset.
         let low = at(rail_u, 1560.0, 70.0);
         let mid = at((rail_u + u0) / 2.0, from[1].min(low[1]) - 260.0, 110.0);
@@ -871,9 +871,8 @@ fn hardware(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
             "rain200" => 100.0,
             _ => 55.0,
         };
-        let p = at(u, y - 22.0, len);
-        out.push(cyl("overhead-head", fm, [p[0], p[1], p[2]], radius, 9.0));
-        out.push(cyl("overhead-head-face", "shadow.gap", [p[0], p[1] - 0.6, p[2]], radius - 6.0, 0.6));
+        let p = at(u, y - 14.0, len);
+        crate::fittings::overhead_head(out, "overhead-head", fm, p, radius);
     };
 
     match shower.as_str() {
@@ -892,14 +891,15 @@ fn hardware(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
                 "rain200" => 100.0,
                 _ => 55.0,
             };
-            let p = at(u0, 2028.0, len);
-            out.push(cyl("overhead-head", fm, p, radius, 9.0));
-            out.push(cyl("overhead-head-face", "shadow.gap", [p[0], p[1] - 0.6, p[2]], radius - 6.0, 0.6));
+            let p = at(u0, 2036.0, len);
+            crate::fittings::overhead_head(out, "overhead-head", fm, p, radius);
             if handheld {
-                out.push(bxw("handset-holder", fm, (u0 - 22.0, u0 + 22.0), (1380.0, 1440.0), (60.0, 100.0), 8.0));
-                out.push(tube("handset-handle", fm, at(u0 + 40.0, 1300.0, 95.0), at(u0 + 40.0, 1480.0, 115.0), 15.0));
-                out.push(tube("handset-head", fm, at(u0 + 40.0, 1480.0, 115.0), at(u0 + 40.0, 1495.0, 150.0), 50.0));
-                out.push(tube("hose", fm, at(u0, valve_y - 28.0, 60.0), at(u0 + 40.0, 1300.0, 95.0), 7.0));
+                // A sliding holder on the riser, the handset in it and the hose looping down to
+                // the mixer's lower outlet.
+                out.push(bxw("handset-holder", fm, (u0 - 20.0, u0 + 20.0), (1430.0, 1480.0), (44.0, 92.0), 8.0));
+                let (f0, f1) = (at(u0, 0.0, 0.0), at(u0, 0.0, 1.0));
+                crate::fittings::handset(out, "handset", fm, at(u0 + 30.0, 1330.0, 100.0), [f1[0] - f0[0], f1[2] - f0[2]]);
+                crate::fittings::hose(out, "hose", fm, at(u0, valve_y - 28.0, 60.0), at(u0 + 30.0, 1330.0, 100.0), 220.0);
             }
         }
         "concealed" => {
