@@ -173,8 +173,7 @@ pub fn structured(cap: &Captured) -> Structured {
                 .map(text_of)
                 .unwrap_or_default();
             s.currency = o.get("priceCurrency").map(text_of).unwrap_or_default();
-            s.availability =
-                availability_words(&o.get("availability").map(text_of).unwrap_or_default());
+            s.availability = availability_words(&o.get("availability").map(text_of).unwrap_or_default());
         }
     }
     let m = |k: &str| cap.meta.get(k).cloned().unwrap_or_default();
@@ -281,8 +280,7 @@ pub fn to_candidate(list: &[Retailer], cap: &Captured) -> Candidate {
         );
     }
     if c.input.price.trim().is_empty() {
-        c.notes
-            .push("No price was shown on the page. It's kept without a price.".into());
+        c.notes.push("No price was shown on the page. It's kept without a price.".into());
     }
     c.raw = cap.url.clone();
     c
@@ -322,21 +320,12 @@ mod tests {
         assert_eq!(i.code, "TF-600");
         assert_eq!(i.price, "89.00");
         assert_eq!((i.width_mm, i.height_mm), (600, 720), "cm converted to mm");
-        assert_eq!(
-            i.depth_mm, 575,
-            "the page text fills what the data left out"
-        );
+        assert_eq!(i.depth_mm, 575, "the page text fills what the data left out");
         assert_eq!(i.image_url, "https://example.invalid/img/tf600.jpg");
         assert_eq!(i.availability, "In stock");
         assert_eq!(i.source, "shop");
-        assert_eq!(
-            i.verification, "needs_checking",
-            "never verified automatically"
-        );
-        assert_eq!(
-            c.field_status.get("price").map(String::as_str),
-            Some("found")
-        );
+        assert_eq!(i.verification, "needs_checking", "never verified automatically");
+        assert_eq!(c.field_status.get("price").map(String::as_str), Some("found"));
         assert!(i.source_note.contains("Fixture Co"));
     }
 
@@ -352,10 +341,7 @@ mod tests {
         assert_eq!(c.input.retailer, "Howdens");
         assert_eq!(c.input.price, "");
         assert!(c.input.image_url.is_empty());
-        assert_eq!(
-            c.field_status.get("image").map(String::as_str),
-            Some("missing")
-        );
+        assert_eq!(c.field_status.get("image").map(String::as_str), Some("missing"));
         assert!(c.notes.iter().any(|n| n.contains("No price")));
     }
 
@@ -363,10 +349,7 @@ mod tests {
     fn other_currencies_are_not_turned_into_pounds_and_meta_tags_are_a_fallback() {
         let mut meta = BTreeMap::new();
         meta.insert("og:title".to_string(), "TEST FIXTURE Tap".to_string());
-        meta.insert(
-            "og:image".to_string(),
-            "https://example.invalid/tap.jpg".to_string(),
-        );
+        meta.insert("og:image".to_string(), "https://example.invalid/tap.jpg".to_string());
         meta.insert("product:price:amount".to_string(), "49".to_string());
         meta.insert("product:price:currency".to_string(), "EUR".to_string());
         let cap = Captured {

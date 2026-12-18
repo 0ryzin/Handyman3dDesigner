@@ -22,12 +22,7 @@ use crate::products::{bx, Part, ProductConfig, Shape, WORKTOP_D, WORKTOP_T};
 /// The finish key of a real worktop product (its pattern is drawn from the product's own
 /// description of its finish): `worktop.p.` and the retailer and product code.
 pub fn product_key(retailer: &str, code: &str) -> String {
-    let slug = |t: &str| {
-        t.chars()
-            .filter(|c| c.is_ascii_alphanumeric())
-            .collect::<String>()
-            .to_ascii_lowercase()
-    };
+    let slug = |t: &str| t.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_ascii_lowercase();
     format!("worktop.p.{}-{}", slug(retailer), slug(code))
 }
 
@@ -99,10 +94,7 @@ pub fn material(c: &ProductConfig) -> String {
 
 /// Worktops strong enough to take an undermount or flush sink (cut and sealed).
 pub fn takes_undermount(c: &ProductConfig) -> bool {
-    matches!(
-        material(c).as_str(),
-        "solidWood" | "quartz" | "granite" | "solidSurface" | "compactLaminate"
-    )
+    matches!(material(c).as_str(), "solidWood" | "quartz" | "granite" | "solidSurface" | "compactLaminate")
 }
 
 /// How far the flat slab reaches from the wall: the front edge part takes over in front of it.
@@ -120,34 +112,13 @@ pub fn edge_parts(c: &ProductConfig, x0: f64, x1: f64, top: f64) -> Vec<Part> {
     let (d, t, m) = (depth(c), thickness(c), finish(c));
     match edge(c) {
         Edge::Square => Vec::new(),
-        Edge::Bullnose => vec![Part {
-            name: "worktop-edge".into(),
-            material: m.into(),
-            shape: Shape::Tube {
-                from: [x0, top + t / 2.0, d - t / 2.0],
-                to: [x1, top + t / 2.0, d - t / 2.0],
-                radius: t / 2.0,
-            },
-        }],
+        Edge::Bullnose => vec![Part { name: "worktop-edge".into(), material: m.into(), shape: Shape::Tube { from: [x0, top + t / 2.0, d - t / 2.0], to: [x1, top + t / 2.0, d - t / 2.0], radius: t / 2.0 } }],
         Edge::Postformed => {
             let r = POSTFORM_R;
             vec![
                 // The rounded top edge, then the straight front below it.
-                Part {
-                    name: "worktop-edge".into(),
-                    material: m.into(),
-                    shape: Shape::Tube {
-                        from: [x0, top + t - r, d - r],
-                        to: [x1, top + t - r, d - r],
-                        radius: r,
-                    },
-                },
-                bx(
-                    "worktop-edge-face",
-                    m,
-                    [x0, top, d - r],
-                    [x1, top + t - r, d],
-                ),
+                Part { name: "worktop-edge".into(), material: m.into(), shape: Shape::Tube { from: [x0, top + t - r, d - r], to: [x1, top + t - r, d - r], radius: r } },
+                bx("worktop-edge-face", m, [x0, top, d - r], [x1, top + t - r, d]),
             ]
         }
     }
@@ -162,9 +133,7 @@ pub fn is_edge(p: &Part) -> bool {
 pub fn edge_line(p: &Part) -> Option<f64> {
     match &p.shape {
         Shape::Tube { from, .. } => Some(from[2]),
-        Shape::Box { min, max } | Shape::RoundedBox { min, max, .. } => {
-            Some((min[2] + max[2]) / 2.0)
-        }
+        Shape::Box { min, max } | Shape::RoundedBox { min, max, .. } => Some((min[2] + max[2]) / 2.0),
         _ => None,
     }
 }
@@ -248,18 +217,9 @@ pub fn join_for(a: &ProductConfig, b: &ProductConfig) -> (Join, String) {
     }
     let m = material(a);
     match (m.as_str(), edge(a)) {
-        ("solidWood", _) => (
-            Join::Butt,
-            "solid wood worktops are butt-jointed with worktop bolts".into(),
-        ),
-        (_, Edge::Square) => (
-            Join::Mitre,
-            "square-edged worktops are mitred so the pattern turns the corner".into(),
-        ),
-        _ => (
-            Join::Masons,
-            "worktops with a rounded front edge are joined with a mason's mitre".into(),
-        ),
+        ("solidWood", _) => (Join::Butt, "solid wood worktops are butt-jointed with worktop bolts".into()),
+        (_, Edge::Square) => (Join::Mitre, "square-edged worktops are mitred so the pattern turns the corner".into()),
+        _ => (Join::Masons, "worktops with a rounded front edge are joined with a mason's mitre".into()),
     }
 }
 
@@ -283,10 +243,7 @@ pub fn clip(poly: &[[f64; 2]], p: [f64; 2], q: [f64; 2], keep: [f64; 2]) -> Vec<
     }
     // Drop repeated points.
     out.dedup_by(|a, b| (a[0] - b[0]).abs() < 1e-6 && (a[1] - b[1]).abs() < 1e-6);
-    if out.len() > 1
-        && (out[0][0] - out[out.len() - 1][0]).abs() < 1e-6
-        && (out[0][1] - out[out.len() - 1][1]).abs() < 1e-6
-    {
+    if out.len() > 1 && (out[0][0] - out[out.len() - 1][0]).abs() < 1e-6 && (out[0][1] - out[out.len() - 1][1]).abs() < 1e-6 {
         out.pop();
     }
     out
@@ -295,45 +252,21 @@ pub fn clip(poly: &[[f64; 2]], p: [f64; 2], q: [f64; 2], keep: [f64; 2]) -> Vec<
 /// Plan area of a polygon (positive).
 pub fn area(poly: &[[f64; 2]]) -> f64 {
     let n = poly.len();
-    (0..n)
-        .map(|i| poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1])
-        .sum::<f64>()
-        .abs()
-        / 2.0
+    (0..n).map(|i| poly[i][0] * poly[(i + 1) % n][1] - poly[(i + 1) % n][0] * poly[i][1]).sum::<f64>().abs() / 2.0
 }
 
 /// A worktop slab part's plan outline and heights (boxes and prisms).
 pub fn outline(p: &Part) -> Option<(Vec<[f64; 2]>, f64, f64)> {
     match &p.shape {
-        Shape::Box { min, max } => Some((
-            vec![
-                [min[0], min[2]],
-                [max[0], min[2]],
-                [max[0], max[2]],
-                [min[0], max[2]],
-            ],
-            min[1],
-            max[1],
-        )),
-        Shape::Extrude {
-            outline, y0, y1, ..
-        } => Some((outline.clone(), *y0, *y1)),
+        Shape::Box { min, max } => Some((vec![[min[0], min[2]], [max[0], min[2]], [max[0], max[2]], [min[0], max[2]]], min[1], max[1])),
+        Shape::Extrude { outline, y0, y1, .. } => Some((outline.clone(), *y0, *y1)),
         _ => None,
     }
 }
 
 /// A slab piece with this plan outline (none when nothing is left of it).
 pub fn piece(name: &str, material: &str, outline: Vec<[f64; 2]>, y0: f64, y1: f64) -> Option<Part> {
-    (outline.len() >= 3 && area(&outline) > 1.0).then(|| Part {
-        name: name.into(),
-        material: material.into(),
-        shape: Shape::Extrude {
-            outline,
-            y0,
-            y1,
-            taper: 1.0,
-        },
-    })
+    (outline.len() >= 3 && area(&outline) > 1.0).then(|| Part { name: name.into(), material: material.into(), shape: Shape::Extrude { outline, y0, y1, taper: 1.0 } })
 }
 
 /// The joint line on the worktop's surface along a path in plan, a hairline 1 mm wide.
@@ -346,26 +279,8 @@ pub fn seam(path: &[[f64; 2]], top: f64) -> Vec<Part> {
             continue;
         }
         let n = [-(b[1] - a[1]) / l * 0.5, (b[0] - a[0]) / l * 0.5];
-        let quad = vec![
-            [a[0] + n[0], a[1] + n[1]],
-            [b[0] + n[0], b[1] + n[1]],
-            [b[0] - n[0], b[1] - n[1]],
-            [a[0] - n[0], a[1] - n[1]],
-        ];
-        out.push(Part {
-            name: if i == 0 {
-                "worktop-joint".into()
-            } else {
-                format!("worktop-joint-{i}")
-            },
-            material: "shadow.gap".into(),
-            shape: Shape::Extrude {
-                outline: quad,
-                y0: top,
-                y1: top + 0.25,
-                taper: 1.0,
-            },
-        });
+        let quad = vec![[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]];
+        out.push(Part { name: if i == 0 { "worktop-joint".into() } else { format!("worktop-joint-{i}") }, material: "shadow.gap".into(), shape: Shape::Extrude { outline: quad, y0: top, y1: top + 0.25, taper: 1.0 } });
     }
     out
 }
@@ -379,36 +294,19 @@ pub fn l_corner(out: &mut Vec<Part>, c: &ProductConfig, s: f64, top: f64) {
     // Inside corner of the slabs (f, f); outside corner at the walls (0, 0).
     let (join, _) = join_for(c, c);
     let (a, b, joint): (Vec<Vec<[f64; 2]>>, Vec<[f64; 2]>, Vec<[f64; 2]>) = match join {
-        Join::Mitre => (
-            vec![vec![[0.0, 0.0], [s, 0.0], [s, f], [f, f]]],
-            vec![[0.0, 0.0], [f, f], [f, s], [0.0, s]],
-            vec![[f, f], [0.0, 0.0]],
-        ),
+        Join::Mitre => (vec![vec![[0.0, 0.0], [s, 0.0], [s, f], [f, f]]], vec![[0.0, 0.0], [f, f], [f, s], [0.0, s]], vec![[f, f], [0.0, 0.0]]),
         Join::Masons => {
             let p = MASONS_CUT;
             (
-                vec![
-                    vec![[0.0, 0.0], [s, 0.0], [s, f - p], [0.0, f - p]],
-                    vec![[f - p, f - p], [s, f - p], [s, f], [f, f]],
-                ],
+                vec![vec![[0.0, 0.0], [s, 0.0], [s, f - p], [0.0, f - p]], vec![[f - p, f - p], [s, f - p], [s, f], [f, f]]],
                 vec![[0.0, f - p], [f - p, f - p], [f, f], [f, s], [0.0, s]],
                 vec![[0.0, f - p], [f - p, f - p], [f, f]],
             )
         }
-        Join::Butt => (
-            vec![vec![[0.0, 0.0], [s, 0.0], [s, f], [0.0, f]]],
-            vec![[0.0, f], [f, f], [f, s], [0.0, s]],
-            vec![[0.0, f], [f, f]],
-        ),
+        Join::Butt => (vec![vec![[0.0, 0.0], [s, 0.0], [s, f], [0.0, f]]], vec![[0.0, f], [f, f], [f, s], [0.0, s]], vec![[0.0, f], [f, f]]),
     };
     for (i, o) in a.into_iter().enumerate() {
-        out.extend(piece(
-            if i == 0 { "worktop" } else { "worktop-front" },
-            m,
-            o,
-            y0,
-            y1,
-        ));
+        out.extend(piece(if i == 0 { "worktop" } else { "worktop-front" }, m, o, y0, y1));
     }
     out.extend(piece("worktop-b", m, b, y0, y1));
     // Front edges: along the back length from the end to the inside corner, and down the side
@@ -450,10 +348,7 @@ mod tests {
     use crate::products::defaults;
 
     fn base() -> ProductConfig {
-        defaults()
-            .into_iter()
-            .find(|c| c.kind == "baseCabinet")
-            .expect("base")
+        defaults().into_iter().find(|c| c.kind == "baseCabinet").expect("base")
     }
 
     #[test]
@@ -463,8 +358,7 @@ mod tests {
         assert_eq!(join_for(&c, &c).0, Join::Butt);
         // Square-edged laminate: mitre. Post-formed laminate: mason's mitre.
         c.worktop_finish = "worktop.p.test".into();
-        c.options
-            .insert("worktopMaterial".into(), "laminate".into());
+        c.options.insert("worktopMaterial".into(), "laminate".into());
         c.options.insert("worktopEdge".into(), "square".into());
         assert_eq!(join_for(&c, &c).0, Join::Mitre);
         c.options.insert("worktopEdge".into(), "postformed".into());
@@ -484,40 +378,24 @@ mod tests {
         let sq = vec![[0.0, 0.0], [600.0, 0.0], [600.0, 600.0], [0.0, 600.0]];
         let half = clip(&sq, [0.0, 0.0], [600.0, 600.0], [600.0, 0.0]);
         assert!((area(&half) - 180_000.0).abs() < 1e-6);
-        assert_eq!(
-            clip(&sq, [-10.0, 0.0], [-10.0, 600.0], [300.0, 300.0]).len(),
-            4
-        );
+        assert_eq!(clip(&sq, [-10.0, 0.0], [-10.0, 600.0], [300.0, 300.0]).len(), 4);
     }
 
     #[test]
     fn an_l_corner_worktop_covers_its_square_once() {
-        for (edge, mat) in [
-            ("square", "laminate"),
-            ("postformed", "laminate"),
-            ("square", "solidWood"),
-        ] {
+        for (edge, mat) in [("square", "laminate"), ("postformed", "laminate"), ("square", "solidWood")] {
             let mut c = base();
             c.worktop_finish = "worktop.p.test".into();
             c.options.insert("worktopEdge".into(), edge.into());
             c.options.insert("worktopMaterial".into(), mat.into());
             let mut out = Vec::new();
             l_corner(&mut out, &c, 1000.0, 870.0);
-            let slabs: Vec<Vec<[f64; 2]>> = out
-                .iter()
-                .filter(|p| {
-                    p.name.starts_with("worktop") && !is_edge(p) && !p.name.contains("joint")
-                })
-                .filter_map(|p| outline(p).map(|o| o.0))
-                .collect();
+            let slabs: Vec<Vec<[f64; 2]>> = out.iter().filter(|p| p.name.starts_with("worktop") && !is_edge(p) && !p.name.contains("joint")).filter_map(|p| outline(p).map(|o| o.0)).collect();
             let f = slab_front(&c);
             // The L of slab: two lengths `f` deep, overlapping in the f × f corner square.
             let want = 2.0 * 1000.0 * f - f * f;
             let got: f64 = slabs.iter().map(|s| area(s)).sum();
-            assert!(
-                (got - want).abs() < 1.0,
-                "{edge}/{mat}: slab area {got} (want {want})"
-            );
+            assert!((got - want).abs() < 1.0, "{edge}/{mat}: slab area {got} (want {want})");
             assert!(out.iter().any(|p| p.name == "worktop-joint"));
         }
     }

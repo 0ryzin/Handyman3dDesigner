@@ -11,8 +11,8 @@ use h3d_geometry::{build_room, RoomGeometry};
 use h3d_room_authoring::{create_room, wall_label, BasicShape, RoomSpec};
 use h3d_room_model::{
     Command, Corner, Dimension, DimensionRole, DimensionSource, DimensionTarget, DimensionValue,
-    FinishTarget, Finishes, HingeSide, Opening, OpeningKind, PositionFrom, Project, Room, RoomId,
-    RoomType, Swing, TemplateInfo, Wall, WallAlignment, WallConstruction,
+    FinishTarget, Finishes, HingeSide, Opening, OpeningKind, PositionFrom, Project, Room,
+    RoomId, RoomType, Swing, TemplateInfo, Wall, WallAlignment, WallConstruction,
 };
 use h3d_room_solver::{solve_room, RoomSolution, SolveOptions, SolveStatus};
 use h3d_units::{Angle, Length, MeasureMethod};
@@ -32,11 +32,7 @@ const DOC_VERSION: u32 = 1;
 
 /// The room's outline, as the user described it.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-#[serde(
-    tag = "kind",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
+#[serde(tag = "kind", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum Outline {
     Rectangle {
         width_mm: i64,
@@ -72,9 +68,7 @@ pub enum Outline {
         offset_mm: i64,
     },
     /// Measured wall by wall, going round the room.
-    Walls {
-        walls: Vec<WallEntry>,
-    },
+    Walls { walls: Vec<WallEntry> },
 }
 
 /// One wall of a wall-by-wall room, and the corner at its far end.
@@ -174,20 +168,12 @@ pub struct PlacedItem {
 
 /// One change to the design.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-#[serde(
-    tag = "edit",
-    rename_all = "camelCase",
-    rename_all_fields = "camelCase"
-)]
+#[serde(tag = "edit", rename_all = "camelCase", rename_all_fields = "camelCase")]
 pub enum Edit {
     /// Creates the room (or starts again with a new one).
-    CreateRoom {
-        recipe: RoomRecipe,
-    },
+    CreateRoom { recipe: RoomRecipe },
     /// Changes the room's measurements, keeping doors, windows and finishes.
-    SetOutline {
-        outline: Outline,
-    },
+    SetOutline { outline: Outline },
     /// Reshapes the room from the plan editor: the inside corners in order (mm, in the room's
     /// current plan coordinates). `wall_map[i]` is the new index of old wall `i` (None if it went),
     /// so doors, windows and wall finishes stay on their walls; products keep their place.
@@ -196,21 +182,12 @@ pub enum Edit {
         #[serde(default)]
         wall_map: Vec<Option<usize>>,
     },
-    SetCeiling {
-        mm: i64,
-    },
+    SetCeiling { mm: i64 },
     /// Adds a door/window (empty label) or changes one (matching label).
-    SetOpening {
-        opening: OpeningSpec,
-    },
-    RemoveOpening {
-        label: String,
-    },
+    SetOpening { opening: OpeningSpec },
+    RemoveOpening { label: String },
     /// target: "walls", "floor" or "wall:<index>".
-    SetFinish {
-        target: String,
-        key: String,
-    },
+    SetFinish { target: String, key: String },
     /// A band of tiles or panelling up to a height on the walls, with the wall finish above.
     /// target: "walls" or "wall:<index>"; an empty key takes the band off.
     SetWallBand {
@@ -220,16 +197,10 @@ pub enum Edit {
         height_mm: i64,
     },
     /// Places a product (empty id: the next free one is given).
-    AddItem {
-        item: PlacedItem,
-    },
+    AddItem { item: PlacedItem },
     /// Moves, turns or reconfigures a placed product (matched by id).
-    UpdateItem {
-        item: PlacedItem,
-    },
-    RemoveItem {
-        id: String,
-    },
+    UpdateItem { item: PlacedItem },
+    RemoveItem { id: String },
     /// Puts one worktop on every base unit in the room (a kitchen has one worktop): its finish and
     /// the worktop product's own thickness, depth, edge, material and joint (`worktop…` options).
     SetWorktop {
@@ -238,12 +209,8 @@ pub enum Edit {
         options: BTreeMap<String, String>,
     },
     /// Places wall panels on part of a wall (empty id), or changes a placed area (matching id).
-    SetPanels {
-        area: PanelArea,
-    },
-    RemovePanels {
-        id: String,
-    },
+    SetPanels { area: PanelArea },
+    RemovePanels { id: String },
 }
 
 impl Edit {
@@ -351,22 +318,14 @@ fn apply_edit(s: &mut State, e: &Edit) {
         }
         Edit::ReshapeRoom { points, wall_map } => {
             let Some(r) = s.recipe.as_mut() else { return };
-            r.outline = Outline::Walls {
-                walls: walls_from_points(points),
-            };
+            r.outline = Outline::Walls { walls: walls_from_points(points) };
             // Keep doors, windows and per-wall finishes on the same walls.
             let map = |i: usize| wall_map.get(i).copied().unwrap_or(Some(i));
             for o in s.openings.iter_mut() {
                 o.wall = map(o.wall).unwrap_or(ORPHAN_WALL);
             }
-            s.wall_overrides = std::mem::take(&mut s.wall_overrides)
-                .into_iter()
-                .filter_map(|(i, k)| map(i).map(|j| (j, k)))
-                .collect();
-            s.band_overrides = std::mem::take(&mut s.band_overrides)
-                .into_iter()
-                .filter_map(|(i, b)| map(i).map(|j| (j, b)))
-                .collect();
+            s.wall_overrides = std::mem::take(&mut s.wall_overrides).into_iter().filter_map(|(i, k)| map(i).map(|j| (j, k))).collect();
+            s.band_overrides = std::mem::take(&mut s.band_overrides).into_iter().filter_map(|(i, b)| map(i).map(|j| (j, b))).collect();
             // The engine puts corner 1 at the origin with wall A along +x: move products with the
             // room so they stay where they were relative to the walls.
             if points.len() >= 2 {
@@ -411,11 +370,7 @@ fn apply_edit(s: &mut State, e: &Edit) {
         }
         Edit::RemovePanels { id } => s.panel_areas.retain(|a| &a.id != id),
         Edit::SetWorktop { finish, options } => {
-            for it in s.items.iter_mut().filter(|it| {
-                it.config.worktop
-                    && it.config.kind != "worktop"
-                    && crate::products::band(&it.config).0 < 1.0
-            }) {
+            for it in s.items.iter_mut().filter(|it| it.config.worktop && it.config.kind != "worktop" && crate::products::band(&it.config).0 < 1.0) {
                 it.config.worktop_finish = finish.clone();
                 it.config.options.retain(|k, _| !k.starts_with("worktop"));
                 for (k, v) in options.iter().filter(|(k, _)| k.starts_with("worktop")) {
@@ -435,16 +390,8 @@ fn apply_edit(s: &mut State, e: &Edit) {
                 }
             }
         },
-        Edit::SetWallBand {
-            target,
-            key,
-            height_mm,
-        } => {
-            let band = if key.is_empty() {
-                None
-            } else {
-                Some((key.clone(), *height_mm))
-            };
+        Edit::SetWallBand { target, key, height_mm } => {
+            let band = if key.is_empty() { None } else { Some((key.clone(), *height_mm)) };
             if target == "walls" {
                 s.wall_band = band;
                 s.band_overrides.clear();
@@ -562,21 +509,17 @@ fn walls_from_points(points: &[[f64; 2]]) -> Vec<WallEntry> {
     if n < 3 {
         return Vec::new();
     }
-    let area: f64 = (0..n)
-        .map(|i| {
-            let (a, b) = (points[i], points[(i + 1) % n]);
-            a[0] * b[1] - b[0] * a[1]
-        })
-        .sum();
+    let area: f64 = (0..n).map(|i| {
+        let (a, b) = (points[i], points[(i + 1) % n]);
+        a[0] * b[1] - b[0] * a[1]
+    }).sum();
     let sign = if area >= 0.0 { 1.0 } else { -1.0 };
     (0..n)
         .map(|i| {
             let (a, b, c) = (points[i], points[(i + 1) % n], points[(i + 2) % n]);
             let d1 = [b[0] - a[0], b[1] - a[1]];
             let d2 = [c[0] - b[0], c[1] - b[1]];
-            let turn = (d1[0] * d2[1] - d1[1] * d2[0])
-                .atan2(d1[0] * d2[0] + d1[1] * d2[1])
-                .to_degrees();
+            let turn = (d1[0] * d2[1] - d1[1] * d2[0]).atan2(d1[0] * d2[0] + d1[1] * d2[1]).to_degrees();
             let corner = 180.0 - sign * turn;
             WallEntry {
                 length_mm: d1[0].hypot(d1[1]).round() as i64,
@@ -747,10 +690,7 @@ fn build(state: &State) -> Result<Option<Built>, String> {
     let room_id = room.id;
     cmd.apply(&mut project).map_err(|e| format!("{e:?}"))?;
 
-    let wall_ids: Vec<_> = project
-        .room(room_id)
-        .map(|r| r.walls.clone())
-        .unwrap_or_default();
+    let wall_ids: Vec<_> = project.room(room_id).map(|r| r.walls.clone()).unwrap_or_default();
     let mut opening_ids = Vec::new();
     let mut orphans = Vec::new();
     for spec in &state.openings {
@@ -858,12 +798,7 @@ fn room_problem(b: &Built) -> Option<String> {
                 .first()
                 .map(|i| i.message.clone())
                 .unwrap_or_else(|| "Those measurements don't make a room.".into());
-            if let Some(s) = b
-                .solution
-                .issues
-                .first()
-                .and_then(|i| i.suggestions.first())
-            {
+            if let Some(s) = b.solution.issues.first().and_then(|i| i.suggestions.first()) {
                 msg.push(' ');
                 msg.push_str(&s.message);
             }
@@ -938,10 +873,7 @@ fn quads_overlap(p: &[[f64; 2]; 4], q: &[[f64; 2]; 4]) -> bool {
             let (a, b) = (poly[i], poly[(i + 1) % 4]);
             let axis = [b[1] - a[1], a[0] - b[0]];
             let proj = |pts: &[[f64; 2]; 4]| {
-                let v: Vec<f64> = pts
-                    .iter()
-                    .map(|c| c[0] * axis[0] + c[1] * axis[1])
-                    .collect();
+                let v: Vec<f64> = pts.iter().map(|c| c[0] * axis[0] + c[1] * axis[1]).collect();
                 (
                     v.iter().cloned().fold(f64::MAX, f64::min),
                     v.iter().cloned().fold(f64::MIN, f64::max),
@@ -991,9 +923,7 @@ fn item_problem(state: &State, b: &Built, item: &PlacedItem) -> Option<String> {
             return Some(p);
         }
     }
-    if let Some(p) = crate::kitchen::corner_problem(&state.items, item)
-        .or_else(|| crate::kitchen::blocks_other(&state.items, item))
-    {
+    if let Some(p) = crate::kitchen::corner_problem(&state.items, item).or_else(|| crate::kitchen::blocks_other(&state.items, item)) {
         return Some(p);
     }
     // Doors that open into the room need their swing clear; windows shouldn't be covered by tall
@@ -1066,12 +996,7 @@ fn add_item_meshes(
     meshes: &mut Vec<MeshView>,
     item: &PlacedItem,
 ) {
-    add_part_meshes(
-        materials,
-        meshes,
-        item,
-        crate::products::generate(&item.config),
-    );
+    add_part_meshes(materials, meshes, item, crate::products::generate(&item.config));
 }
 
 fn add_part_meshes(
@@ -1121,24 +1046,12 @@ fn add_part_meshes(
                 let along = (q[0] * fr.a[0] + q[1] * fr.a[1]) / 1000.0;
                 let across = (q[0] * fr.f[0] + q[1] * fr.f[1]) / 1000.0;
                 // The side length of an L-shaped corner worktop has its grain along its own length.
-                let (along, across) = if part.name.ends_with("-b") {
-                    (across, along)
-                } else {
-                    (along, across)
-                };
-                let (s, t) = if n[1].abs() > 0.5 {
-                    (along, across)
-                } else if n[2].abs() > n[0].abs() {
-                    (along, p[1] / 1000.0)
-                } else {
-                    (across, p[1] / 1000.0)
-                };
+                let (along, across) = if part.name.ends_with("-b") { (across, along) } else { (along, across) };
+                let (s, t) = if n[1].abs() > 0.5 { (along, across) } else if n[2].abs() > n[0].abs() { (along, p[1] / 1000.0) } else { (across, p[1] / 1000.0) };
                 out.extend([s as f32, t as f32]);
             }
             out
-        } else if part.name.starts_with("drawer")
-            && (part.material.contains("oak") || part.material.contains("walnut"))
-        {
+        } else if part.name.starts_with("drawer") && (part.material.contains("oak") || part.material.contains("walnut")) {
             // Wood-effect drawer fronts are cut with the grain running across them (doors run it
             // up the door), as on the real fronts.
             uv.iter().flat_map(|v| [v[1] as f32, v[0] as f32]).collect()
@@ -1179,21 +1092,13 @@ pub fn product_preview(config: &crate::products::ProductConfig) -> Result<SceneV
 /// The preview with a faint line on the floor where the product meets a wall (e.g. a shower's
 /// valve wall). No wall is drawn: a shower is its tray, glass and fittings, and the walls round it
 /// are finished separately (wall panels, tiles or paint). Used by the configurator only.
-pub fn product_preview_in_context(
-    config: &crate::products::ProductConfig,
-) -> Result<SceneView, String> {
+pub fn product_preview_in_context(config: &crate::products::ProductConfig) -> Result<SceneView, String> {
     let mut view = product_preview(config)?;
     let walls = crate::options::for_config(config).walls;
     if walls.is_empty() {
         return Ok(view);
     }
-    let item = PlacedItem {
-        id: "preview".into(),
-        config: config.clone(),
-        x_mm: 0.0,
-        y_mm: 0.0,
-        rotation_deg: 0.0,
-    };
+    let item = PlacedItem { id: "preview".into(), config: config.clone(), x_mm: 0.0, y_mm: 0.0, rotation_deg: 0.0 };
     let t = 20.0;
     let parts = walls
         .iter()
@@ -1209,11 +1114,7 @@ pub fn product_preview_in_context(
             } else {
                 ([x0, 0.0, z0 - t], [x0 + t, 3.0, z1])
             };
-            crate::products::Part {
-                name: format!("context-wall{i}"),
-                material: "context.wall".into(),
-                shape: crate::products::Shape::Box { min, max },
-            }
+            crate::products::Part { name: format!("context-wall{i}"), material: "context.wall".into(), shape: crate::products::Shape::Box { min, max } }
         })
         .collect();
     add_part_meshes(&mut view.materials, &mut view.meshes, &item, parts);
@@ -1378,9 +1279,7 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
                 ],
                 outward: f.w,
                 finish: room.wall_finish(f.wall).to_string(),
-                band: state
-                    .band(i)
-                    .map(|(key, height_mm)| WallBand { key, height_mm }),
+                band: state.band(i).map(|(key, height_mm)| WallBand { key, height_mm }),
             })
             .collect(),
         None => {
@@ -1396,9 +1295,7 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
                     end: p[(i + 1) % p.len()],
                     outward: [0.0, 0.0],
                     finish: room.wall_finish(room.walls[i]).to_string(),
-                    band: state
-                        .band(i)
-                        .map(|(key, height_mm)| WallBand { key, height_mm }),
+                    band: state.band(i).map(|(key, height_mm)| WallBand { key, height_mm }),
                 })
                 .collect()
         }
@@ -1494,10 +1391,7 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
         ceiling_mm: recipe.ceiling_mm,
         floor_finish: room.finishes.floor.clone(),
         wall_finish: room.finishes.walls.clone(),
-        wall_band: state
-            .wall_band
-            .clone()
-            .map(|(key, height_mm)| WallBand { key, height_mm }),
+        wall_band: state.wall_band.clone().map(|(key, height_mm)| WallBand { key, height_mm }),
         panel_areas: state.panel_areas.clone(),
         status: status.into(),
         notes,
@@ -1545,69 +1439,30 @@ fn scene_view(state: &State, b: &Built) -> Option<SceneView> {
     };
     // Tiled bands: the lower part of a wall's inside face takes the band's finish.
     for (i, w) in room.walls.iter().enumerate() {
-        let Some((key, height_mm)) = state.band(i) else {
-            continue;
-        };
-        add_wall_band(
-            &mut view,
-            &format!("wall:{}:interior", w.0),
-            &key,
-            height_mm as f32 / 1000.0,
-        );
+        let Some((key, height_mm)) = state.band(i) else { continue };
+        add_wall_band(&mut view, &format!("wall:{}:interior", w.0), &key, height_mm as f32 / 1000.0);
     }
     // Door and window types: the chosen style replaces the engine's frame, sashes or leaf.
     let ceiling = room.ceiling_height.mm_f64();
-    for spec in state
-        .openings
-        .iter()
-        .filter(|o| !o.style.is_empty() || !o.options.is_empty())
-    {
-        let Some(o) = room.openings.iter().find(|o| o.label == spec.label) else {
-            continue;
-        };
-        let Some(f) = g.walls.iter().find(|f| f.wall == o.wall) else {
-            continue;
-        };
+    for spec in state.openings.iter().filter(|o| !o.style.is_empty() || !o.options.is_empty()) {
+        let Some(o) = room.openings.iter().find(|o| o.label == spec.label) else { continue };
+        let Some(f) = g.walls.iter().find(|f| f.wall == o.wall) else { continue };
         let engine = h3d_openings::components(o, &f.host(ceiling));
         let open = o.leaf_open_degrees as f64;
-        let Some((remove, add)) = crate::openings_style::restyle(
-            &spec.kind,
-            &spec.style,
-            &spec.options,
-            &engine,
-            f.thickness,
-            open,
-        ) else {
-            continue;
-        };
+        let Some((remove, add)) = crate::openings_style::restyle(&spec.kind, &spec.style, &spec.options, &engine, f.thickness, open) else { continue };
         let prefix = format!("opening:{}:part:", o.id.0);
-        view.meshes.retain(|m| {
-            !m.id
-                .strip_prefix(&prefix)
-                .is_some_and(|n| remove.iter().any(|r| r == n))
-        });
+        view.meshes.retain(|m| !m.id.strip_prefix(&prefix).is_some_and(|n| remove.iter().any(|r| r == n)));
         add_wall_parts(&mut view.materials, &mut view.meshes, &prefix, f, add);
     }
     for item in &state.items {
         // Each product as it stands in this room: worktops joined at corners, cut out for sinks.
-        add_part_meshes(
-            &mut view.materials,
-            &mut view.meshes,
-            item,
-            crate::kitchen::parts_in_room(&state.items, item),
-        );
+        add_part_meshes(&mut view.materials, &mut view.meshes, item, crate::kitchen::parts_in_room(&state.items, item));
     }
     Some(view)
 }
 
 /// Adds parts given in a wall's own frame (u along, v up, w into the wall) as scene meshes.
-fn add_wall_parts(
-    materials: &mut Vec<MaterialView>,
-    meshes: &mut Vec<MeshView>,
-    prefix: &str,
-    f: &h3d_geometry::WallFrame,
-    parts: Vec<crate::products::Part>,
-) {
+fn add_wall_parts(materials: &mut Vec<MaterialView>, meshes: &mut Vec<MeshView>, prefix: &str, f: &h3d_geometry::WallFrame, parts: Vec<crate::products::Part>) {
     for part in parts {
         let mat = match materials.iter().position(|m| m.key == part.material) {
             Some(i) => i as u32,
@@ -1619,13 +1474,7 @@ fn add_wall_parts(
                     color: h3d_scene::srgb_to_linear(rgb),
                     roughness,
                     metalness,
-                    transmission: if part.material.starts_with("glass.")
-                        && part.material != "glass.mirror"
-                    {
-                        0.9
-                    } else {
-                        0.0
-                    },
+                    transmission: if part.material.starts_with("glass.") && part.material != "glass.mirror" { 0.9 } else { 0.0 },
                 });
                 (materials.len() - 1) as u32
             }
@@ -1635,11 +1484,7 @@ fn add_wall_parts(
         let mut normals = Vec::with_capacity(nor.len() * 3);
         for (p, n) in pos.iter().zip(&nor) {
             let q = f.to_world([p[0], p[1], p[2]]);
-            positions.extend([
-                (q[0] / 1000.0) as f32,
-                (q[2] / 1000.0) as f32,
-                (-q[1] / 1000.0) as f32,
-            ]);
+            positions.extend([(q[0] / 1000.0) as f32, (q[2] / 1000.0) as f32, (-q[1] / 1000.0) as f32]);
             let dx = f.u[0] * n[0] + f.w[0] * n[2];
             let dy = f.u[1] * n[0] + f.w[1] * n[2];
             normals.extend([dx as f32, n[1] as f32, -dy as f32]);
@@ -1658,20 +1503,14 @@ fn add_wall_parts(
 /// Splits a wall's inside face at `height` (metres above the floor): the part below gets the
 /// band's finish as a mesh of its own (id ending ":band"), the part above keeps the wall finish.
 fn add_wall_band(view: &mut SceneView, id: &str, key: &str, height: f32) {
-    let Some(at) = view.meshes.iter().position(|m| m.id == id) else {
-        return;
-    };
+    let Some(at) = view.meshes.iter().position(|m| m.id == id) else { return };
     let mat = match view.materials.iter().position(|m| m.key == key) {
         Some(i) => i as u32,
         None => {
             let m = h3d_scene::material(key);
             view.materials.push(MaterialView {
                 key: m.key,
-                name: if m.missing {
-                    "Tiled band".into()
-                } else {
-                    m.name
-                },
+                name: if m.missing { "Tiled band".into() } else { m.name },
                 color: m.base_color,
                 roughness: m.roughness,
                 metalness: m.metalness,
@@ -1682,16 +1521,9 @@ fn add_wall_band(view: &mut SceneView, id: &str, key: &str, height: f32) {
     };
     let wall = view.meshes[at].clone();
     let (below, above) = split_mesh_at_height(&wall, height);
-    view.meshes[at] = MeshView {
-        id: wall.id.clone(),
-        ..above
-    };
+    view.meshes[at] = MeshView { id: wall.id.clone(), ..above };
     if !below.indices.is_empty() {
-        view.meshes.push(MeshView {
-            id: format!("{}:band", wall.id),
-            material: mat,
-            ..below
-        });
+        view.meshes.push(MeshView { id: format!("{}:band", wall.id), material: mat, ..below });
     }
 }
 
@@ -1707,17 +1539,9 @@ fn split_mesh_at_height(m: &MeshView, h: f32) -> (MeshView, MeshView) {
     let get = |i: u32| {
         let i = i as usize;
         V {
-            p: [
-                m.positions[i * 3],
-                m.positions[i * 3 + 1],
-                m.positions[i * 3 + 2],
-            ],
+            p: [m.positions[i * 3], m.positions[i * 3 + 1], m.positions[i * 3 + 2]],
             n: [m.normals[i * 3], m.normals[i * 3 + 1], m.normals[i * 3 + 2]],
-            t: if m.uvs.len() >= i * 2 + 2 {
-                [m.uvs[i * 2], m.uvs[i * 2 + 1]]
-            } else {
-                [0.0, 0.0]
-            },
+            t: if m.uvs.len() >= i * 2 + 2 { [m.uvs[i * 2], m.uvs[i * 2 + 1]] } else { [0.0, 0.0] },
         }
     };
     let lerp = |a: V, b: V| {
@@ -1729,14 +1553,7 @@ fn split_mesh_at_height(m: &MeshView, h: f32) -> (MeshView, MeshView) {
             t: [l(a.t[0], b.t[0]), l(a.t[1], b.t[1])],
         }
     };
-    let empty = || MeshView {
-        id: m.id.clone(),
-        material: m.material,
-        positions: vec![],
-        normals: vec![],
-        uvs: vec![],
-        indices: vec![],
-    };
+    let empty = || MeshView { id: m.id.clone(), material: m.material, positions: vec![], normals: vec![], uvs: vec![], indices: vec![] };
     let (mut lo, mut hi) = (empty(), empty());
     let has_uv = !m.uvs.is_empty();
     let push = |out: &mut MeshView, poly: &[V]| {
@@ -1759,11 +1576,7 @@ fn split_mesh_at_height(m: &MeshView, h: f32) -> (MeshView, MeshView) {
         for k in 0..3 {
             let (a, b) = (vs[k], vs[(k + 1) % 3]);
             let (ain, bin) = (a.p[1] <= h, b.p[1] <= h);
-            if ain {
-                below.push(a)
-            } else {
-                above.push(a)
-            }
+            if ain { below.push(a) } else { above.push(a) }
             if ain != bin {
                 let c = lerp(a, b);
                 below.push(c);
@@ -1982,9 +1795,7 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
                 return Err(format!("{} could not be found.", opening.label));
             }
             let walls = match before.recipe.as_ref().map(|r| &r.outline) {
-                Some(_) => build(&before)?
-                    .map(|b| b.solution.corners.len())
-                    .unwrap_or(0),
+                Some(_) => build(&before)?.map(|b| b.solution.corners.len()).unwrap_or(0),
                 None => 0,
             };
             if opening.wall >= walls {
@@ -2010,47 +1821,28 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
             }
         }
         Edit::SetPanels { area } => {
-            let Some(item) = area
-                .key
-                .strip_prefix("shop:")
-                .and_then(|k| crate::shop::items().iter().find(|i| i.key == k))
-            else {
+            let Some(item) = area.key.strip_prefix("shop:").and_then(|k| crate::shop::items().iter().find(|i| i.key == k)) else {
                 return Err("Choose a wall panel product.".into());
             };
             if item.category != "Wall panels" {
                 return Err(format!("{} isn't a wall panel.", item.name));
             }
             let built = build(&before)?;
-            let room = built
-                .as_ref()
-                .and_then(|b| room_view(&before, b))
-                .ok_or("Create the room first.")?;
-            let wall = room
-                .walls
-                .get(area.wall)
-                .ok_or("Choose a wall for the panels.")?;
+            let room = built.as_ref().and_then(|b| room_view(&before, b)).ok_or("Create the room first.")?;
+            let wall = room.walls.get(area.wall).ok_or("Choose a wall for the panels.")?;
             let ceiling = room.ceiling_mm as f64;
             area.from_mm = area.from_mm.max(0.0);
             area.to_mm = area.to_mm.min(wall.length_mm);
             area.bottom_mm = area.bottom_mm.max(0.0);
             area.top_mm = area.top_mm.min(ceiling);
             if area.to_mm - area.from_mm < 50.0 {
-                return Err(format!(
-                    "The panels must cover at least 50 mm of wall {} (it is {} mm long).",
-                    wall.label,
-                    wall.length_mm.round()
-                ));
+                return Err(format!("The panels must cover at least 50 mm of wall {} (it is {} mm long).", wall.label, wall.length_mm.round()));
             }
             if area.top_mm - area.bottom_mm < 50.0 {
                 return Err("The panels must be at least 50 mm high.".into());
             }
             if area.id.is_empty() {
-                let n = before
-                    .panel_areas
-                    .iter()
-                    .filter_map(|a| a.id.strip_prefix('W').and_then(|n| n.parse::<u32>().ok()))
-                    .max()
-                    .unwrap_or(0);
+                let n = before.panel_areas.iter().filter_map(|a| a.id.strip_prefix('W').and_then(|n| n.parse::<u32>().ok())).max().unwrap_or(0);
                 area.id = format!("W{}", n + 1);
             } else if !before.panel_areas.iter().any(|a| a.id == area.id) {
                 return Err("Those wall panels could not be found.".into());
@@ -2072,12 +1864,7 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
             if n > 40 {
                 return Err("That's a lot of corners. Please use at most 40.".into());
             }
-            if points.iter().any(|p| {
-                !p[0].is_finite()
-                    || !p[1].is_finite()
-                    || p[0].abs() > 100_000.0
-                    || p[1].abs() > 100_000.0
-            }) {
+            if points.iter().any(|p| !p[0].is_finite() || !p[1].is_finite() || p[0].abs() > 100_000.0 || p[1].abs() > 100_000.0) {
                 return Err("A corner is too far away.".into());
             }
             if wall_map.iter().flatten().any(|&j| j >= n) {
@@ -2091,37 +1878,22 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
             }
             // Walls that aren't neighbours must not cross or touch.
             let seg = |i: usize| (points[i], points[(i + 1) % n]);
-            let cross = |o: [f64; 2], a: [f64; 2], b: [f64; 2]| {
-                (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-            };
+            let cross = |o: [f64; 2], a: [f64; 2], b: [f64; 2]| (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
             for i in 0..n {
                 for j in i + 1..n {
                     if j == i + 1 || (i == 0 && j == n - 1) {
                         continue;
                     }
                     let ((a, b), (c, d)) = (seg(i), seg(j));
-                    let (d1, d2, d3, d4) = (
-                        cross(c, d, a),
-                        cross(c, d, b),
-                        cross(a, b, c),
-                        cross(a, b, d),
-                    );
+                    let (d1, d2, d3, d4) = (cross(c, d, a), cross(c, d, b), cross(a, b, c), cross(a, b, d));
                     if d1 * d2 <= 0.0 && d3 * d4 <= 0.0 {
                         return Err(format!("Walls {} and {} would cross. Move the corner back so the walls go round the room without crossing.", wall_label(i), wall_label(j)));
                     }
                 }
             }
         }
-        Edit::SetWallBand {
-            target,
-            key,
-            height_mm,
-        } => {
-            if target != "walls"
-                && !target
-                    .strip_prefix("wall:")
-                    .is_some_and(|i| i.parse::<usize>().is_ok())
-            {
+        Edit::SetWallBand { target, key, height_mm } => {
+            if target != "walls" && !target.strip_prefix("wall:").is_some_and(|i| i.parse::<usize>().is_ok()) {
                 return Err("Choose all walls or one wall for the tiled band.".into());
             }
             if !key.is_empty() {
@@ -2268,14 +2040,7 @@ mod tests {
     #[test]
     fn styled_windows_and_doors_replace_the_plain_parts_and_keep_their_place() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let mut w = door(0);
         w.kind = "window".into();
         w.width_mm = 1200;
@@ -2284,67 +2049,21 @@ mod tests {
         w.style = "sash".into();
         w.options.insert("panes".into(), "3x2".into());
         let v = apply(&c, p, Edit::SetOpening { opening: w }).expect("sash window");
-        let ids: Vec<&str> = v
-            .scene
-            .as_ref()
-            .expect("scene")
-            .meshes
-            .iter()
-            .map(|m| m.id.as_str())
-            .collect();
-        assert!(
-            ids.iter().any(|i| i.ends_with(":part:sash-upper-glass")),
-            "{ids:?}"
-        );
-        assert!(
-            !ids.iter().any(|i| i.ends_with(":part:glass-left")),
-            "the plain casement glass is replaced"
-        );
-        assert!(
-            ids.iter().any(|i| i.ends_with(":part:window-board")),
-            "the board and architraves stay"
-        );
+        let ids: Vec<&str> = v.scene.as_ref().expect("scene").meshes.iter().map(|m| m.id.as_str()).collect();
+        assert!(ids.iter().any(|i| i.ends_with(":part:sash-upper-glass")), "{ids:?}");
+        assert!(!ids.iter().any(|i| i.ends_with(":part:glass-left")), "the plain casement glass is replaced");
+        assert!(ids.iter().any(|i| i.ends_with(":part:window-board")), "the board and architraves stay");
         let mut d = door(2);
         d.style = "glazed".into();
         let v = apply(&c, p, Edit::SetOpening { opening: d }).expect("glazed door");
-        let ids: Vec<&str> = v
-            .scene
-            .as_ref()
-            .expect("scene")
-            .meshes
-            .iter()
-            .map(|m| m.id.as_str())
-            .collect();
-        assert!(
-            ids.iter().any(|i| i.ends_with(":part:leaf-glass")),
-            "{ids:?}"
-        );
+        let ids: Vec<&str> = v.scene.as_ref().expect("scene").meshes.iter().map(|m| m.id.as_str()).collect();
+        assert!(ids.iter().any(|i| i.ends_with(":part:leaf-glass")), "{ids:?}");
         // The style is kept through moving it.
-        let mut moved = v
-            .room
-            .as_ref()
-            .expect("room")
-            .openings
-            .iter()
-            .find(|o| o.spec.kind == "door")
-            .expect("door")
-            .spec
-            .clone();
+        let mut moved = v.room.as_ref().expect("room").openings.iter().find(|o| o.spec.kind == "door").expect("door").spec.clone();
         moved.distance_mm = 500;
         moved.from = "left".into();
         let v = apply(&c, p, Edit::SetOpening { opening: moved }).expect("moved");
-        assert_eq!(
-            v.room
-                .as_ref()
-                .expect("room")
-                .openings
-                .iter()
-                .find(|o| o.spec.kind == "door")
-                .expect("door")
-                .spec
-                .style,
-            "glazed"
-        );
+        assert_eq!(v.room.as_ref().expect("room").openings.iter().find(|o| o.spec.kind == "door").expect("door").spec.style, "glazed");
     }
 
     #[test]
@@ -2365,24 +2084,14 @@ mod tests {
         assert!((r.area_m2 - 12.0).abs() < 0.001, "{}", r.area_m2);
         assert_eq!(r.status, "ok");
         assert!(!v.scene.expect("scene").meshes.is_empty());
-        assert!(
-            v.undo.is_none(),
-            "creating the room is not undone from inside"
-        );
+        assert!(v.undo.is_none(), "creating the room is not undone from inside");
         assert!(v.saved_at > 0);
     }
 
     #[test]
     fn doors_undo_redo_and_survive_reopening() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let v = apply(&c, p, Edit::SetOpening { opening: door(0) }).expect("door");
         let r = v.room.expect("room");
         assert_eq!(r.openings.len(), 1);
@@ -2407,41 +2116,17 @@ mod tests {
     #[test]
     fn impossible_edits_are_refused_in_plain_english_and_nothing_changes() {
         let (c, p) = setup();
-        let e = apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(0, 3000),
-            },
-        )
-        .expect_err("no width");
+        let e = apply(&c, p, Edit::CreateRoom { recipe: rect(0, 3000) }).expect_err("no width");
         assert!(e.contains("width"), "{e}");
-        let e = apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(400_000, 3000),
-            },
-        )
-        .expect_err("huge");
+        let e = apply(&c, p, Edit::CreateRoom { recipe: rect(400_000, 3000) }).expect_err("huge");
         assert!(e.contains("millimetres"), "{e}");
         assert!(get(&c, p).expect("get").room.is_none(), "nothing saved");
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(2000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(2000, 3000) }).expect("create");
         let mut wide = door(0);
         wide.width_mm = 2500;
         let e = apply(&c, p, Edit::SetOpening { opening: wide }).expect_err("too wide");
         assert!(!e.is_empty());
-        assert_eq!(
-            get(&c, p).expect("get").room.expect("room").openings.len(),
-            0
-        );
+        assert_eq!(get(&c, p).expect("get").room.expect("room").openings.len(), 0);
         let e = apply(&c, p, Edit::SetOpening { opening: door(9) }).expect_err("no wall");
         assert!(e.contains("wall"), "{e}");
     }
@@ -2449,14 +2134,7 @@ mod tests {
     #[test]
     fn shrinking_the_room_keeps_a_door_that_no_longer_fits_and_says_so() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let mut d = door(0);
         d.from = "right".into();
         d.distance_mm = 3000;
@@ -2557,14 +2235,7 @@ mod tests {
     #[test]
     fn reshaping_in_the_plan_keeps_doors_finishes_and_products_in_place() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let door = OpeningSpec {
             style: String::new(),
             options: BTreeMap::new(),
@@ -2580,58 +2251,22 @@ mod tests {
             swing: "in".into(),
         };
         apply(&c, p, Edit::SetOpening { opening: door }).expect("door");
-        apply(
-            &c,
-            p,
-            Edit::SetFinish {
-                target: "wall:2".into(),
-                key: "paint.sage-green".into(),
-            },
-        )
-        .expect("finish");
-        let v = apply(
-            &c,
-            p,
-            Edit::SetWallBand {
-                target: "wall:3".into(),
-                key: "paint.navy".into(),
-                height_mm: 900,
-            },
-        )
-        .expect("band");
+        apply(&c, p, Edit::SetFinish { target: "wall:2".into(), key: "paint.sage-green".into() }).expect("finish");
+        let v = apply(&c, p, Edit::SetWallBand { target: "wall:3".into(), key: "paint.navy".into(), height_mm: 900 }).expect("band");
         let room = v.room.expect("room");
         let pts: Vec<[f64; 2]> = room.walls.iter().map(|w| w.start).collect();
         assert_eq!(pts.len(), 4);
         // Same corners: nothing changes.
-        let same = apply(
-            &c,
-            p,
-            Edit::ReshapeRoom {
-                points: pts.clone(),
-                wall_map: vec![],
-            },
-        )
-        .expect("same");
+        let same = apply(&c, p, Edit::ReshapeRoom { points: pts.clone(), wall_map: vec![] }).expect("same");
         let r2 = same.room.expect("room");
         let (o1, o2) = (room.walls[0].start, r2.walls[0].start);
         for (a, b) in room.walls.iter().zip(&r2.walls) {
-            assert!(
-                (a.start[0] - o1[0] - (b.start[0] - o2[0])).abs() < 1.0
-                    && (a.start[1] - o1[1] - (b.start[1] - o2[1])).abs() < 1.0
-            );
+            assert!((a.start[0] - o1[0] - (b.start[0] - o2[0])).abs() < 1.0 && (a.start[1] - o1[1] - (b.start[1] - o2[1])).abs() < 1.0);
         }
         // Split wall B (index 1) in the middle: walls after it move up by one.
         let mid = [(pts[1][0] + pts[2][0]) / 2.0, (pts[1][1] + pts[2][1]) / 2.0];
         let split = vec![pts[0], pts[1], mid, pts[2], pts[3]];
-        let v = apply(
-            &c,
-            p,
-            Edit::ReshapeRoom {
-                points: split,
-                wall_map: vec![Some(0), Some(1), Some(3), Some(4)],
-            },
-        )
-        .expect("split");
+        let v = apply(&c, p, Edit::ReshapeRoom { points: split, wall_map: vec![Some(0), Some(1), Some(3), Some(4)] }).expect("split");
         let r3 = v.room.expect("room");
         assert_eq!(r3.walls.len(), 5);
         assert_eq!(r3.openings[0].spec.wall, 3, "the door stays on its wall");
@@ -2639,92 +2274,34 @@ mod tests {
         assert!(r3.walls[4].band.is_some() && r3.walls[3].band.is_none());
         // Walls that cross are refused in plain words.
         let bow = vec![pts[0], pts[2], pts[1], pts[3]];
-        assert!(apply(
-            &c,
-            p,
-            Edit::ReshapeRoom {
-                points: bow,
-                wall_map: vec![]
-            }
-        )
-        .unwrap_err()
-        .contains("cross"));
+        assert!(apply(&c, p, Edit::ReshapeRoom { points: bow, wall_map: vec![] }).unwrap_err().contains("cross"));
         // A wall under 100 mm is refused.
         let short = vec![pts[0], [pts[0][0] + 50.0, pts[0][1]], pts[2], pts[3]];
-        assert!(apply(
-            &c,
-            p,
-            Edit::ReshapeRoom {
-                points: short,
-                wall_map: vec![]
-            }
-        )
-        .unwrap_err()
-        .contains("100 mm"));
+        assert!(apply(&c, p, Edit::ReshapeRoom { points: short, wall_map: vec![] }).unwrap_err().contains("100 mm"));
     }
 
     #[test]
     fn reshaping_moves_products_with_the_room_when_wall_a_turns() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let mut s = State::default();
         s.recipe = Some(rect(4000, 3000));
-        s.items.push(PlacedItem {
-            id: "P1".into(),
-            config: crate::products::defaults().remove(0),
-            x_mm: 1000.0,
-            y_mm: 500.0,
-            rotation_deg: 0.0,
-        });
+        s.items.push(PlacedItem { id: "P1".into(), config: crate::products::defaults().remove(0), x_mm: 1000.0, y_mm: 500.0, rotation_deg: 0.0 });
         // Turn the whole room by 90° about corner 1: the product turns with it.
         let pts = vec![[0.0, 0.0], [0.0, 4000.0], [-3000.0, 4000.0], [-3000.0, 0.0]];
-        apply_edit(
-            &mut s,
-            &Edit::ReshapeRoom {
-                points: pts,
-                wall_map: vec![],
-            },
-        );
+        apply_edit(&mut s, &Edit::ReshapeRoom { points: pts, wall_map: vec![] });
         let it = &s.items[0];
-        assert!(
-            (it.x_mm - 500.0).abs() < 0.01 && (it.y_mm + 1000.0).abs() < 0.01,
-            "{} {}",
-            it.x_mm,
-            it.y_mm
-        );
+        assert!((it.x_mm - 500.0).abs() < 0.01 && (it.y_mm + 1000.0).abs() < 0.01, "{} {}", it.x_mm, it.y_mm);
         assert!((it.rotation_deg + 90.0).abs() < 0.01);
-        let Some(RoomRecipe {
-            outline: Outline::Walls { walls },
-            ..
-        }) = &s.recipe
-        else {
-            panic!("walls")
-        };
-        assert_eq!(
-            walls.iter().map(|w| w.length_mm).collect::<Vec<_>>(),
-            vec![4000, 3000, 4000, 3000]
-        );
+        let Some(RoomRecipe { outline: Outline::Walls { walls }, .. }) = &s.recipe else { panic!("walls") };
+        assert_eq!(walls.iter().map(|w| w.length_mm).collect::<Vec<_>>(), vec![4000, 3000, 4000, 3000]);
         assert!(walls.iter().all(|w| (w.corner_deg - 90.0).abs() < 0.01));
     }
 
     #[test]
     fn a_tiled_band_covers_the_lower_wall_and_the_finish_stays_above() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         // A window on wall A so the band has to go round an opening.
         let w = OpeningSpec {
             style: String::new(),
@@ -2741,92 +2318,37 @@ mod tests {
             swing: "in".into(),
         };
         apply(&c, p, Edit::SetOpening { opening: w }).expect("window");
-        let band = |target: &str, key: &str, h: i64| Edit::SetWallBand {
-            target: target.into(),
-            key: key.into(),
-            height_mm: h,
-        };
-        assert!(apply(&c, p, band("walls", "shop:wk-tile", 2400))
-            .unwrap_err()
-            .contains("ceiling"));
-        assert!(apply(&c, p, band("walls", "shop:wk-tile", 50))
-            .unwrap_err()
-            .contains("100 mm"));
+        let band = |target: &str, key: &str, h: i64| Edit::SetWallBand { target: target.into(), key: key.into(), height_mm: h };
+        assert!(apply(&c, p, band("walls", "shop:wk-tile", 2400)).unwrap_err().contains("ceiling"));
+        assert!(apply(&c, p, band("walls", "shop:wk-tile", 50)).unwrap_err().contains("100 mm"));
         let v = apply(&c, p, band("walls", "shop:wk-tile", 1200)).expect("band");
         let room = v.room.expect("room");
-        assert_eq!(
-            room.wall_band,
-            Some(WallBand {
-                key: "shop:wk-tile".into(),
-                height_mm: 1200
-            })
-        );
-        assert!(room
-            .walls
-            .iter()
-            .all(|w| w.band.as_ref().map(|b| b.height_mm) == Some(1200)));
+        assert_eq!(room.wall_band, Some(WallBand { key: "shop:wk-tile".into(), height_mm: 1200 }));
+        assert!(room.walls.iter().all(|w| w.band.as_ref().map(|b| b.height_mm) == Some(1200)));
         let scene = v.scene.expect("scene");
-        let mat = scene
-            .materials
-            .iter()
-            .position(|m| m.key == "shop:wk-tile")
-            .expect("band material") as u32;
+        let mat = scene.materials.iter().position(|m| m.key == "shop:wk-tile").expect("band material") as u32;
         let area = |m: &MeshView| -> f32 {
-            m.indices
-                .chunks_exact(3)
-                .map(|t| {
-                    let p = |i: u32| {
-                        [
-                            m.positions[i as usize * 3],
-                            m.positions[i as usize * 3 + 1],
-                            m.positions[i as usize * 3 + 2],
-                        ]
-                    };
-                    let (a, b, c) = (p(t[0]), p(t[1]), p(t[2]));
-                    let (u, v) = (
-                        [b[0] - a[0], b[1] - a[1], b[2] - a[2]],
-                        [c[0] - a[0], c[1] - a[1], c[2] - a[2]],
-                    );
-                    let x = [
-                        u[1] * v[2] - u[2] * v[1],
-                        u[2] * v[0] - u[0] * v[2],
-                        u[0] * v[1] - u[1] * v[0],
-                    ];
-                    0.5 * (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]).sqrt()
-                })
-                .sum()
+            m.indices.chunks_exact(3).map(|t| {
+                let p = |i: u32| [m.positions[i as usize * 3], m.positions[i as usize * 3 + 1], m.positions[i as usize * 3 + 2]];
+                let (a, b, c) = (p(t[0]), p(t[1]), p(t[2]));
+                let (u, v) = ([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]);
+                let x = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+                0.5 * (x[0] * x[0] + x[1] * x[1] + x[2] * x[2]).sqrt()
+            }).sum()
         };
         for w in &room.walls {
             let id = format!("wall:{}:interior", w.id);
-            let top = scene
-                .meshes
-                .iter()
-                .find(|m| m.id == id)
-                .expect("upper wall");
-            let low = scene
-                .meshes
-                .iter()
-                .find(|m| m.id == format!("{id}:band"))
-                .expect("band mesh");
+            let top = scene.meshes.iter().find(|m| m.id == id).expect("upper wall");
+            let low = scene.meshes.iter().find(|m| m.id == format!("{id}:band")).expect("band mesh");
             assert_eq!(low.material, mat);
-            assert!(
-                low.positions.chunks(3).all(|q| q[1] <= 1.2001),
-                "band stays below 1.2 m"
-            );
-            assert!(
-                top.positions.chunks(3).all(|q| q[1] >= 1.1999),
-                "wall finish stays above"
-            );
+            assert!(low.positions.chunks(3).all(|q| q[1] <= 1.2001), "band stays below 1.2 m");
+            assert!(top.positions.chunks(3).all(|q| q[1] >= 1.1999), "wall finish stays above");
             // Nothing lost or doubled: the two parts add up to the wall less any opening.
             let len = w.length_mm as f32 / 1000.0;
             let total = area(low) + area(top);
             assert!(total <= len * 2.4 + 0.01, "{id}: {total}");
             if w.index != 0 {
-                assert!(
-                    (area(low) - len * 1.2).abs() < 0.01,
-                    "{id}: band {}",
-                    area(low)
-                );
+                assert!((area(low) - len * 1.2).abs() < 0.01, "{id}: band {}", area(low));
                 assert!((total - len * 2.4).abs() < 0.01);
             }
         }
@@ -2835,49 +2357,26 @@ mod tests {
         let room = v.room.expect("room");
         assert!(room.walls[1].band.is_none() && room.walls[0].band.is_some());
         let v = apply(&c, p, band("walls", "", 0)).expect("off");
-        assert!(v
-            .scene
-            .expect("scene")
-            .meshes
-            .iter()
-            .all(|m| !m.id.ends_with(":band")));
+        assert!(v.scene.expect("scene").meshes.iter().all(|m| !m.id.ends_with(":band")));
     }
 
     #[test]
     fn doors_open_without_touching_the_layout_or_undo_and_dragging_previews_without_saving() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         apply(&c, p, Edit::SetOpening { opening: door(0) }).expect("door");
         let before = get(&c, p).expect("get");
         let v = set_door_open(&c, p, "D1", 80).expect("open");
         let o = &v.room.as_ref().expect("room").openings[0];
         assert_eq!(o.open_degrees, 80);
-        assert_eq!(
-            o.span,
-            before.room.as_ref().expect("room").openings[0].span,
-            "same place"
-        );
+        assert_eq!(o.span, before.room.as_ref().expect("room").openings[0].span, "same place");
         assert_eq!(v.undo, before.undo, "opening a door is not an undo step");
-        assert_eq!(
-            get(&c, p).expect("get").room.expect("room").openings[0].open_degrees,
-            80,
-            "saved"
-        );
+        assert_eq!(get(&c, p).expect("get").room.expect("room").openings[0].open_degrees, 80, "saved");
         assert!(set_door_open(&c, p, "D9", 10).is_err());
         // Distances from both corners are given.
         let left = o.from_left_mm.expect("left");
         let right = o.from_right_mm.expect("right");
-        assert!(
-            (left + right + 838.0 - 4000.0).abs() < 0.5,
-            "{left} {right}"
-        );
+        assert!((left + right + 838.0 - 4000.0).abs() < 0.5, "{left} {right}");
         // A drag preview is not saved.
         let mut moved = o.spec.clone();
         moved.from = "right".into();
@@ -2885,10 +2384,7 @@ mod tests {
         let t = try_edit(&c, p, Edit::SetOpening { opening: moved }).expect("try");
         assert!((t.room.expect("room").openings[0].from_right_mm.expect("r") - 200.0).abs() < 0.5);
         let saved = get(&c, p).expect("get").room.expect("room");
-        assert!(
-            (saved.openings[0].from_right_mm.expect("r") - right).abs() < 0.5,
-            "unchanged"
-        );
+        assert!((saved.openings[0].from_right_mm.expect("r") - right).abs() < 0.5, "unchanged");
     }
 
     fn product(kind: &str) -> crate::products::ProductConfig {
@@ -2915,60 +2411,29 @@ mod tests {
     fn the_room_and_the_basket_are_separate_and_never_double_count() {
         use crate::basket;
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let mut input = crate::catalogue::sample_input("IKEA", "R1");
         input.price = "10.50".into();
-        let pid = crate::catalogue::save_product(&c, &input, "manual")
-            .expect("product")
-            .id;
+        let pid = crate::catalogue::save_product(&c, &input, "manual").expect("product").id;
         // Add to Room (twice): placed, nothing in the basket, nothing in the total.
         for x in [100.0, 900.0] {
             let mut it = against_back("baseCabinet", x);
-            it.config.source = Some(crate::products::SourceRef {
-                catalogue_id: pid,
-                name: "Unit".into(),
-                ..Default::default()
-            });
+            it.config.source = Some(crate::products::SourceRef { catalogue_id: pid, name: "Unit".into(), ..Default::default() });
             apply(&c, p, Edit::AddItem { item: it }).expect("place");
         }
         let b = basket::get_basket(&c, p).expect("basket");
         assert!(b.items.is_empty());
         assert_eq!(b.total_pence, 0, "placing does not add to the basket");
-        assert_eq!(
-            (
-                b.placed_only.len(),
-                b.placed_only[0].count,
-                b.placed_only[0].price_pence
-            ),
-            (1, 2, 1050)
-        );
+        assert_eq!((b.placed_only.len(), b.placed_only[0].count, b.placed_only[0].price_pence), (1, 2, 1050));
         // "Add the room's products": one line for both, and doing it again changes nothing.
         let b = basket::ensure_quantity(&c, p, pid, 2).expect("ensure");
-        assert_eq!(
-            (
-                b.items.len(),
-                b.items[0].quantity,
-                b.items[0].placed,
-                b.total_pence
-            ),
-            (1, 2, 2, 2100)
-        );
+        assert_eq!((b.items.len(), b.items[0].quantity, b.items[0].placed, b.total_pence), (1, 2, 2, 2100));
         assert!(b.placed_only.is_empty());
         let b = basket::ensure_quantity(&c, p, pid, 2).expect("ensure again");
         assert_eq!((b.items.len(), b.total_pence), (1, 2100), "no duplicate");
         // Add to Basket adds a spare without touching the room.
         let b = basket::add_item(&c, p, pid, 1).expect("add");
-        assert_eq!(
-            (b.items[0].quantity, b.items[0].placed, b.total_pence),
-            (3, 2, 3150)
-        );
+        assert_eq!((b.items[0].quantity, b.items[0].placed, b.total_pence), (3, 2, 3150));
         assert_eq!(placed_items(&c, p).expect("items").len(), 2);
         // Bought or supplied: still part of the project's cost, not still to buy.
         let line = b.items[0].id;
@@ -2977,14 +2442,7 @@ mod tests {
         // A product typed in by the user is "entered"; a hand-typed basket price too.
         assert_eq!(b.items[0].price_status, "entered");
         let b = basket::set_price(&c, line, 2000).expect("price");
-        assert_eq!(
-            (
-                b.total_pence,
-                b.entered_pence,
-                b.items[0].price_status.as_str()
-            ),
-            (6000, 6000, "entered")
-        );
+        assert_eq!((b.total_pence, b.entered_pence, b.items[0].price_status.as_str()), (6000, 6000, "entered"));
         // Removing a placed product changes what is placed, not the basket.
         apply(&c, p, Edit::RemoveItem { id: "P1".into() }).expect("remove");
         let b = basket::get_basket(&c, p).expect("basket");
@@ -2994,32 +2452,9 @@ mod tests {
     #[test]
     fn floor_and_wall_panel_quantities_follow_the_room() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3450),
-            },
-        )
-        .expect("create");
-        apply(
-            &c,
-            p,
-            Edit::SetFinish {
-                target: "floor".into(),
-                key: "shop:wk-hayfield-grey-oak-8".into(),
-            },
-        )
-        .expect("floor");
-        let v = apply(
-            &c,
-            p,
-            Edit::SetFinish {
-                target: "walls".into(),
-                key: "shop:bq-aquadry-white-marble".into(),
-            },
-        )
-        .expect("walls");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3450) }).expect("create");
+        apply(&c, p, Edit::SetFinish { target: "floor".into(), key: "shop:wk-hayfield-grey-oak-8".into() }).expect("floor");
+        let v = apply(&c, p, Edit::SetFinish { target: "walls".into(), key: "shop:bq-aquadry-white-marble".into() }).expect("walls");
         let m = crate::materials::for_room(v.room.as_ref().expect("room"));
         let floor = m.iter().find(|l| l.kind == "floor").expect("floor line");
         // 13.8 m² + 10% = 15.18 m² in 2.22 m² packs → 7 packs.
@@ -3033,40 +2468,18 @@ mod tests {
         assert_eq!(panels.pieces_to_buy, 15);
         assert_eq!(panels.total_pence, 15 * 11000);
         // In the basket, the panels follow the room: a wider room updates the quantity and total.
-        let pid = crate::shop::add_to_catalogue(&c, "bq-aquadry-white-marble")
-            .expect("add")
-            .id;
+        let pid = crate::shop::add_to_catalogue(&c, "bq-aquadry-white-marble").expect("add").id;
         let b = crate::basket::add_material(&c, p, pid, panels.buy_qty).expect("basket");
-        assert_eq!(
-            (b.items[0].quantity, b.items[0].follows_room, b.total_pence),
-            (15, true, 15 * 11000)
-        );
+        assert_eq!((b.items[0].quantity, b.items[0].follows_room, b.total_pence), (15, true, 15 * 11000));
         let mut o = rect(5000, 3450).outline;
-        if let Outline::Rectangle {
-            ref mut width_mm, ..
-        } = o
-        {
+        if let Outline::Rectangle { ref mut width_mm, .. } = o {
             *width_mm = 5000;
         }
         let v = apply(&c, p, Edit::SetOutline { outline: o }).expect("wider");
         let m = crate::materials::for_room(v.room.as_ref().expect("room"));
-        assert!(
-            m.iter()
-                .find(|l| l.kind == "floor")
-                .expect("floor")
-                .packs
-                .expect("packs")
-                > 7
-        );
-        let want = m
-            .iter()
-            .find(|l| l.kind == "panels")
-            .expect("panels")
-            .buy_qty;
-        assert_eq!(
-            want, 17,
-            "5000 + 3450 + 5000 + 3450: 16 whole + one panel for both 450 mm strips"
-        );
+        assert!(m.iter().find(|l| l.kind == "floor").expect("floor").packs.expect("packs") > 7);
+        let want = m.iter().find(|l| l.kind == "panels").expect("panels").buy_qty;
+        assert_eq!(want, 17, "5000 + 3450 + 5000 + 3450: 16 whole + one panel for both 450 mm strips");
         let b = crate::basket::get_basket(&c, p).expect("basket");
         assert_eq!((b.items[0].quantity, b.total_pence), (17, 17 * 11000));
         // Setting the quantity by hand stops it following.
@@ -3079,50 +2492,20 @@ mod tests {
     fn shop_prices_count_as_checked_only_when_read_on_the_page() {
         use crate::basket;
         let (c, p) = setup();
-        let checked = crate::shop::items()
-            .iter()
-            .find(|e| {
-                e.price_pence > 0 && e.spec.status.get("price").is_some_and(|v| v == "verified")
-            })
-            .expect("checked");
-        let unsure = crate::shop::items()
-            .iter()
-            .find(|e| {
-                e.price_pence > 0 && e.spec.status.get("price").is_some_and(|v| v != "verified")
-            })
-            .expect("unsure");
+        let checked = crate::shop::items().iter().find(|e| e.price_pence > 0 && e.spec.status.get("price").is_some_and(|v| v == "verified")).expect("checked");
+        let unsure = crate::shop::items().iter().find(|e| e.price_pence > 0 && e.spec.status.get("price").is_some_and(|v| v != "verified")).expect("unsure");
         for (e, want) in [(checked, "checked"), (unsure, "unconfirmed")] {
             let id = crate::shop::add_to_catalogue(&c, &e.key).expect("add").id;
             let b = basket::add_item(&c, p, id, 1).expect("basket");
-            assert_eq!(
-                b.items
-                    .iter()
-                    .find(|i| i.product_id == Some(id))
-                    .expect("line")
-                    .price_status,
-                want,
-                "{}",
-                e.key
-            );
+            assert_eq!(b.items.iter().find(|i| i.product_id == Some(id)).expect("line").price_status, want, "{}", e.key);
         }
     }
 
     #[test]
     fn wall_hung_basins_and_vanities_fit_flush_against_every_wall() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
-        for (kind, style) in [
-            ("basin", "wallHung"),
-            ("basin", "semiPedestal"),
-            ("vanityUnit", ""),
-        ] {
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
+        for (kind, style) in [("basin", "wallHung"), ("basin", "semiPedestal"), ("vanityUnit", "")] {
             let mut config = product(kind);
             if kind == "basin" {
                 config.style = style.into();
@@ -3143,35 +2526,12 @@ mod tests {
                 (d / 2.0, 1500.0, 90.0),
                 (4000.0 - d / 2.0, 1500.0, 270.0),
             ] {
-                let v = apply(
-                    &c,
-                    p,
-                    Edit::AddItem {
-                        item: PlacedItem {
-                            id: String::new(),
-                            config: config.clone(),
-                            x_mm: x,
-                            y_mm: y,
-                            rotation_deg: rot,
-                        },
-                    },
-                )
-                .unwrap_or_else(|e| panic!("{kind} {style} at rotation {rot}: {e}"));
+                let v = apply(&c, p, Edit::AddItem { item: PlacedItem { id: String::new(), config: config.clone(), x_mm: x, y_mm: y, rotation_deg: rot } })
+                    .unwrap_or_else(|e| panic!("{kind} {style} at rotation {rot}: {e}"));
                 let last = v.items.last().expect("item");
-                assert!(
-                    last.problem.is_none(),
-                    "{kind} {style} at rotation {rot}: {:?}",
-                    last.problem
-                );
+                assert!(last.problem.is_none(), "{kind} {style} at rotation {rot}: {:?}", last.problem);
                 let _ = w;
-                apply(
-                    &c,
-                    p,
-                    Edit::RemoveItem {
-                        id: last.item.id.clone(),
-                    },
-                )
-                .expect("remove");
+                apply(&c, p, Edit::RemoveItem { id: last.item.id.clone() }).expect("remove");
             }
         }
         // A wall-hung basin may hang above a low floor-standing unit, but not overlap one at its height.
@@ -3181,44 +2541,19 @@ mod tests {
         basin.height_mm = 160;
         basin.elevation_mm = 690;
         let d = crate::products::footprint_depth(&basin);
-        let hung = PlacedItem {
-            id: String::new(),
-            config: basin,
-            x_mm: 1000.0,
-            y_mm: 3000.0 - d / 2.0,
-            rotation_deg: 0.0,
-        };
+        let hung = PlacedItem { id: String::new(), config: basin, x_mm: 1000.0, y_mm: 3000.0 - d / 2.0, rotation_deg: 0.0 };
         apply(&c, p, Edit::AddItem { item: hung }).expect("hung basin");
         let mut low = product("bedsideTable");
         low.height_mm = 550;
         let ld = crate::products::footprint_depth(&low);
-        apply(
-            &c,
-            p,
-            Edit::AddItem {
-                item: PlacedItem {
-                    id: String::new(),
-                    config: low,
-                    x_mm: 1000.0,
-                    y_mm: 3000.0 - ld / 2.0,
-                    rotation_deg: 0.0,
-                },
-            },
-        )
-        .expect("a low unit can go under a wall-hung basin");
+        apply(&c, p, Edit::AddItem { item: PlacedItem { id: String::new(), config: low, x_mm: 1000.0, y_mm: 3000.0 - ld / 2.0, rotation_deg: 0.0 } })
+            .expect("a low unit can go under a wall-hung basin");
     }
 
     #[test]
     fn products_are_placed_checked_and_undone_like_any_other_edit() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let v = apply(
             &c,
             p,
@@ -3234,32 +2569,12 @@ mod tests {
         assert!(scene.meshes.iter().any(|m| m.id == "item:P1:door0"));
         assert!(scene.materials.iter().any(|m| m.key == "worktop.oak"));
         // Next to it is fine; on top of it is not.
-        apply(
-            &c,
-            p,
-            Edit::AddItem {
-                item: against_back("baseCabinet", 600.0),
-            },
-        )
-        .expect("next to it");
-        let e = apply(
-            &c,
-            p,
-            Edit::AddItem {
-                item: against_back("drawerCabinet", 300.0),
-            },
-        )
-        .expect_err("overlap");
+        apply(&c, p, Edit::AddItem { item: against_back("baseCabinet", 600.0) }).expect("next to it");
+        let e = apply(&c, p, Edit::AddItem { item: against_back("drawerCabinet", 300.0) })
+            .expect_err("overlap");
         assert!(e.contains("overlap"), "{e}");
         // A wall cabinet above the base units is fine (different height).
-        apply(
-            &c,
-            p,
-            Edit::AddItem {
-                item: against_back("wallCabinet", 0.0),
-            },
-        )
-        .expect("wall unit");
+        apply(&c, p, Edit::AddItem { item: against_back("wallCabinet", 0.0) }).expect("wall unit");
         // Through the wall is refused.
         let mut out = against_back("baseCabinet", 2000.0);
         out.y_mm += 200.0;
@@ -3279,37 +2594,17 @@ mod tests {
     #[test]
     fn products_may_not_block_a_door_or_cover_a_window() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         // A door on the back wall, 300 mm from the right-hand corner as seen from inside.
         let mut d = door(2);
         d.from = "right".into();
         d.distance_mm = 300;
         apply(&c, p, Edit::SetOpening { opening: d }).expect("door");
         // Wall C runs right to left; its right-hand corner (seen from inside) is at x = 4000.
-        let e = apply(
-            &c,
-            p,
-            Edit::AddItem {
-                item: against_back("baseCabinet", 3000.0),
-            },
-        )
-        .expect_err("blocks the door");
+        let e = apply(&c, p, Edit::AddItem { item: against_back("baseCabinet", 3000.0) })
+            .expect_err("blocks the door");
         assert!(e.contains("door D1"), "{e}");
-        apply(
-            &c,
-            p,
-            Edit::AddItem {
-                item: against_back("baseCabinet", 0.0),
-            },
-        )
-        .expect("clear of it");
+        apply(&c, p, Edit::AddItem { item: against_back("baseCabinet", 0.0) }).expect("clear of it");
         let mut w = door(0);
         w.kind = "window".into();
         w.width_mm = 1200;
@@ -3334,14 +2629,8 @@ mod tests {
     fn a_product_preview_is_built_round_the_origin() {
         let v = product_preview(&product("fridge")).expect("preview");
         assert!(!v.meshes.is_empty());
-        let xs: Vec<f32> = v
-            .meshes
-            .iter()
-            .flat_map(|m| m.positions.chunks(3).map(|p| p[0]))
-            .collect();
-        let (lo, hi) = xs
-            .iter()
-            .fold((f32::MAX, f32::MIN), |(a, b), x| (a.min(*x), b.max(*x)));
+        let xs: Vec<f32> = v.meshes.iter().flat_map(|m| m.positions.chunks(3).map(|p| p[0])).collect();
+        let (lo, hi) = xs.iter().fold((f32::MAX, f32::MIN), |(a, b), x| (a.min(*x), b.max(*x)));
         assert!((lo + hi).abs() < 0.01, "centred: {lo} {hi}");
         let mut bad = product("fridge");
         bad.width_mm = 10;
@@ -3368,32 +2657,21 @@ mod tests {
                 "key": e.key, "retailer": e.retailer, "name": e.name, "kind": e.spec.kind,
                 "family": e.family, "status": comp.status, "message": comp.message, "config": comp.config,
             }));
-            let fam = if e.family.is_empty() {
-                e.key.clone()
-            } else {
-                e.family.clone()
-            };
+            let fam = if e.family.is_empty() { e.key.clone() } else { e.family.clone() };
             let Some(cfg) = comp.config else { continue };
             if !seen.insert(fam) {
                 continue;
             }
             let pv = product_preview_in_context(&cfg).expect("preview");
-            files.push((
-                format!("{}.json", e.key),
-                serde_json::to_string(&pv).expect("json"),
-            ));
+            files.push((format!("{}.json", e.key), serde_json::to_string(&pv).expect("json")));
         }
-        files.push((
-            "index.json".into(),
-            serde_json::to_string(&index).expect("json"),
-        ));
+        files.push(("index.json".into(), serde_json::to_string(&index).expect("json")));
         // Also printed as a zip in base64 lines (the build log is readable where artifacts aren't).
         let mut buf = std::io::Cursor::new(Vec::new());
         {
             use std::io::Write;
             let mut z = zip::ZipWriter::new(&mut buf);
-            let opt = zip::write::SimpleFileOptions::default()
-                .compression_method(zip::CompressionMethod::Deflated);
+            let opt = zip::write::SimpleFileOptions::default().compression_method(zip::CompressionMethod::Deflated);
             for (name, body) in &files {
                 std::fs::write(format!("{dir}/{name}"), body).expect("write");
                 z.start_file(name.as_str(), opt).expect("zip");
@@ -3406,21 +2684,12 @@ mod tests {
         for (i, chunk) in b64.as_bytes().chunks(60_000).enumerate() {
             println!("H3D-ZIP {i} {}", std::str::from_utf8(chunk).expect("ascii"));
         }
-        println!(
-            "H3D-MODEL-DUMP {} products, {} models",
-            index.len(),
-            seen.len()
-        );
+        println!("H3D-MODEL-DUMP {} products, {} models", index.len(), seen.len());
     }
 
     /// Where a product lands when dropped against wall `wall`, `from_start` mm along it: the same
     /// rule as the interface's snapping (flush against the wall, facing into the room).
-    fn snap_to_wall(
-        v: &DesignView,
-        wall: usize,
-        from_start: f64,
-        config: crate::products::ProductConfig,
-    ) -> PlacedItem {
+    fn snap_to_wall(v: &DesignView, wall: usize, from_start: f64, config: crate::products::ProductConfig) -> PlacedItem {
         let w = &v.room.as_ref().expect("room").walls[wall];
         let len = ((w.end[0] - w.start[0]).powi(2) + (w.end[1] - w.start[1]).powi(2)).sqrt();
         let u = [(w.end[0] - w.start[0]) / len, (w.end[1] - w.start[1]) / len];
@@ -3447,10 +2716,7 @@ mod tests {
         }
         if let Some(rest) = key.strip_prefix("gen:") {
             let parts: Vec<&str> = rest.split(':').collect();
-            let mut c = crate::products::defaults()
-                .into_iter()
-                .find(|c| c.kind == parts[0])
-                .expect("kind");
+            let mut c = crate::products::defaults().into_iter().find(|c| c.kind == parts[0]).expect("kind");
             c.style = parts[1].into();
             c.width_mm = parts[2].parse().expect("width");
             c.front = "front.white-matt".into();
@@ -3458,9 +2724,7 @@ mod tests {
         }
         let c0 = crate::catalogue::test_conn();
         let prod = crate::shop::add_to_catalogue(&c0, key).expect("add");
-        crate::products::from_catalogue(&prod)
-            .config
-            .unwrap_or_else(|| panic!("{key} has no model"))
+        crate::products::from_catalogue(&prod).config.unwrap_or_else(|| panic!("{key} has no model"))
     }
 
     #[test]
@@ -3472,32 +2736,15 @@ mod tests {
         for e in crate::shop::items() {
             let c0 = crate::catalogue::test_conn();
             let prod = crate::shop::add_to_catalogue(&c0, &e.key).expect("add");
-            let Some(cfg) = crate::products::from_catalogue(&prod).config else {
-                continue;
-            };
+            let Some(cfg) = crate::products::from_catalogue(&prod).config else { continue };
             let wall_mounted = cfg.mounting == "wall"
                 || matches!(cfg.style.as_str(), "wallHung" | "semiPedestal")
-                || matches!(
-                    cfg.kind.as_str(),
-                    "wallCabinet"
-                        | "mirror"
-                        | "mirrorCabinet"
-                        | "bathroomWallCabinet"
-                        | "radiator"
-                        | "towelRail"
-                );
+                || matches!(cfg.kind.as_str(), "wallCabinet" | "mirror" | "mirrorCabinet" | "bathroomWallCabinet" | "radiator" | "towelRail");
             if !wall_mounted || cfg.width_mm > 2400 {
                 continue;
             }
             let (c, p) = setup();
-            let v = apply(
-                &c,
-                p,
-                Edit::CreateRoom {
-                    recipe: rect(3000, 2600),
-                },
-            )
-            .expect("room");
+            let v = apply(&c, p, Edit::CreateRoom { recipe: rect(3000, 2600) }).expect("room");
             for wall in 0..4 {
                 let len = if wall % 2 == 0 { 3000.0 } else { 2600.0 };
                 let item = snap_to_wall(&v, wall, (len - cfg.width_mm as f64) / 2.0, cfg.clone());
@@ -3520,140 +2767,78 @@ mod tests {
     fn print_qa_rooms() {
         type Plan<'a> = Vec<(usize, f64, &'a str, Option<i64>)>;
         let rooms: Vec<(&str, i64, i64, Option<&str>, Option<&str>, Plan)> = vec![
-            (
-                "kitchen",
-                4200,
-                3200,
-                Some("shop:wk-livingstone-grey-600"),
-                None,
-                vec![
-                    // An L-shaped kitchen: a blind corner unit where wall C meets wall B.
-                    // IKEA METOD 128 × 68 blind corner unit, built with its blind part on the right.
-                    (
-                        2,
-                        0.0,
-                        "ik-metod-corner-shelf-voxtorp-oak@cornerRight",
-                        None,
-                    ),
-                    (2, 1275.0, "gen:sinkCabinet::600", None),
-                    // A separate inset sink on the sink unit's worktop (wall 9 = "on the unit just placed").
-                    (9, 0.0, "hw-snk5181", None),
-                    (2, 1875.0, "wk-orlando-white-slab-base-600", None),
-                    (2, 2475.0, "wk-madison-white-drawer-600", None),
-                    (2, 3075.0, "wk-orlando-white-oven-600", None),
-                    (9, 0.0, "hw-lam1804", None),
-                    (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
-                    (2, 600.0, "wk-madison-grey-wall-600", None),
-                    (2, 1200.0, "ik-knoxhult-wall-60x75-white", None),
-                    (2, 1800.0, "bq-stevia-wall-600", None),
-                    (2, 2400.0, "wk-madison-grey-narrow-wall-600", None),
-                    (1, 2000.0, "wk-madison-grey-base-600", None),
-                    (1, 1500.0, "wk-dakota-base-500", None),
-                    (1, 1200.0, "wk-dakota-base-300", None),
-                    (1, 600.0, "wk-universal-tower-600", None),
-                    // Wall units on the side wall, meeting the L-shaped corner unit.
-                    (1, 2000.0, "bq-stevia-wall-600", None),
-                    (1, 1400.0, "ik-knoxhult-wall-60x75-white", None),
-                ],
-            ),
-            (
-                "kitchen-l",
-                3600,
-                3000,
-                Some("shop:wk-livingstone-grey-600"),
-                None,
-                vec![
-                    // The other corner configuration: an L-shaped corner base unit with its own L worktop,
-                    // runs on both walls meeting its ends, an undermount sink and a hob.
-                    // Wickes Ohio Porcelain 925 mm L-shaped corner unit (two 300 mm doors and a corner filler).
-                    (2, 0.0, "wk-ohio-porcelain-corner-base-925", None),
-                    (2, 925.0, "gen:sinkCabinet::1000", None),
-                    (9, 0.0, "hw-snk1027-sized", None),
-                    (2, 1925.0, "wk-madison-white-drawer-600", None),
-                    (2, 2525.0, "wk-orlando-white-oven-600", None),
-                    (9, 0.0, "hw-lam1725", None),
-                    (1, 1475.0, "wk-madison-grey-base-600", None),
-                    (1, 875.0, "wk-ohio-grey-shaker-base-600", None),
-                    (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
-                    (2, 600.0, "bq-stevia-wall-600", None),
-                    (2, 1200.0, "bq-stevia-wall-600", None),
-                    (1, 1800.0, "bq-stevia-wall-600", None),
-                ],
-            ),
-            (
-                "bathroom",
-                3000,
-                2600,
-                Some("shop:wk-porto-grey-600"),
-                None,
-                vec![
-                    (0, 0.0, "bq-shaftesbury-1700", None),
-                    (1, 1200.0, "bq-cl-lanzo-cc", None),
-                    (1, 300.0, "bq-vito-semi-550", None),
-                    (2, 150.0, "ik-hemnes-orrsjon-62-tap", None),
-                    (2, 2100.0, "bq-balterley-sq-900", None),
-                    (2, 1150.0, "wk-kerala-square-wh", None),
-                    (3, 1300.0, "wk-lakemoor-gloss-white-std-600", None),
-                    (3, 1300.0, "wk-concept-oval-ct-600", Some(840)),
-                ],
-            ),
-            (
-                "bedroom",
-                4000,
-                3600,
-                Some("shop:bq-albury-oak-7"),
-                None,
-                vec![
-                    (2, 200.0, "ik-gullaberg-wardrobe", None),
-                    (2, 1500.0, "ik-pax-forsand-200", None),
-                    (0, 300.0, "ik-brimnes-chest-4", None),
-                    (0, 1300.0, "ik-radmanso-6", None),
-                    (3, 600.0, "ik-tonstad-bedside", None),
-                    (3, 2600.0, "ik-radmanso-bedside", None),
-                ],
-            ),
+            ("kitchen", 4200, 3200, Some("shop:wk-livingstone-grey-600"), None, vec![
+                // An L-shaped kitchen: a blind corner unit where wall C meets wall B.
+                // IKEA METOD 128 × 68 blind corner unit, built with its blind part on the right.
+                (2, 0.0, "ik-metod-corner-shelf-voxtorp-oak@cornerRight", None),
+                (2, 1275.0, "gen:sinkCabinet::600", None),
+                // A separate inset sink on the sink unit's worktop (wall 9 = "on the unit just placed").
+                (9, 0.0, "hw-snk5181", None),
+                (2, 1875.0, "wk-orlando-white-slab-base-600", None),
+                (2, 2475.0, "wk-madison-white-drawer-600", None),
+                (2, 3075.0, "wk-orlando-white-oven-600", None),
+                (9, 0.0, "hw-lam1804", None),
+                (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
+                (2, 600.0, "wk-madison-grey-wall-600", None),
+                (2, 1200.0, "ik-knoxhult-wall-60x75-white", None),
+                (2, 1800.0, "bq-stevia-wall-600", None),
+                (2, 2400.0, "wk-madison-grey-narrow-wall-600", None),
+                (1, 2000.0, "wk-madison-grey-base-600", None),
+                (1, 1500.0, "wk-dakota-base-500", None),
+                (1, 1200.0, "wk-dakota-base-300", None),
+                (1, 600.0, "wk-universal-tower-600", None),
+                // Wall units on the side wall, meeting the L-shaped corner unit.
+                (1, 2000.0, "bq-stevia-wall-600", None),
+                (1, 1400.0, "ik-knoxhult-wall-60x75-white", None),
+            ]),
+            ("kitchen-l", 3600, 3000, Some("shop:wk-livingstone-grey-600"), None, vec![
+                // The other corner configuration: an L-shaped corner base unit with its own L worktop,
+                // runs on both walls meeting its ends, an undermount sink and a hob.
+                // Wickes Ohio Porcelain 925 mm L-shaped corner unit (two 300 mm doors and a corner filler).
+                (2, 0.0, "wk-ohio-porcelain-corner-base-925", None),
+                (2, 925.0, "gen:sinkCabinet::1000", None),
+                (9, 0.0, "hw-snk1027-sized", None),
+                (2, 1925.0, "wk-madison-white-drawer-600", None),
+                (2, 2525.0, "wk-orlando-white-oven-600", None),
+                (9, 0.0, "hw-lam1725", None),
+                (1, 1475.0, "wk-madison-grey-base-600", None),
+                (1, 875.0, "wk-ohio-grey-shaker-base-600", None),
+                (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
+                (2, 600.0, "bq-stevia-wall-600", None),
+                (2, 1200.0, "bq-stevia-wall-600", None),
+                (1, 1800.0, "bq-stevia-wall-600", None),
+            ]),
+            ("bathroom", 3000, 2600, Some("shop:wk-porto-grey-600"), None, vec![
+                (0, 0.0, "bq-shaftesbury-1700", None),
+                (1, 1200.0, "bq-cl-lanzo-cc", None),
+                (1, 300.0, "bq-vito-semi-550", None),
+                (2, 150.0, "ik-hemnes-orrsjon-62-tap", None),
+                (2, 2100.0, "bq-balterley-sq-900", None),
+                (2, 1150.0, "wk-kerala-square-wh", None),
+                (3, 1300.0, "wk-lakemoor-gloss-white-std-600", None),
+                (3, 1300.0, "wk-concept-oval-ct-600", Some(840)),
+            ]),
+            ("bedroom", 4000, 3600, Some("shop:bq-albury-oak-7"), None, vec![
+                (2, 200.0, "ik-gullaberg-wardrobe", None),
+                (2, 1500.0, "ik-pax-forsand-200", None),
+                (0, 300.0, "ik-brimnes-chest-4", None),
+                (0, 1300.0, "ik-radmanso-6", None),
+                (3, 600.0, "ik-tonstad-bedside", None),
+                (3, 2600.0, "ik-radmanso-bedside", None),
+            ]),
         ];
         for (name, w, d, floor, walls, plan) in rooms {
             let (c, p) = setup();
             let mut r = rect(w, d);
-            r.room_type = if name == "bedroom" {
-                "bedroom".into()
-            } else if name == "bathroom" {
-                "bathroom".into()
-            } else {
-                "kitchen".into()
-            };
+            r.room_type = if name == "bedroom" { "bedroom".into() } else if name == "bathroom" { "bathroom".into() } else { "kitchen".into() };
             let mut v = apply(&c, p, Edit::CreateRoom { recipe: r }).expect("room");
             if let Some(f) = floor {
-                v = apply(
-                    &c,
-                    p,
-                    Edit::SetFinish {
-                        target: "floor".into(),
-                        key: f.into(),
-                    },
-                )
-                .expect("floor");
+                v = apply(&c, p, Edit::SetFinish { target: "floor".into(), key: f.into() }).expect("floor");
             }
             if let Some(f) = walls {
-                v = apply(
-                    &c,
-                    p,
-                    Edit::SetWallBand {
-                        target: "walls".into(),
-                        key: f.into(),
-                        height_mm: 2000,
-                    },
-                )
-                .expect("band");
+                v = apply(&c, p, Edit::SetWallBand { target: "walls".into(), key: f.into(), height_mm: 2000 }).expect("band");
             }
-            let mut door = door(if name.starts_with("kitchen") {
-                0
-            } else if name == "bedroom" {
-                1
-            } else {
-                3
-            });
+            let mut door = door(if name.starts_with("kitchen") { 0 } else if name == "bedroom" { 1 } else { 3 });
             door.from = "right".into();
             door.distance_mm = 200;
             if name == "bathroom" {
@@ -3667,17 +2852,10 @@ mod tests {
             for (wall, at, key, elev) in plan {
                 if wall == 9 {
                     // A sink or hob on the worktop of the unit placed just before it.
-                    let host = v
-                        .items
-                        .last()
-                        .map(|i| i.item.clone())
-                        .expect("a unit to stand on");
+                    let host = v.items.last().map(|i| i.item.clone()).expect("a unit to stand on");
                     let mut cfg = if key == "hw-snk1027-sized" {
                         // Howdens doesn't give this undermount sink's size: a typical one, for the test.
-                        let mut sc = crate::products::defaults()
-                            .into_iter()
-                            .find(|d| d.kind == "sink")
-                            .expect("sink");
+                        let mut sc = crate::products::defaults().into_iter().find(|d| d.kind == "sink").expect("sink");
                         (sc.width_mm, sc.depth_mm, sc.height_mm) = (540, 440, 200);
                         sc.style = "undermount".into();
                         sc.worktop_finish.clear();
@@ -3689,22 +2867,12 @@ mod tests {
                     let (sw, sd) = (cfg.width_mm as f64, cfg.depth_mm as f64);
                     let pos = if cfg.kind == "sink" {
                         let (b0, b1) = crate::sink::bowl_zone(&cfg);
-                        hf.plan(
-                            hf.w / 2.0 - (b0 + b1) / 2.0 + sw / 2.0,
-                            crate::kitchen::sink_setback(&cfg, host.config.depth_mm as f64)
-                                + sd / 2.0,
-                        )
+                        hf.plan(hf.w / 2.0 - (b0 + b1) / 2.0 + sw / 2.0, crate::kitchen::sink_setback(&cfg, host.config.depth_mm as f64) + sd / 2.0)
                     } else {
                         hf.plan(hf.w / 2.0, 40.0 + sd / 2.0)
                     };
                     cfg.elevation_mm = crate::products::band(&host.config).1 as i64;
-                    let item = PlacedItem {
-                        id: String::new(),
-                        config: cfg,
-                        x_mm: pos[0],
-                        y_mm: pos[1],
-                        rotation_deg: host.rotation_deg,
-                    };
+                    let item = PlacedItem { id: String::new(), config: cfg, x_mm: pos[0], y_mm: pos[1], rotation_deg: host.rotation_deg };
                     match apply(&c, p, Edit::AddItem { item }) {
                         Ok(nv) => v = nv,
                         Err(e) => println!("H3D-QA {name}: {key} on the worktop: {e}"),
@@ -3715,84 +2883,47 @@ mod tests {
                 if let Some(e) = elev {
                     cfg.elevation_mm = e;
                 }
-                let floor_unit = |k: &str| {
-                    matches!(
-                        k,
-                        "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet"
-                    )
-                };
+                let floor_unit = |k: &str| matches!(k, "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet");
                 let (s0, s1) = (at, at + cfg.width_mm as f64);
-                let touching = |p: &&(usize, f64, f64, crate::products::ProductConfig)| {
-                    p.0 == wall && ((p.2 - s0).abs() < 2.0 || (p.1 - s1).abs() < 2.0)
-                };
+                let touching = |p: &&(usize, f64, f64, crate::products::ProductConfig)| p.0 == wall && ((p.2 - s0).abs() < 2.0 || (p.1 - s1).abs() < 2.0);
                 if floor_unit(&cfg.kind) && cfg.plinth {
                     // Beside it on the same wall, or else met round a corner (as the interface does).
                     let corner = || {
                         let it = snap_to_wall(&v, wall, at, cfg.clone());
-                        let (r, d) = (
-                            it.rotation_deg.to_radians(),
-                            crate::products::footprint_depth(&cfg),
-                        );
+                        let (r, d) = (it.rotation_deg.to_radians(), crate::products::footprint_depth(&cfg));
                         let (a, f) = ([r.cos(), r.sin()], [r.sin(), -r.cos()]);
                         let ours: Vec<[f64; 2]> = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
                             .iter()
                             .map(|(i, j)| {
                                 let (du, dv) = ((i - 0.5) * cfg.width_mm as f64, (j - 0.5) * d);
-                                [
-                                    it.x_mm + a[0] * du + f[0] * dv,
-                                    it.y_mm + a[1] * du + f[1] * dv,
-                                ]
+                                [it.x_mm + a[0] * du + f[0] * dv, it.y_mm + a[1] * du + f[1] * dv]
                             })
                             .collect();
                         let bx = |q: &[[f64; 2]]| {
                             let xs = q.iter().map(|p| p[0]);
                             let ys = q.iter().map(|p| p[1]);
-                            (
-                                xs.clone().fold(f64::MAX, f64::min),
-                                ys.clone().fold(f64::MAX, f64::min),
-                                xs.fold(f64::MIN, f64::max),
-                                ys.fold(f64::MIN, f64::max),
-                            )
+                            (xs.clone().fold(f64::MAX, f64::min), ys.clone().fold(f64::MAX, f64::min), xs.fold(f64::MIN, f64::max), ys.fold(f64::MIN, f64::max))
                         };
                         let (ax0, ay0, ax1, ay1) = bx(&ours[..]);
                         v.items
                             .iter()
                             .find(|o| {
                                 let (bx0, by0, bx1, by1) = bx(&o.corners[..]);
-                                floor_unit(&o.item.config.kind)
-                                    && o.item.config.plinth
-                                    && (bx0 - ax1).max(ax0 - bx1).max(0.0) < 3.0
-                                    && (by0 - ay1).max(ay0 - by1).max(0.0) < 3.0
+                                floor_unit(&o.item.config.kind) && o.item.config.plinth && (bx0 - ax1).max(ax0 - bx1).max(0.0) < 3.0 && (by0 - ay1).max(ay0 - by1).max(0.0) < 3.0
                             })
                             .map(|o| o.item.config.clone())
                     };
-                    if let Some(n) = placed
-                        .iter()
-                        .filter(touching)
-                        .find(|p| floor_unit(&p.3.kind) && p.3.plinth)
-                        .map(|p| p.3.clone())
-                        .or_else(corner)
-                    {
-                        let delta =
-                            (n.elevation_mm + n.height_mm) - (cfg.elevation_mm + cfg.height_mm);
+                    if let Some(n) = placed.iter().filter(touching).find(|p| floor_unit(&p.3.kind) && p.3.plinth).map(|p| p.3.clone()).or_else(corner) {
+                        let delta = (n.elevation_mm + n.height_mm) - (cfg.elevation_mm + cfg.height_mm);
                         let leg = crate::products::leg_h(&cfg) + delta as f64;
                         if delta != 0 && delta.abs() <= 80 && (80.0..=250.0).contains(&leg) {
                             cfg.height_mm += delta;
-                            cfg.options
-                                .insert("legMm".into(), format!("{}", leg.round()));
+                            cfg.options.insert("legMm".into(), format!("{}", leg.round()));
                         }
                     }
                 }
                 if cfg.kind == "wallCabinet" {
-                    let n = placed
-                        .iter()
-                        .filter(touching)
-                        .find(|p| matches!(p.3.kind.as_str(), "wallCabinet" | "tallCabinet"))
-                        .or_else(|| {
-                            placed
-                                .iter()
-                                .find(|p| p.0 == wall && p.3.kind == "wallCabinet")
-                        });
+                    let n = placed.iter().filter(touching).find(|p| matches!(p.3.kind.as_str(), "wallCabinet" | "tallCabinet")).or_else(|| placed.iter().find(|p| p.0 == wall && p.3.kind == "wallCabinet"));
                     if let Some(n) = n {
                         let e = n.3.elevation_mm + n.3.height_mm - cfg.height_mm;
                         if e >= 1000 {
@@ -3810,20 +2941,8 @@ mod tests {
             // Wall panels only where they belong: the two walls of the shower corner and behind the
             // bath; the other walls stay painted.
             if name == "bathroom" {
-                for (wall, from, to, top) in [
-                    (2, 2100.0, 3000.0, 2000.0),
-                    (3, 0.0, 900.0, 2000.0),
-                    (0, 0.0, 1700.0, 1200.0),
-                ] {
-                    let area = PanelArea {
-                        id: String::new(),
-                        wall,
-                        key: "shop:bq-aquadry-white-marble".into(),
-                        from_mm: from,
-                        to_mm: to,
-                        bottom_mm: 0.0,
-                        top_mm: top,
-                    };
+                for (wall, from, to, top) in [(2, 2100.0, 3000.0, 2000.0), (3, 0.0, 900.0, 2000.0), (0, 0.0, 1700.0, 1200.0)] {
+                    let area = PanelArea { id: String::new(), wall, key: "shop:bq-aquadry-white-marble".into(), from_mm: from, to_mm: to, bottom_mm: 0.0, top_mm: top };
                     if let Err(e) = apply(&c, p, Edit::SetPanels { area }) {
                         println!("H3D-QA {name}: wall panels on wall {wall}: {e}");
                     }
@@ -3838,20 +2957,8 @@ mod tests {
             };
             if let Some(k) = worktop {
                 let wc = shop_config(k);
-                let options = wc
-                    .options
-                    .iter()
-                    .filter(|(o, _)| o.starts_with("worktop"))
-                    .map(|(a, b)| (a.clone(), b.clone()))
-                    .collect();
-                if let Err(e) = apply(
-                    &c,
-                    p,
-                    Edit::SetWorktop {
-                        finish: wc.worktop_finish.clone(),
-                        options,
-                    },
-                ) {
+                let options = wc.options.iter().filter(|(o, _)| o.starts_with("worktop")).map(|(a, b)| (a.clone(), b.clone())).collect();
+                if let Err(e) = apply(&c, p, Edit::SetWorktop { finish: wc.worktop_finish.clone(), options }) {
                     println!("H3D-QA {name}: worktop {k}: {e}");
                 }
             }
@@ -3861,10 +2968,7 @@ mod tests {
                     println!("H3D-QA-JOIN {name} {}: {j}", it.item.id);
                 }
             }
-            println!(
-                "H3D-FIXTURE qa-{name} {}",
-                serde_json::to_string(&v).expect("json")
-            );
+            println!("H3D-FIXTURE qa-{name} {}", serde_json::to_string(&v).expect("json"));
         }
     }
 
@@ -3872,14 +2976,7 @@ mod tests {
     #[ignore]
     fn print_design_fixtures() {
         let (c, p) = setup();
-        apply(
-            &c,
-            p,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("create");
+        apply(&c, p, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("create");
         let mut d = door(0);
         d.from = "right".into();
         d.distance_mm = 400;
@@ -3890,10 +2987,7 @@ mod tests {
         w.height_mm = 1050;
         w.sill_mm = 900;
         let v = apply(&c, p, Edit::SetOpening { opening: w }).expect("window");
-        println!(
-            "H3D-FIXTURE rect {}",
-            serde_json::to_string(&v).expect("json")
-        );
+        println!("H3D-FIXTURE rect {}", serde_json::to_string(&v).expect("json"));
         let mut r = rect(1, 1);
         r.outline = Outline::LShape {
             width_mm: 5000,
@@ -3902,61 +2996,18 @@ mod tests {
             cut_depth_mm: 1500,
         };
         let v = apply(&c, p, Edit::CreateRoom { recipe: r }).expect("l");
-        println!(
-            "H3D-FIXTURE lshape {}",
-            serde_json::to_string(&v).expect("json")
-        );
+        println!("H3D-FIXTURE lshape {}", serde_json::to_string(&v).expect("json"));
         // A bathroom with a tiled band to 1200 mm (a real Wickes tile) and paint above, one wall to 2000 mm.
         let (cb, pb) = setup();
-        apply(
-            &cb,
-            pb,
-            Edit::CreateRoom {
-                recipe: rect(3000, 2400),
-            },
-        )
-        .expect("bath room");
-        let tile = crate::shop::items()
-            .iter()
-            .find(|i| i.spec.kind == "surface" && i.spec.uses.iter().any(|u| u == "wall"))
-            .expect("wall tile");
-        apply(
-            &cb,
-            pb,
-            Edit::SetWallBand {
-                target: "walls".into(),
-                key: format!("shop:{}", tile.key),
-                height_mm: 1200,
-            },
-        )
-        .expect("band");
-        let vb = apply(
-            &cb,
-            pb,
-            Edit::SetWallBand {
-                target: "wall:1".into(),
-                key: format!("shop:{}", tile.key),
-                height_mm: 2000,
-            },
-        )
-        .expect("band 2");
-        println!(
-            "H3D-FIXTURE bandroom {}",
-            serde_json::to_string(&vb).expect("json")
-        );
+        apply(&cb, pb, Edit::CreateRoom { recipe: rect(3000, 2400) }).expect("bath room");
+        let tile = crate::shop::items().iter().find(|i| i.spec.kind == "surface" && i.spec.uses.iter().any(|u| u == "wall")).expect("wall tile");
+        apply(&cb, pb, Edit::SetWallBand { target: "walls".into(), key: format!("shop:{}", tile.key), height_mm: 1200 }).expect("band");
+        let vb = apply(&cb, pb, Edit::SetWallBand { target: "wall:1".into(), key: format!("shop:{}", tile.key), height_mm: 2000 }).expect("band 2");
+        println!("H3D-FIXTURE bandroom {}", serde_json::to_string(&vb).expect("json"));
         // Door and window types for the visual review: one room, a window of each type and doors.
         let (cs, ps) = setup();
-        apply(
-            &cs,
-            ps,
-            Edit::CreateRoom {
-                recipe: rect(9000, 6000),
-            },
-        )
-        .expect("styles room");
-        let styles = [
-            "", "sideHung", "tiltTurn", "french", "sliding", "sash", "topHung",
-        ];
+        apply(&cs, ps, Edit::CreateRoom { recipe: rect(9000, 6000) }).expect("styles room");
+        let styles = ["", "sideHung", "tiltTurn", "french", "sliding", "sash", "topHung"];
         for (i, st) in styles.iter().enumerate() {
             let mut w = door((i % 2) * 2);
             w.kind = "window".into();
@@ -3966,152 +3017,47 @@ mod tests {
             w.from = "left".into();
             w.distance_mm = 300 + (i / 2) as i64 * 2100;
             w.style = st.to_string();
-            w.options.insert(
-                "panes".into(),
-                if *st == "sash" {
-                    "3x2".into()
-                } else {
-                    "2x1".into()
-                },
-            );
+            w.options.insert("panes".into(), if *st == "sash" { "3x2".into() } else { "2x1".into() });
             if i == 3 {
                 w.options.insert("frame".into(), "anthracite".into());
             }
             apply(&cs, ps, Edit::SetOpening { opening: w }).expect("styled window");
         }
-        for (i, st) in ["glazed", "partGlazed", "sliding", "bifold"]
-            .iter()
-            .enumerate()
-        {
+        for (i, st) in ["glazed", "partGlazed", "sliding", "bifold"].iter().enumerate() {
             let mut d = door(1 + (i % 2) * 2);
             d.from = "left".into();
             d.distance_mm = 300 + (i / 2) as i64 * 1500;
             d.style = st.to_string();
-            d.options.insert(
-                "colour".into(),
-                if i == 1 { "oak".into() } else { "white".into() },
-            );
+            d.options.insert("colour".into(), if i == 1 { "oak".into() } else { "white".into() });
             apply(&cs, ps, Edit::SetOpening { opening: d }).expect("styled door");
         }
         let vs = get(&cs, ps).expect("styles");
-        println!(
-            "H3D-FIXTURE styles {}",
-            serde_json::to_string(&vs).expect("json")
-        );
+        println!("H3D-FIXTURE styles {}", serde_json::to_string(&vs).expect("json"));
         let mut base = product("baseCabinet");
         base.front = "front.sage".into();
         base.drawers = 1;
         let pv = product_preview(&base).expect("preview");
-        println!(
-            "H3D-FIXTURE product {}",
-            serde_json::to_string(&pv).expect("json")
-        );
+        println!("H3D-FIXTURE product {}", serde_json::to_string(&pv).expect("json"));
         // Real Shop products as the room shows them.
-        for key in [
-            "wk-malmo-600-mistyblue-fs",
-            "ik-enhet-drawers-grey",
-            "wk-cleveland-cc",
-            "bq-kartell-550",
-            "bq-shaftesbury-1700",
-            "bq-balterley-sq-900",
-            "bq-mira-flight-quad-900",
-            "ik-kleppstad-2d-white",
-            "ik-malm-2-white",
-            "bq-vito-semi-550",
-            "wk-norden-round-ct-400",
-            "wk-kerala-square-wh",
-            "wk-chennai-btw",
-            "ik-vihals-chest-4",
-            "ik-hauga-sliding-white",
-            "bq-atomia-mirrored-750-white",
-            "ik-knoxhult-120-white-frame",
-            "bq-kitchenkit-base-1000-cashmere",
-        ] {
-            let e = crate::shop::items()
-                .iter()
-                .find(|i| i.key == key)
-                .expect("shop item");
+        for key in ["wk-malmo-600-mistyblue-fs", "ik-enhet-drawers-grey", "wk-cleveland-cc", "bq-kartell-550", "bq-shaftesbury-1700", "bq-balterley-sq-900", "bq-mira-flight-quad-900", "ik-kleppstad-2d-white", "ik-malm-2-white", "bq-vito-semi-550", "wk-norden-round-ct-400", "wk-kerala-square-wh", "wk-chennai-btw", "ik-vihals-chest-4", "ik-hauga-sliding-white", "bq-atomia-mirrored-750-white", "ik-knoxhult-120-white-frame", "bq-kitchenkit-base-1000-cashmere"] {
+            let e = crate::shop::items().iter().find(|i| i.key == key).expect("shop item");
             let c0 = crate::catalogue::test_conn();
             let prod = crate::shop::add_to_catalogue(&c0, &e.key).expect("add");
-            let cfg = crate::products::from_catalogue(&prod)
-                .config
-                .expect("config");
+            let cfg = crate::products::from_catalogue(&prod).config.expect("config");
             let pv = product_preview(&cfg).expect("preview");
-            println!(
-                "H3D-FIXTURE shop-{key} {}",
-                serde_json::to_string(&pv).expect("json")
-            );
+            println!("H3D-FIXTURE shop-{key} {}", serde_json::to_string(&pv).expect("json"));
         }
         // Shower assemblies for the visual review.
         let showers: [(i64, i64, &str, &[(&str, &str)], &str); 6] = [
-            (
-                900,
-                900,
-                "quadrant",
-                &[("shower", "mixerBar")],
-                "metal.chrome",
-            ),
-            (
-                1400,
-                900,
-                "",
-                &[
-                    ("enclosure", "walkIn"),
-                    ("shower", "concealed"),
-                    ("head", "rain300"),
-                    ("bodyJets", "2"),
-                ],
-                "metal.black",
-            ),
-            (
-                1700,
-                800,
-                "",
-                &[
-                    ("enclosure", "sliding"),
-                    ("shower", "rigidRiser"),
-                    ("head", "rain200"),
-                    ("walls", "recess"),
-                ],
-                "metal.chrome",
-            ),
-            (
-                900,
-                900,
-                "",
-                &[
-                    ("enclosure", "cornerEntry"),
-                    ("walls", "corner"),
-                    ("shower", "electric"),
-                ],
-                "metal.chrome",
-            ),
-            (
-                1200,
-                800,
-                "quadrant",
-                &[("side", "right"), ("glass", "tinted")],
-                "metal.brass",
-            ),
-            (
-                900,
-                900,
-                "",
-                &[
-                    ("enclosure", "hinged"),
-                    ("walls", "corner"),
-                    ("frame", "framed"),
-                    ("glass", "frosted"),
-                    ("controls", "side"),
-                ],
-                "metal.brushed-steel",
-            ),
+            (900, 900, "quadrant", &[("shower", "mixerBar")], "metal.chrome"),
+            (1400, 900, "", &[("enclosure", "walkIn"), ("shower", "concealed"), ("head", "rain300"), ("bodyJets", "2")], "metal.black"),
+            (1700, 800, "", &[("enclosure", "sliding"), ("shower", "rigidRiser"), ("head", "rain200"), ("walls", "recess")], "metal.chrome"),
+            (900, 900, "", &[("enclosure", "cornerEntry"), ("walls", "corner"), ("shower", "electric")], "metal.chrome"),
+            (1200, 800, "quadrant", &[("side", "right"), ("glass", "tinted")], "metal.brass"),
+            (900, 900, "", &[("enclosure", "hinged"), ("walls", "corner"), ("frame", "framed"), ("glass", "frosted"), ("controls", "side")], "metal.brushed-steel"),
         ];
         for (i, (w, d, style, opts, finish)) in showers.iter().enumerate() {
-            let mut cfg = crate::products::defaults()
-                .into_iter()
-                .find(|c| c.kind == "showerTray")
-                .expect("tray");
+            let mut cfg = crate::products::defaults().into_iter().find(|c| c.kind == "showerTray").expect("tray");
             cfg.width_mm = *w;
             cfg.depth_mm = *d;
             cfg.style = style.to_string();
@@ -4120,48 +3066,22 @@ mod tests {
                 cfg.options.insert(k.to_string(), v.to_string());
             }
             let pv = product_preview_in_context(&cfg).expect("preview");
-            println!(
-                "H3D-FIXTURE shower-{i} {}",
-                serde_json::to_string(&pv).expect("json")
-            );
+            println!("H3D-FIXTURE shower-{i} {}", serde_json::to_string(&pv).expect("json"));
         }
         // New bathroom products for the visual review.
         let extra: [(&str, i64, i64, &[(&str, &str)]); 9] = [
-            (
-                "mirror",
-                500,
-                900,
-                &[("shape", "pill"), ("light", "backlit")],
-            ),
-            (
-                "mirror",
-                600,
-                600,
-                &[("shape", "round"), ("frame", "metal")],
-            ),
+            ("mirror", 500, 900, &[("shape", "pill"), ("light", "backlit")]),
+            ("mirror", 600, 600, &[("shape", "round"), ("frame", "metal")]),
             ("mirrorCabinet", 800, 700, &[("light", "top")]),
-            (
-                "towelRail",
-                500,
-                1200,
-                &[("style", "curved"), ("finish", "anthracite")],
-            ),
+            ("towelRail", 500, 1200, &[("style", "curved"), ("finish", "anthracite")]),
             ("radiator", 1000, 600, &[("type", "double")]),
-            (
-                "radiator",
-                600,
-                1500,
-                &[("type", "column"), ("finish", "anthracite")],
-            ),
+            ("radiator", 600, 1500, &[("type", "column"), ("finish", "anthracite")]),
             ("accessory", 300, 200, &[("item", "towelRing")]),
             ("bath", 1700, 550, &[("screen", "hinged")]),
             ("tallBathroomCabinet", 350, 1700, &[]),
         ];
         for (i, (kind, w, h, opts)) in extra.iter().enumerate() {
-            let mut cfg = crate::products::defaults()
-                .into_iter()
-                .find(|c| c.kind == *kind)
-                .expect("kind");
+            let mut cfg = crate::products::defaults().into_iter().find(|c| c.kind == *kind).expect("kind");
             cfg.width_mm = *w;
             if *kind != "bath" {
                 cfg.height_mm = *h;
@@ -4176,47 +3096,22 @@ mod tests {
                 cfg.options.insert(k.to_string(), v.to_string());
             }
             let pv = product_preview(&cfg).expect("preview");
-            println!(
-                "H3D-FIXTURE bath-{i} {}",
-                serde_json::to_string(&pv).expect("json")
-            );
+            println!("H3D-FIXTURE bath-{i} {}", serde_json::to_string(&pv).expect("json"));
         }
         crate::products::set_detail(2);
-        for key in [
-            "bq-kartell-550",
-            "ik-enhet-drawers-grey",
-            "bq-kitchenkit-base-1000-cashmere",
-        ] {
+        for key in ["bq-kartell-550", "ik-enhet-drawers-grey", "bq-kitchenkit-base-1000-cashmere"] {
             let c0 = crate::catalogue::test_conn();
             let prod = crate::shop::add_to_catalogue(&c0, key).expect("add");
-            let cfg = crate::products::from_catalogue(&prod)
-                .config
-                .expect("config");
+            let cfg = crate::products::from_catalogue(&prod).config.expect("config");
             let pv = product_preview(&cfg).expect("preview");
-            println!(
-                "H3D-FIXTURE shophigh-{key} {}",
-                serde_json::to_string(&pv).expect("json")
-            );
+            println!("H3D-FIXTURE shophigh-{key} {}", serde_json::to_string(&pv).expect("json"));
         }
         crate::products::set_detail(1);
         // A small kitchen along the back wall of a fresh room.
         let (c2, p2) = setup();
-        apply(
-            &c2,
-            p2,
-            Edit::CreateRoom {
-                recipe: rect(4000, 3000),
-            },
-        )
-        .expect("room");
+        apply(&c2, p2, Edit::CreateRoom { recipe: rect(4000, 3000) }).expect("room");
         let mut x = 0.0;
-        for kind in [
-            "tallCabinet",
-            "baseCabinet",
-            "ovenCabinet",
-            "sinkCabinet",
-            "drawerCabinet",
-        ] {
+        for kind in ["tallCabinet", "baseCabinet", "ovenCabinet", "sinkCabinet", "drawerCabinet"] {
             let mut it = against_back(kind, x);
             it.config.front = "front.sage".into();
             it.config.appliance_finish = "appliance.black-glass".into();
@@ -4236,11 +3131,7 @@ mod tests {
         d.from = "right".into();
         d.distance_mm = 300;
         apply(&c2, p2, Edit::SetOpening { opening: d }).expect("door");
-        let v = apply(&c2, p2, Edit::AddItem { item: fridge })
-            .unwrap_or_else(|_| get(&c2, p2).expect("get"));
-        println!(
-            "H3D-FIXTURE kitchen {}",
-            serde_json::to_string(&v).expect("json")
-        );
+        let v = apply(&c2, p2, Edit::AddItem { item: fridge }).unwrap_or_else(|_| get(&c2, p2).expect("get"));
+        println!("H3D-FIXTURE kitchen {}", serde_json::to_string(&v).expect("json"));
     }
 }

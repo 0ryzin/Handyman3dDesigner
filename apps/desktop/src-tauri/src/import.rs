@@ -15,174 +15,39 @@ use std::path::{Path, PathBuf};
 
 /// (key, label, header names that map to it automatically)
 pub const FIELDS: &[(&str, &str, &[&str])] = &[
-    (
-        "retailer",
-        "Retailer or source",
-        &[
-            "retailer",
-            "shop",
-            "store",
-            "supplier",
-            "brand",
-            "manufacturer",
-        ],
-    ),
-    (
-        "name",
-        "Product name",
-        &["name", "productname", "product", "title"],
-    ),
-    (
-        "code",
-        "Product code",
-        &[
-            "code",
-            "productcode",
-            "sku",
-            "itemcode",
-            "articlenumber",
-            "article",
-            "partnumber",
-            "ref",
-            "reference",
-            "productcodesku",
-        ],
-    ),
-    (
-        "category",
-        "Category",
-        &["category", "type", "range", "department"],
-    ),
-    (
-        "room",
-        "Room type",
-        &["room", "rooms", "roomtype", "roomtypes", "suitableroom"],
-    ),
-    (
-        "description",
-        "Description",
-        &["description", "details", "longdescription", "notes"],
-    ),
+    ("retailer", "Retailer or source", &["retailer", "shop", "store", "supplier", "brand", "manufacturer"]),
+    ("name", "Product name", &["name", "productname", "product", "title"]),
+    ("code", "Product code", &["code", "productcode", "sku", "itemcode", "articlenumber", "article", "partnumber", "ref", "reference", "productcodesku"]),
+    ("category", "Category", &["category", "type", "range", "department"]),
+    ("room", "Room type", &["room", "rooms", "roomtype", "roomtypes", "suitableroom"]),
+    ("description", "Description", &["description", "details", "longdescription", "notes"]),
     ("width", "Width", &["width", "w", "widthmm"]),
     ("height", "Height", &["height", "h", "heightmm"]),
     ("depth", "Depth", &["depth", "d", "depthmm", "length"]),
-    (
-        "unit",
-        "Measurement units",
-        &[
-            "unit",
-            "units",
-            "measurementunits",
-            "measurementunit",
-            "dimensionunit",
-        ],
-    ),
+    ("unit", "Measurement units", &["unit", "units", "measurementunits", "measurementunit", "dimensionunit"]),
     ("material", "Material", &["material"]),
     ("colour", "Colour", &["colour", "color"]),
     ("finish", "Finish", &["finish"]),
-    (
-        "price",
-        "Price (£)",
-        &[
-            "price",
-            "pricegbp",
-            "cost",
-            "unitprice",
-            "rrp",
-            "pricepounds",
-        ],
-    ),
+    ("price", "Price (£)", &["price", "pricegbp", "cost", "unitprice", "rrp", "pricepounds"]),
     ("currency", "Currency", &["currency"]),
-    (
-        "url",
-        "Product link",
-        &[
-            "url",
-            "link",
-            "producturl",
-            "productlink",
-            "weblink",
-            "website",
-        ],
-    ),
-    (
-        "image",
-        "Photo file",
-        &[
-            "image",
-            "photo",
-            "picture",
-            "imagefile",
-            "photofile",
-            "imagepath",
-            "imageurl",
-            "imagereference",
-            "imageurlorlocalimagereference",
-        ],
-    ),
-    (
-        "model",
-        "3D model reference",
-        &[
-            "model",
-            "modelref",
-            "modelfile",
-            "3dmodel",
-            "3dmodelreference",
-            "modelreference",
-        ],
-    ),
+    ("url", "Product link", &["url", "link", "producturl", "productlink", "weblink", "website"]),
+    ("image", "Photo file", &["image", "photo", "picture", "imagefile", "photofile", "imagepath", "imageurl", "imagereference", "imageurlorlocalimagereference"]),
+    ("model", "3D model reference", &["model", "modelref", "modelfile", "3dmodel", "3dmodelreference", "modelreference"]),
     ("source", "Source", &["source", "datasource"]),
-    (
-        "verified",
-        "Last verified date",
-        &[
-            "lastverified",
-            "verified",
-            "verifieddate",
-            "pricedate",
-            "dateverified",
-            "checked",
-            "lastverifieddate",
-        ],
-    ),
-    (
-        "verification",
-        "Verified or needs checking",
-        &["verification", "verificationstatus", "status"],
-    ),
-    (
-        "licence",
-        "Data usage / licence",
-        &[
-            "licence",
-            "license",
-            "datalicence",
-            "datausagepermissionsorlicence",
-            "datausagepermissions",
-            "permissions",
-            "usagerights",
-        ],
-    ),
+    ("verified", "Last verified date", &["lastverified", "verified", "verifieddate", "pricedate", "dateverified", "checked", "lastverifieddate"]),
+    ("verification", "Verified or needs checking", &["verification", "verificationstatus", "status"]),
+    ("licence", "Data usage / licence", &["licence", "license", "datalicence", "datausagepermissionsorlicence", "datausagepermissions", "permissions", "usagerights"]),
 ];
 
 /// Header, and a correctly formatted example, for the master template. The example is clearly
 /// not a real product and is skipped on import.
 pub const TEMPLATE: &[(&str, &str, &str)] = &[
     ("retailer", "Retailer", "IKEA"),
-    (
-        "name",
-        "Product name",
-        "EXAMPLE – NOT A REAL PRODUCT: oak effect shelf",
-    ),
+    ("name", "Product name", "EXAMPLE – NOT A REAL PRODUCT: oak effect shelf"),
     ("code", "Product code", "EXAMPLE-000"),
     ("category", "Category", "Shelving and storage"),
     ("room", "Room type", "bedroom"),
-    (
-        "description",
-        "Description",
-        "Example only. Delete this row.",
-    ),
+    ("description", "Description", "Example only. Delete this row."),
     ("width", "Width", "800"),
     ("height", "Height", "30"),
     ("depth", "Depth", "200"),
@@ -192,25 +57,13 @@ pub const TEMPLATE: &[(&str, &str, &str)] = &[
     ("finish", "Finish", "Matt"),
     ("price", "Price", "12.99"),
     ("currency", "Currency", "GBP"),
-    (
-        "url",
-        "Product URL",
-        "https://example.com/this-is-not-a-real-link",
-    ),
-    (
-        "image",
-        "Image URL or local image reference",
-        "example-shelf.jpg",
-    ),
+    ("url", "Product URL", "https://example.com/this-is-not-a-real-link"),
+    ("image", "Image URL or local image reference", "example-shelf.jpg"),
     ("model", "3D model reference", ""),
     ("source", "Source", "Retailer product page, checked by hand"),
     ("verified", "Last verified date", "2026-12-01"),
     ("verification", "Verification", "Needs checking"),
-    (
-        "licence",
-        "Data usage permissions or licence",
-        "Personal use, details typed by hand",
-    ),
+    ("licence", "Data usage permissions or licence", "Personal use, details typed by hand"),
 ];
 
 pub const EXAMPLE_MARKER: &str = "not a real product";
@@ -275,10 +128,7 @@ pub struct Table {
 }
 
 fn norm(s: &str) -> String {
-    s.chars()
-        .filter(|c| c.is_alphanumeric())
-        .flat_map(|c| c.to_lowercase())
-        .collect()
+    s.chars().filter(|c| c.is_alphanumeric()).flat_map(|c| c.to_lowercase()).collect()
 }
 
 fn cell_float(f: f64) -> String {
@@ -294,15 +144,8 @@ fn read_csv(path: &Path) -> Result<Table, String> {
     let text = String::from_utf8_lossy(&bytes);
     let text = text.trim_start_matches('\u{feff}');
     let first = text.lines().next().unwrap_or("");
-    let delim = [b',', b';', b'\t']
-        .into_iter()
-        .max_by_key(|d| first.bytes().filter(|b| b == d).count())
-        .unwrap_or(b',');
-    let mut rdr = csv::ReaderBuilder::new()
-        .delimiter(delim)
-        .has_headers(false)
-        .flexible(true)
-        .from_reader(text.as_bytes());
+    let delim = [b',', b';', b'\t'].into_iter().max_by_key(|d| first.bytes().filter(|b| b == d).count()).unwrap_or(b',');
+    let mut rdr = csv::ReaderBuilder::new().delimiter(delim).has_headers(false).flexible(true).from_reader(text.as_bytes());
     let mut all: Vec<Vec<String>> = Vec::new();
     for rec in rdr.records() {
         let rec = rec.map_err(|e| format!("The file could not be read as CSV: {e}"))?;
@@ -313,20 +156,11 @@ fn read_csv(path: &Path) -> Result<Table, String> {
 
 fn read_xlsx(path: &Path) -> Result<Table, String> {
     use calamine::{open_workbook_auto, Data, Reader};
-    let mut wb = open_workbook_auto(path).map_err(|_| {
-        "That spreadsheet could not be opened. Is it a valid .xlsx file?".to_string()
-    })?;
+    let mut wb = open_workbook_auto(path).map_err(|_| "That spreadsheet could not be opened. Is it a valid .xlsx file?".to_string())?;
     let names = wb.sheet_names();
     // The sheet called Products if there is one, otherwise the first.
-    let name = names
-        .iter()
-        .find(|n| n.eq_ignore_ascii_case("products"))
-        .or(names.first())
-        .cloned()
-        .ok_or("The spreadsheet has no sheets.")?;
-    let range = wb
-        .worksheet_range(&name)
-        .map_err(|_| "The sheet could not be read.".to_string())?;
+    let name = names.iter().find(|n| n.eq_ignore_ascii_case("products")).or(names.first()).cloned().ok_or("The spreadsheet has no sheets.")?;
+    let range = wb.worksheet_range(&name).map_err(|_| "The sheet could not be read.".to_string())?;
     let all: Vec<Vec<String>> = range
         .rows()
         .map(|r| {
@@ -360,12 +194,7 @@ fn table_from(mut all: Vec<Vec<String>>) -> Result<Table, String> {
 }
 
 pub fn read_table(path: &Path) -> Result<Table, String> {
-    match path
-        .extension()
-        .and_then(|e| e.to_str())
-        .map(|e| e.to_lowercase())
-        .as_deref()
-    {
+    match path.extension().and_then(|e| e.to_str()).map(|e| e.to_lowercase()).as_deref() {
         Some("csv") | Some("txt") | Some("tsv") => read_csv(path),
         Some("xlsx") | Some("xlsm") | Some("xls") => read_xlsx(path),
         _ => Err("Please choose a .csv or .xlsx file.".into()),
@@ -378,11 +207,7 @@ pub fn suggest_mapping(headers: &[String]) -> HashMap<String, Option<usize>> {
     let mut out = HashMap::new();
     // Exact header matches, in field order, so "description" is not taken by "name".
     for (key, _, names) in FIELDS {
-        let found = normed
-            .iter()
-            .enumerate()
-            .find(|(i, h)| !used[*i] && names.iter().any(|n| norm(n) == **h))
-            .map(|(i, _)| i);
+        let found = normed.iter().enumerate().find(|(i, h)| !used[*i] && names.iter().any(|n| norm(n) == **h)).map(|(i, _)| i);
         if let Some(i) = found {
             used[i] = true;
         }
@@ -398,25 +223,12 @@ pub fn preview(path: &Path) -> Result<Preview, String> {
         sample_rows: t.rows.iter().take(5).cloned().collect(),
         row_count: t.rows.len(),
         headers: t.headers,
-        fields: FIELDS
-            .iter()
-            .map(|(k, l, _)| FieldInfo {
-                key: k,
-                label: l,
-                required: matches!(*k, "name" | "code" | "price"),
-            })
-            .collect(),
+        fields: FIELDS.iter().map(|(k, l, _)| FieldInfo { key: k, label: l, required: matches!(*k, "name" | "code" | "price") }).collect(),
     })
 }
 
 fn get(row: &[String], mapping: &HashMap<String, Option<usize>>, key: &str) -> String {
-    mapping
-        .get(key)
-        .copied()
-        .flatten()
-        .and_then(|i| row.get(i))
-        .cloned()
-        .unwrap_or_default()
+    mapping.get(key).copied().flatten().and_then(|i| row.get(i)).cloned().unwrap_or_default()
 }
 
 fn resolve_photo(raw: &str, base: &Path) -> Result<PathBuf, String> {
@@ -425,23 +237,14 @@ fn resolve_photo(raw: &str, base: &Path) -> Result<PathBuf, String> {
     if full.is_file() {
         Ok(full)
     } else {
-        Err(format!(
-            "The photo file “{raw}” was not found next to the spreadsheet."
-        ))
+        Err(format!("The photo file “{raw}” was not found next to the spreadsheet."))
     }
 }
 
 fn room_ids(cell: &str, notes: &mut Vec<String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for part in cell
-        .split([',', ';', '/', '|'])
-        .map(|s| s.trim().to_lowercase())
-        .filter(|s| !s.is_empty())
-    {
-        let id = taxonomy::ROOMS
-            .iter()
-            .find(|(id, label)| *id == part || label.to_lowercase() == part)
-            .map(|(id, _)| id.to_string());
+    for part in cell.split([',', ';', '/', '|']).map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty()) {
+        let id = taxonomy::ROOMS.iter().find(|(id, label)| *id == part || label.to_lowercase() == part).map(|(id, _)| id.to_string());
         match id {
             Some(id) if !out.contains(&id) => out.push(id),
             Some(_) => {}
@@ -453,67 +256,37 @@ fn room_ids(cell: &str, notes: &mut Vec<String>) -> Vec<String> {
 
 /// Reads the spreadsheet into review-table rows. Nothing is saved; photos named in the file are
 /// copied (shrunk) into the app's photo folder.
-pub fn file_candidates(
-    list: &[Retailer],
-    path: &Path,
-    opts: &ImportOptions,
-    images_dir: &Path,
-) -> Result<Extracted, String> {
+pub fn file_candidates(list: &[Retailer], path: &Path, opts: &ImportOptions, images_dir: &Path) -> Result<Extracted, String> {
     let table = read_table(path)?;
     for key in ["name", "code", "price"] {
         if opts.mapping.get(key).copied().flatten().is_none() {
-            let label = FIELDS
-                .iter()
-                .find(|f| f.0 == key)
-                .map(|f| f.1)
-                .unwrap_or(key);
+            let label = FIELDS.iter().find(|f| f.0 == key).map(|f| f.1).unwrap_or(key);
             return Err(format!("Please choose which column holds the “{label}”."));
         }
     }
     let default_retailer = if opts.default_retailer.trim().is_empty() {
         None
     } else {
-        Some(
-            retailers::resolve(list, &opts.default_retailer)
-                .ok_or("That supplier is not known. Add it under Suppliers first.")?,
-        )
+        Some(retailers::resolve(list, &opts.default_retailer).ok_or("That supplier is not known. Add it under Suppliers first.")?)
     };
     let has_retailer_col = opts.mapping.get("retailer").copied().flatten().is_some();
     if !has_retailer_col && default_retailer.is_none() {
-        return Err(
-            "Please choose a supplier for these products, or map a retailer column.".into(),
-        );
+        return Err("Please choose a supplier for these products, or map a retailer column.".into());
     }
     let base = path.parent().unwrap_or(Path::new("."));
-    let file_name = path
-        .file_name()
-        .map(|n| n.to_string_lossy().to_string())
-        .unwrap_or_default();
+    let file_name = path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
     let mut out = Extracted::default();
     for (n, row) in table.rows.iter().enumerate() {
         let rownum = n + 2;
-        if row
-            .iter()
-            .any(|c| c.to_lowercase().contains(EXAMPLE_MARKER))
-        {
-            out.ignored.push(format!(
-                "Row {rownum} is the marked example row and was skipped."
-            ));
+        if row.iter().any(|c| c.to_lowercase().contains(EXAMPLE_MARKER)) {
+            out.ignored.push(format!("Row {rownum} is the marked example row and was skipped."));
             continue;
         }
         let g = |k: &str| get(row, &opts.mapping, k);
-        let mut c = Candidate {
-            row: Some(rownum),
-            raw: row.join(" | ").chars().take(300).collect(),
-            ..Candidate::default()
-        };
+        let mut c = Candidate { row: Some(rownum), raw: row.join(" | ").chars().take(300).collect(), ..Candidate::default() };
         let i = &mut c.input;
         let r = g("retailer");
-        i.retailer = if r.trim().is_empty() {
-            default_retailer.clone().unwrap_or_default()
-        } else {
-            retailers::resolve(list, &r).unwrap_or(r.trim().to_string())
-        };
+        i.retailer = if r.trim().is_empty() { default_retailer.clone().unwrap_or_default() } else { retailers::resolve(list, &r).unwrap_or(r.trim().to_string()) };
         i.name = g("name");
         i.code = g("code");
         i.category = g("category");
@@ -531,11 +304,7 @@ pub fn file_candidates(
             "" | "£" => "GBP".into(),
             other => other.to_uppercase(),
         };
-        i.verification = if g("verification").trim().to_lowercase().starts_with("verif") {
-            "verified".into()
-        } else {
-            "needs_checking".into()
-        };
+        i.verification = if g("verification").trim().to_lowercase().starts_with("verif") { "verified".into() } else { "needs_checking".into() };
         let mut notes = Vec::new();
         i.room_types = room_ids(&g("room"), &mut notes);
         let unit_cell = g("unit");
@@ -543,10 +312,7 @@ pub fn file_candidates(
             "mm" | "cm" | "m" => unit_cell.trim().to_lowercase(),
             "" => opts.unit.clone(),
             other => {
-                notes.push(format!(
-                    "The unit “{other}” is not mm, cm or m; used {}.",
-                    opts.unit
-                ));
+                notes.push(format!("The unit “{other}” is not mm, cm or m; used {}.", opts.unit));
                 opts.unit.clone()
             }
         };
@@ -573,22 +339,15 @@ pub fn file_candidates(
         let photo = photo.trim();
         if !photo.is_empty() {
             let lower = photo.to_lowercase();
-            if lower.starts_with("http://")
-                || lower.starts_with("https://")
-                || lower.starts_with("www.")
-            {
+            if lower.starts_with("http://") || lower.starts_with("https://") || lower.starts_with("www.") {
                 notes.push("Photos can't be downloaded from web addresses. The address was kept in the source note; save the picture to this computer and name the file instead.".into());
                 note_parts.push(format!("Image reference: {photo}"));
             } else {
-                match resolve_photo(photo, base).and_then(|p| images::import_image(&p, images_dir))
-                {
+                match resolve_photo(photo, base).and_then(|p| images::import_image(&p, images_dir)) {
                     Ok(name) => {
                         c.input.image_file = name;
                         c.input.image_rights = "own".into();
-                        notes.push(
-                            "The photo is recorded as your own. Change it if it is licensed."
-                                .into(),
-                        );
+                        notes.push("The photo is recorded as your own. Change it if it is licensed.".into());
                     }
                     Err(e) => notes.push(e),
                 }
@@ -596,34 +355,9 @@ pub fn file_candidates(
         }
         c.input.source_note = note_parts.join(". ");
         c.notes = notes;
-        for (key, field) in [
-            ("name", "name"),
-            ("code", "code"),
-            ("price", "price"),
-            ("category", "category"),
-            ("colour", "colour"),
-            ("material", "material"),
-            ("finish", "finish"),
-            ("url", "productUrl"),
-            ("width", "width"),
-            ("height", "height"),
-            ("depth", "depth"),
-            ("room", "roomTypes"),
-            ("retailer", "retailer"),
-        ] {
-            let v = if key == "retailer" {
-                c.input.retailer.clone()
-            } else {
-                g(key)
-            };
-            c.set(
-                field,
-                if v.trim().is_empty() {
-                    "missing"
-                } else {
-                    "found"
-                },
-            );
+        for (key, field) in [("name", "name"), ("code", "code"), ("price", "price"), ("category", "category"), ("colour", "colour"), ("material", "material"), ("finish", "finish"), ("url", "productUrl"), ("width", "width"), ("height", "height"), ("depth", "depth"), ("room", "roomTypes"), ("retailer", "retailer")] {
+            let v = if key == "retailer" { c.input.retailer.clone() } else { g(key) };
+            c.set(field, if v.trim().is_empty() { "missing" } else { "found" });
         }
         out.candidates.push(c);
     }
@@ -633,13 +367,7 @@ pub fn file_candidates(
 fn csv_line(fields: &[&str]) -> String {
     fields
         .iter()
-        .map(|f| {
-            if f.contains([',', '"', '\n', '\r']) {
-                format!("\"{}\"", f.replace('"', "\"\""))
-            } else {
-                f.to_string()
-            }
-        })
+        .map(|f| if f.contains([',', '"', '\n', '\r']) { format!("\"{}\"", f.replace('"', "\"\"")) } else { f.to_string() })
         .collect::<Vec<_>>()
         .join(",")
 }
@@ -648,11 +376,7 @@ fn csv_line(fields: &[&str]) -> String {
 pub fn write_template_csv(path: &Path) -> Result<(), String> {
     let headers: Vec<&str> = TEMPLATE.iter().map(|t| t.1).collect();
     let example: Vec<&str> = TEMPLATE.iter().map(|t| t.2).collect();
-    let body = format!(
-        "\u{feff}{}\r\n{}\r\n",
-        csv_line(&headers),
-        csv_line(&example)
-    );
+    let body = format!("\u{feff}{}\r\n{}\r\n", csv_line(&headers), csv_line(&example));
     std::fs::write(path, body).map_err(|e| format!("The template could not be saved: {e}"))
 }
 
@@ -689,8 +413,7 @@ pub fn write_template_xlsx(path: &Path) -> Result<(), String> {
         ws.write_string(0, 1, "Usual categories").map_err(x)?;
         for (r, (id, cats)) in taxonomy::CATEGORIES.iter().enumerate() {
             ws.write_string(r as u32 + 1, 0, *id).map_err(x)?;
-            ws.write_string(r as u32 + 1, 1, cats.join(", "))
-                .map_err(x)?;
+            ws.write_string(r as u32 + 1, 1, cats.join(", ")).map_err(x)?;
         }
     }
     wb.save(path).map_err(x)
@@ -722,17 +445,11 @@ mod tests {
     }
 
     fn opts(m: &HashMap<String, Option<usize>>) -> ImportOptions {
-        ImportOptions {
-            mapping: m.clone(),
-            default_retailer: String::new(),
-            unit: "mm".into(),
-        }
+        ImportOptions { mapping: m.clone(), default_retailer: String::new(), unit: "mm".into() }
     }
 
     fn png(path: &Path) {
-        image::RgbaImage::from_pixel(20, 20, image::Rgba([10, 120, 60, 255]))
-            .save(path)
-            .expect("png");
+        image::RgbaImage::from_pixel(20, 20, image::Rgba([10, 120, 60, 255])).save(path).expect("png");
     }
 
     // TEST FIXTURE rows: invented, not real products.
@@ -746,41 +463,14 @@ mod tests {
 
     #[test]
     fn mapping_is_guessed_from_headers_including_the_template_headers() {
-        let h: Vec<String> = [
-            "Shop",
-            "Item Code",
-            "Product Name",
-            "Description",
-            "Price (GBP)",
-            "Colour",
-            "Photo",
-            "URL",
-        ]
-        .iter()
-        .map(|s| s.to_string())
-        .collect();
+        let h: Vec<String> = ["Shop", "Item Code", "Product Name", "Description", "Price (GBP)", "Colour", "Photo", "URL"].iter().map(|s| s.to_string()).collect();
         let m = suggest_mapping(&h);
-        assert_eq!(
-            (
-                m["retailer"],
-                m["code"],
-                m["name"],
-                m["description"],
-                m["price"]
-            ),
-            (Some(0), Some(1), Some(2), Some(3), Some(4))
-        );
-        assert_eq!(
-            (m["colour"], m["image"], m["url"], m["width"]),
-            (Some(5), Some(6), Some(7), None)
-        );
+        assert_eq!((m["retailer"], m["code"], m["name"], m["description"], m["price"]), (Some(0), Some(1), Some(2), Some(3), Some(4)));
+        assert_eq!((m["colour"], m["image"], m["url"], m["width"]), (Some(5), Some(6), Some(7), None));
         let t: Vec<String> = TEMPLATE.iter().map(|t| t.1.to_string()).collect();
         let m = suggest_mapping(&t);
         for (key, _, _) in FIELDS {
-            assert!(
-                m[*key].is_some(),
-                "template column for {key} is not recognised"
-            );
+            assert!(m[*key].is_some(), "template column for {key} is not recognised");
         }
     }
 
@@ -797,81 +487,32 @@ mod tests {
         let imgs = dir.join("images");
         let e = file_candidates(&list, &f, &opts(&pv.mapping), &imgs).expect("candidates");
         assert_eq!(e.candidates.len(), 6);
-        assert_eq!(
-            count_products(&c).expect("n"),
-            0,
-            "reading a file saves nothing"
-        );
+        assert_eq!(count_products(&c).expect("n"), 0, "reading a file saves nothing");
         let first = &e.candidates[0];
-        assert_eq!(
-            (
-                first.input.price.as_str(),
-                first.input.width_mm,
-                first.input.last_verified.as_str()
-            ),
-            ("1,234.50", 600, "05/12/2026")
-        );
+        assert_eq!((first.input.price.as_str(), first.input.width_mm, first.input.last_verified.as_str()), ("1,234.50", 600, "05/12/2026"));
         assert_eq!(first.input.room_types, vec!["kitchen"]);
-        assert_eq!(
-            (
-                first.input.source.as_str(),
-                first.input.image_rights.as_str()
-            ),
-            ("spreadsheet", "own")
-        );
+        assert_eq!((first.input.source.as_str(), first.input.image_rights.as_str()), ("spreadsheet", "own"));
         assert!(first.input.source_note.contains("File: p.csv"));
         assert!(imgs.join(&first.input.image_file).exists());
-        assert!(e.candidates[1]
-            .notes
-            .iter()
-            .any(|n| n.contains("missing.png")));
+        assert!(e.candidates[1].notes.iter().any(|n| n.contains("missing.png")));
         assert!(e.candidates[1].notes.iter().any(|n| n.contains("garage")));
-        assert!(e.candidates[5]
-            .notes
-            .iter()
-            .any(|n| n.contains("can't be downloaded")));
-        assert!(
-            e.candidates[5]
-                .input
-                .source_note
-                .contains("https://x.com/p.jpg"),
-            "the address is noted, not fetched"
-        );
+        assert!(e.candidates[5].notes.iter().any(|n| n.contains("can't be downloaded")));
+        assert!(e.candidates[5].input.source_note.contains("https://x.com/p.jpg"), "the address is noted, not fetched");
         assert!(e.candidates[5].input.image_file.is_empty());
 
         let checked = check(&c, e.candidates).expect("check");
-        let bad: Vec<usize> = checked
-            .iter()
-            .filter(|k| !k.errors.is_empty())
-            .filter_map(|k| k.row)
-            .collect();
-        assert_eq!(
-            bad,
-            vec![4, 5, 6],
-            "{:?}",
-            checked.iter().map(|k| &k.errors).collect::<Vec<_>>()
-        );
+        let bad: Vec<usize> = checked.iter().filter(|k| !k.errors.is_empty()).filter_map(|k| k.row).collect();
+        assert_eq!(bad, vec![4, 5, 6], "{:?}", checked.iter().map(|k| &k.errors).collect::<Vec<_>>());
         assert!(checked[2].errors[0].contains("not a known supplier"));
         assert!(checked[3].errors[0].contains("decimal places"));
         assert!(checked[4].errors[0].contains("product code"));
-        let good: Vec<Candidate> = checked
-            .into_iter()
-            .filter(|k| k.errors.is_empty())
-            .collect();
+        let good: Vec<Candidate> = checked.into_iter().filter(|k| k.errors.is_empty()).collect();
         let r = commit(&c, good, DupMode::Skip).expect("commit");
         assert_eq!((r.created, r.failed.len()), (3, 0));
         let ps = list_products(&c, &ProductQuery::default()).expect("l");
         assert_eq!(ps.len(), 3);
         let h = ps.iter().find(|p| p.code == "H-1").expect("H-1");
-        assert_eq!(
-            (
-                h.price_pence,
-                h.width_mm,
-                h.last_verified.as_str(),
-                h.verification.as_str()
-            ),
-            (123_450, 600, "2026-12-05", "needs_checking")
-        );
+        assert_eq!((h.price_pence, h.width_mm, h.last_verified.as_str(), h.verification.as_str()), (123_450, 600, "2026-12-05", "needs_checking"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -880,29 +521,14 @@ mod tests {
         let dir = tmpdir("b");
         let c = test_conn();
         let list = retailers::list(&c).expect("l");
-        for (file, write) in [
-            (
-                "t.csv",
-                write_template_csv as fn(&Path) -> Result<(), String>,
-            ),
-            (
-                "t.xlsx",
-                write_template_xlsx as fn(&Path) -> Result<(), String>,
-            ),
-        ] {
+        for (file, write) in [("t.csv", write_template_csv as fn(&Path) -> Result<(), String>), ("t.xlsx", write_template_xlsx as fn(&Path) -> Result<(), String>)] {
             let f = dir.join(file);
             write(&f).expect("write template");
             let pv = preview(&f).expect("preview");
-            assert_eq!(
-                pv.row_count, 1,
-                "{file}: the header plus the single example row"
-            );
+            assert_eq!(pv.row_count, 1, "{file}: the header plus the single example row");
             assert_eq!(pv.headers.len(), TEMPLATE.len());
             let e = file_candidates(&list, &f, &opts(&pv.mapping), &dir).expect("candidates");
-            assert!(
-                e.candidates.is_empty(),
-                "{file}: the example row must be skipped"
-            );
+            assert!(e.candidates.is_empty(), "{file}: the example row must be skipped");
             assert_eq!(e.ignored.len(), 1);
         }
         // A real row in the template's own layout is read in full.
@@ -913,32 +539,13 @@ mod tests {
         row[2] = "TF-1".into();
         row[16] = "".into();
         row[15] = "https://www.example.co.uk/test-fixture".into();
-        std::fs::write(
-            &f,
-            format!(
-                "{}\n{}\n",
-                csv_line(&headers),
-                csv_line(&row.iter().map(String::as_str).collect::<Vec<_>>())
-            ),
-        )
-        .expect("w");
+        std::fs::write(&f, format!("{}\n{}\n", csv_line(&headers), csv_line(&row.iter().map(String::as_str).collect::<Vec<_>>()))).expect("w");
         let pv = preview(&f).expect("pv");
         let e = file_candidates(&list, &f, &opts(&pv.mapping), &dir).expect("cands");
         let i = &e.candidates[0].input;
-        assert_eq!(
-            (
-                i.retailer.as_str(),
-                i.price.as_str(),
-                i.material.as_str(),
-                i.currency.as_str()
-            ),
-            ("IKEA", "12.99", "Particleboard", "GBP")
-        );
+        assert_eq!((i.retailer.as_str(), i.price.as_str(), i.material.as_str(), i.currency.as_str()), ("IKEA", "12.99", "Particleboard", "GBP"));
         assert_eq!((i.width_mm, i.height_mm, i.depth_mm), (800, 30, 200));
-        assert!(
-            i.source_note.contains("Retailer product page")
-                && i.source_note.contains("Licence: Personal use")
-        );
+        assert!(i.source_note.contains("Retailer product page") && i.source_note.contains("Licence: Personal use"));
         assert_eq!(i.verification, "needs_checking");
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -947,44 +554,26 @@ mod tests {
     fn required_columns_and_supplier_must_be_chosen_and_other_formats_work() {
         let dir = tmpdir("c");
         let f = dir.join("r.csv");
-        std::fs::write(
-            &f,
-            "Name;Code;Price;Width;Unit;Status\nTEST FIXTURE A;1;5,50;60;cm;Verified\n",
-        )
-        .expect("w");
+        std::fs::write(&f, "Name;Code;Price;Width;Unit;Status\nTEST FIXTURE A;1;5,50;60;cm;Verified\n").expect("w");
         let c = test_conn();
         let list = retailers::list(&c).expect("l");
         let mut m = preview(&f).expect("pv").mapping;
-        assert!(file_candidates(&list, &f, &opts(&m), &dir)
-            .unwrap_err()
-            .contains("supplier"));
+        assert!(file_candidates(&list, &f, &opts(&m), &dir).unwrap_err().contains("supplier"));
         let mut o = opts(&m);
         o.default_retailer = "wickes".into();
         let e = file_candidates(&list, &f, &o, &dir).expect("semicolons and a decimal comma");
         let i = &e.candidates[0].input;
-        assert_eq!(
-            (
-                i.retailer.as_str(),
-                i.price.as_str(),
-                i.width_mm,
-                i.verification.as_str()
-            ),
-            ("Wickes", "5,50", 600, "verified")
-        );
+        assert_eq!((i.retailer.as_str(), i.price.as_str(), i.width_mm, i.verification.as_str()), ("Wickes", "5,50", 600, "verified"));
         assert_eq!(check(&c, e.candidates).expect("check")[0].errors.len(), 0);
         o.default_retailer = "nowhere".into();
         assert!(file_candidates(&list, &f, &o, &dir).is_err());
         m.insert("price".into(), None);
         let mut o2 = opts(&m);
         o2.default_retailer = "wickes".into();
-        assert!(file_candidates(&list, &f, &o2, &dir)
-            .unwrap_err()
-            .contains("Price"));
+        assert!(file_candidates(&list, &f, &o2, &dir).unwrap_err().contains("Price"));
         assert!(read_table(&dir.join("x.pdf")).is_err());
         std::fs::write(dir.join("hdr.csv"), "Name,Code\n").expect("w");
-        assert!(read_table(&dir.join("hdr.csv"))
-            .unwrap_err()
-            .contains("no products"));
+        assert!(read_table(&dir.join("hdr.csv")).unwrap_err().contains("no products"));
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -992,17 +581,8 @@ mod tests {
     fn problem_lists_are_saved_as_spreadsheets() {
         let dir = tmpdir("d");
         let e = dir.join("e.csv");
-        write_error_report(
-            &e,
-            &[RowIssue {
-                row: 3,
-                message: "Bad, \"quoted\" thing".into(),
-            }],
-        )
-        .expect("report");
-        assert!(std::fs::read_to_string(&e)
-            .expect("r")
-            .contains("\"Bad, \"\"quoted\"\" thing\""));
+        write_error_report(&e, &[RowIssue { row: 3, message: "Bad, \"quoted\" thing".into() }]).expect("report");
+        assert!(std::fs::read_to_string(&e).expect("r").contains("\"Bad, \"\"quoted\"\" thing\""));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

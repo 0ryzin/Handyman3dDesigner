@@ -35,17 +35,11 @@ pub struct CategoryLink {
 }
 
 pub fn key(s: &str) -> String {
-    s.chars()
-        .filter(|c| c.is_alphanumeric())
-        .flat_map(|c| c.to_lowercase())
-        .collect()
+    s.chars().filter(|c| c.is_alphanumeric()).flat_map(|c| c.to_lowercase()).collect()
 }
 
 fn split(s: &str) -> Vec<String> {
-    s.split(',')
-        .map(|x| x.trim().to_string())
-        .filter(|x| !x.is_empty())
-        .collect()
+    s.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect()
 }
 
 fn es(e: rusqlite::Error) -> String {
@@ -87,39 +81,17 @@ pub fn resolve(list: &[Retailer], input: &str) -> Option<String> {
 pub fn by_host(list: &[Retailer], host: &str) -> Option<String> {
     let h = host.to_lowercase();
     list.iter()
-        .find(|r| {
-            r.hosts
-                .iter()
-                .any(|x| h == *x || h.ends_with(&format!(".{x}")))
-        })
+        .find(|r| r.hosts.iter().any(|x| h == *x || h.ends_with(&format!(".{x}"))))
         .map(|r| r.name.clone())
 }
 
 pub fn host_of(url: &str) -> String {
     let u = url.trim();
-    let rest = u
-        .strip_prefix("https://")
-        .or_else(|| u.strip_prefix("http://"))
-        .unwrap_or(u);
-    rest.split(['/', '?', '#'])
-        .next()
-        .unwrap_or("")
-        .rsplit('@')
-        .next()
-        .unwrap_or("")
-        .split(':')
-        .next()
-        .unwrap_or("")
-        .to_lowercase()
+    let rest = u.strip_prefix("https://").or_else(|| u.strip_prefix("http://")).unwrap_or(u);
+    rest.split(['/', '?', '#']).next().unwrap_or("").rsplit('@').next().unwrap_or("").split(':').next().unwrap_or("").to_lowercase()
 }
 
-pub fn save(
-    c: &Connection,
-    name: &str,
-    hosts: &str,
-    aliases: &str,
-    kind: &str,
-) -> Result<Retailer, String> {
+pub fn save(c: &Connection, name: &str, hosts: &str, aliases: &str, kind: &str) -> Result<Retailer, String> {
     let name = name.trim();
     if name.is_empty() || name.chars().count() > 60 {
         return Err("Please enter a name of up to 60 characters.".into());
@@ -130,12 +102,7 @@ pub fn save(
     let mut hs = Vec::new();
     for h in split(hosts) {
         let h = h.to_lowercase();
-        let h = h
-            .strip_prefix("https://")
-            .unwrap_or(&h)
-            .trim_start_matches("www.")
-            .trim_end_matches('/')
-            .to_string();
+        let h = h.strip_prefix("https://").unwrap_or(&h).trim_start_matches("www.").trim_end_matches('/').to_string();
         if h.is_empty() || !h.contains('.') || h.contains(['/', ' ']) {
             return Err(format!("“{h}” is not a web address like diy.com."));
         }
@@ -153,19 +120,13 @@ pub fn save(
         params![name, hs.join(","), split(aliases).join(","), kind],
     )
     .map_err(es)?;
-    list(c)?
-        .into_iter()
-        .find(|r| r.name.eq_ignore_ascii_case(name))
-        .ok_or_else(|| "Could not save.".to_string())
+    list(c)?.into_iter().find(|r| r.name.eq_ignore_ascii_case(name)).ok_or_else(|| "Could not save.".to_string())
 }
 
 pub fn set_website(c: &Connection, name: &str, website: &str) -> Result<(), String> {
     let url = crate::util::check_https_url(website)?;
     let n = c
-        .execute(
-            "UPDATE retailers SET website = ?1 WHERE name = ?2",
-            params![url, name],
-        )
+        .execute("UPDATE retailers SET website = ?1 WHERE name = ?2", params![url, name])
         .map_err(es)?;
     if n == 0 {
         return Err("That supplier could not be found.".into());
@@ -175,10 +136,7 @@ pub fn set_website(c: &Connection, name: &str, website: &str) -> Result<(), Stri
 
 pub fn set_show_pictures(c: &Connection, name: &str, on: bool) -> Result<(), String> {
     let n = c
-        .execute(
-            "UPDATE retailers SET show_pictures = ?1 WHERE name = ?2",
-            params![on as i64, name],
-        )
+        .execute("UPDATE retailers SET show_pictures = ?1 WHERE name = ?2", params![on as i64, name])
         .map_err(es)?;
     if n == 0 {
         return Err("That supplier could not be found.".into());
@@ -207,28 +165,15 @@ pub fn links(c: &Connection) -> Result<Vec<CategoryLink>, String> {
 
 /// Saves (or replaces) the page used for a category at a retailer. The page must be on that
 /// retailer's own website.
-pub fn save_link(
-    c: &Connection,
-    retailer: &str,
-    room: &str,
-    category: &str,
-    url: &str,
-) -> Result<CategoryLink, String> {
+pub fn save_link(c: &Connection, retailer: &str, room: &str, category: &str, url: &str) -> Result<CategoryLink, String> {
     let all = list(c)?;
-    let r = all
-        .iter()
-        .find(|r| r.name == retailer)
-        .ok_or("That supplier could not be found.")?;
+    let r = all.iter().find(|r| r.name == retailer).ok_or("That supplier could not be found.")?;
     let url = crate::util::check_https_url(url)?;
     if url.is_empty() {
         return Err("There's no web address to save.".into());
     }
     let host = host_of(&url);
-    if !r
-        .hosts
-        .iter()
-        .any(|x| host == *x || host.ends_with(&format!(".{x}")))
-    {
+    if !r.hosts.iter().any(|x| host == *x || host.ends_with(&format!(".{x}"))) {
         return Err(format!("That page isn't on {}'s website.", r.name));
     }
     if !crate::taxonomy::is_room(room) || category.trim().is_empty() {
@@ -248,27 +193,15 @@ pub fn save_link(
 
 pub fn delete(c: &Connection, name: &str) -> Result<(), String> {
     let all = list(c)?;
-    let r = all
-        .iter()
-        .find(|r| r.name == name)
-        .ok_or("That supplier could not be found.")?;
+    let r = all.iter().find(|r| r.name == name).ok_or("That supplier could not be found.")?;
     if r.builtin {
         return Err(format!("{} is built in and can't be removed.", r.name));
     }
-    let n: i64 = c
-        .query_row(
-            "SELECT COUNT(*) FROM products WHERE retailer = ?1",
-            params![name],
-            |x| x.get(0),
-        )
-        .map_err(es)?;
+    let n: i64 = c.query_row("SELECT COUNT(*) FROM products WHERE retailer = ?1", params![name], |x| x.get(0)).map_err(es)?;
     if n > 0 {
-        return Err(format!(
-            "{name} still has {n} products. Remove or move them first."
-        ));
+        return Err(format!("{name} still has {n} products. Remove or move them first."));
     }
-    c.execute("DELETE FROM retailers WHERE name = ?1", params![name])
-        .map_err(es)?;
+    c.execute("DELETE FROM retailers WHERE name = ?1", params![name]).map_err(es)?;
     Ok(())
 }
 
@@ -281,19 +214,8 @@ mod tests {
     fn the_four_starting_suppliers_are_recognised_in_any_spelling() {
         let c = test_conn();
         let l = list(&c).expect("list");
-        assert_eq!(
-            l.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(),
-            vec!["B&Q", "Howdens", "IKEA", "Wickes"]
-        );
-        for (s, want) in [
-            ("b&q", "B&Q"),
-            (" B and Q ", "B&Q"),
-            ("BQ", "B&Q"),
-            ("howdens", "Howdens"),
-            ("Howdens Joinery", "Howdens"),
-            ("Ikea", "IKEA"),
-            ("WICKES", "Wickes"),
-        ] {
+        assert_eq!(l.iter().map(|r| r.name.as_str()).collect::<Vec<_>>(), vec!["B&Q", "Howdens", "IKEA", "Wickes"]);
+        for (s, want) in [("b&q", "B&Q"), (" B and Q ", "B&Q"), ("BQ", "B&Q"), ("howdens", "Howdens"), ("Howdens Joinery", "Howdens"), ("Ikea", "IKEA"), ("WICKES", "Wickes")] {
             assert_eq!(resolve(&l, s).as_deref(), Some(want), "{s}");
         }
         assert_eq!(resolve(&l, "Screwfix"), None);
@@ -304,48 +226,20 @@ mod tests {
     fn retailers_have_websites_and_only_confirmed_category_links_are_built_in() {
         let c = test_conn();
         let l = list(&c).expect("list");
-        assert!(l
-            .iter()
-            .all(|r| r.website.starts_with("https://") && r.show_pictures));
+        assert!(l.iter().all(|r| r.website.starts_with("https://") && r.show_pictures));
         let links = links(&c).expect("links");
         assert!(!links.is_empty());
         for k in &links {
             assert_eq!(k.added_by, "builtin");
-            let r = l
-                .iter()
-                .find(|r| r.name == k.retailer)
-                .expect("known retailer");
+            let r = l.iter().find(|r| r.name == k.retailer).expect("known retailer");
             let h = host_of(&k.url);
-            assert!(
-                r.hosts
-                    .iter()
-                    .any(|x| h == *x || h.ends_with(&format!(".{x}"))),
-                "{}",
-                k.url
-            );
+            assert!(r.hosts.iter().any(|x| h == *x || h.ends_with(&format!(".{x}"))), "{}", k.url);
         }
-        let saved = save_link(
-            &c,
-            "IKEA",
-            "kitchen",
-            "Worktops",
-            "https://www.ikea.com/gb/en/some-page/",
-        )
-        .expect("save");
+        let saved = save_link(&c, "IKEA", "kitchen", "Worktops", "https://www.ikea.com/gb/en/some-page/").expect("save");
         assert_eq!(saved.added_by, "user");
-        assert!(
-            save_link(&c, "IKEA", "kitchen", "Worktops", "https://www.diy.com/x").is_err(),
-            "must be IKEA's site"
-        );
+        assert!(save_link(&c, "IKEA", "kitchen", "Worktops", "https://www.diy.com/x").is_err(), "must be IKEA's site");
         set_show_pictures(&c, "Howdens", false).expect("off");
-        assert!(
-            !list(&c)
-                .expect("l")
-                .iter()
-                .find(|r| r.name == "Howdens")
-                .expect("h")
-                .show_pictures
-        );
+        assert!(!list(&c).expect("l").iter().find(|r| r.name == "Howdens").expect("h").show_pictures);
     }
 
     #[test]
@@ -356,31 +250,18 @@ mod tests {
         assert_eq!(by_host(&l, "www.ikea.com").as_deref(), Some("IKEA"));
         assert_eq!(by_host(&l, "wickes.co.uk").as_deref(), Some("Wickes"));
         assert_eq!(by_host(&l, "notdiy.com"), None);
-        assert_eq!(
-            host_of("https://User@www.DIY.com:443/p/x?y=1"),
-            "www.diy.com"
-        );
+        assert_eq!(host_of("https://User@www.DIY.com:443/p/x?y=1"), "www.diy.com");
     }
 
     #[test]
     fn new_suppliers_can_be_added_changed_and_removed_but_not_the_built_in_ones() {
         let c = test_conn();
-        let r = save(
-            &c,
-            "Test Manufacturer",
-            "https://www.example.co.uk/",
-            "tm, test mfr",
-            "manufacturer",
-        )
-        .expect("add");
+        let r = save(&c, "Test Manufacturer", "https://www.example.co.uk/", "tm, test mfr", "manufacturer").expect("add");
         assert_eq!(r.hosts, vec!["example.co.uk"]);
         assert!(!r.builtin);
         let l = list(&c).expect("l");
         assert_eq!(resolve(&l, "TM").as_deref(), Some("Test Manufacturer"));
-        assert_eq!(
-            by_host(&l, "shop.example.co.uk").as_deref(),
-            Some("Test Manufacturer")
-        );
+        assert_eq!(by_host(&l, "shop.example.co.uk").as_deref(), Some("Test Manufacturer"));
         assert!(save(&c, "IKEA", "x.com", "", "retailer").is_err());
         assert!(save(&c, "Bad", "no spaces here", "", "retailer").is_err());
         assert!(save(&c, "Bad", "", "", "shop").is_err());

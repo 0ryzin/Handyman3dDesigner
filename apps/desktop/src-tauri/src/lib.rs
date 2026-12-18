@@ -2,7 +2,7 @@
 
 mod accessories;
 mod basket;
-mod bathroom;
+mod materials;
 mod candidates;
 mod capture;
 mod catalogue;
@@ -10,24 +10,24 @@ mod db;
 mod design;
 mod engine;
 mod extract;
-mod fittings;
-mod fronts;
+mod bathroom;
 mod furniture;
-mod images;
-mod import;
+mod fittings;
 mod kitchen;
-mod materials;
-mod openings_style;
+mod worktop;
+mod sink;
+mod fronts;
 mod options;
 mod panels;
+mod openings_style;
+mod shower;
+mod images;
 mod products;
+mod import;
 mod retailers;
 mod shop;
-mod shower;
-mod sink;
 mod taxonomy;
 mod util;
-mod worktop;
 
 use rusqlite::Connection;
 use serde::Serialize;
@@ -268,26 +268,14 @@ fn import_candidates(
 
 /// Rows from pasted web addresses (one per line).
 #[tauri::command]
-fn extract_urls(
-    db: State<'_, Db>,
-    text: String,
-    hint: String,
-) -> Result<extract::Extracted, String> {
-    with_db(&db, |c| {
-        Ok(extract::from_urls(&retailers::list(c)?, &text, &hint))
-    })
+fn extract_urls(db: State<'_, Db>, text: String, hint: String) -> Result<extract::Extracted, String> {
+    with_db(&db, |c| Ok(extract::from_urls(&retailers::list(c)?, &text, &hint)))
 }
 
 /// Rows from pasted page text (pages separated by a line of dashes).
 #[tauri::command]
-fn extract_pages(
-    db: State<'_, Db>,
-    text: String,
-    hint: String,
-) -> Result<extract::Extracted, String> {
-    with_db(&db, |c| {
-        Ok(extract::from_pages(&retailers::list(c)?, &text, &hint))
-    })
+fn extract_pages(db: State<'_, Db>, text: String, hint: String) -> Result<extract::Extracted, String> {
+    with_db(&db, |c| Ok(extract::from_pages(&retailers::list(c)?, &text, &hint)))
 }
 
 /// Re-checks every review row (problems, duplicates, variants) after edits.
@@ -311,29 +299,15 @@ fn commit_candidates(
 
 /// Saves the master spreadsheet template (`csv` or `xlsx`) where the owner chooses.
 #[tauri::command]
-async fn save_master_template(
-    app: tauri::AppHandle,
-    format: String,
-) -> Result<Option<String>, String> {
+async fn save_master_template(app: tauri::AppHandle, format: String) -> Result<Option<String>, String> {
     use tauri_plugin_dialog::DialogExt;
     let xlsx = format == "xlsx";
     let picked = app
         .dialog()
         .file()
         .set_title("Save the master product spreadsheet")
-        .set_file_name(if xlsx {
-            "Handyman3D master product spreadsheet.xlsx"
-        } else {
-            "Handyman3D master product spreadsheet.csv"
-        })
-        .add_filter(
-            if xlsx {
-                "Excel workbook"
-            } else {
-                "CSV spreadsheet"
-            },
-            if xlsx { &["xlsx"] } else { &["csv"] },
-        )
+        .set_file_name(if xlsx { "Handyman3D master product spreadsheet.xlsx" } else { "Handyman3D master product spreadsheet.csv" })
+        .add_filter(if xlsx { "Excel workbook" } else { "CSV spreadsheet" }, if xlsx { &["xlsx"] } else { &["csv"] })
         .blocking_save_file();
     let Some(file) = picked else { return Ok(None) };
     let path = file.into_path().map_err(|e| e.to_string())?;
@@ -347,41 +321,22 @@ async fn save_master_template(
 
 /// Saves a final render (a PNG data URL from the 3D view) where the owner chooses.
 #[tauri::command]
-async fn save_render(
-    app: tauri::AppHandle,
-    data_url: String,
-    name: String,
-) -> Result<Option<String>, String> {
+async fn save_render(app: tauri::AppHandle, data_url: String, name: String) -> Result<Option<String>, String> {
     use base64::Engine;
     use tauri_plugin_dialog::DialogExt;
-    let b64 = data_url
-        .strip_prefix("data:image/png;base64,")
-        .ok_or("The picture wasn't made, so there's nothing to save.")?;
-    let bytes = base64::engine::general_purpose::STANDARD
-        .decode(b64)
-        .map_err(|_| "The picture couldn't be read.".to_string())?;
-    let clean: String = name
-        .chars()
-        .filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.'))
-        .collect();
+    let b64 = data_url.strip_prefix("data:image/png;base64,").ok_or("The picture wasn't made, so there's nothing to save.")?;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(b64).map_err(|_| "The picture couldn't be read.".to_string())?;
+    let clean: String = name.chars().filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_' | '.')).collect();
     let picked = app
         .dialog()
         .file()
         .set_title("Save the picture")
-        .set_file_name(format!(
-            "{}.png",
-            if clean.trim().is_empty() {
-                "Room design"
-            } else {
-                clean.trim()
-            }
-        ))
+        .set_file_name(format!("{}.png", if clean.trim().is_empty() { "Room design" } else { clean.trim() }))
         .add_filter("PNG picture", &["png"])
         .blocking_save_file();
     let Some(file) = picked else { return Ok(None) };
     let path = file.into_path().map_err(|e| e.to_string())?;
-    std::fs::write(&path, bytes)
-        .map_err(|e| format!("The picture couldn't be saved there: {e}"))?;
+    std::fs::write(&path, bytes).map_err(|e| format!("The picture couldn't be saved there: {e}"))?;
     Ok(Some(path.display().to_string()))
 }
 
@@ -457,9 +412,7 @@ fn confirm_products(
     ids: Vec<i64>,
     new_price: Option<String>,
 ) -> Result<Vec<catalogue::Product>, String> {
-    with_db(&db, |c| {
-        catalogue::confirm_products(c, &ids, new_price.as_deref())
-    })
+    with_db(&db, |c| catalogue::confirm_products(c, &ids, new_price.as_deref()))
 }
 
 #[tauri::command]
@@ -489,9 +442,7 @@ fn add_to_basket(
     product_id: i64,
     quantity: i64,
 ) -> Result<basket::Basket, String> {
-    with_db(&db, |c| {
-        basket::add_item(c, project_id, product_id, quantity)
-    })
+    with_db(&db, |c| basket::add_item(c, project_id, product_id, quantity))
 }
 
 #[tauri::command]
@@ -519,50 +470,22 @@ fn clear_basket(db: State<'_, Db>, project_id: i64) -> Result<basket::Basket, St
 }
 
 #[tauri::command]
-fn basket_ensure_quantity(
-    db: State<'_, Db>,
-    project_id: i64,
-    product_id: i64,
-    quantity: i64,
-) -> Result<basket::Basket, String> {
-    with_db(&db, |c| {
-        basket::ensure_quantity(c, project_id, product_id, quantity)
-    })
+fn basket_ensure_quantity(db: State<'_, Db>, project_id: i64, product_id: i64, quantity: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::ensure_quantity(c, project_id, product_id, quantity))
 }
 
 #[tauri::command]
-fn basket_add_material(
-    db: State<'_, Db>,
-    project_id: i64,
-    product_id: i64,
-    quantity: i64,
-) -> Result<basket::Basket, String> {
-    with_db(&db, |c| {
-        basket::add_material(c, project_id, product_id, quantity)
-    })
+fn basket_add_material(db: State<'_, Db>, project_id: i64, product_id: i64, quantity: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::add_material(c, project_id, product_id, quantity))
 }
 
 #[tauri::command]
-fn basket_add_manual(
-    db: State<'_, Db>,
-    project_id: i64,
-    kind: String,
-    name: String,
-    category: String,
-    unit_pence: i64,
-    quantity: i64,
-) -> Result<basket::Basket, String> {
-    with_db(&db, |c| {
-        basket::add_manual(c, project_id, &kind, &name, &category, unit_pence, quantity)
-    })
+fn basket_add_manual(db: State<'_, Db>, project_id: i64, kind: String, name: String, category: String, unit_pence: i64, quantity: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| basket::add_manual(c, project_id, &kind, &name, &category, unit_pence, quantity))
 }
 
 #[tauri::command]
-fn set_basket_supplied(
-    db: State<'_, Db>,
-    item_id: i64,
-    supplied: bool,
-) -> Result<basket::Basket, String> {
+fn set_basket_supplied(db: State<'_, Db>, item_id: i64, supplied: bool) -> Result<basket::Basket, String> {
     with_db(&db, |c| basket::set_supplied(c, item_id, supplied))
 }
 
@@ -640,24 +563,17 @@ fn background_price_checks(app: tauri::AppHandle) {
                 .iter()
                 .filter(|i| i.retailer == "IKEA")
                 .filter(|i| {
-                    c.query_row(
-                        "SELECT checked_at FROM shop_refresh WHERE key = ?1",
-                        rusqlite::params![i.key],
-                        |r| r.get::<_, i64>(0),
-                    )
-                    .map(|t| t < week_ago)
-                    .unwrap_or(true)
+                    c.query_row("SELECT checked_at FROM shop_refresh WHERE key = ?1", rusqlite::params![i.key], |r| r.get::<_, i64>(0))
+                        .map(|t| t < week_ago)
+                        .unwrap_or(true)
                 })
                 .map(|i| i.key.clone())
                 .take(30)
                 .collect()
         };
         for key in due {
-            let Ok(read) = shop::read_item(&key) else {
-                continue;
-            };
-            let refused =
-                !read.problem.is_empty() && read.price_pence == 0 && read.image_url.is_empty();
+            let Ok(read) = shop::read_item(&key) else { continue };
+            let refused = !read.problem.is_empty() && read.price_pence == 0 && read.image_url.is_empty();
             {
                 let state = app.state::<Db>();
                 let Ok(guard) = state.0.lock() else { return };
@@ -728,16 +644,8 @@ fn business_save(
 // ---- Room design
 
 #[tauri::command]
-fn design_materials(
-    db: State<'_, Db>,
-    project_id: i64,
-) -> Result<Vec<materials::MaterialLine>, String> {
-    with_db(&db, |c| {
-        Ok(design::get(c, project_id)?
-            .room
-            .map(|r| materials::for_room(&r))
-            .unwrap_or_default())
-    })
+fn design_materials(db: State<'_, Db>, project_id: i64) -> Result<Vec<materials::MaterialLine>, String> {
+    with_db(&db, |c| Ok(design::get(c, project_id)?.room.map(|r| materials::for_room(&r)).unwrap_or_default()))
 }
 
 #[tauri::command]
@@ -775,9 +683,7 @@ fn design_door(
     label: String,
     degrees: i32,
 ) -> Result<design::DesignView, String> {
-    with_db(&db, |c| {
-        design::set_door_open(c, project_id, &label, degrees)
-    })
+    with_db(&db, |c| design::set_door_open(c, project_id, &label, degrees))
 }
 
 #[tauri::command]
@@ -847,15 +753,13 @@ fn get_product(db: State<'_, Db>, id: i64) -> Result<catalogue::Product, String>
 
 #[tauri::command]
 fn catalogue_compat(db: State<'_, Db>, product_id: i64) -> Result<products::Compatibility, String> {
-    with_db(&db, |c| {
-        Ok(products::from_catalogue(&catalogue::get_product(
-            c, product_id,
-        )?))
-    })
+    with_db(&db, |c| Ok(products::from_catalogue(&catalogue::get_product(c, product_id)?)))
 }
 
 #[tauri::command]
-fn catalogue_compat_all(db: State<'_, Db>) -> Result<Vec<(i64, String, String)>, String> {
+fn catalogue_compat_all(
+    db: State<'_, Db>,
+) -> Result<Vec<(i64, String, String)>, String> {
     with_db(&db, |c| {
         let all = catalogue::list_products(c, &catalogue::ProductQuery::default())?;
         Ok(all
@@ -881,9 +785,7 @@ fn save_retailer_link(
     category: String,
     url: String,
 ) -> Result<retailers::CategoryLink, String> {
-    with_db(&db, |c| {
-        retailers::save_link(c, &retailer, &room, &category, &url)
-    })
+    with_db(&db, |c| retailers::save_link(c, &retailer, &room, &category, &url))
 }
 
 #[tauri::command]
@@ -909,10 +811,7 @@ fn product_defaults() -> Vec<products::ProductConfig> {
 }
 
 #[tauri::command]
-fn product_preview(
-    config: products::ProductConfig,
-    context: Option<bool>,
-) -> Result<design::SceneView, String> {
+fn product_preview(config: products::ProductConfig, context: Option<bool>) -> Result<design::SceneView, String> {
     if context.unwrap_or(false) {
         design::product_preview_in_context(&config)
     } else {
