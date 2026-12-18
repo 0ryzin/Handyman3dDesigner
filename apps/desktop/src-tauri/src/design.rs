@@ -299,8 +299,31 @@ fn replay(edits: &[Edit]) -> State {
     let mut s = State::default();
     for e in edits {
         apply_edit(&mut s, e);
+        settle_sinks(&mut s.items);
     }
     s
+}
+
+/// Sinks stay on the worktop they stand on: when a unit's worktop gets thinner or thicker (a
+/// different worktop chosen, or legs changed), a sink over it follows its new top, so it keeps its
+/// cut-out and sits on the surface instead of being buried in it or floating above.
+fn settle_sinks(items: &mut [PlacedItem]) {
+    let hosts: Vec<(ItemFrame, f64)> = items
+        .iter()
+        .filter(|h| h.config.worktop && matches!(h.config.kind.as_str(), "baseCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet"))
+        .map(|h| (item_frame(h), crate::products::band(&h.config).1))
+        .collect();
+    for sink in items.iter_mut().filter(|i| i.config.kind == "sink") {
+        let e = sink.config.elevation_mm as f64;
+        let on = hosts.iter().find(|(f, top)| {
+            let (dx, dy) = (sink.x_mm - f.c[0], sink.y_mm - f.c[1]);
+            let (u, v) = (dx * f.a[0] + dy * f.a[1], dx * f.f[0] + dy * f.f[1]);
+            u.abs() <= f.w / 2.0 && v.abs() <= f.d / 2.0 && (e - top).abs() <= 60.0
+        });
+        if let Some((_, top)) = on {
+            sink.config.elevation_mm = top.round() as i64;
+        }
+    }
 }
 
 fn apply_edit(s: &mut State, e: &Edit) {
@@ -3189,5 +3212,26 @@ mod tests {
         apply(&c2, p2, Edit::SetOpening { opening: d }).expect("door");
         let v = apply(&c2, p2, Edit::AddItem { item: fridge }).unwrap_or_else(|_| get(&c2, p2).expect("get"));
         println!("H3D-FIXTURE kitchen {}", serde_json::to_string(&v).expect("json"));
+    }
+
+    #[test]
+    fn a_sink_follows_its_worktop_when_the_worktop_changes() {
+        let mut unit = crate::products::defaults().into_iter().find(|d| d.kind == "sinkCabinet").expect("sink unit");
+        unit.worktop = true;
+        unit.options.insert("worktopT".into(), "38".into());
+        let mut sink = crate::products::defaults().into_iter().find(|d| d.kind == "sink").expect("sink");
+        sink.elevation_mm = crate::products::band(&unit).1 as i64;
+        let host = PlacedItem { id: "P1".into(), config: unit, x_mm: 1000.0, y_mm: 300.0, rotation_deg: 0.0 };
+        let on = PlacedItem { id: "P2".into(), config: sink, x_mm: 1000.0, y_mm: 280.0, rotation_deg: 0.0 };
+        let mut items = vec![host, on];
+        // A 12 mm compact worktop instead: the sink comes down onto it.
+        items[0].config.options.insert("worktopT".into(), "12".into());
+        settle_sinks(&mut items);
+        assert_eq!(items[1].config.elevation_mm as f64, crate::products::band(&items[0].config).1);
+        // A sink well away from any worktop is left alone.
+        items[1].x_mm = 3000.0;
+        items[1].config.elevation_mm = 500;
+        settle_sinks(&mut items);
+        assert_eq!(items[1].config.elevation_mm, 500);
     }
 }

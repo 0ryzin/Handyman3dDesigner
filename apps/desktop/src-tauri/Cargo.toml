@@ -1,6 +1,6 @@
 [package]
 name = "handyman3d-desktop"
-version = "0.1.0"
+version = "0.2.0"
 description = "Handyman 3D Designer desktop application"
 edition = "2021"
 rust-version = "1.85"
