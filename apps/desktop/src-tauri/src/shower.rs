@@ -653,13 +653,17 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
     let walk = enc == "walkIn";
     // Side panels on open sides (none for a walk-in, which is open at one end by design).
     let corner_entry = enc == "cornerEntry";
+    // A corner post is 12 mm wider than the glass each way: glass stops 1 mm short of it rather
+    // than running into it.
+    let post = framed || semi;
+    let side_end = if post { zc - t / 2.0 - 7.0 } else { zc - t / 2.0 - gap };
     if !walk && !corner_entry {
         if !wall_left {
-            pz(out, "side-panel-l", 0.0, zc - t / 2.0 - gap, INSET);
+            pz(out, "side-panel-l", 0.0, side_end, INSET);
             wall_fix_z(out, "side-wall-channel-l", INSET);
         }
         if !wall_right {
-            pz(out, "side-panel-r", 0.0, zc - t / 2.0 - gap, w - INSET);
+            pz(out, "side-panel-r", 0.0, side_end, w - INSET);
             wall_fix_z(out, "side-wall-channel-r", w - INSET);
         }
     }
@@ -679,8 +683,9 @@ fn enclosure(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
             }
         }
     }
-    let a = if wall_left { 0.0 } else { INSET - t / 2.0 };
-    let b = if wall_right { w } else { w - INSET + t / 2.0 };
+    let posted = post && !walk && !corner_entry;
+    let a = if wall_left { 0.0 } else if posted { INSET + t / 2.0 + 7.0 } else { INSET - t / 2.0 };
+    let b = if wall_right { w } else if posted { w - INSET - t / 2.0 - 7.0 } else { w - INSET + t / 2.0 };
     // A walk-in panel is fixed only at its own end; the way in stays open.
     if wall_left && !(walk && door_left) {
         wall_fix_x(out, "front-wall-channel-l", 0.0, zc, true);
@@ -1074,5 +1079,31 @@ mod tests {
         assert!(all.contains("Rectangular shower tray 1400 × 900"), "{all}");
         assert!(all.contains("Walk-in panel enclosure: clear glass, 8 mm"), "{all}");
         assert!(all.contains("Concealed valve, rainfall 300 mm overhead head, handheld head with hose, 2 body jets, on the back wall"), "{all}");
+    }
+
+    #[test]
+    fn glass_stops_at_the_corner_post_instead_of_running_into_it() {
+        let bounds = |p: &Part| match &p.shape {
+            Shape::Box { min, max } | Shape::RoundedBox { min, max, .. } => Some((*min, *max)),
+            _ => None,
+        };
+        for frame in ["framed", "semiFrameless"] {
+            for enc in ["hinged", "sliding", "bifold"] {
+                let mut c = tray(900, 900, "");
+                c.options.insert("enclosure".into(), enc.into());
+                c.options.insert("walls".into(), "back".into());
+                c.options.insert("frame".into(), frame.into());
+                let parts = super::tray(&c);
+                let posts: Vec<_> = parts.iter().filter(|p| p.name.starts_with("corner-post")).filter_map(bounds).collect();
+                assert!(!posts.is_empty(), "{frame} {enc}: no corner post");
+                for g in parts.iter().filter(|p| p.material.starts_with("glass.")) {
+                    let Some((a, b)) = bounds(g) else { continue };
+                    for (pa, pb) in &posts {
+                        let overlap = (0..3).all(|k| a[k] < pb[k] - 0.01 && b[k] > pa[k] + 0.01);
+                        assert!(!overlap, "{frame} {enc}: {} runs into the corner post", g.name);
+                    }
+                }
+            }
+        }
     }
 }
