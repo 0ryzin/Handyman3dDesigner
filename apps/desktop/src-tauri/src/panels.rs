@@ -43,7 +43,7 @@ fn subtract(r: [f64; 4], holes: &[[f64; 4]]) -> Vec<[f64; 4]> {
         }
         out = next;
     }
-    out.into_iter().filter(|a| a[1] - a[0] > 1.0 && a[3] - a[2] > 1.0).collect()
+    out.into_iter().filter(|a| a[1] - a[0] > 0.1 && a[3] - a[2] > 0.1).collect()
 }
 
 /// The parts of the panelling on one wall region (wall frame: u along the wall's interior face

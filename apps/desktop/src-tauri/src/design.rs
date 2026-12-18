@@ -2707,7 +2707,8 @@ mod tests {
                 (2, 1800.0, "bq-stevia-wall-600", None),
                 (2, 2400.0, "wk-madison-grey-narrow-wall-600", None),
                 (1, 2000.0, "wk-madison-grey-base-600", None),
-                (1, 1200.0, "bq-stevia-matt-blue-base-800", None),
+                (1, 1500.0, "wk-dakota-base-500", None),
+                (1, 1200.0, "wk-dakota-base-300", None),
                 (1, 600.0, "wk-universal-tower-600", None),
                 // Wall units on the side wall, meeting the L-shaped corner unit.
                 (1, 2000.0, "bq-stevia-wall-600", None),
@@ -2723,7 +2724,7 @@ mod tests {
                 (2, 2600.0, "wk-orlando-white-oven-600", None),
                 (9, 0.0, "hw-lam1725", None),
                 (1, 1400.0, "wk-madison-grey-base-600", None),
-                (1, 800.0, "wk-orlando-white-slab-base-600", None),
+                (1, 800.0, "wk-ohio-grey-shaker-base-600", None),
                 (2, 0.0, "gen:wallCabinet:lCornerRight:600", None),
                 (2, 600.0, "bq-stevia-wall-600", None),
                 (2, 1200.0, "bq-stevia-wall-600", None),
@@ -2859,7 +2860,26 @@ mod tests {
                     Err(e) => println!("H3D-QA {name}: {key} on wall {wall} at {at} mm: {e}"),
                 }
             }
+            // One retailer worktop on every base unit: post-formed laminate (mason's mitre) in the
+            // blind-corner kitchen, square-edged compact laminate (mitre) in the L-shaped one.
+            let worktop = match name {
+                "kitchen" => Some("bq-kabsa-walnut"),
+                "kitchen-l" => Some("hw-wok2160"),
+                _ => None,
+            };
+            if let Some(k) = worktop {
+                let wc = shop_config(k);
+                let options = wc.options.iter().filter(|(o, _)| o.starts_with("worktop")).map(|(a, b)| (a.clone(), b.clone())).collect();
+                if let Err(e) = apply(&c, p, Edit::SetWorktop { finish: wc.worktop_finish.clone(), options }) {
+                    println!("H3D-QA {name}: worktop {k}: {e}");
+                }
+            }
             let v = get(&c, p).expect("view");
+            for it in &v.items {
+                for j in &it.joins {
+                    println!("H3D-QA-JOIN {name} {}: {j}", it.item.id);
+                }
+            }
             println!("H3D-FIXTURE qa-{name} {}", serde_json::to_string(&v).expect("json"));
         }
     }
