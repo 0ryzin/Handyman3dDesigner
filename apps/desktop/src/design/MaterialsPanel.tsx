@@ -17,7 +17,7 @@ function qty(n: number, unit: string) {
  * finish changes. "Add to Basket" puts in the quantity the room needs; that basket line then
  * follows the room.
  */
-export function MaterialsPanel({ projectId, version }: { projectId: number; version: unknown }) {
+export function MaterialsPanel({ projectId, version, coats, onCoats }: { projectId: number; version: unknown; coats?: number; onCoats?: (n: number) => void }) {
   const [lines, setLines] = useState<MaterialLine[] | null>(null);
   const [basket, setBasket] = useState<Basket | null>(null);
   const [plan, setPlan] = useState<MaterialLine | null>(null);
@@ -38,22 +38,34 @@ export function MaterialsPanel({ projectId, version }: { projectId: number; vers
   if (error) return <p className="problem small">{error}</p>;
   if (!lines) return null;
   if (lines.length === 0) {
-    return <p className="muted small">Choose a real floor, wall panel or tile product (Floor, All walls, one wall or a tiled band) and its quantities appear here.</p>;
+    return <p className="muted small">Choose a real floor, wall panel, tile or paint product (Floor, All walls, one wall, the ceiling or a tiled band) and its quantities appear here.</p>;
   }
+  const hasPaint = lines.some((l) => l.kind === "paint");
   const inBasket = (l: MaterialLine) => basket?.items.find((i) => i.code === l.code && i.retailer === l.retailer);
   return (
     <div className="mat-list">
+      {hasPaint && onCoats && (
+        <div className="smart-paint-head">
+          <strong>Smart Paint</strong>
+          <label className="small">Coats
+            <select className="input sm" value={coats ?? 2} onChange={(e) => onCoats(Number(e.target.value))}>
+              {[1, 2, 3].map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+          <span className="muted small">Two coats is usual; new plaster or a big colour change may need three.</span>
+        </div>
+      )}
       {lines.map((l) => {
         const line = inBasket(l);
         return (
-          <article key={l.key} className="mat-line">
+          <article key={l.key} className={`mat-line mat-${l.kind}`}>
             <strong>{l.name}</strong>
             <span className="muted small">{l.retailer} · code {l.code} · {l.surfaces.join(", ")}</span>
             <dl className="mat-nums">
-              <div><dt>Area</dt><dd>{l.areaM2.toFixed(2)} m²</dd></div>
-              {(l.fullPieces > 0 || l.cutPieces.length > 0) && <div><dt>{l.kind === "panels" ? "Panels laid" : l.kind === "tiles" ? "Tiles laid" : "Pieces laid"}</dt><dd>{l.fullPieces} whole · {l.cutPieces.length} cut</dd></div>}
+              {l.kind !== "trims" && <div><dt>{l.kind === "paint" ? "Area to paint" : "Area"}</dt><dd>{l.areaM2.toFixed(2)} m²</dd></div>}
+              {l.kind !== "paint" && l.kind !== "trims" && (l.fullPieces > 0 || l.cutPieces.length > 0) && <div><dt>{l.kind === "panels" ? "Panels laid" : l.kind === "tiles" ? "Tiles laid" : "Pieces laid"}</dt><dd>{l.fullPieces} whole · {l.cutPieces.length} cut</dd></div>}
               <div><dt>To buy</dt><dd><strong>{qty(l.buyQty, l.buyUnit)}</strong>{l.allowance > 0 && <span className="muted"> (incl. {Math.round(l.allowance * 100)}% extra)</span>}</dd></div>
-              <div><dt>Left over</dt><dd>{l.wasteM2.toFixed(2)} m²</dd></div>
+              {l.kind !== "paint" && l.kind !== "trims" && <div><dt>Left over</dt><dd>{l.wasteM2.toFixed(2)} m²</dd></div>}
               <div><dt>Cost</dt><dd>{l.totalPence > 0 ? <>{money(l.totalPence)} <span className="muted">({money(l.unitPricePence)} each)</span></> : <span className="warn-text">no price</span>}</dd></div>
             </dl>
             <ul className="mat-notes">{l.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>

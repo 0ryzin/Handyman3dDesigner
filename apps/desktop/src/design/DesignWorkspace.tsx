@@ -48,6 +48,15 @@ type Dialog =
   | null;
 
 /** The room designer for one project: guided creation first, then the 3D room with its side panel. */
+/** Ceiling finishes offered straight away: smooth white by default, textured, and a few colours. */
+const CEILINGS: [string, string][] = [
+  ["paint.ceiling-white", "Smooth white"],
+  ["ceiling.stipple-white", "Textured (stippled) white"],
+  ["paint.warm-white", "Warm white"],
+  ["paint.dove-grey", "Dove grey"],
+  ["paint.duck-egg", "Duck egg blue"],
+];
+
 export function DesignWorkspace({ project, pending, onPendingUsed }: {
   project: Project;
   /** A product chosen in Shop to add to this room. */
@@ -371,6 +380,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
             <div className="wbw-actions">
               {uses.includes("floor") && <button className="btn primary" onClick={async () => done(await apply({ edit: "setFinish", target: "floor", key }, `Floor: ${p.name}`))}>The floor</button>}
               {uses.includes("wall") && <button className="btn" onClick={async () => done(await apply({ edit: "setFinish", target: "walls", key }, `Walls: ${p.name}`))}>All walls</button>}
+              {(uses as string[]).includes("ceiling") && <button className="btn" onClick={async () => done(await apply({ edit: "setFinish", target: "ceiling", key }, `Ceiling: ${p.name}`))}>The ceiling</button>}
               {uses.includes("wall") && view.room?.walls.map((w) => (
                 <button key={w.index} className="btn sm" onClick={async () => done(await apply({ edit: "setFinish", target: `wall:${w.index}`, key }, `Wall ${w.label}: ${p.name}`))}>Wall {w.label}</button>
               ))}
@@ -627,8 +637,18 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
           </section>
 
           <section className="d-card">
+            <h3>Ceiling</h3>
+            <p className="muted small">Shown in final pictures and proposals. A real paint can be chosen from Add to Room → Paint; Smart Paint then works out how much.</p>
+            <div className="chips">
+              {CEILINGS.map(([k, label]) => (
+                <button key={k} className={`chip ${(room.ceilingFinish || "paint.ceiling-white") === k ? "on" : ""}`} onClick={() => void apply({ edit: "setFinish", target: "ceiling", key: k }, `Ceiling: ${label}`)}>{label}</button>
+              ))}
+              {room.ceilingFinish?.startsWith("shop:") && <span className="chip on">{room.ceilingFinish.replace("shop:", "")}</span>}
+            </div>
+          </section>
+          <section className="d-card">
             <h3>Materials and quantities</h3>
-            <MaterialsPanel projectId={project.id} version={view?.savedAt} />
+            <MaterialsPanel projectId={project.id} version={view?.savedAt} coats={room.paintCoats || 2} onCoats={(n) => void apply({ edit: "setPaintCoats", coats: n }, `${n} coat${n === 1 ? "" : "s"} of paint`)} />
           </section>
 
           <section className="d-card">

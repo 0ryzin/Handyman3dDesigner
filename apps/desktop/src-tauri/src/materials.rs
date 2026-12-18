@@ -181,8 +181,37 @@ pub fn for_room(room: &RoomView) -> Vec<MaterialLine> {
             continue;
         }
         let Some(item) = crate::shop::items().iter().find(|i| i.key == k) else { continue };
+        // Paints are measured by Smart Paint (below), not laid out like tiles or panels.
+        if crate::smartpaint::paint_item(&format!("shop:{k}")).is_some() {
+            continue;
+        }
         let regions: Vec<&Region> = walls.iter().filter(|(kk, _)| *kk == k).map(|(_, r)| r).collect();
         out.push(wall_line(item, &regions));
+    }
+    // Smart Paint: the paint for painted walls and the ceiling, in the cheapest mix of tins.
+    for j in crate::smartpaint::jobs(room) {
+        for (key, litres, n, price) in &j.tins {
+            let Some(t) = crate::shop::items().iter().find(|i| &i.key == key) else { continue };
+            let mut l = base_line(t, "paint");
+            l.surfaces = j.surfaces.clone();
+            l.area_m2 = j.area_m2;
+            l.pieces_to_buy = *n;
+            l.buy_qty = *n;
+            l.buy_unit = format!("{litres} L tin");
+            l.unit_price_pence = *price;
+            l.total_pence = n * price;
+            l.notes = j.assumptions.clone();
+            out.push(l);
+        }
+        if j.tins.is_empty() {
+            if let Some(t) = crate::smartpaint::paint_item(&j.key) {
+                let mut l = base_line(t, "paint");
+                l.surfaces = j.surfaces.clone();
+                l.area_m2 = j.area_m2;
+                l.notes = j.assumptions.clone();
+                out.push(l);
+            }
+        }
     }
     // Smart Fit: the joining profiles and trims the placed panels need, less those in the kits.
     let kits: Vec<(String, i64)> = out.iter().filter(|l| l.buy_unit == "kit").map(|l| (format!("shop:{}", l.key), l.buy_qty)).collect();

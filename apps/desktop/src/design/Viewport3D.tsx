@@ -996,7 +996,15 @@ export const Viewport3D = forwardRef<ViewportHandle, {
           geo.rotateX(-Math.PI / 2);
           // Light bounced up from the floor and walls keeps a real ceiling bright; a little of its own
           // colour stands in for that bounce (the downlights shine down, not up).
-          const ceil = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: "#F4F2EE", emissive: new THREE.Color("#F4F2EE"), emissiveIntensity: 0.32, roughness: 0.95, side: THREE.DoubleSide }));
+          // The ceiling's own finish (smooth or stippled, a colour or a real paint); the light it
+          // gets back from the room is stood in for by a little of its own colour.
+          const fin = room.ceilingFinish ? finishMaterial(room.ceilingFinish, 8) : null;
+          const ceilMat = fin ?? new THREE.MeshStandardMaterial({ color: "#F4F2EE", roughness: 0.95 });
+          ceilMat.side = THREE.DoubleSide;
+          ceilMat.emissive = ceilMat.color.clone();
+          if (fin?.map) ceilMat.emissiveMap = fin.map;
+          ceilMat.emissiveIntensity = 0.32;
+          const ceil = new THREE.Mesh(geo, ceilMat);
           ceil.position.y = ceiling;
           ceil.receiveShadow = false;
           ceil.castShadow = false;

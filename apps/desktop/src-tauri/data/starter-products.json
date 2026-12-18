@@ -31845,6 +31845,3180 @@
    "checkedOn": "2026-12-18",
    "family": "wk-wetwall-fossil",
    "variantLabel": "600 mm wide"
+  },
+  {
+   "key": "bq-paint-5010212658598",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Auburn Embers Matt Wall paint, 2.5L",
+   "code": "5010212658598",
+   "url": "https://www.diy.com/departments/x/5010212658598_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Auburn Embers",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#A85958"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Auburn Embers",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-auburn-embers-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668634",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom California Days Soft sheen Wall paint, 2.5L",
+   "code": "5010212668634",
+   "url": "https://www.diy.com/departments/x/5010212668634_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "California Days",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F4C272"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "California Days",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-california-days-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668610",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Dewy Lawn Soft sheen Wall paint, 2.5L",
+   "code": "5010212668610",
+   "url": "https://www.diy.com/departments/x/5010212668610_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Dewy Lawn",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#A7B9A5"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Dewy Lawn",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-dewy-lawn-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668627",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Frosted Papaya Soft sheen Wall paint, 2.5L",
+   "code": "5010212668627",
+   "url": "https://www.diy.com/departments/x/5010212668627_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Frosted Papaya",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#CD8161"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Frosted Papaya",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-frosted-papaya-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668559",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Goose Down Soft sheen Wall paint, 2.5L",
+   "code": "5010212668559",
+   "url": "https://www.diy.com/departments/x/5010212668559_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Goose Down",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#C9CBC9"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Goose Down",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-goose-down-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668641",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Guild Green Soft sheen Wall paint, 2.5L",
+   "code": "5010212668641",
+   "url": "https://www.diy.com/departments/x/5010212668641_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Guild Green",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#777B5B"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Guild Green",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-guild-green-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668580",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Natural Slate Soft sheen Wall paint, 2.5L",
+   "code": "5010212668580",
+   "url": "https://www.diy.com/departments/x/5010212668580_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Natural Slate",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#909396"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Natural Slate",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-natural-slate-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1914712",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Nutmeg White Soft sheen Wall & ceiling Emulsion paint, 2.5L",
+   "code": "1914712",
+   "url": "https://www.diy.com/departments/x/1914712_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Nutmeg White",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#E3DCD4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Nutmeg White",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-nutmeg-white-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668566",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Sapphire Salute Soft sheen Wall paint, 2.5L",
+   "code": "5010212668566",
+   "url": "https://www.diy.com/departments/x/5010212668566_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Sapphire Salute",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#324965"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Sapphire Salute",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-sapphire-salute-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668603",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Teal Voyage Soft sheen Wall paint, 2.5L",
+   "code": "5010212668603",
+   "url": "https://www.diy.com/departments/x/5010212668603_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Teal Voyage",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#5A8487"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Teal Voyage",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-teal-voyage-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668573",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom Tranquil Dawn Soft sheen Wall paint, 2.5L",
+   "code": "5010212668573",
+   "url": "https://www.diy.com/departments/x/5010212668573_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Tranquil Dawn",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#BDC3B9"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "Tranquil Dawn",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-tranquil-dawn-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668597",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Bathroom White Mist Soft sheen Wall paint, 2.5L",
+   "code": "5010212668597",
+   "url": "https://www.diy.com/departments/x/5010212668597_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "White Mist",
+   "finish": "Soft sheen",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Bathroom emulsion, soft sheen, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#E8E8E4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Bathroom",
+     "paintColour": "White Mist",
+     "paintColourCode": "",
+     "paintFinish": "Soft sheen",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-bathroom-white-mist-soft-sheen",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658574",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Boho Blush Matt Wall paint, 2.5L",
+   "code": "5010212658574",
+   "url": "https://www.diy.com/departments/x/5010212658574_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Boho Blush",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3A9A4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Boho Blush",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-boho-blush-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658512",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Coastal Grey Matt Wall paint, 2.5L",
+   "code": "5010212658512",
+   "url": "https://www.diy.com/departments/x/5010212658512_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Coastal Grey",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#B8C7CC"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Coastal Grey",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-coastal-grey-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658628",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Decadent Damson Matt Wall paint, 2.5L",
+   "code": "5010212658628",
+   "url": "https://www.diy.com/departments/x/5010212658628_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Decadent Damson",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#46383E"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Decadent Damson",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-decadent-damson-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658642",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Fresh Artichoke Matt Wall paint, 2.5L",
+   "code": "5010212658642",
+   "url": "https://www.diy.com/departments/x/5010212658642_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Fresh Artichoke",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#C1BEA2"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Fresh Artichoke",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-fresh-artichoke-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658529",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Indigo Shade Matt Wall paint, 2.5L",
+   "code": "5010212658529",
+   "url": "https://www.diy.com/departments/x/5010212658529_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Indigo Shade",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#315368"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Indigo Shade",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-indigo-shade-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212668351",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Kitchen Pressed Putty Matt Wall paint, 2.5L",
+   "code": "5010212668351",
+   "url": "https://www.diy.com/departments/x/5010212668351_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Pressed Putty",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Kitchen emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#C0B4AB"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Kitchen",
+     "paintColour": "Pressed Putty",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-kitchen-pressed-putty-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-125826",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Kitchen Pure brilliant white Matt Wall & ceiling Emulsion paint, 2.5L",
+   "code": "125826",
+   "url": "https://www.diy.com/departments/x/125826_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2700,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Kitchen emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EDECE7"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Kitchen",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £27 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-kitchen-pure-brilliant-white-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658543",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Knotted Twine Matt Wall paint, 2.5L",
+   "code": "5010212658543",
+   "url": "https://www.diy.com/departments/x/5010212658543_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Knotted Twine",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#CBC4B8"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Knotted Twine",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-knotted-twine-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658581",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Pressed Petal Matt Wall paint, 2.5L",
+   "code": "5010212658581",
+   "url": "https://www.diy.com/departments/x/5010212658581_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Pressed Petal",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#BC9795"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Pressed Petal",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-pressed-petal-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658611",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Stonewashed Blue Matt Wall paint, 2.5L",
+   "code": "5010212658611",
+   "url": "https://www.diy.com/departments/x/5010212658611_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Stonewashed Blue",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#6794A5"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Stonewashed Blue",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-stonewashed-blue-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658550",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Teal Voyage Matt Wall paint, 2.5L",
+   "code": "5010212658550",
+   "url": "https://www.diy.com/departments/x/5010212658550_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Teal Voyage",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#5A8487"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Teal Voyage",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-teal-voyage-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212658567",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Village Maze Matt Wall paint, 2.5L",
+   "code": "5010212658567",
+   "url": "https://www.diy.com/departments/x/5010212658567_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Village Maze",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#7EA28F"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare",
+     "paintColour": "Village Maze",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-village-maze-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1643118",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Almond white Matt Wall & ceiling Emulsion paint, 2.5L",
+   "code": "1643118",
+   "url": "https://www.diy.com/departments/x/1643118_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Almond White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EFE7DA"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Almond White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-almond-white-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1643121",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Blush pink Matt Wall & ceiling Emulsion paint, 2.5L",
+   "code": "1643121",
+   "url": "https://www.diy.com/departments/x/1643121_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Blush Pink",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#E6D8D1"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Blush Pink",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-blush-pink-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1914893",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Egyptian cotton Matt Wall & ceiling Emulsion paint, 5L",
+   "code": "1914893",
+   "url": "https://www.diy.com/departments/x/1914893_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4600,
+   "colour": "Egyptian Cotton",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#D8D1C5"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Egyptian Cotton",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £46 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-egyptian-cotton-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1914718",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough First dawn Matt Wall & ceiling Emulsion paint, 2.5L",
+   "code": "1914718",
+   "url": "https://www.diy.com/departments/x/1914718_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "First Dawn",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#AFD2E5"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "First Dawn",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-first-dawn-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1643128",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Gentle fawn Matt Wall & ceiling Emulsion paint, 2.5L",
+   "code": "1643128",
+   "url": "https://www.diy.com/departments/x/1643128_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Gentle Fawn",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#D9CEC4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Gentle Fawn",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-gentle-fawn-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1643138",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Magnolia Matt Wall & ceiling Emulsion paint, 5L",
+   "code": "1643138",
+   "url": "https://www.diy.com/departments/x/1643138_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4600,
+   "colour": "Magnolia",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F4E7D4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Magnolia",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £46 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-magnolia-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1643145",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Natural calico Matt Wall & ceiling Emulsion paint, 2.5L",
+   "code": "1643145",
+   "url": "https://www.diy.com/departments/x/1643145_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Natural Calico",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#ECE2D2"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Natural Calico",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-natural-calico-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1643153",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Polished pebble Matt Wall & ceiling Emulsion paint, 5L",
+   "code": "1643153",
+   "url": "https://www.diy.com/departments/x/1643153_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4600,
+   "colour": "Polished Pebble",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#D8D8D7"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Polished Pebble",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £46 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-polished-pebble-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212640456",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Rock salt Matt Wall & ceiling Emulsion paint, 5L",
+   "code": "5010212640456",
+   "url": "https://www.diy.com/departments/x/5010212640456_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4600,
+   "colour": "Rock Salt",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#E9EAE9"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Rock Salt",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £46 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-rock-salt-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5010212640357",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Soft truffle Matt Wall & ceiling Emulsion paint, 2.5L",
+   "code": "5010212640357",
+   "url": "https://www.diy.com/departments/x/5010212640357_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Soft Truffle",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#B9A99F"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Soft Truffle",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-soft-truffle-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1643164",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Timeless Matt Wall & ceiling Emulsion paint, 5L",
+   "code": "1643164",
+   "url": "https://www.diy.com/departments/x/1643164_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4600,
+   "colour": "Timeless",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F0EDE4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Timeless",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £46 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-timeless-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1914869",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough White cotton Matt Wall & ceiling Emulsion paint, 5L",
+   "code": "1914869",
+   "url": "https://www.diy.com/departments/x/1914869_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4600,
+   "colour": "White Cotton",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EEEFEA"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "White Cotton",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £46 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-easycare-washable-tough-white-cotton-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-35965",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Trade White Super matt Wall & ceiling Emulsion paint, 10L",
+   "code": "35965",
+   "url": "https://www.diy.com/departments/x/35965_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 5600,
+   "colour": "White",
+   "finish": "Super matt",
+   "material": "Emulsion",
+   "summary": "Dulux Trade Super matt emulsion, super matt, 10 L tin; covers 18 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux Trade",
+     "paintRange": "Super matt",
+     "paintColour": "White",
+     "paintColourCode": "",
+     "paintFinish": "Super matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "18"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £56 for 10 L; coverage 18 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "b-q-dulux-trade-super-matt-white-super-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-126288",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Walls & Ceilings Egyptian cotton Matt Emulsion paint, 5L",
+   "code": "126288",
+   "url": "https://www.diy.com/departments/x/126288_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Egyptian Cotton",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Walls & Ceilings emulsion, matt, 5 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#D8D1C5"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Walls & Ceilings",
+     "paintColour": "Egyptian Cotton",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £40 for 5 L; coverage 14 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-walls-ceilings-egyptian-cotton-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1785813",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Walls & Ceilings Pure Brilliant White Matt Emulsion paint, 10L",
+   "code": "1785813",
+   "url": "https://www.diy.com/departments/x/1785813_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2800,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Walls & Ceilings emulsion, matt, 10 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EDECE7"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Walls & Ceilings",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £28 for 10 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-walls-ceilings-pure-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-126292",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Walls & Ceilings Timeless Matt Emulsion paint, 5L",
+   "code": "126292",
+   "url": "https://www.diy.com/departments/x/126292_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Timeless",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Walls & Ceilings emulsion, matt, 5 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F0EDE4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Walls & Ceilings",
+     "paintColour": "Timeless",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £40 for 5 L; coverage 14 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-walls-ceilings-timeless-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-257019",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Walls & Ceilings White cotton Matt Emulsion paint, 5L",
+   "code": "257019",
+   "url": "https://www.diy.com/departments/x/257019_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "White Cotton",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Walls & Ceilings emulsion, matt, 5 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EEEFEA"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Walls & Ceilings",
+     "paintColour": "White Cotton",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £40 for 5 L; coverage 14 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-walls-ceilings-white-cotton-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-257121",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Walls & Ceilings White mist Matt Emulsion paint, 5L",
+   "code": "257121",
+   "url": "https://www.diy.com/departments/x/257121_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "White Mist",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Walls & Ceilings emulsion, matt, 5 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#E8E8E4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Walls & Ceilings",
+     "paintColour": "White Mist",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £40 for 5 L; coverage 14 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "b-q-dulux-walls-ceilings-white-mist-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5063022526243",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "GoodHome Tough & Durable Brilliant White Matt Wall & ceiling Emulsion paint, 10L",
+   "code": "5063022526243",
+   "url": "https://www.diy.com/departments/x/5063022526243_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3600,
+   "colour": "Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "GoodHome Tough & Durable emulsion, matt, 10 L tin; covers 10 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "GoodHome",
+     "paintRange": "Tough & Durable",
+     "paintColour": "Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "10"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £36 for 10 L; coverage 10 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "b-q-goodhome-tough-durable-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-5063022526274",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "GoodHome Walls & Ceilings Brilliant white Matt Emulsion paint, 10L",
+   "code": "5063022526274",
+   "url": "https://www.diy.com/departments/x/5063022526274_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2300,
+   "colour": "Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "GoodHome Walls & Ceilings emulsion, matt, 10 L tin; covers 12 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "GoodHome",
+     "paintRange": "Walls & Ceilings",
+     "paintColour": "Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "12"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £23 for 10 L; coverage 12 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "b-q-goodhome-walls-ceilings-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-paint-1335443",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Leyland Pure brilliant white Matt Wall & ceiling Emulsion paint, 10L",
+   "code": "1335443",
+   "url": "https://www.diy.com/departments/x/1335443_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 1600,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Leyland emulsion, matt, 10 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Leyland",
+     "paintRange": "",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 for 10 L; coverage 13 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "b-q-leyland-pure-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-106472",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Trade Vinyl Matt Emulsion Paint - White - 10L",
+   "code": "106472",
+   "url": "https://www.wickes.co.uk/p/106472",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 5900,
+   "colour": "White",
+   "finish": "Vinyl matt",
+   "material": "Emulsion",
+   "summary": "Dulux Trade Trade Vinyl Matt emulsion, vinyl matt, 10 L tin; covers 17 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux Trade",
+     "paintRange": "Trade Vinyl Matt",
+     "paintColour": "White",
+     "paintColourCode": "",
+     "paintFinish": "Vinyl matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "17"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £59 for 10 L; coverage 17 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-dulux-trade-trade-vinyl-matt-white-vinyl-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-106480",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Trade Vinyl Matt Emulsion Paint - Pure Brilliant White - 10L",
+   "code": "106480",
+   "url": "https://www.wickes.co.uk/p/106480",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 5900,
+   "colour": "Pure Brilliant White",
+   "finish": "Vinyl matt",
+   "material": "Emulsion",
+   "summary": "Dulux Trade Trade Vinyl Matt emulsion, vinyl matt, 10 L tin; covers 17 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EDECE7"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux Trade",
+     "paintRange": "Trade Vinyl Matt",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Vinyl matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "17"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £59 for 10 L; coverage 17 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-trade-trade-vinyl-matt-pure-brilliant-white-vinyl-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-106483",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Trade Vinyl Matt Emulsion Paint - Magnolia - 10L",
+   "code": "106483",
+   "url": "https://www.wickes.co.uk/p/106483",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 5900,
+   "colour": "Magnolia",
+   "finish": "Vinyl matt",
+   "material": "Emulsion",
+   "summary": "Dulux Trade Trade Vinyl Matt emulsion, vinyl matt, 10 L tin; covers 17 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F4E7D4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux Trade",
+     "paintRange": "Trade Vinyl Matt",
+     "paintColour": "Magnolia",
+     "paintColourCode": "",
+     "paintFinish": "Vinyl matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "17"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £59 for 10 L; coverage 17 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-trade-trade-vinyl-matt-magnolia-vinyl-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-106933",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Matt Emulsion Paint - Almond White - 5L",
+   "code": "106933",
+   "url": "https://www.wickes.co.uk/p/106933",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Almond White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EFE7DA"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "",
+     "paintColour": "Almond White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £40 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-almond-white-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-106935",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Matt Emulsion Paint - Jasmine White - 5L",
+   "code": "106935",
+   "url": "https://www.wickes.co.uk/p/106935",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Jasmine White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F2EFE5"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "",
+     "paintColour": "Jasmine White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £40 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-jasmine-white-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-106944",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Matt Emulsion Paint - Egyptian Cotton - 5L",
+   "code": "106944",
+   "url": "https://www.wickes.co.uk/p/106944",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Egyptian Cotton",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#D8D1C5"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "",
+     "paintColour": "Egyptian Cotton",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £40 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-egyptian-cotton-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-113669",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Matt Emulsion Paint - Pure Brilliant White - 10L",
+   "code": "113669",
+   "url": "https://www.wickes.co.uk/p/113669",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3000,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux emulsion, matt, 10 L tin; covers 17 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EDECE7"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "17"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £30 for 10 L; coverage 17 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-pure-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-121110",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Matt Emulsion Paint - Pure Brilliant White - 5L",
+   "code": "121110",
+   "url": "https://www.wickes.co.uk/p/121110",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2600,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EDECE7"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £26 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-pure-brilliant-white-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-121727",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Trade Contract Matt Emulsion Paint - Magnolia - 10L",
+   "code": "121727",
+   "url": "https://www.wickes.co.uk/p/121727",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2000,
+   "colour": "Magnolia",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Wickes Trade Contract emulsion, matt, 10 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F4E7D4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "Trade Contract",
+     "paintColour": "Magnolia",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 for 10 L; coverage 14 m² per litre per coat as stated there. Colour on screen: drawn with Dulux's on-screen magnolia, so check a tester before buying.",
+   "family": "wickes-wickes-trade-contract-magnolia-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-121732",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Trade Contract Matt Emulsion Paint - Pure Brilliant White - 10L",
+   "code": "121732",
+   "url": "https://www.wickes.co.uk/p/121732",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2000,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Wickes Trade Contract emulsion, matt, 10 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "Trade Contract",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 for 10 L; coverage 14 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-wickes-trade-contract-pure-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-121734",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Trade Contract Matt Emulsion Paint - Pure Brilliant White - 5L",
+   "code": "121734",
+   "url": "https://www.wickes.co.uk/p/121734",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 1500,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Wickes Trade Contract emulsion, matt, 5 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "Trade Contract",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £15 for 5 L; coverage 14 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-wickes-trade-contract-pure-brilliant-white-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-121787",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Trade Vinyl Matt Emulsion Paint - Magnolia - 10L",
+   "code": "121787",
+   "url": "https://www.wickes.co.uk/p/121787",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Magnolia",
+   "finish": "Vinyl matt",
+   "material": "Emulsion",
+   "summary": "Wickes Trade Vinyl Matt emulsion, vinyl matt, 10 L tin; covers 17 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F4E7D4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "Trade Vinyl Matt",
+     "paintColour": "Magnolia",
+     "paintColourCode": "",
+     "paintFinish": "Vinyl matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "17"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £40 for 10 L; coverage 17 m² per litre per coat as stated there. Colour on screen: drawn with Dulux's on-screen magnolia, so check a tester before buying.",
+   "family": "wickes-wickes-trade-vinyl-matt-magnolia-vinyl-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-121794",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Trade Vinyl Matt Emulsion Paint - Pure Brilliant White - 10L",
+   "code": "121794",
+   "url": "https://www.wickes.co.uk/p/121794",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Pure Brilliant White",
+   "finish": "Vinyl matt",
+   "material": "Emulsion",
+   "summary": "Wickes Trade Vinyl Matt emulsion, vinyl matt, 10 L tin; covers 17 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "Trade Vinyl Matt",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Vinyl matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "17"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £40 for 10 L; coverage 17 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-wickes-trade-vinyl-matt-pure-brilliant-white-vinyl-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-121796",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Trade Vinyl Matt Emulsion Paint - Pure Brilliant White - 5L",
+   "code": "121796",
+   "url": "https://www.wickes.co.uk/p/121796",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3000,
+   "colour": "Pure Brilliant White",
+   "finish": "Vinyl matt",
+   "material": "Emulsion",
+   "summary": "Wickes Trade Vinyl Matt emulsion, vinyl matt, 5 L tin; covers 17 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "Trade Vinyl Matt",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Vinyl matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "17"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £30 for 5 L; coverage 17 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-wickes-trade-vinyl-matt-pure-brilliant-white-vinyl-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-122428",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Matt Emulsion Paint - Pure Brilliant White NO.0 - 2.5L",
+   "code": "122428",
+   "url": "https://www.wickes.co.uk/p/122428",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 1300,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Wickes emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "0",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £13 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-wickes-pure-brilliant-white-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-122429",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Matt Emulsion Paint - Pure Brilliant White - NO.0- 5L",
+   "code": "122429",
+   "url": "https://www.wickes.co.uk/p/122429",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 1600,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Wickes emulsion, matt, 5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "0",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £16 for 5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-wickes-pure-brilliant-white-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-122443",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Trade Matt Emulsion Paint for New Plaster - Pure Brilliant White - 10L",
+   "code": "122443",
+   "url": "https://www.wickes.co.uk/p/122443",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3000,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Wickes Trade Matt Emulsion Paint for New Plaster emulsion, matt, 10 L tin; covers 16 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "Trade Matt Emulsion Paint for New Plaster",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "16"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £30 for 10 L; coverage 16 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-wickes-trade-matt-emulsion-paint-for-new-plaster-pure-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-145119",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Wickes Matt Emulsion Paint - White - 10L",
+   "code": "145119",
+   "url": "https://www.wickes.co.uk/p/145119",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 1500,
+   "colour": "White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Wickes emulsion, matt, 10 L tin; covers 12 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Wickes",
+     "paintRange": "",
+     "paintColour": "White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "12"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £15 for 10 L; coverage 12 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-wickes-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-153745",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Easycare Washable & Tough Matt Emulsion Paint - Almond White - 2.5L",
+   "code": "153745",
+   "url": "https://www.wickes.co.uk/p/153745",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3200,
+   "colour": "Almond White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Easycare Washable & Tough emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EFE7DA"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Easycare Washable & Tough",
+     "paintColour": "Almond White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £32 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-easycare-washable-tough-almond-white-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-166844",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Crown Matt Emulsion Paint - Pure Brilliant White - 10L",
+   "code": "166844",
+   "url": "https://www.wickes.co.uk/p/166844",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 1700,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Crown emulsion, matt, 10 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Crown",
+     "paintRange": "",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £17 for 10 L; coverage 14 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-crown-pure-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-173312",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Magic White Matt Emulsion Paint - Pure Brilliant White - 2.5L",
+   "code": "173312",
+   "url": "https://www.wickes.co.uk/p/173312",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2500,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux Magic White emulsion, matt, 2.5 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#EDECE7"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "Magic White",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "2.5",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £25 for 2.5 L; coverage 13 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-magic-white-pure-brilliant-white-matt",
+   "variantLabel": "2.5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-233496",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Crown Matt Emulsion Paint - Magnolia - 10L",
+   "code": "233496",
+   "url": "https://www.wickes.co.uk/p/233496",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 1700,
+   "colour": "Magnolia",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Crown emulsion, matt, 10 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F4E7D4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Crown",
+     "paintRange": "",
+     "paintColour": "Magnolia",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £17 for 10 L; coverage 14 m² per litre per coat as stated there. Colour on screen: drawn with Dulux's on-screen magnolia, so check a tester before buying.",
+   "family": "wickes-crown-magnolia-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-266902",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Crown Matt Emulsion Paint - Pure Brilliant White - 5L",
+   "code": "266902",
+   "url": "https://www.wickes.co.uk/p/266902",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2000,
+   "colour": "Pure Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Crown emulsion, matt, 5 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Crown",
+     "paintRange": "",
+     "paintColour": "Pure Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "5",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 for 5 L; coverage 14 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-crown-pure-brilliant-white-matt",
+   "variantLabel": "5 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-486713",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Dulux Matt Wall & Ceiling Emulsion Paint - Magnolia -10L",
+   "code": "486713",
+   "url": "https://www.wickes.co.uk/p/486713",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Magnolia",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Dulux emulsion, matt, 10 L tin; covers 14 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall",
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F4E7D4"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Dulux",
+     "paintRange": "",
+     "paintColour": "Magnolia",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "14"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £40 for 10 L; coverage 14 m² per litre per coat as stated there. Colour on screen: Dulux's on-screen colour, so check a tester before buying.",
+   "family": "wickes-dulux-magnolia-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-paint-489790",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Paint and finishes",
+   "name": "Leyland Trade Ceiling Paint - Brilliant White - 10L",
+   "code": "489790",
+   "url": "https://www.wickes.co.uk/p/489790",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 5000,
+   "colour": "Brilliant White",
+   "finish": "Matt",
+   "material": "Emulsion",
+   "summary": "Leyland Trade emulsion, matt, 10 L tin; covers 13 m² per litre (as the retailer states).",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "ceiling"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F3F3F0"
+    },
+    "status": {
+     "price": "verified",
+     "coverage": "verified",
+     "colour": "approximated"
+    },
+    "options": {
+     "paintBrand": "Leyland Trade",
+     "paintRange": "",
+     "paintColour": "Brilliant White",
+     "paintColourCode": "",
+     "paintFinish": "Matt",
+     "tinLitres": "10",
+     "coverageM2PerL": "13"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £50 for 10 L; coverage 13 m² per litre per coat as stated there. Colour on screen: drawn as brilliant white, so check a tester before buying.",
+   "family": "wickes-leyland-trade-brilliant-white-matt",
+   "variantLabel": "10 L",
+   "checkedOn": "2026-12-18"
   }
  ]
 }

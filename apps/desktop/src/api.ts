@@ -539,6 +539,7 @@ export type Edit =
   | { edit: "setOpening"; opening: OpeningSpec }
   | { edit: "removeOpening"; label: string }
   | { edit: "setFinish"; target: string; key: string }
+  | { edit: "setPaintCoats"; coats: number }
   | { edit: "setWallBand"; target: string; key: string; heightMm: number }
   | { edit: "addItem"; item: PlacedItem }
   | { edit: "updateItem"; item: PlacedItem }
@@ -566,6 +567,10 @@ export interface RoomView {
   name: string; recipe: RoomRecipe; walls: WallView[]; corners: [number, number][]; openings: OpeningView[];
   areaM2: number; perimeterMm: number; ceilingMm: number; floorFinish: string; wallFinish: string;
   wallBand: WallBand | null; panelAreas?: PanelArea[];
+  /** The ceiling's finish (a library colour or texture, or a real paint). */
+  ceilingFinish?: string;
+  /** Coats of paint Smart Paint allows for. */
+  paintCoats?: number;
   status: "ok" | "unsure" | "problem"; notes: string[]; problem: string | null;
 }
 export interface MaterialView { key: string; name: string; color: [number, number, number]; roughness: number; metalness: number; transmission: number }
@@ -575,7 +580,7 @@ export interface DesignView { room: RoomView | null; items: ItemView[]; scene: S
 export interface MaterialPiece { place: string; wMm: number; hMm: number }
 export interface MaterialBoard { wMm: number; hMm: number; cuts: [number, number, string][]; leftMm: number; reused: boolean }
 export interface MaterialLine {
-  key: string; name: string; retailer: string; code: string; kind: "floor" | "panels" | "tiles" | "trims";
+  key: string; name: string; retailer: string; code: string; kind: "floor" | "panels" | "tiles" | "trims" | "paint";
   surfaces: string[]; areaM2: number; fullPieces: number; cutPieces: MaterialPiece[]; piecesToBuy: number;
   packs: number | null; buyQty: number; buyUnit: string; unitPricePence: number; totalPence: number;
   wasteM2: number; allowance: number; notes: string[]; boards: MaterialBoard[];

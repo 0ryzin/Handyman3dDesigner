@@ -8,6 +8,7 @@ import * as THREE from "three";
 
 type Tex =
   | { kind: "paint"; color: string }
+  | { kind: "stipple"; color: string }
   | { kind: "planks"; colors: string[]; plankW: number; plankL: number; seam: string }
   | { kind: "herringbone"; colors: string[]; plankW: number; plankL: number; seam: string }
   | { kind: "tiles"; color: string; vary: number; grout: string; w: number; h: number; joint: number; bond?: "stack" | "brick"; veins?: string }
@@ -66,6 +67,7 @@ export const FINISHES: Finish[] = [
   // ---- Walls
   F("wall", "Paint", "paint.warm-white", "Warm white", 0.9, { kind: "paint", color: "#F2EEE6" }),
   F("wall", "Paint", "paint.ceiling-white", "Brilliant white", 0.9, { kind: "paint", color: "#FAFAF8" }),
+  F("product", "Ceiling", "ceiling.stipple-white", "Textured (stippled) white ceiling", 0.95, { kind: "stipple", color: "#F4F3EF" }),
   F("wall", "Paint", "paint.sage-green", "Sage green", 0.9, { kind: "paint", color: "#9DAF94" }),
   F("wall", "Paint", "paint.navy", "Deep navy", 0.9, { kind: "paint", color: "#24324A" }),
   F("wall", "Paint", "paint.dove-grey", "Dove grey", 0.9, { kind: "paint", color: "#BDBAB3" }),
@@ -404,6 +406,34 @@ function draw(f: Finish): Drawn {
     g.fillRect(0, 0, PX, PX);
     noise(g, 0.035, r, "#000", "#fff", 4000);
     size = 600;
+  } else if (t.kind === "stipple") {
+    // A stippled (textured) ceiling: small raised blobs of the same paint, shown mostly by the light
+    // catching them (a bump map), with a hint of shade in the colour.
+    g.fillStyle = t.color;
+    g.fillRect(0, 0, PX, PX);
+    const [bc, bgc] = canvas();
+    bgc.fillStyle = "#808080";
+    bgc.fillRect(0, 0, PX, PX);
+    const n = Math.round(9000 * (PX / 512) ** 2);
+    for (let i = 0; i < n; i++) {
+      const x = r() * PX, y = r() * PX, rad = 1 + r() * 3.2;
+      bgc.globalAlpha = 0.35 + r() * 0.5;
+      bgc.fillStyle = r() > 0.35 ? "#d8d8d8" : "#404040";
+      bgc.beginPath();
+      bgc.arc(x, y, rad, 0, Math.PI * 2);
+      bgc.fill();
+      if (r() > 0.7) {
+        g.globalAlpha = 0.05;
+        g.fillStyle = "#000";
+        g.beginPath();
+        g.arc(x + 1, y + 1, rad, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
+    bgc.globalAlpha = 1;
+    g.globalAlpha = 1;
+    bump = bc;
+    size = 400;
   } else if (t.kind === "planks") {
     // Planks in staggered rows; the repeat holds several rows so the pattern doesn't look tiled.
     // About 2.4 m square, so the repeat isn't noticeable across a room.

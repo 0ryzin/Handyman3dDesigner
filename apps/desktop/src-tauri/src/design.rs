@@ -192,6 +192,8 @@ pub enum Edit {
     RemoveOpening { label: String },
     /// target: "walls", "floor" or "wall:<index>".
     SetFinish { target: String, key: String },
+    /// How many coats of paint Smart Paint allows for (walls and ceiling).
+    SetPaintCoats { coats: u8 },
     /// A band of tiles or panelling up to a height on the walls, with the wall finish above.
     /// target: "walls" or "wall:<index>"; an empty key takes the band off.
     SetWallBand {
@@ -227,6 +229,8 @@ impl Edit {
             Edit::SetOpening { opening } => format!("changes to {}", opening.label),
             Edit::RemoveOpening { label } => format!("removing {label}"),
             Edit::SetFinish { target, .. } if target == "floor" => "changing the floor".into(),
+            Edit::SetFinish { target, .. } if target == "ceiling" => "changing the ceiling".into(),
+            Edit::SetPaintCoats { .. } => "changing the coats of paint".into(),
             Edit::SetFinish { .. } => "changing the wall colour".into(),
             Edit::ReshapeRoom { .. } => "reshaping the room".into(),
             Edit::SetWallBand { key, .. } if key.is_empty() => "taking off the tiled band".into(),
@@ -274,6 +278,8 @@ struct State {
     band_overrides: BTreeMap<usize, Option<(String, i64)>>,
     panel_areas: Vec<PanelArea>,
     floor_finish: Option<String>,
+    ceiling_finish: Option<String>,
+    paint_coats: Option<u8>,
     items: Vec<PlacedItem>,
 }
 
@@ -413,12 +419,14 @@ fn apply_edit(s: &mut State, e: &Edit) {
                 s.wall_overrides.clear();
             }
             "floor" => s.floor_finish = Some(key.clone()),
+            "ceiling" => s.ceiling_finish = Some(key.clone()),
             t => {
                 if let Some(i) = t.strip_prefix("wall:").and_then(|i| i.parse().ok()) {
                     s.wall_overrides.insert(i, key.clone());
                 }
             }
         },
+        Edit::SetPaintCoats { coats } => s.paint_coats = Some((*coats).clamp(1, 4)),
         Edit::SetWallBand { target, key, height_mm } => {
             let band = if key.is_empty() { None } else { Some((key.clone(), *height_mm)) };
             if target == "walls" {
@@ -1212,6 +1220,12 @@ pub struct RoomView {
     pub ceiling_mm: i64,
     pub floor_finish: String,
     pub wall_finish: String,
+    /// The ceiling's finish: a library colour or texture, or a real paint ("shop:…").
+    #[serde(default)]
+    pub ceiling_finish: String,
+    /// Coats of paint Smart Paint allows for.
+    #[serde(default)]
+    pub paint_coats: u8,
     /// The band on every wall (before per-wall changes), if any.
     pub wall_band: Option<WallBand>,
     /// Wall panels placed on parts of walls.
@@ -1419,6 +1433,8 @@ fn room_view(state: &State, b: &Built) -> Option<RoomView> {
         perimeter_mm: b.solution.perimeter().mm_f64(),
         ceiling_mm: recipe.ceiling_mm,
         floor_finish: room.finishes.floor.clone(),
+        ceiling_finish: state.ceiling_finish.clone().unwrap_or_else(|| "paint.ceiling-white".into()),
+        paint_coats: state.paint_coats.unwrap_or(2),
         wall_finish: room.finishes.walls.clone(),
         wall_band: state.wall_band.clone().map(|(key, height_mm)| WallBand { key, height_mm }),
         panel_areas: state.panel_areas.clone(),

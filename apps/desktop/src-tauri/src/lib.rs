@@ -20,6 +20,7 @@ mod fronts;
 mod options;
 mod panels;
 mod smartfit;
+mod smartpaint;
 mod openings_style;
 mod shower;
 mod images;
