@@ -23,6 +23,7 @@ mod smartfit;
 mod smartpaint;
 mod ceilinglight;
 mod smartcheck;
+mod tradeprices;
 mod openings_style;
 mod shower;
 mod images;
@@ -548,41 +549,46 @@ fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
     Ok(())
 }
 
-/// Re-checks built-in products' prices in the background after start-up, so opening the app is
-/// never held up: only retailers whose sites let a program read a product page (IKEA), one page
-/// every few seconds, at most 30 per session, only prices not checked in the last 7 days. It stops
-/// at the first refusal and never works round one. Howdens' pages are never read (its terms), and
-/// B&Q's and Wickes' sites refuse programs, so their prices stay as checked by hand, with the
-/// date they were checked.
+/// Smart Check in the background: after start-up (never holding it up) it checks the products of
+/// retailers whose pages a program may read (IKEA), overdue ones first, one page every few
+/// seconds, at most 40 a session. It stops at the first refusal and never works round one; a
+/// failed check is recorded and leaves the price alone. B&Q and Wickes refuse programs (checked
+/// from the Shop window) and Howdens' pages are never read (trade prices are imported).
 fn background_price_checks(app: tauri::AppHandle) {
     use tauri::Manager;
     std::thread::spawn(move || {
         std::thread::sleep(std::time::Duration::from_secs(30));
-        let week_ago = db::now() - 7 * 24 * 3600;
         let due: Vec<String> = {
             let state = app.state::<Db>();
             let Ok(guard) = state.0.lock() else { return };
             let Ok(c) = guard.as_ref() else { return };
-            shop::items()
-                .iter()
-                .filter(|i| i.retailer == "IKEA")
-                .filter(|i| {
-                    c.query_row("SELECT checked_at FROM shop_refresh WHERE key = ?1", rusqlite::params![i.key], |r| r.get::<_, i64>(0))
-                        .map(|t| t < week_ago)
-                        .unwrap_or(true)
-                })
-                .map(|i| i.key.clone())
-                .take(30)
-                .collect()
+            smartcheck::set_state(c, "lastRunStarted", &smartcheck::now_iso());
+            smartcheck::due_automatic(c, smartcheck::today(), 40)
         };
+        let (mut checked, mut changed, mut failed) = (0, 0, 0);
         for key in due {
+            let Some(item) = shop::items().iter().find(|i| i.key == key) else { continue };
             let Ok(read) = shop::read_item(&key) else { continue };
             let refused = !read.problem.is_empty() && read.price_pence == 0 && read.image_url.is_empty();
             {
                 let state = app.state::<Db>();
                 let Ok(guard) = state.0.lock() else { return };
                 if let Ok(c) = guard.as_ref() {
+                    let before = smartcheck::current_price(c, &key);
+                    let row = smartcheck::outcome(&key, &item.retailer, &read, before, "background", &format!("{}'s product page", item.retailer));
+                    match row.status.as_str() {
+                        "changed" => changed += 1,
+                        "failed" => failed += 1,
+                        _ => {}
+                    }
+                    checked += 1;
+                    let _ = smartcheck::record(c, &row);
                     let _ = shop::record(c, &key, &read);
+                    smartcheck::set_state(
+                        c,
+                        "lastRun",
+                        &format!("{} · {checked} checked, {changed} price change(s), {failed} couldn't be read", smartcheck::now_iso()),
+                    );
                 }
             }
             if refused {
@@ -627,7 +633,71 @@ fn smartfit_finishes(panel_key: String) -> Vec<String> {
     smartfit::finishes_for(&panel_key)
 }
 
-/// How current each retailer's product details are (ground work for Smart Check; no network).
+fn smartcheck_from_page(c: &rusqlite::Connection, input: &catalogue::ProductInput) {
+    let code = input.code.trim();
+    if code.is_empty() {
+        return;
+    }
+    let Some(item) = shop::items().iter().find(|i| i.retailer == input.retailer && i.code == code) else { return };
+    let price: f64 = input.price.trim().trim_start_matches('£').replace(',', "").parse().unwrap_or(0.0);
+    let read = shop::PageRead { price_pence: (price * 100.0).round() as i64, ..Default::default() };
+    // Same sanity check as a page read: a price far from the known one is probably a misread.
+    let p = read.price_pence;
+    if p <= 0 || (item.price_pence > 0 && (p * 2 < item.price_pence || p > item.price_pence * 3)) {
+        return;
+    }
+    let before = smartcheck::current_price(c, &item.key);
+    let row = smartcheck::outcome(&item.key, &item.retailer, &read, before, "shop window", &format!("{}'s product page, opened in the Shop window", item.retailer));
+    let _ = smartcheck::record(c, &row);
+    let _ = shop::record(c, &item.key, &read);
+}
+
+/// Howdens trade prices from the user's own quote or price list (pasted text).
+#[tauri::command]
+fn trade_import_text(db: State<'_, Db>, text: String, account: String, includes_vat: bool, vat_percent: f64) -> Result<tradeprices::ImportReport, String> {
+    let (h, r) = tradeprices::text_rows(&text);
+    let prices = tradeprices::rows_to_prices(&h, &r);
+    if prices.is_empty() {
+        return Err("No Howdens product codes (like RKC8272 or LAM3412) were found in that text.".into());
+    }
+    with_db(&db, |c| tradeprices::import(c, &prices, account.trim(), includes_vat, vat_percent, "Your Howdens quote or price list (pasted)"))
+}
+
+/// Howdens trade prices from a CSV or XLSX file the user chose (a quote, project list or price list).
+#[tauri::command]
+fn trade_import_file(db: State<'_, Db>, path: String, account: String, includes_vat: bool, vat_percent: f64) -> Result<tradeprices::ImportReport, String> {
+    let t = import::read_table(std::path::Path::new(&path))?;
+    let prices = tradeprices::rows_to_prices(&t.headers, &t.rows);
+    if prices.is_empty() {
+        return Err("No Howdens product codes (like RKC8272 or LAM3412) were found in that file.".into());
+    }
+    let name = std::path::Path::new(&path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+    with_db(&db, |c| tradeprices::import(c, &prices, account.trim(), includes_vat, vat_percent, &format!("Your Howdens price file ({name})")))
+}
+
+/// One trade price typed in by the user for a product.
+#[tauri::command]
+fn trade_price_set(db: State<'_, Db>, code: String, price: String, account: String, includes_vat: bool, vat_percent: f64) -> Result<tradeprices::ImportReport, String> {
+    let p = tradeprices::money(&price).ok_or("Please type a price, like 98.50.")?;
+    with_db(&db, |c| tradeprices::import(c, &[(code, Some(p))], account.trim(), includes_vat, vat_percent, "Typed in from your Howdens account"))
+}
+
+#[tauri::command]
+fn smartcheck_history(db: State<'_, Db>, key: String) -> Result<Vec<smartcheck::CheckRow>, String> {
+    with_db(&db, |c| smartcheck::history(c, &key))
+}
+
+#[tauri::command]
+fn smartcheck_overdue(db: State<'_, Db>, retailer: String) -> Result<Vec<smartcheck::Overdue>, String> {
+    with_db(&db, |c| Ok(smartcheck::overdue(c, &retailer, smartcheck::today())))
+}
+
+#[tauri::command]
+fn smartcheck_last_run(db: State<'_, Db>) -> Result<String, String> {
+    with_db(&db, |c| Ok(smartcheck::get_state(c, "lastRun")))
+}
+
+/// How current each retailer's product details are.
 #[tauri::command]
 fn smartcheck_status(db: State<'_, Db>) -> Result<Vec<smartcheck::RetailerChecks>, String> {
     with_db(&db, |c| Ok(smartcheck::status(Some(c), smartcheck::today())))
@@ -756,6 +826,12 @@ async fn shop_read(db: State<'_, Db>, key: String) -> Result<shop::ShopEntry, St
         .await
         .map_err(|e| e.to_string())??;
     with_db(&db, |c| {
+        // A check asked for by hand is recorded like the background ones.
+        if let Some(item) = shop::items().iter().find(|i| i.key == key) {
+            let before = smartcheck::current_price(c, &key);
+            let row = smartcheck::outcome(&key, &item.retailer, &read, before, "manual", &format!("{}'s product page", item.retailer));
+            smartcheck::record(c, &row)?;
+        }
         shop::record(c, &key, &read)?;
         shop::get(c, &key)
     })
@@ -770,6 +846,9 @@ fn capture_candidate(
     with_db(&db, |c| {
         let list = retailers::list(c)?;
         let cand = capture::to_candidate(&list, &captured);
+        // A built-in product's own page opened in the Shop window checks its price (B&Q and
+        // Wickes refuse programs, so this is how their prices are kept current).
+        smartcheck_from_page(c, &cand.input);
         Ok(candidates::check(c, vec![cand])?.remove(0))
     })
 }
@@ -877,6 +956,12 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             perf_info,
             smartcheck_status,
+            smartcheck_history,
+            smartcheck_overdue,
+            smartcheck_last_run,
+            trade_import_text,
+            trade_import_file,
+            trade_price_set,
             smartfit_joins,
             smartfit_finishes,
             business_get,

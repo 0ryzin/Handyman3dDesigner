@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 10;
+pub const LATEST_SCHEMA: i32 = 11;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -298,8 +298,34 @@ INSERT INTO retailer_check_policy (retailer, refresh_days, automatic, note) VALU
   ('Howdens', 90, 0, 'Trade prices need a Howdens trade account: sizes and availability only.');
 ";
 
+/// Smart Check proper: each check records how it went (and the price before it), and trade prices
+/// the user brings in from their own account (Howdens quotes and price lists) are kept per account.
+const V11: &str = "
+ALTER TABLE product_checks ADD COLUMN status TEXT NOT NULL DEFAULT 'ok';
+ALTER TABLE product_checks ADD COLUMN message TEXT NOT NULL DEFAULT '';
+ALTER TABLE product_checks ADD COLUMN previous_price_pence INTEGER;
+UPDATE retailer_check_policy SET automatic = 1, note = 'Product pages are read in the background, a few at a time.' WHERE retailer = 'IKEA';
+UPDATE retailer_check_policy SET note = 'The site refuses programs: check a product by opening it in the Shop window.' WHERE retailer IN ('B&Q', 'Wickes');
+UPDATE retailer_check_policy SET note = 'Trade prices come from your own Howdens quote or price list (Import trade prices).' WHERE retailer = 'Howdens';
+CREATE TABLE trade_prices (
+  product_key TEXT NOT NULL,
+  retailer TEXT NOT NULL,
+  code TEXT NOT NULL,
+  account TEXT NOT NULL DEFAULT '',
+  price_pence INTEGER NOT NULL,
+  includes_vat INTEGER NOT NULL,
+  checked_at TEXT NOT NULL,
+  source TEXT NOT NULL DEFAULT '',
+  PRIMARY KEY (product_key, account)
+);
+CREATE TABLE smartcheck_state (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
+";
+
 pub const MIGRATIONS: &[(i32, &str)] =
-    &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10)];
+    &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10), (11, V11)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";

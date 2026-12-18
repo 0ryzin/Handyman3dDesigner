@@ -295,6 +295,15 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     }
+    // Taps and shower kits are fitted to a sink, basin, bath or wall (chosen with that product).
+    if p.spec.as_ref().is_some_and(|s| s.kind == "tap" || s.kind == "showerKit") {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "A tap or shower fitting: it goes in the basket and quote; in the room it is chosen with the sink, basin or bath it fits.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     // Ceiling lights go on the ceiling, chosen in the room's Ceiling card.
     if p.spec.as_ref().is_some_and(|s| s.kind == "ceilingLight") {
         return Compatibility {

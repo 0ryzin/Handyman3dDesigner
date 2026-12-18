@@ -1,3 +1,4 @@
+import { CheckHistory, PriceBadge, priceLine } from "./PriceCheck";
 import { subcategoriesOf } from "./productFilters";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, designApi, errorText, money, ProductConfig, RoomInfo, SceneView, ShopEntry, Supplier } from "../api";
@@ -311,11 +312,12 @@ function ShopDetail({ entry, versions, onVersion, pictures, inRoom, basketProjec
         </div>
         <div className="shopd-info">
           <p className="shopb-retailer">{e.retailer} · code {e.code}</p>
-          <p className="big-price">{price ? money(price) : "Price not shown"}</p>
+          <p className="big-price">{price ? money(price) : "Price not shown"} <PriceBadge s={e.priceStatus} /></p>
           <p className="muted small">
-            {e.livePricePence ? "Price read from the retailer's page just now." : price ? `Price seen on ${dateText(e.checkedOn)}. Prices change; check before quoting.` : "The retailer's page didn't show a UK price when checked."}
+            {e.priceStatus ? priceLine(e.priceStatus, e.retailer) : price ? `Price seen on ${dateText(e.checkedOn)}. Prices change; check before quoting.` : "The retailer's page didn't show a UK price when checked."}
             {e.availability && <> · {e.availability}</>}
           </p>
+          <CheckHistory productKey={e.key} refresh={e.readAt} />
           {versions.length > 1 && (
             <div className="shopd-versions">
               <span className="small muted">Versions sold:</span>

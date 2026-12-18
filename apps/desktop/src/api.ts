@@ -264,6 +264,15 @@ export const api = {
   appInfo: () => invoke<AppInfo>("app_info"),
   perfInfo: () => invoke<{ lastBuildMs: number }>("perf_info"),
   smartcheckStatus: () => invoke<RetailerChecks[]>("smartcheck_status"),
+  smartcheckHistory: (key: string) => invoke<CheckRow[]>("smartcheck_history", { key }),
+  smartcheckOverdue: (retailer: string) => invoke<OverdueProduct[]>("smartcheck_overdue", { retailer }),
+  smartcheckLastRun: () => invoke<string>("smartcheck_last_run"),
+  tradeImportText: (text: string, account: string, includesVat: boolean, vatPercent: number) =>
+    invoke<TradeImportReport>("trade_import_text", { text, account, includesVat, vatPercent }),
+  tradeImportFile: (path: string, account: string, includesVat: boolean, vatPercent: number) =>
+    invoke<TradeImportReport>("trade_import_file", { path, account, includesVat, vatPercent }),
+  tradePriceSet: (code: string, price: string, account: string, includesVat: boolean, vatPercent: number) =>
+    invoke<TradeImportReport>("trade_price_set", { code, price, account, includesVat, vatPercent }),
   appReady: () => invoke<void>("app_ready"),
   listCustomers: (query = "") => invoke<Customer[]>("list_customers", { query }),
   saveCustomer: (customer: CustomerInput) => invoke<Customer>("save_customer", { customer }),
@@ -529,7 +538,17 @@ export interface ShopEntry {
   family: string; variantLabel: string;
   /** Listed under this within its category. */
   subcategory: string;
+  priceStatus: PriceStatus;
 }
+export interface PriceStatus {
+  status: "confirmed" | "outdated" | "unconfirmed"; checkedOn: string; source: string; vat: string; tradeAccount: string;
+}
+export interface CheckRow {
+  productKey: string; retailer: string; checkedAt: string; status: "ok" | "changed" | "unavailable" | "failed" | "manual";
+  pricePence: number | null; previousPricePence: number | null; availability: string; source: string; method: string; message: string;
+}
+export interface OverdueProduct { key: string; name: string; code: string; retailer: string; lastChecked: string; url: string; automatic: boolean }
+export interface TradeImportReport { matched: [string, string, number][]; unknown: string[]; noPrice: string[] }
 export interface Accessory { part: string; status: "included" | "separate" | "notStated"; note: string }
 export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }
 export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null; joins?: string[] }

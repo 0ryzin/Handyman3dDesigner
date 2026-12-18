@@ -124,6 +124,9 @@ pub struct ShopEntry {
     pub accessories: Vec<crate::accessories::Accessory>,
     /// Where it is listed within its category (see `taxonomy::subcategory`).
     pub subcategory: String,
+    /// How sure the price is (confirmed / outdated / unconfirmed), when and where it was checked,
+    /// and whether it includes VAT.
+    pub price_status: crate::smartcheck::PriceStatus,
 }
 
 pub fn items() -> &'static [ShopItem] {
@@ -220,6 +223,7 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
         fit_notes: fit.notes,
         accessories: crate::accessories::for_product(&i.spec.kind, &i.name, &i.summary, &i.spec.tap),
         subcategory,
+        price_status: crate::smartcheck::price_status(Some(c), i, crate::smartcheck::today()),
     })
 }
 
@@ -738,7 +742,7 @@ mod tests {
             // Mirrors and accessories without a depth are drawn at a typical depth (with a note).
             let thin = matches!(i.spec.kind.as_str(), "mirror" | "accessory");
             let complete = i.width_mm > 0 && i.height_mm > 0 && (i.depth_mm > 0 || thin);
-            if matches!(i.spec.kind.as_str(), "integrated" | "hood" | "panelTrim" | "ceilingLight") {
+            if matches!(i.spec.kind.as_str(), "integrated" | "hood" | "panelTrim" | "ceilingLight" | "tap" | "showerKit") {
                 assert_eq!(fit.status, "catalogue-only", "{}", i.key);
                 continue;
             }

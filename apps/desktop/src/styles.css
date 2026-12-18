@@ -856,3 +856,12 @@ dd { margin: 0; }
 .tour-dots { display: flex; gap: 6px; justify-content: center; }
 .tour-dots span { width: 8px; height: 8px; border-radius: 50%; background: #C9D1DB; }
 .tour-dots span.on { background: var(--green); }
+.plain-list { list-style: none; padding: 0; margin: 6px 0; }
+.plain-list li { padding: 3px 0; border-bottom: 1px solid #eef0f3; }
+.trade-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; align-items: end; }
+.trade-form textarea { grid-column: 1 / -1; min-height: 90px; font-family: inherit; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.linklike { background: none; border: 0; padding: 0; color: var(--green); text-decoration: underline; cursor: pointer; font: inherit; }
+.card.inset { background: #f7f8fa; box-shadow: none; margin-top: 8px; }
+.trade-form > label:not(.check) { display: flex; flex-direction: column; gap: 4px; }
+.trade-form > label.check { align-self: center; }
