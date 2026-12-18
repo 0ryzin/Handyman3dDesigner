@@ -280,7 +280,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         const isSel = sel != null && ((sel.kind === "wall" && it.wall === sel.index && it.opening == null && it.item == null && it.panel == null) || (sel.kind === "opening" && it.opening === sel.label) || (sel.kind === "item" && it.item === sel.id) || (sel.kind === "panel" && it.panel === sel.id));
         if (look !== it.look) {
           it.look = look;
-          const opacity = it.glass ? (look === "full" ? 0.28 : 0.08) : look === "ghost" ? SEE_THROUGH : 1;
+          // Glass keeps its own see-through-ness (clear, frosted, privacy…) when its wall is shown.
+          const base = (m.userData.baseOpacity ??= m.opacity) as number;
+          const opacity = it.glass ? (look === "full" ? base : 0.08) : look === "ghost" ? SEE_THROUGH : 1;
           m.opacity = opacity;
           m.transparent = opacity < 1;
           m.depthWrite = opacity >= 1;
@@ -848,6 +850,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     const full = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25);
     c.res = { full, low: high ? Math.min(1, full) : 0.75 };
     c.renderer.setPixelRatio(full);
+    // Frosted and privacy glass blur what's behind them from an extra picture of the room; at
+    // Standard that picture is drawn at half size (it's blurred anyway), keeping laptops smooth.
+    c.renderer.transmissionResolutionScale = high ? 1 : 0.5;
     c.renderer.shadowMap.type = high ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap;
     c.renderer.shadowMap.needsUpdate = true;
     c.sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024);

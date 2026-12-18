@@ -35,20 +35,37 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
   if (key === "metal.black" || key === "metal.anthracite") return physical({ roughness: 0.48, metalness: 0.25, clearcoat: 0.15, clearcoatRoughness: 0.5 });
   if (key.startsWith("metal.")) return physical({ roughness: def?.roughness ?? 0.4, metalness: def?.metalness ?? 0.8 });
   if (key.startsWith("glass.")) {
-    // Glass you can see through, with the faint green of real glass and strong reflections at
-    // grazing angles so panels and their edges read as glass. Plain transparency (not
-    // transmission) so it stays quick on laptop graphics. Frosted glass is milky and diffuse.
-    // Obscure (patterned) and privacy glass let light through but hide what is behind: drawn as
-    // rougher and less see-through than frosted (an approximation of the look, not a pattern).
+    // Clear glass you can see through, with the faint green of real glass and strong reflections
+    // at grazing angles so panels and their edges read as glass. Plain transparency (not
+    // transmission) so it stays quick on laptop graphics. Frosted, obscure and privacy glass are
+    // drawn below with blurred transmission and their surface pattern.
     const frosted = key.includes("frosted");
     const obscure = key.includes("obscure");
     const privacy = key.includes("privacy");
     const milky = frosted || obscure || privacy;
     const tinted = key.includes("tinted");
+    // The glass's surface pattern (a bump map, so it catches the light like the real thing):
+    // frosted is a fine even satin, obscure has scattered round dimples, privacy is a dense
+    // crinkled pattern. Light still comes through; what's behind is broken up rather than hidden
+    // by a flat white sheet.
+    const normalMap = milky ? glassPattern(privacy ? "privacy" : obscure ? "obscure" : "frosted") : null;
+    if (milky) {
+      // Patterned glass lets light through but blurs and breaks up what's behind it: drawn with
+      // transmission (three.js renders what's behind and blurs it by the roughness), so a garden
+      // through a privacy window shows as soft greens and light, not as a white sheet.
+      const n = privacy ? 1.0 : obscure ? 0.8 : 0.2;
+      return physical({
+        color: new THREE.Color(privacy ? "#F1F5F3" : "#F4F7F6"),
+        normalMap, normalScale: new THREE.Vector2(n, n),
+        roughness: privacy ? 0.55 : obscure ? 0.42 : 0.6, metalness: 0,
+        transmission: 1, thickness: privacy ? 4 : 3, ior: 1.5, specularIntensity: 1,
+        envMapIntensity: 0.9, side: THREE.DoubleSide,
+      });
+    }
     return physical({
-      color: milky ? new THREE.Color(privacy ? "#F4F7F6" : "#F3F6F5") : tinted ? color : new THREE.Color("#DCEBE6"),
-      roughness: privacy ? 0.75 : obscure ? 0.42 : frosted ? 0.55 : 0.02, metalness: 0, transparent: true,
-      opacity: privacy ? 0.88 : obscure ? 0.78 : frosted ? 0.7 : tinted ? 0.5 : 0.16, depthWrite: false, envMapIntensity: milky ? 0.6 : 2.2,
+      color: tinted ? color : new THREE.Color("#DCEBE6"),
+      roughness: 0.02, metalness: 0, transparent: true,
+      opacity: tinted ? 0.5 : 0.16, depthWrite: false, envMapIntensity: 2.2,
       specularIntensity: 1, ior: 1.5, side: THREE.DoubleSide,
     });
   }
@@ -57,6 +74,57 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
   // mirror strength so a pale gloss door reads as its colour, not as a white sheet of light.
   if (key.includes("gloss")) return physical({ roughness: 0.24, clearcoat: 0.5, clearcoatRoughness: 0.14, envMapIntensity: 0.65 });
   return new THREE.MeshStandardMaterial({ color, roughness: def?.roughness ?? 0.6, metalness: def?.metalness ?? 0 });
+}
+
+const GLASS_PATTERNS = new Map<string, THREE.Texture>();
+
+/** A tiling normal map for patterned glass, 100 mm square (product and room UVs are in metres). */
+export function glassPattern(kind: "frosted" | "obscure" | "privacy"): THREE.Texture | null {
+  const hit = GLASS_PATTERNS.get(kind);
+  if (hit) return hit;
+  if (typeof document === "undefined") return null;
+  const N = 256;
+  const h = new Float32Array(N * N);
+  // Seeded random numbers, so the pattern is the same every time.
+  let seed = kind === "privacy" ? 7 : kind === "obscure" ? 3 : 11;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const at = (x: number, y: number) => ((y + N) % N) * N + ((x + N) % N);
+  if (kind === "frosted") {
+    for (let i = 0; i < h.length; i++) h[i] = rnd();
+  } else {
+    // Round dimples (obscure) or many small overlapping ones (privacy), wrapped at the edges.
+    const count = kind === "obscure" ? 70 : 420;
+    const [r0, r1] = kind === "obscure" ? [9, 16] : [4, 9];
+    for (let k = 0; k < count; k++) {
+      const cx = rnd() * N, cy = rnd() * N, r = r0 + rnd() * (r1 - r0);
+      for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+        const d = Math.hypot(x - cx, y - cy) / r;
+        if (d < 1) { const i = at(x, y); h[i] = Math.max(h[i], Math.cos(d * Math.PI / 2)); }
+      }
+    }
+  }
+  const c = document.createElement("canvas");
+  c.width = c.height = N;
+  const ctx = c.getContext("2d");
+  if (!ctx) return null;
+  const img = ctx.createImageData(N, N);
+  const k = kind === "frosted" ? 1.5 : 3;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (h[at(x + 1, y)] - h[at(x - 1, y)]) * k, dy = (h[at(x, y + 1)] - h[at(x, y - 1)]) * k;
+    const len = Math.hypot(dx, dy, 1);
+    const o = (y * N + x) * 4;
+    img.data[o] = (-dx / len * 0.5 + 0.5) * 255;
+    img.data[o + 1] = (dy / len * 0.5 + 0.5) * 255;
+    img.data[o + 2] = (1 / len * 0.5 + 0.5) * 255;
+    img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(10, 10);
+  t.colorSpace = THREE.NoColorSpace;
+  GLASS_PATTERNS.set(kind, t);
+  return t;
 }
 
 /** Builds three.js meshes for a scene the engine sent (used for previews and the placement ghost). */
