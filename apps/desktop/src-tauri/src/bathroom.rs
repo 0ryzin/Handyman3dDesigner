@@ -200,12 +200,11 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
             let screen = b.group(
                 "screen",
                 "Bath screen",
-                "For a shower over the bath. The screen is fixed to the end wall.",
+                "For a shower over the bath. It goes at the tap end, where the shower is, fixed to the end wall.",
                 "none",
                 vec![("none", "None", ok()), ("fixed", "Fixed screen", ok()), ("hinged", "Hinged screen", ok())],
             );
             if screen != "none" {
-                b.group("screenSide", "Screen at the", "The shower end of the bath.", "left", vec![("left", "Left end", ok()), ("right", "Right end", ok())]);
                 b.group("glass", "Glass", "", "clear", vec![("clear", "Clear", ok()), ("frosted", "Frosted", ok())]);
                 components.push(format!("{} bath screen, 1400 mm high, 6 mm {} glass", label(&b.groups, "screen"), label(&b.groups, "glass").to_lowercase()));
             }
@@ -511,7 +510,9 @@ pub fn bath_screen(c: &ProductConfig, out: &mut Vec<Part>) {
     let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
     let glass = format!("glass.{}", value(g, "glass"));
     let fm = metal(&c.handle_finish);
-    let right = value(g, "screenSide") == "right";
+    // Always at the tap end, where the shower is: the bath's left end as drawn, or the right end
+    // of a right-handed P-shaped bath (drawn mirrored).
+    let right = c.style == "pShapedRight";
     let sw = 800.0f64.min(w * 0.5);
     let z = d - 35.0;
     let (x0, x1) = if right { (w - sw, w - 2.0) } else { (2.0, sw) };
@@ -535,6 +536,27 @@ mod tests {
 
     fn base(kind: &str) -> ProductConfig {
         defaults().into_iter().find(|c| c.kind == kind).unwrap_or_else(|| panic!("{kind}"))
+    }
+
+    #[test]
+    fn the_bath_screen_and_shower_are_at_the_tap_end() {
+        for style in ["straight", "pShapedLeft", "pShapedRight"] {
+            let mut c = base("bath");
+            c.style = style.into();
+            c.tap = "filler".into();
+            c.options.insert("screen".into(), "fixed".into());
+            c.options.insert("bathShower".into(), "riser".into());
+            let parts = crate::products::generate(&c);
+            let w = c.width_mm as f64;
+            let mid_x = |name: &str| {
+                let xs: Vec<f64> = parts.iter().filter(|p| p.name.starts_with(name)).flat_map(|p| part_mesh(p).0).map(|q| q[0]).collect();
+                assert!(!xs.is_empty(), "{style}: no {name}");
+                xs.iter().sum::<f64>() / xs.len() as f64
+            };
+            let tap_left = mid_x("tap") < w / 2.0;
+            assert_eq!(mid_x("bath-screen") < w / 2.0, tap_left, "{style}: screen not at the tap end");
+            assert_eq!(mid_x("shower-riser") < w / 2.0, tap_left, "{style}: shower not at the tap end");
+        }
     }
 
     #[test]
