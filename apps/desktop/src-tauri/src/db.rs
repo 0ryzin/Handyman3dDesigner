@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 9;
+pub const LATEST_SCHEMA: i32 = 10;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -271,7 +271,35 @@ ALTER TABLE basket_items ADD COLUMN line_kind TEXT NOT NULL DEFAULT 'product';
 ALTER TABLE basket_items ADD COLUMN line_category TEXT NOT NULL DEFAULT '';
 ";
 
-pub const MIGRATIONS: &[(i32, &str)] = &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9)];
+/// Ready for Smart Check (a later version): each product check is kept with when, how and where
+/// it was made, and each retailer has its own refresh interval. Nothing checks automatically yet.
+const V10: &str = "
+CREATE TABLE product_checks (
+  id INTEGER PRIMARY KEY,
+  product_key TEXT NOT NULL,
+  retailer TEXT NOT NULL,
+  checked_at TEXT NOT NULL,
+  price_pence INTEGER,
+  availability TEXT NOT NULL DEFAULT '',
+  source TEXT NOT NULL DEFAULT '',
+  method TEXT NOT NULL DEFAULT 'manual'
+);
+CREATE INDEX product_checks_key ON product_checks(product_key, checked_at);
+CREATE TABLE retailer_check_policy (
+  retailer TEXT PRIMARY KEY,
+  refresh_days INTEGER NOT NULL,
+  automatic INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT ''
+);
+INSERT INTO retailer_check_policy (retailer, refresh_days, automatic, note) VALUES
+  ('B&Q', 14, 0, 'Prices change often; product pages can be read in a browser.'),
+  ('Wickes', 14, 0, 'Prices change often; product pages can be read in a browser.'),
+  ('IKEA', 30, 0, 'Prices change less often; product pages can be read in a browser.'),
+  ('Howdens', 90, 0, 'Trade prices need a Howdens trade account: sizes and availability only.');
+";
+
+pub const MIGRATIONS: &[(i32, &str)] =
+    &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";

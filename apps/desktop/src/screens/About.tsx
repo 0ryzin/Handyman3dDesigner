@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { AppInfo } from "../api";
+import { useEffect, useState } from "react";
+import { api, AppInfo, RetailerChecks } from "../api";
 import { Logo } from "../components/Logo";
 import { openTour } from "../components/Tutorial";
 import { SMOOTHNESS_KEY, smoothnessOn } from "../design/Smoothness";
@@ -11,6 +11,31 @@ function SmoothnessToggle() {
       <input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); try { localStorage.setItem(SMOOTHNESS_KEY, e.target.checked ? "1" : "0"); } catch { /* not kept */ } }} />
       Show how smoothly the 3D view runs (a small readout in its corner)
     </label>
+  );
+}
+
+/** How current each retailer's product details are: the ground work for Smart Check. */
+function ProductChecks() {
+  const [rows, setRows] = useState<RetailerChecks[] | null>(null);
+  useEffect(() => { api.smartcheckStatus().then(setRows).catch(() => setRows([])); }, []);
+  if (!rows) return <p className="muted small">Counting…</p>;
+  if (!rows.length) return <p className="muted small">Not available.</p>;
+  return (
+    <>
+      <table className="q-table">
+        <thead><tr><th>Retailer</th><th>Products</th><th>With a price</th><th>Checked recently</th><th>Due a check</th><th>Last checked</th></tr></thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.retailer}>
+              <td>{r.retailer}</td><td>{r.products}</td><td>{r.priced}</td>
+              <td>{r.current} <span className="muted small">(every {r.refreshDays} days)</span></td>
+              <td>{r.due}</td><td>{r.newestCheck || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted small">Each product keeps the date it was last checked against the retailer's own page. Smart Check, coming in a later version, will re-check products quietly in the background when they're due, without slowing the app's start. Nothing is checked automatically yet; Howdens trade prices need a trade account and are never recorded.</p>
+    </>
   );
 }
 
@@ -37,6 +62,10 @@ export function AboutScreen({ info }: { info: AppInfo }) {
         ) : (
           <p className="error">Engine check failed: {engineErr}</p>
         )}
+      </div>
+      <div className="card">
+        <h3>How current the product details are</h3>
+        <ProductChecks />
       </div>
       <div className="card">
         <h3>Getting started</h3>

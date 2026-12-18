@@ -22,6 +22,7 @@ mod panels;
 mod smartfit;
 mod smartpaint;
 mod ceilinglight;
+mod smartcheck;
 mod openings_style;
 mod shower;
 mod images;
@@ -38,7 +39,7 @@ use std::sync::Mutex;
 use tauri::{Manager, State};
 
 /// Label shown in the app and used for release naming.
-const BUILD_LABEL: &str = "Development build 9";
+const BUILD_LABEL: &str = "Development build 10";
 
 /// Database file name inside the data folder.
 const DB_FILE: &str = "handyman3d.sqlite";
@@ -626,6 +627,12 @@ fn smartfit_finishes(panel_key: String) -> Vec<String> {
     smartfit::finishes_for(&panel_key)
 }
 
+/// How current each retailer's product details are (ground work for Smart Check; no network).
+#[tauri::command]
+fn smartcheck_status(db: State<'_, Db>) -> Result<Vec<smartcheck::RetailerChecks>, String> {
+    with_db(&db, |c| Ok(smartcheck::status(Some(c), smartcheck::today())))
+}
+
 /// Timings for the "Show smoothness" readout: how long the last room build took.
 #[tauri::command]
 fn perf_info() -> serde_json::Value {
@@ -869,6 +876,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             perf_info,
+            smartcheck_status,
             smartfit_joins,
             smartfit_finishes,
             business_get,

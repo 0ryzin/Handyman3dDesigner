@@ -263,6 +263,7 @@ export interface PickedFile { path: string; name: string }
 export const api = {
   appInfo: () => invoke<AppInfo>("app_info"),
   perfInfo: () => invoke<{ lastBuildMs: number }>("perf_info"),
+  smartcheckStatus: () => invoke<RetailerChecks[]>("smartcheck_status"),
   appReady: () => invoke<void>("app_ready"),
   listCustomers: (query = "") => invoke<Customer[]>("list_customers", { query }),
   saveCustomer: (customer: CustomerInput) => invoke<Customer>("save_customer", { customer }),
@@ -562,6 +563,11 @@ export interface WallView {
   band: WallBand | null;
 }
 export interface WallBand { key: string; heightMm: number }
+/** How current one retailer's product details are (ground work for Smart Check). */
+export interface RetailerChecks {
+  retailer: string; products: number; priced: number; current: number; due: number;
+  refreshDays: number; oldestCheck: string; newestCheck: string; automatic: boolean; note: string;
+}
 export interface CeilingLightView {
   key: string; name: string; retailer: string; code: string; widthMm: number; heightMm: number;
   shape: string; style: string; colour: string; pricePence: number; count: number;
