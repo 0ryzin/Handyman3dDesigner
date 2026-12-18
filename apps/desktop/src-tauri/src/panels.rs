@@ -57,6 +57,24 @@ pub fn region_parts(key: &str, sheet: (f64, f64, f64), len: f64, y0: f64, y1: f6
 /// edge trim at each end (a corner profile where the end is in a corner).
 #[allow(clippy::too_many_arguments)]
 pub fn area_parts(key: &str, sheet: (f64, f64, f64), from: f64, to: f64, y0: f64, y1: f64, holes: &[[f64; 4]], ceiling: f64) -> Vec<(Part, f64)> {
+    let mut out = sheets(key, sheet, from, to, y0, y1, holes);
+    let (_, ph, t) = sheet;
+    let top = y1.min(y0 + ph);
+    // Corner trims at both ends of the wall, and a cap along the top where the panels stop short
+    // of the ceiling (or the band ends).
+    for (i, at) in [from, to - 12.0].iter().enumerate() {
+        out.push((bx(&format!("panel-corner{i}"), "trim.white", [*at, y0, -t - 2.0], [at + 12.0, top, -t + 0.5]), 0.0));
+    }
+    if top < ceiling - 2.0 {
+        for (k, r) in subtract([from, to, top - 2.0, top + 10.0], holes).into_iter().enumerate() {
+            out.push((bx(&format!("panel-cap{k}"), "trim.white", [r[0], r[2], -t - 3.0], [r[1], r[3], 0.0]), 0.0));
+        }
+    }
+    out
+}
+
+/// Just the sheets of an area (with a fine shadow line where two sheets meet), no trims.
+pub fn sheets(key: &str, sheet: (f64, f64, f64), from: f64, to: f64, y0: f64, y1: f64, holes: &[[f64; 4]]) -> Vec<(Part, f64)> {
     let (pw, ph, t) = sheet;
     let len = to;
     let mut out = Vec::new();
@@ -76,16 +94,6 @@ pub fn area_parts(key: &str, sheet: (f64, f64, f64), from: f64, to: f64, y0: f64
         }
         u = u1;
         n += 1;
-    }
-    // Corner trims at both ends of the wall, and a cap along the top where the panels stop short
-    // of the ceiling (or the band ends).
-    for (i, at) in [from, len - 12.0].iter().enumerate() {
-        out.push((bx(&format!("panel-corner{i}"), "trim.white", [*at, y0, -t - 2.0], [at + 12.0, top, -t + 0.5]), 0.0));
-    }
-    if top < ceiling - 2.0 {
-        for (k, r) in subtract([from, len, top - 2.0, top + 10.0], holes).into_iter().enumerate() {
-            out.push((bx(&format!("panel-cap{k}"), "trim.white", [r[0], r[2], -t - 3.0], [r[1], r[3], 0.0]), 0.0));
-        }
     }
     out
 }
@@ -153,12 +161,81 @@ pub fn add(scene: &mut SceneView, room: &RoomView) {
                 scene.meshes.push(MeshView { id: format!("wall:{}:panels{ri}:{}", w.id, p.name), material: mat, positions, normals, uvs, indices: idx });
             }
         }
-        // Panels placed on part of this wall.
+        // Panels placed on part of this wall: the sheets, then the profiles Smart Fit chose.
         for a in room.panel_areas.iter().filter(|a| a.wall == w.index) {
             let Some(item) = a.key.strip_prefix("shop:").and_then(|k| crate::shop::items().iter().find(|i| i.key == k)) else { continue };
-            let parts = area_parts(&a.key, sheet(item), a.from_mm, a.to_mm, a.bottom_mm, a.top_mm, &holes, ceiling);
-            push_parts(scene, w, dir, &format!("area{}", a.id), parts);
+            let parts = sheets(&a.key, sheet(item), a.from_mm, a.to_mm, a.bottom_mm, a.top_mm, &holes);
+            push_area(scene, w, dir, &a.id, parts);
         }
+    }
+    let joins = crate::smartfit::joins(room);
+    for j in &joins {
+        let Some(a) = room.panel_areas.iter().find(|a| j.areas.first() == Some(&a.id)) else { continue };
+        let Some(item) = crate::smartfit::item(&a.key) else { continue };
+        let (_, _, t) = sheet(item);
+        let mat = j.product.as_deref().and_then(crate::smartfit::item).map(|p| trim_material(p.spec.options.get("trimFinish").map(String::as_str).unwrap_or(""))).unwrap_or("trim.white");
+        let w = &room.walls[j.wall];
+        let dir = {
+            let (dx, dy) = (w.end[0] - w.start[0], w.end[1] - w.start[1]);
+            let l = (dx * dx + dy * dy).sqrt().max(1e-9);
+            [dx / l, dy / l]
+        };
+        let mut parts: Vec<(Part, f64)> = Vec::new();
+        let n = format!("fit-{}-{:.0}", j.kind, j.at_mm);
+        match (j.kind.as_str(), j.product.is_some()) {
+            // A straight join: an H profile over the meeting edges, or just the fine line.
+            ("straight", true) => parts.push((bx(&n, mat, [j.at_mm - 12.0, j.bottom_mm, -t - 2.0], [j.at_mm + 12.0, j.top_mm, -t + 0.5]), 0.0)),
+            ("straight", false) => {}
+            // An end cap wrapping the open edge.
+            ("edge", true) => {
+                let inward = if (j.at_mm - a.from_mm).abs() < 1.0 { 1.0 } else { -1.0 };
+                let (u0, u1) = if inward > 0.0 { (j.at_mm - 2.0, j.at_mm + 12.0) } else { (j.at_mm - 12.0, j.at_mm + 2.0) };
+                parts.push((bx(&n, mat, [u0, j.bottom_mm, -t - 2.0], [u1, j.top_mm, 0.0]), 0.0));
+            }
+            // Corner profiles: one leg on this wall, the other on the next.
+            ("internalCorner" | "externalCorner", true) => {
+                parts.push((bx(&n, mat, [j.at_mm - 14.0, j.bottom_mm, -t - 2.0], [j.at_mm, j.top_mm, -t + 0.5]), 0.0));
+                let next = &room.walls[(j.wall + 1) % room.walls.len()];
+                let ndir = {
+                    let (dx, dy) = (next.end[0] - next.start[0], next.end[1] - next.start[1]);
+                    let l = (dx * dx + dy * dy).sqrt().max(1e-9);
+                    [dx / l, dy / l]
+                };
+                push_area(scene, next, ndir, &j.areas[0], vec![(bx(&format!("{n}-b"), mat, [0.0, j.bottom_mm, -t - 2.0], [14.0, j.top_mm, -t + 0.5]), 0.0)]);
+            }
+            // A cap along the top edge.
+            ("top", true) => parts.push((bx(&n, mat, [j.at_mm, j.top_mm - 2.0, -t - 3.0], [j.to_mm, j.top_mm + 10.0, 0.0]), 0.0)),
+            _ => {}
+        }
+        if !parts.is_empty() {
+            push_area(scene, w, dir, &a.id, parts);
+        }
+    }
+}
+
+/// The scene material for a trim finish.
+fn trim_material(finish: &str) -> &'static str {
+    let f = finish.to_lowercase();
+    if f.contains("brass") {
+        "metal.brass"
+    } else if f.contains("black") {
+        "metal.black"
+    } else if f.contains("polished") || f.contains("chrome") {
+        "metal.chrome"
+    } else if f.contains("satin") || f.contains("silver") {
+        "metal.satin-chrome"
+    } else {
+        "trim.white"
+    }
+}
+
+/// Adds a placed panel area's parts (wall frame) with ids the 3D view can pick: "panel:<area>:…".
+fn push_area(scene: &mut SceneView, w: &crate::design::WallView, dir: [f64; 2], area: &str, parts: Vec<(Part, f64)>) {
+    let start = scene.meshes.len();
+    push_parts(scene, w, dir, "x", parts);
+    for m in &mut scene.meshes[start..] {
+        let rest = m.id.splitn(4, ':').nth(3).unwrap_or("").to_string();
+        m.id = format!("panel:{area}:{}:{rest}", w.id);
     }
 }
 

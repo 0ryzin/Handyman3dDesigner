@@ -109,6 +109,10 @@ pub struct PanelArea {
     #[serde(default)]
     pub bottom_mm: f64,
     pub top_mm: f64,
+    /// Finish of the joining profiles and trims Smart Fit picks for this area ("White",
+    /// "Matt Black"…); empty for the most usual one.
+    #[serde(default)]
+    pub trim_finish: String,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -1902,6 +1906,17 @@ fn check(doc: &DesignDoc, edit: Edit) -> Result<Edit, String> {
             if area.top_mm - area.bottom_mm < 50.0 {
                 return Err("The panels must be at least 50 mm high.".into());
             }
+            // Panels are physical sheets: two can't be in the same place on a wall.
+            if let Some(o) = before.panel_areas.iter().find(|o| {
+                o.id != area.id && o.wall == area.wall && area.from_mm < o.to_mm - 2.0 && area.to_mm > o.from_mm + 2.0 && area.bottom_mm < o.top_mm - 2.0 && area.top_mm > o.bottom_mm + 2.0
+            }) {
+                return Err(format!(
+                    "That would overlap the panels already on wall {} ({}–{} mm along). Move it along, or change those panels instead.",
+                    wall.label,
+                    o.from_mm.round(),
+                    o.to_mm.round()
+                ));
+            }
             if area.id.is_empty() {
                 let n = before.panel_areas.iter().filter_map(|a| a.id.strip_prefix('W').and_then(|n| n.parse::<u32>().ok())).max().unwrap_or(0);
                 area.id = format!("W{}", n + 1);
@@ -2051,6 +2066,24 @@ pub fn opening_defaults() -> Vec<serde_json::Value> {
         })
     })
     .collect()
+}
+
+/// Rooms for other modules' tests.
+#[cfg(test)]
+pub mod tests_support {
+    use super::*;
+
+    /// A rectangular room `w` × `d` mm with the given ceiling, as the design view shows it.
+    pub fn rect_room(w: f64, d: f64, ceiling: i64) -> RoomView {
+        preview(&RoomRecipe {
+            name: "Test".into(),
+            room_type: "bathroom".into(),
+            outline: Outline::Rectangle { width_mm: w as i64, depth_mm: d as i64 },
+            ceiling_mm: ceiling,
+            wall_thickness_mm: 100,
+        })
+        .expect("room")
+    }
 }
 
 #[cfg(test)]
@@ -3018,7 +3051,7 @@ mod tests {
             // bath; the other walls stay painted.
             if name == "bathroom" {
                 for (wall, from, to, top) in [(2, 2100.0, 3000.0, 2000.0), (3, 0.0, 900.0, 2000.0), (0, 0.0, 1700.0, 1200.0)] {
-                    let area = PanelArea { id: String::new(), wall, key: "shop:bq-aquadry-white-marble".into(), from_mm: from, to_mm: to, bottom_mm: 0.0, top_mm: top };
+                    let area = PanelArea { id: String::new(), wall, key: "shop:bq-aquadry-white-marble".into(), from_mm: from, to_mm: to, bottom_mm: 0.0, top_mm: top, trim_finish: String::new() };
                     if let Err(e) = apply(&c, p, Edit::SetPanels { area }) {
                         println!("H3D-QA {name}: wall panels on wall {wall}: {e}");
                     }

@@ -2570,13 +2570,16 @@
      "height": "verified",
      "depth": "verified",
      "colour": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquadry"
+    }
    },
-   "checkedOn": "2026-12-11",
-   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. B&Q's page says the tongue and groove panels click together, so no joining strip is needed between them. Price re-read on B&Q's page on 18 Dec 2026: £110.",
    "family": "bq-aquadry",
    "variantLabel": "Grey marble"
   },
@@ -2613,13 +2616,16 @@
      "height": "verified",
      "depth": "verified",
      "colour": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquadry"
+    }
    },
-   "checkedOn": "2026-12-11",
-   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. B&Q's page says the tongue and groove panels click together, so no joining strip is needed between them. Price re-read on B&Q's page on 18 Dec 2026: £110.",
    "family": "bq-aquadry",
    "variantLabel": "White marble"
   },
@@ -2656,13 +2662,15 @@
      "height": "verified",
      "depth": "verified",
      "colour": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "unknown"
+    }
    },
-   "checkedOn": "2026-12-11",
-   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo."
+   "checkedOn": "2026-12-18",
+   "note": "Price seen on B&Q's wall panel list. Panel size from the product page; the marble pattern is drawn, so compare with the photo. Price re-read on B&Q's page on 18 Dec 2026: £66.99."
   },
   {
    "key": "bq-subtle-grey-marble",
@@ -2700,10 +2708,12 @@
      "price": "missing",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "unknown"
+    }
    },
-   "checkedOn": "2026-12-11",
-   "note": "Model SP05. Panel size from the product page; the marble pattern is drawn, so compare with the photo."
+   "checkedOn": "2026-12-18",
+   "note": "Model SP05. Panel size from the product page; the marble pattern is drawn, so compare with the photo. Price re-read on B&Q's page on 18 Dec 2026: not shown (sold out)."
   },
   {
    "key": "bq-mira-flight-quad-800",
@@ -17314,18 +17324,23 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-composite",
+     "panelsPerPack": "2",
+     "kitIncludes": "internalCorner:1,endCap:2"
+    }
    },
-   "note": "Sizes and code from the product page. Two-sided kit (2 panels, corner, end caps, adhesive). The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Two-sided kit (2 panels, corner, end caps, adhesive). The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2.",
    "family": "bq-splashwall-tile-2side",
    "variantLabel": "White",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-tile-2side-grey",
@@ -17338,7 +17353,7 @@
    "widthMm": 1200,
    "heightMm": 3,
    "depthMm": 2420,
-   "pricePence": 40000,
+   "pricePence": 41000,
    "colour": "Gloss grey",
    "summary": "Gloss grey shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
    "spec": {
@@ -17360,18 +17375,23 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-composite",
+     "panelsPerPack": "2",
+     "kitIncludes": "internalCorner:1,endCap:2"
+    }
    },
-   "note": "Sizes and code from the product page. Two-sided kit. The page lists the panel as 1200 × 2420 mm; drawn as 1200 wide × 2420 high like the other kits. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Two-sided kit. The page lists the panel as 1200 × 2420 mm; drawn as 1200 wide × 2420 high like the other kits. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2.",
    "family": "bq-splashwall-tile-2side",
    "variantLabel": "Grey",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-tile-2side-cream",
@@ -17384,7 +17404,7 @@
    "widthMm": 1200,
    "heightMm": 3,
    "depthMm": 2420,
-   "pricePence": 40000,
+   "pricePence": 41000,
    "colour": "Gloss cream",
    "summary": "Gloss cream shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
    "spec": {
@@ -17406,18 +17426,23 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-composite",
+     "panelsPerPack": "2",
+     "kitIncludes": "internalCorner:1,endCap:2"
+    }
    },
-   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £410; the kit includes internalCorner × 1, endCap × 2.",
    "family": "bq-splashwall-tile-2side",
    "variantLabel": "Cream",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-tile-2side-black",
@@ -17430,7 +17455,7 @@
    "widthMm": 1200,
    "heightMm": 3,
    "depthMm": 2420,
-   "pricePence": 0,
+   "pricePence": 40000,
    "colour": "Gloss black",
    "summary": "Gloss black shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
    "spec": {
@@ -17452,18 +17477,23 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "missing",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-composite",
+     "panelsPerPack": "2",
+     "kitIncludes": "internalCorner:1,endCap:2"
+    }
    },
-   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Two-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £400; the kit includes internalCorner × 1, endCap × 2.",
    "family": "bq-splashwall-tile-2side",
    "variantLabel": "Black",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-tile-3side-grey",
@@ -17476,7 +17506,7 @@
    "widthMm": 1200,
    "heightMm": 3,
    "depthMm": 2420,
-   "pricePence": 64000,
+   "pricePence": 66000,
    "colour": "Gloss grey",
    "summary": "Gloss grey shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
    "spec": {
@@ -17498,18 +17528,23 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-composite",
+     "panelsPerPack": "3",
+     "kitIncludes": "internalCorner:2,endCap:2"
+    }
    },
-   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £660; the kit includes internalCorner × 2, endCap × 2.",
    "family": "bq-splashwall-tile-3side",
    "variantLabel": "Grey",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-tile-3side-coffee",
@@ -17522,7 +17557,7 @@
    "widthMm": 1200,
    "heightMm": 3,
    "depthMm": 2420,
-   "pricePence": 0,
+   "pricePence": 66000,
    "colour": "Gloss coffee",
    "summary": "Gloss coffee shower and bathroom wall panel, 1200 × 2420 mm, 3 mm thick.",
    "spec": {
@@ -17544,18 +17579,23 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "missing",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-composite",
+     "panelsPerPack": "3",
+     "kitIncludes": "internalCorner:2,endCap:2"
+    }
    },
-   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Three-sided kit. The size of the embossed tile pattern isn't stated, so it's drawn as 300 × 600 mm tiles. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £660; the kit includes internalCorner × 2, endCap × 2.",
    "family": "bq-splashwall-tile-3side",
    "variantLabel": "Coffee",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-copper-sky-kit",
@@ -17587,16 +17627,21 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-laminate",
+     "panelsPerPack": "2",
+     "kitIncludes": "internalCorner:1,endCap:2,baseProfile:1"
+    }
    },
-   "note": "Sizes and code from the product page. Two-panel laminate kit. Pattern drawn from the colour name; compare with the real panel. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Two-panel laminate kit. Pattern drawn from the colour name; compare with the real panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £670; the kit includes internalCorner × 1, endCap × 2, baseProfile × 1.",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-elite-caldeira",
@@ -17609,7 +17654,7 @@
    "widthMm": 1200,
    "heightMm": 11,
    "depthMm": 2420,
-   "pricePence": 84000,
+   "pricePence": 86500,
    "colour": "Matt caldeira",
    "summary": "Matt caldeira shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
    "spec": {
@@ -17628,16 +17673,19 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "postformed",
+     "panelsPerPack": "2"
+    }
    },
-   "note": "Sizes and code from the product page. Post-formed edges, no trims needed. Marble-type pattern drawn from the name; compare with the real panel. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Post-formed edges, no trims needed. Marble-type pattern drawn from the name; compare with the real panel. Sold by B&Q. B&Q's page says the post-formed Elite panels need no trims, so Smart Fit adds none. Price re-read on B&Q's page on 18 Dec 2026: £865.",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-impressions-pearlescent",
@@ -17650,7 +17698,7 @@
    "widthMm": 1200,
    "heightMm": 11,
    "depthMm": 2420,
-   "pricePence": 52500,
+   "pricePence": 54000,
    "colour": "Gloss pearlescent",
    "summary": "Gloss pearlescent shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
    "spec": {
@@ -17669,16 +17717,20 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-laminate",
+     "panelsPerPack": "2"
+    }
    },
-   "note": "Sizes and code from the product page. Clean-cut edges. Drawn as a pale sheet; compare with the real panel. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Clean-cut edges. Drawn as a pale sheet; compare with the real panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £540.",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-white-concrete",
@@ -17691,7 +17743,7 @@
    "widthMm": 1200,
    "heightMm": 11,
    "depthMm": 2420,
-   "pricePence": 0,
+   "pricePence": 30500,
    "colour": "Matt white concrete",
    "summary": "Matt white concrete shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
    "spec": {
@@ -17708,18 +17760,21 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "missing",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-laminate"
+    }
    },
-   "note": "Sizes and code from the product page. Single laminate panel. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Single laminate panel. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £305.",
    "family": "bq-splashwall-laminate-panel",
    "variantLabel": "White concrete",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-cream-concrete",
@@ -17732,7 +17787,7 @@
    "widthMm": 1200,
    "heightMm": 11,
    "depthMm": 2420,
-   "pricePence": 29500,
+   "pricePence": 30500,
    "colour": "Matt cream concrete",
    "summary": "Matt cream concrete shower and bathroom wall panel, 1200 × 2420 mm, 11 mm thick.",
    "spec": {
@@ -17749,18 +17804,21 @@
      "width": "verified",
      "height": "uncertain",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-laminate"
+    }
    },
-   "note": "Sizes and code from the product page. Single laminate panel; 11 mm thickness taken from the other Splashwall laminate panels. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Single laminate panel; 11 mm thickness taken from the other Splashwall laminate panels. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £305.",
    "family": "bq-splashwall-laminate-panel",
    "variantLabel": "Cream concrete",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-splashwall-shabby-wood",
@@ -17797,18 +17855,21 @@
      "width": "verified",
      "height": "verified",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "hJoint",
+     "trimSystem": "splashwall-laminate"
+    }
    },
-   "note": "Sizes and code from the product page. Single laminate panel with a wood-board look; the board width isn't stated, so it's drawn with 150 mm boards. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Single laminate panel with a wood-board look; the board width isn't stated, so it's drawn with 150 mm boards. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £295.",
    "family": "bq-splashwall-laminate-panel",
    "variantLabel": "Shabby wood",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "bq-pvc-concrete-grey-2400x1000",
@@ -17838,16 +17899,18 @@
      "width": "verified",
      "height": "missing",
      "depth": "verified",
-     "price": "uncertain",
+     "price": "verified",
      "colour": "verified",
      "pattern": "approximated"
     },
-    "options": {}
+    "options": {
+     "panelJoint": "unknown"
+    }
    },
-   "note": "Sizes and code from the product page. Tongue-and-groove PVC panel; thickness isn't stated. Sold by B&Q.",
+   "note": "Sizes and code from the product page. Tongue-and-groove PVC panel; thickness isn't stated. Sold by B&Q. Price re-read on B&Q's page on 18 Dec 2026: £65.",
    "finish": "",
    "material": "",
-   "checkedOn": "2026-12-11"
+   "checkedOn": "2026-12-18"
   },
   {
    "key": "wk-sherwood-medium-oak-8-mr",
@@ -26979,6 +27042,4809 @@
    },
    "note": "Built-in appliance: it goes in an oven housing, so it's listed for the quote rather than drawn in the room (a tall housing set to the matching oven layout shows a generic oven). Sizes and price (£299 including VAT) from Wickes' page, read 18 Dec 2026.",
    "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-153453",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel end cap (L)2420mm (T)11mm - Polished Silver effect",
+   "code": "153453",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-end-cap-l-2420mm-t-11mm-polished-silver-effect/153453_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 2500,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "endCap",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-endCap",
+   "variantLabel": "Polished Silver effect, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-153454",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel internal corner joint (L)2420mm (T)11mm - Polished Silver effect",
+   "code": "153454",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-internal-corner-joint-l-2420mm-t-11mm-polished-silver-effect/153454_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 2500,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "internalCorner",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-internalCorner",
+   "variantLabel": "Polished Silver effect, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542449",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite Panel end cap (L)2440mm (T)4mm - Hessian",
+   "code": "1542449",
+   "url": "https://www.diy.com/departments/splashwall-composite-panel-end-cap-l-2440mm-t-4mm-hessian/1542449_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 1800,
+   "colour": "Hessian",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Composite wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "endCap",
+     "trimFinish": "Hessian",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £18 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-endCap",
+   "variantLabel": "Hessian, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542450",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite Panel external corner joint (L)2440mm (T)4mm - Hessian",
+   "code": "1542450",
+   "url": "https://www.diy.com/departments/splashwall-composite-panel-external-corner-joint-l-2440mm-t-4mm-hessian/1542450_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2500,
+   "colour": "Hessian",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Splashwall Composite wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "externalCorner",
+     "trimFinish": "Hessian",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-externalCorner",
+   "variantLabel": "Hessian, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542451",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite H-Joint Panel straight joint (L)2440mm (T)4mm - Hessian",
+   "code": "1542451",
+   "url": "https://www.diy.com/departments/splashwall-composite-h-joint-panel-straight-joint-l-2440mm-t-4mm-hessian/1542451_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2000,
+   "colour": "Hessian",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Composite wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "straightJoint",
+     "trimFinish": "Hessian",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-straightJoint",
+   "variantLabel": "Hessian, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542502",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite Panel internal corner joint (L)2440mm (T)4mm - Hessian",
+   "code": "1542502",
+   "url": "https://www.diy.com/departments/splashwall-composite-panel-internal-corner-joint-l-2440mm-t-4mm-hessian/1542502_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2500,
+   "colour": "Hessian",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Composite wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "internalCorner",
+     "trimFinish": "Hessian",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-internalCorner",
+   "variantLabel": "Hessian, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542533",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite Panel end cap (L)2440mm (T)4mm - White",
+   "code": "1542533",
+   "url": "https://www.diy.com/departments/splashwall-composite-panel-end-cap-l-2440mm-t-4mm-white/1542533_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 1800,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Composite wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "endCap",
+     "trimFinish": "White",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £18 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-endCap",
+   "variantLabel": "White, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542535",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite Panel external corner joint (L)2440mm (T)4mm - White",
+   "code": "1542535",
+   "url": "https://www.diy.com/departments/splashwall-composite-panel-external-corner-joint-l-2440mm-t-4mm-white/1542535_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2500,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Splashwall Composite wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "externalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-externalCorner",
+   "variantLabel": "White, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542536",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite Panel internal corner joint (L)2440mm (T)4mm - White",
+   "code": "1542536",
+   "url": "https://www.diy.com/departments/splashwall-composite-panel-internal-corner-joint-l-2440mm-t-4mm-white/1542536_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2500,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Composite wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "internalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-internalCorner",
+   "variantLabel": "White, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542537",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite H-Joint Panel straight joint (L)2440mm (T)4mm - White",
+   "code": "1542537",
+   "url": "https://www.diy.com/departments/splashwall-composite-h-joint-panel-straight-joint-l-2440mm-t-4mm-white/1542537_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2000,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Composite wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "straightJoint",
+     "trimFinish": "White",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-straightJoint",
+   "variantLabel": "White, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542538",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite Panel end cap (L)2450mm (W)20mm (T)4mm - Polished Silver effect",
+   "code": "1542538",
+   "url": "https://www.diy.com/departments/splashwall-composite-panel-end-cap-l-2450mm-w-20mm-t-4mm-polished-silver-effect/1542538_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2450,
+   "pricePence": 1800,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Composite wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "endCap",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £18 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-endCap",
+   "variantLabel": "Polished Silver effect, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542539",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite Panel internal corner joint (L)2450mm (W)35mm (T)4mm - Polished Silver effect",
+   "code": "1542539",
+   "url": "https://www.diy.com/departments/splashwall-composite-panel-internal-corner-joint-l-2450mm-w-35mm-t-4mm-polished-silver-effect/1542539_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2450,
+   "pricePence": 2500,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Composite wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "internalCorner",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-internalCorner",
+   "variantLabel": "Polished Silver effect, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-1542540",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Composite H-Joint Panel straight joint (L)2450mm (W)30mm (T)4mm - Polished Silver effect",
+   "code": "1542540",
+   "url": "https://www.diy.com/departments/splashwall-composite-h-joint-panel-straight-joint-l-2450mm-w-30mm-t-4mm-polished-silver-effect/1542540_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2450,
+   "pricePence": 2000,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Composite wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-composite",
+     "trimRole": "straightJoint",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-composite-straightJoint",
+   "variantLabel": "Polished Silver effect, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-254988",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel internal corner joint (L)2420mm (T)11mm - Satin Anodised Silver effect",
+   "code": "254988",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-internal-corner-joint-l-2420mm-t-11mm-satin-anodised-silver-effect/254988_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "Satin Anodised Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "internalCorner",
+     "trimFinish": "Satin Anodised Silver effect",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-internalCorner",
+   "variantLabel": "Satin Anodised Silver effect, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-255176",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate H-Joint Panel straight joint (L)2420mm (T)11mm - Black",
+   "code": "255176",
+   "url": "https://www.diy.com/departments/splashwall-laminate-h-joint-panel-straight-joint-l-2420mm-t-11mm-black/255176_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "straightJoint",
+     "trimFinish": "Black",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-straightJoint",
+   "variantLabel": "Black, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-256323",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel end cap (L)2420mm (T)11mm - Black",
+   "code": "256323",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-end-cap-l-2420mm-t-11mm-black/256323_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "endCap",
+     "trimFinish": "Black",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-endCap",
+   "variantLabel": "Black, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-256356",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel internal corner joint (L)2420mm (T)10mm - Black",
+   "code": "256356",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-internal-corner-joint-l-2420mm-t-10mm-black/256356_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 10,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "internalCorner",
+     "trimFinish": "Black",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-internalCorner",
+   "variantLabel": "Black, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-256369",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel external corner joint (L)2420mm (T)11mm - Black",
+   "code": "256369",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-external-corner-joint-l-2420mm-t-11mm-black/256369_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "externalCorner",
+     "trimFinish": "Black",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-externalCorner",
+   "variantLabel": "Black, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-256370",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate H-Joint Panel straight joint (L)2420mm (T)11mm - Satin Anodised Silver effect",
+   "code": "256370",
+   "url": "https://www.diy.com/departments/splashwall-laminate-h-joint-panel-straight-joint-l-2420mm-t-11mm-satin-anodised-silver-effect/256370_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "Satin Anodised Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "straightJoint",
+     "trimFinish": "Satin Anodised Silver effect",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-straightJoint",
+   "variantLabel": "Satin Anodised Silver effect, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-256402",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel end cap (L)2420mm (T)11mm - Satin Anodised Silver effect",
+   "code": "256402",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-end-cap-l-2420mm-t-11mm-satin-anodised-silver-effect/256402_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "Satin Anodised Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "endCap",
+     "trimFinish": "Satin Anodised Silver effect",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-endCap",
+   "variantLabel": "Satin Anodised Silver effect, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-256544",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel external corner joint (L)2420mm (T)11mm - Satin Anodised Silver effect",
+   "code": "256544",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-external-corner-joint-l-2420mm-t-11mm-satin-anodised-silver-effect/256544_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "Satin Anodised Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "externalCorner",
+     "trimFinish": "Satin Anodised Silver effect",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-externalCorner",
+   "variantLabel": "Satin Anodised Silver effect, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-256558",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate H-Joint Panel straight joint (L)2420mm (T)11mm - Polished Silver effect",
+   "code": "256558",
+   "url": "https://www.diy.com/departments/splashwall-laminate-h-joint-panel-straight-joint-l-2420mm-t-11mm-polished-silver-effect/256558_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 2500,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "straightJoint",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-straightJoint",
+   "variantLabel": "Polished Silver effect, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-256594",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel external corner joint (L)2420mm (T)11mm - Polished Silver effect",
+   "code": "256594",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-external-corner-joint-l-2420mm-t-11mm-polished-silver-effect/256594_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 2500,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "externalCorner",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £25 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-externalCorner",
+   "variantLabel": "Polished Silver effect, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-258278",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate H-Joint Panel straight joint (L)2420mm (T)10mm - White",
+   "code": "258278",
+   "url": "https://www.diy.com/departments/splashwall-laminate-h-joint-panel-straight-joint-l-2420mm-t-10mm-white/258278_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 10,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "straightJoint",
+     "trimFinish": "White",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-straightJoint",
+   "variantLabel": "White, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-258299",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel end cap (L)2420mm (T)11mm - White",
+   "code": "258299",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-end-cap-l-2420mm-t-11mm-white/258299_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "endCap",
+     "trimFinish": "White",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-endCap",
+   "variantLabel": "White, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-258318",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel internal corner joint (L)2420mm (T)11mm - White",
+   "code": "258318",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-internal-corner-joint-l-2420mm-t-11mm-white/258318_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "internalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-internalCorner",
+   "variantLabel": "White, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-258348",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Laminate Panel external corner joint (L)2420mm (T)11mm - White",
+   "code": "258348",
+   "url": "https://www.diy.com/departments/splashwall-laminate-panel-external-corner-joint-l-2420mm-t-11mm-white/258348_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 1600,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Splashwall Laminate wall panels, 2420 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-laminate",
+     "trimRole": "externalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2420"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-laminate-externalCorner",
+   "variantLabel": "White, 2420 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055286014116",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Alloy Panel end cap (L)2440mm (W)31mm (T)4mm - Polished Silver effect",
+   "code": "5055286014116",
+   "url": "https://www.diy.com/departments/splashwall-alloy-panel-end-cap-l-2440mm-w-31mm-t-4mm-polished-silver-effect/5055286014116_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2100,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Alloy wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-alloy",
+     "trimRole": "endCap",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £21 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-alloy-endCap",
+   "variantLabel": "Polished Silver effect, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055286014123",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Alloy Panel end cap (L)2440mm (W)27mm (T)4mm - Matt Black",
+   "code": "5055286014123",
+   "url": "https://www.diy.com/departments/splashwall-alloy-panel-end-cap-l-2440mm-w-27mm-t-4mm-matt-black/5055286014123_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2100,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Splashwall Alloy wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-alloy",
+     "trimRole": "endCap",
+     "trimFinish": "Matt Black",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £21 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-alloy-endCap",
+   "variantLabel": "Matt Black, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055286014130",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Alloy H-shaped Panel straight joint (L)2440mm (W)35mm (T)4mm - Polished Silver effect",
+   "code": "5055286014130",
+   "url": "https://www.diy.com/departments/splashwall-alloy-h-shaped-panel-straight-joint-l-2440mm-w-35mm-t-4mm-polished-silver-effect/5055286014130_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2300,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Alloy wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-alloy",
+     "trimRole": "straightJoint",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £23 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-alloy-straightJoint",
+   "variantLabel": "Polished Silver effect, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055286014147",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Alloy H-shaped Panel straight joint (L)2440mm (W)35mm (T)4mm - Matt Black",
+   "code": "5055286014147",
+   "url": "https://www.diy.com/departments/splashwall-alloy-h-shaped-panel-straight-joint-l-2440mm-w-35mm-t-4mm-matt-black/5055286014147_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 2300,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Splashwall Alloy wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-alloy",
+     "trimRole": "straightJoint",
+     "trimFinish": "Matt Black",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £23 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-alloy-straightJoint",
+   "variantLabel": "Matt Black, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055286014154",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Alloy Panel external corner joint (L)2440mm (W)31mm (T)4mm - Polished Silver effect",
+   "code": "5055286014154",
+   "url": "https://www.diy.com/departments/splashwall-alloy-panel-external-corner-joint-l-2440mm-w-31mm-t-4mm-polished-silver-effect/5055286014154_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 3100,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Splashwall Alloy wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-alloy",
+     "trimRole": "externalCorner",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £31 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-alloy-externalCorner",
+   "variantLabel": "Polished Silver effect, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055286014161",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Alloy Panel external corner joint (L)2440mm (W)31mm (T)4mm - Matt Black",
+   "code": "5055286014161",
+   "url": "https://www.diy.com/departments/splashwall-alloy-panel-external-corner-joint-l-2440mm-w-31mm-t-4mm-matt-black/5055286014161_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 3100,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Splashwall Alloy wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-alloy",
+     "trimRole": "externalCorner",
+     "trimFinish": "Matt Black",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £31 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-alloy-externalCorner",
+   "variantLabel": "Matt Black, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055286014178",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Alloy Panel internal corner joint (L)2440mm (W)31mm (T)4mm - Polished Silver effect",
+   "code": "5055286014178",
+   "url": "https://www.diy.com/departments/splashwall-alloy-panel-internal-corner-joint-l-2440mm-w-31mm-t-4mm-polished-silver-effect/5055286014178_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 3100,
+   "colour": "Polished Silver effect",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Alloy wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-alloy",
+     "trimRole": "internalCorner",
+     "trimFinish": "Polished Silver effect",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £31 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-alloy-internalCorner",
+   "variantLabel": "Polished Silver effect, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055286014185",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Splashwall Alloy Panel internal corner joint (L)2440mm (W)31mm (T)4mm - Matt Black",
+   "code": "5055286014185",
+   "url": "https://www.diy.com/departments/splashwall-alloy-panel-internal-corner-joint-l-2440mm-w-31mm-t-4mm-matt-black/5055286014185_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 3100,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Splashwall Alloy wall panels, 2440 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "splashwall-alloy",
+     "trimRole": "internalCorner",
+     "trimFinish": "Matt Black",
+     "trimLengthMm": "2440"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £31 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-splashwall-alloy-internalCorner",
+   "variantLabel": "Matt Black, 2440 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055341769883",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aquadry Panel profile (L)2400mm - Satin",
+   "code": "5055341769883",
+   "url": "https://www.diy.com/departments/aquadry-panel-profile-l-2400mm-satin/5055341769883_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 1400,
+   "colour": "Satin",
+   "finish": "",
+   "material": "",
+   "summary": "end cap for Aquadry wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquadry",
+     "trimRole": "endCap",
+     "trimFinish": "Satin",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £14 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquadry-endCap",
+   "variantLabel": "Satin, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055341769890",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aquadry Panel profile (L)2400mm - White",
+   "code": "5055341769890",
+   "url": "https://www.diy.com/departments/aquadry-panel-profile-l-2400mm-white/5055341769890_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 1400,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "end cap for Aquadry wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquadry",
+     "trimRole": "endCap",
+     "trimFinish": "White",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £14 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquadry-endCap",
+   "variantLabel": "White, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055341769906",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aquadry Panel straight joint (L)2400mm - Satin",
+   "code": "5055341769906",
+   "url": "https://www.diy.com/departments/aquadry-panel-straight-joint-l-2400mm-satin/5055341769906_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 1400,
+   "colour": "Satin",
+   "finish": "",
+   "material": "",
+   "summary": "straight (H) joint for Aquadry wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquadry",
+     "trimRole": "straightJoint",
+     "trimFinish": "Satin",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £14 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquadry-straightJoint",
+   "variantLabel": "Satin, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055341769913",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aquadry Panel straight joint (L)2400mm - White",
+   "code": "5055341769913",
+   "url": "https://www.diy.com/departments/aquadry-panel-straight-joint-l-2400mm-white/5055341769913_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 1400,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "straight (H) joint for Aquadry wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquadry",
+     "trimRole": "straightJoint",
+     "trimFinish": "White",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £14 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquadry-straightJoint",
+   "variantLabel": "White, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055341769920",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aquadry Panel external corner joint (L)2400mm - Satin",
+   "code": "5055341769920",
+   "url": "https://www.diy.com/departments/aquadry-panel-external-corner-joint-l-2400mm-satin/5055341769920_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 1600,
+   "colour": "Satin",
+   "finish": "",
+   "material": "",
+   "summary": "external corner for Aquadry wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquadry",
+     "trimRole": "externalCorner",
+     "trimFinish": "Satin",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £16 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquadry-externalCorner",
+   "variantLabel": "Satin, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055341769937",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aquadry Panel external corner joint (L)2400mm - White",
+   "code": "5055341769937",
+   "url": "https://www.diy.com/departments/aquadry-panel-external-corner-joint-l-2400mm-white/5055341769937_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 1400,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "external corner for Aquadry wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquadry",
+     "trimRole": "externalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £14 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquadry-externalCorner",
+   "variantLabel": "White, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055341769944",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aquadry Panel internal corner joint (L)2400mm - Satin",
+   "code": "5055341769944",
+   "url": "https://www.diy.com/departments/aquadry-panel-internal-corner-joint-l-2400mm-satin/5055341769944_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 1400,
+   "colour": "Satin",
+   "finish": "",
+   "material": "",
+   "summary": "internal corner for Aquadry wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquadry",
+     "trimRole": "internalCorner",
+     "trimFinish": "Satin",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £14 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquadry-internalCorner",
+   "variantLabel": "Satin, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "bq-trim-5055341769951",
+   "retailer": "B&Q",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aquadry Panel internal corner joint (L)2400mm - White",
+   "code": "5055341769951",
+   "url": "https://www.diy.com/departments/aquadry-panel-internal-corner-joint-l-2400mm-white/5055341769951_BQ.prd",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 1400,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "internal corner for Aquadry wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquadry",
+     "trimRole": "internalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From B&Q's product page, read 18 Dec 2026: £14 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquadry-internalCorner",
+   "variantLabel": "White, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-288997",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type 102 Black Angle Profile - 2450mm",
+   "code": "288997",
+   "url": "https://www.wickes.co.uk/p/288997",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3400,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "angle profile for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "angleProfile",
+     "trimFinish": "Black",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £34 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-angleProfile",
+   "variantLabel": "Black, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-288999",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type B Black External Corner - 2450mm",
+   "code": "288999",
+   "url": "https://www.wickes.co.uk/p/288999",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "externalCorner",
+     "trimFinish": "Black",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-externalCorner",
+   "variantLabel": "Black, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289000",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type C Black End Cap - 2450mm",
+   "code": "289000",
+   "url": "https://www.wickes.co.uk/p/289000",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 4100,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "endCap",
+     "trimFinish": "Black",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £41 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-endCap",
+   "variantLabel": "Black, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289001",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type A Black Internal Corner - 2450mm",
+   "code": "289001",
+   "url": "https://www.wickes.co.uk/p/289001",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "internalCorner",
+     "trimFinish": "Black",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-internalCorner",
+   "variantLabel": "Black, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289002",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type Y Black Last Corner - 2450mm",
+   "code": "289002",
+   "url": "https://www.wickes.co.uk/p/289002",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "last corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "lastCorner",
+     "trimFinish": "Black",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-lastCorner",
+   "variantLabel": "Black, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289005",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type B Bright Polished External Corner - 2450mm",
+   "code": "289005",
+   "url": "https://www.wickes.co.uk/p/289005",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 4500,
+   "colour": "Bright Polished",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "externalCorner",
+     "trimFinish": "Bright Polished",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £45 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-externalCorner",
+   "variantLabel": "Bright Polished, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289006",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type C Bright Polished End Cap - 2450mm",
+   "code": "289006",
+   "url": "https://www.wickes.co.uk/p/289006",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 4100,
+   "colour": "Bright Polished",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "endCap",
+     "trimFinish": "Bright Polished",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £41 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-endCap",
+   "variantLabel": "Bright Polished, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289007",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type A Bright Polished Internal Corner - 2450mm",
+   "code": "289007",
+   "url": "https://www.wickes.co.uk/p/289007",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "Bright Polished",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "internalCorner",
+     "trimFinish": "Bright Polished",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-internalCorner",
+   "variantLabel": "Bright Polished, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289008",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type Y Bright Polished Last Corner - 2450mm",
+   "code": "289008",
+   "url": "https://www.wickes.co.uk/p/289008",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "Bright Polished",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "last corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "lastCorner",
+     "trimFinish": "Bright Polished",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-lastCorner",
+   "variantLabel": "Bright Polished, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289009",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type 101 Invisible Corner - 2450mm",
+   "code": "289009",
+   "url": "https://www.wickes.co.uk/p/289009",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3400,
+   "colour": "",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "invisible corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "invisibleCorner",
+     "trimFinish": "",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £34 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-invisibleCorner",
+   "variantLabel": "Standard, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289010",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type 102 Satin Anodised Angle Profile - 2450mm",
+   "code": "289010",
+   "url": "https://www.wickes.co.uk/p/289010",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3400,
+   "colour": "Satin Anodised",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "angle profile for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "angleProfile",
+     "trimFinish": "Satin Anodised",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £34 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-angleProfile",
+   "variantLabel": "Satin Anodised, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289011",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type X Wet Floor Base Profile Satin Anodised - 2450mm",
+   "code": "289011",
+   "url": "https://www.wickes.co.uk/p/289011",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 2800,
+   "colour": "Satin Anodised",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "wet floor base profile for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "baseProfile",
+     "trimFinish": "Satin Anodised",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £28 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-baseProfile",
+   "variantLabel": "Satin Anodised, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289014",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type C Satin Anodised End Cap - 2450mm",
+   "code": "289014",
+   "url": "https://www.wickes.co.uk/p/289014",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3500,
+   "colour": "Satin Anodised",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "endCap",
+     "trimFinish": "Satin Anodised",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £35 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-endCap",
+   "variantLabel": "Satin Anodised, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289015",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type Y Satin Anodised Last Corner - 2450mm",
+   "code": "289015",
+   "url": "https://www.wickes.co.uk/p/289015",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "Satin Anodised",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "last corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "lastCorner",
+     "trimFinish": "Satin Anodised",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-lastCorner",
+   "variantLabel": "Satin Anodised, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289019",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type B White External Corner - 2450mm",
+   "code": "289019",
+   "url": "https://www.wickes.co.uk/p/289019",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "externalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-externalCorner",
+   "variantLabel": "White, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289020",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type C White End Cap - 2450mm",
+   "code": "289020",
+   "url": "https://www.wickes.co.uk/p/289020",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3500,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "endCap",
+     "trimFinish": "White",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £35 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-endCap",
+   "variantLabel": "White, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289021",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type A White Internal Corner - 2450mm",
+   "code": "289021",
+   "url": "https://www.wickes.co.uk/p/289021",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "internalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-internalCorner",
+   "variantLabel": "White, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-289022",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type Y White Last Corner - 2450mm",
+   "code": "289022",
+   "url": "https://www.wickes.co.uk/p/289022",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "last corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "lastCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-lastCorner",
+   "variantLabel": "White, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-296192",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type 102 Brushed Brass Profile - 2450mm",
+   "code": "296192",
+   "url": "https://www.wickes.co.uk/p/296192",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3400,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "angle profile for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "angleProfile",
+     "trimFinish": "Brushed Brass",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £34 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-angleProfile",
+   "variantLabel": "Brushed Brass, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-296193",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type A Brushed Brass Corner - 2450mm",
+   "code": "296193",
+   "url": "https://www.wickes.co.uk/p/296193",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 3900,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "internalCorner",
+     "trimFinish": "Brushed Brass",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-internalCorner",
+   "variantLabel": "Brushed Brass, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-296194",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type C Brushed Brass End Cap - 2450mm",
+   "code": "296194",
+   "url": "https://www.wickes.co.uk/p/296194",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2450,
+   "pricePence": 4100,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Multipanel wall panels, 2450 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "endCap",
+     "trimFinish": "Brushed Brass",
+     "trimLengthMm": "2450"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £41 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-endCap",
+   "variantLabel": "Brushed Brass, 2450 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315496",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type 101 Invisible Corner - 2750mm",
+   "code": "315496",
+   "url": "https://www.wickes.co.uk/p/315496",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 4500,
+   "colour": "",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "invisible corner for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "invisibleCorner",
+     "trimFinish": "",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £45 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-invisibleCorner",
+   "variantLabel": "Standard, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315497",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type 102 Brushed Brass Angle Profile - 2750mm",
+   "code": "315497",
+   "url": "https://www.wickes.co.uk/p/315497",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 4500,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "angle profile for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "angleProfile",
+     "trimFinish": "Brushed Brass",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £45 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-angleProfile",
+   "variantLabel": "Brushed Brass, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315498",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type 102 Bright Polished Angle Profile - 2750mm",
+   "code": "315498",
+   "url": "https://www.wickes.co.uk/p/315498",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 5000,
+   "colour": "Bright Polished",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "angle profile for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "angleProfile",
+     "trimFinish": "Bright Polished",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £50 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-angleProfile",
+   "variantLabel": "Bright Polished, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315500",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type 102 Satin Anodised Angle Profile - 2750mm",
+   "code": "315500",
+   "url": "https://www.wickes.co.uk/p/315500",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 3400,
+   "colour": "Satin Anodised",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "angle profile for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "angleProfile",
+     "trimFinish": "Satin Anodised",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £34 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-angleProfile",
+   "variantLabel": "Satin Anodised, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315502",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type A Internal Corner White - 2750mm",
+   "code": "315502",
+   "url": "https://www.wickes.co.uk/p/315502",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 3900,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "internalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-internalCorner",
+   "variantLabel": "White, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315504",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type A Internal Corner Matt Black - 2750mm",
+   "code": "315504",
+   "url": "https://www.wickes.co.uk/p/315504",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 3900,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "internalCorner",
+     "trimFinish": "Matt Black",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £39 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-internalCorner",
+   "variantLabel": "Matt Black, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315506",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type A Internal Corner Brushed Brass - 2750mm",
+   "code": "315506",
+   "url": "https://www.wickes.co.uk/p/315506",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 4500,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "internalCorner",
+     "trimFinish": "Brushed Brass",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £45 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-internalCorner",
+   "variantLabel": "Brushed Brass, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315507",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type C White End Cap - 2750mm",
+   "code": "315507",
+   "url": "https://www.wickes.co.uk/p/315507",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 3500,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "endCap",
+     "trimFinish": "White",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £35 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-endCap",
+   "variantLabel": "White, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315509",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type C Matt Black End Cap - 2750mm",
+   "code": "315509",
+   "url": "https://www.wickes.co.uk/p/315509",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 3500,
+   "colour": "Matt Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "endCap",
+     "trimFinish": "Matt Black",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £35 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-endCap",
+   "variantLabel": "Matt Black, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-315510",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Multipanel Type C Satin Anodised End Cap - 2750mm",
+   "code": "315510",
+   "url": "https://www.wickes.co.uk/p/315510",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2750,
+   "pricePence": 3500,
+   "colour": "Satin Anodised",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Multipanel wall panels, 2750 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "multipanel",
+     "trimRole": "endCap",
+     "trimFinish": "Satin Anodised",
+     "trimLengthMm": "2750"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £35 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-multipanel-endCap",
+   "variantLabel": "Satin Anodised, 2750 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555714",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Black Aluminium End Trim - 2400 x 17 x 6mm",
+   "code": "555714",
+   "url": "https://www.wickes.co.uk/p/555714",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "endCap",
+     "trimFinish": "Black",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-endCap",
+   "variantLabel": "Black, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555715",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Brushed Brass Aluminium End Trim - 2400 x 17 x 6mm",
+   "code": "555715",
+   "url": "https://www.wickes.co.uk/p/555715",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "endCap",
+     "trimFinish": "Brushed Brass",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-endCap",
+   "variantLabel": "Brushed Brass, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555716",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Chrome Aluminium End Trim - 2400 x 17 x 6mm",
+   "code": "555716",
+   "url": "https://www.wickes.co.uk/p/555716",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "endCap",
+     "trimFinish": "Chrome",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-endCap",
+   "variantLabel": "Chrome, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555717",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel White Aluminium End Trim - 2400 x 17 x 6mm",
+   "code": "555717",
+   "url": "https://www.wickes.co.uk/p/555717",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "end cap for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "endCap",
+     "trimFinish": "White",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-endCap",
+   "variantLabel": "White, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555718",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Black Aluminium Inner Corner Trim - 2400 x 19 x 6mm",
+   "code": "555718",
+   "url": "https://www.wickes.co.uk/p/555718",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "internalCorner",
+     "trimFinish": "Black",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-internalCorner",
+   "variantLabel": "Black, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555719",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Brushed Brass Aluminium Inner Corner Trim - 2400 x 19 x 6mm",
+   "code": "555719",
+   "url": "https://www.wickes.co.uk/p/555719",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "internalCorner",
+     "trimFinish": "Brushed Brass",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-internalCorner",
+   "variantLabel": "Brushed Brass, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555720",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Chrome Aluminium Inner Corner Trim - 2400 x 19 x 6mm",
+   "code": "555720",
+   "url": "https://www.wickes.co.uk/p/555720",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "internalCorner",
+     "trimFinish": "Chrome",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-internalCorner",
+   "variantLabel": "Chrome, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555721",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel White Aluminium Inner Corner Trim - 2400 x 19 x 6mm",
+   "code": "555721",
+   "url": "https://www.wickes.co.uk/p/555721",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "internal corner for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "internalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-internalCorner",
+   "variantLabel": "White, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555722",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Black Aluminium Outer Corner Trim - 2400 x 20 x 6mm",
+   "code": "555722",
+   "url": "https://www.wickes.co.uk/p/555722",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "externalCorner",
+     "trimFinish": "Black",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-externalCorner",
+   "variantLabel": "Black, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555723",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Brushed Brass Aluminium Outer Corner Trim - 2400 x 20 x 6mm",
+   "code": "555723",
+   "url": "https://www.wickes.co.uk/p/555723",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Brushed Brass",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "externalCorner",
+     "trimFinish": "Brushed Brass",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-externalCorner",
+   "variantLabel": "Brushed Brass, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555724",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel Chrome Aluminium Outer Corner Trim - 2400 x 20 x 6mm",
+   "code": "555724",
+   "url": "https://www.wickes.co.uk/p/555724",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "Chrome",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "externalCorner",
+     "trimFinish": "Chrome",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-externalCorner",
+   "variantLabel": "Chrome, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-555725",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Aqua Wall Panel White Aluminium Outer Corner Trim - 2400 x 20 x 6mm",
+   "code": "555725",
+   "url": "https://www.wickes.co.uk/p/555725",
+   "widthMm": 0,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 2000,
+   "colour": "White",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "external corner for Aquawall wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "aquawall",
+     "trimRole": "externalCorner",
+     "trimFinish": "White",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £20 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-aquawall-externalCorner",
+   "variantLabel": "White, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-trim-313907",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Panel trims",
+   "name": "Wetwall Mermaid Black Connecting H-Section Profile - 2400mm",
+   "code": "313907",
+   "url": "https://www.wickes.co.uk/p/313907",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 2400,
+   "pricePence": 2300,
+   "colour": "Black",
+   "finish": "",
+   "material": "Aluminium",
+   "summary": "straight (H) joint for Wetwall Mermaid wall panels, 2400 mm long.",
+   "spec": {
+    "kind": "panelTrim",
+    "status": {
+     "length": "verified",
+     "price": "verified"
+    },
+    "options": {
+     "trimSystem": "wetwall-mermaid",
+     "trimRole": "straightJoint",
+     "trimFinish": "Black",
+     "trimLengthMm": "2400"
+    }
+   },
+   "note": "From Wickes's product page, read 18 Dec 2026: £23 including VAT. Smart Fit adds it where panels of the same system need it.",
+   "family": "trim-wetwall-mermaid-straightJoint",
+   "variantLabel": "Black, 2400 mm",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-panel-287031",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Corlea PVC Gloss White Single Shower Panel - 2400 x 1000mm",
+   "code": "287031",
+   "url": "https://www.wickes.co.uk/p/287031",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 10000,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1000 × 2400 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#F4F4F2"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-corlea",
+   "variantLabel": "Gloss white"
+  },
+  {
+   "key": "wk-panel-287033",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Corlea PVC White Granite Single Shower Panel - 2400 x 1000mm",
+   "code": "287033",
+   "url": "https://www.wickes.co.uk/p/287033",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 10000,
+   "colour": "White granite",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1000 × 2400 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "granite",
+     "base": "#ECEBE8",
+     "colors": [
+      "#9A9893",
+      "#C9C8C5",
+      "#C8C6BF"
+     ]
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-corlea",
+   "variantLabel": "White granite"
+  },
+  {
+   "key": "wk-panel-287027",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Corlea PVC White Marble Single Shower Panel - 2400 x 1000mm",
+   "code": "287027",
+   "url": "https://www.wickes.co.uk/p/287027",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 10000,
+   "colour": "White marble",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1000 × 2400 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#F1F0EC",
+     "vein": "#B4B1AA",
+     "sheet": 1000,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-corlea",
+   "variantLabel": "White marble"
+  },
+  {
+   "key": "wk-panel-303889",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Corlea PVC Ledgestone Single Shower Panel - 2400 x 1000mm",
+   "code": "303889",
+   "url": "https://www.wickes.co.uk/p/303889",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 10000,
+   "colour": "Ledgestone",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1000 × 2400 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#B9B2A6",
+     "vary": 0.12,
+     "grout": "#7E776D",
+     "w": 300,
+     "h": 75,
+     "joint": 4,
+     "bond": "half"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-corlea",
+   "variantLabel": "Ledgestone"
+  },
+  {
+   "key": "wk-panel-287030",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Corlea PVC Pergamon Marble Single Shower Panel - 2400 x 1000mm",
+   "code": "287030",
+   "url": "https://www.wickes.co.uk/p/287030",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 10000,
+   "colour": "Pergamon marble",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1000 × 2400 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E9E6E0",
+     "vein": "#8E8A83",
+     "sheet": 1000,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-corlea",
+   "variantLabel": "Pergamon marble"
+  },
+  {
+   "key": "wk-panel-303884",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Corlea PVC Matt Slate Single Shower Panel - 2400 x 1000mm",
+   "code": "303884",
+   "url": "https://www.wickes.co.uk/p/303884",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 10000,
+   "colour": "Matt slate",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1000 × 2400 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "concrete",
+     "color": "#5E6266"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-corlea",
+   "variantLabel": "Matt slate"
+  },
+  {
+   "key": "wk-panel-287035",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Corlea PVC Travertine Beige Single Shower Panel - 2400 x 1000mm",
+   "code": "287035",
+   "url": "https://www.wickes.co.uk/p/287035",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 10000,
+   "colour": "Travertine beige",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1000 × 2400 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#DCCFBC",
+     "vein": "#C2B39C",
+     "sheet": 1000,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-corlea",
+   "variantLabel": "Travertine beige"
+  },
+  {
+   "key": "wk-panel-287032",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Corlea PVC White Arctic Single Shower Panel - 2400 x 1000mm",
+   "code": "287032",
+   "url": "https://www.wickes.co.uk/p/287032",
+   "widthMm": 1000,
+   "heightMm": 10,
+   "depthMm": 2400,
+   "pricePence": 10000,
+   "colour": "White arctic",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1000 × 2400 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#F3F4F4",
+     "vein": "#C9CDD0",
+     "sheet": 1000,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £100 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-corlea",
+   "variantLabel": "White arctic"
+  },
+  {
+   "key": "wk-panel-555686",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Corinthia Gloss SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555686",
+   "url": "https://www.wickes.co.uk/p/555686",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Corinthia gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Corinthia gloss"
+  },
+  {
+   "key": "wk-panel-555687",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Jade Gloss SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555687",
+   "url": "https://www.wickes.co.uk/p/555687",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Jade gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Jade gloss"
+  },
+  {
+   "key": "wk-panel-555688",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Monsoon Gloss SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555688",
+   "url": "https://www.wickes.co.uk/p/555688",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Monsoon gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Monsoon gloss"
+  },
+  {
+   "key": "wk-panel-555689",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Galaxy Gloss SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555689",
+   "url": "https://www.wickes.co.uk/p/555689",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Galaxy gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Galaxy gloss"
+  },
+  {
+   "key": "wk-panel-555690",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Sargasso Gloss SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555690",
+   "url": "https://www.wickes.co.uk/p/555690",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Sargasso gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Sargasso gloss"
+  },
+  {
+   "key": "wk-panel-555691",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Corinthia Matt SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555691",
+   "url": "https://www.wickes.co.uk/p/555691",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Corinthia matt",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Corinthia matt"
+  },
+  {
+   "key": "wk-panel-555692",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Elbrus Matt SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555692",
+   "url": "https://www.wickes.co.uk/p/555692",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Elbrus matt",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Elbrus matt"
+  },
+  {
+   "key": "wk-panel-555693",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Kara Matt SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555693",
+   "url": "https://www.wickes.co.uk/p/555693",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Kara matt",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Kara matt"
+  },
+  {
+   "key": "wk-panel-555694",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Olympus Matt SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555694",
+   "url": "https://www.wickes.co.uk/p/555694",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Olympus matt",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Olympus matt"
+  },
+  {
+   "key": "wk-panel-555695",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Tempest Matt SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555695",
+   "url": "https://www.wickes.co.uk/p/555695",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Tempest matt",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Tempest matt"
+  },
+  {
+   "key": "wk-panel-555697",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Taranaki Matt SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555697",
+   "url": "https://www.wickes.co.uk/p/555697",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Taranaki matt",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Taranaki matt"
+  },
+  {
+   "key": "wk-panel-555698",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Aqua Wall Blue Moon Gloss SPC Shower Panel - 2400 x 950 x 6mm - Pack of 2",
+   "code": "555698",
+   "url": "https://www.wickes.co.uk/p/555698",
+   "widthMm": 950,
+   "heightMm": 6,
+   "depthMm": 2400,
+   "pricePence": 25000,
+   "colour": "Blue Moon gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 950 × 2400 mm, 6 mm thick, sold in packs of 2.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E4E2DE",
+     "vein": "#A9A6A0",
+     "sheet": 950,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "aquawall",
+     "panelsPerPack": "2"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £250 including VAT for a pack of 2. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-aquawall",
+   "variantLabel": "Blue Moon gloss"
+  },
+  {
+   "key": "wk-panel-288958",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Hydrolock Alpine White Herringbone Tile Effect Single Shower Panel - 2400 x 598mm",
+   "code": "288958",
+   "url": "https://www.wickes.co.uk/p/288958",
+   "widthMm": 598,
+   "heightMm": 11,
+   "depthMm": 2400,
+   "pricePence": 26000,
+   "colour": "Alpine white herringbone",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 598 × 2400 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "herringbone",
+     "colors": [
+      "#F1F1EF",
+      "#F1F1EF",
+      "#E7E7E5",
+      "#F8F8F6"
+     ],
+     "plankW": 50,
+     "plankL": 150,
+     "seam": "#D8D8D4"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-herringbone",
+   "variantLabel": "Alpine white herringbone"
+  },
+  {
+   "key": "wk-panel-288961",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Hydrolock Antique Rose Herringbone Tile Effect Single Shower Panel - 2400 x 598 x 11mm",
+   "code": "288961",
+   "url": "https://www.wickes.co.uk/p/288961",
+   "widthMm": 598,
+   "heightMm": 11,
+   "depthMm": 2400,
+   "pricePence": 26000,
+   "colour": "Antique rose herringbone",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 598 × 2400 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "herringbone",
+     "colors": [
+      "#D9B6AA",
+      "#D9B6AA",
+      "#D0AFA3",
+      "#E0BBAF"
+     ],
+     "plankW": 50,
+     "plankL": 150,
+     "seam": "#E9E2DC"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-herringbone",
+   "variantLabel": "Antique rose herringbone"
+  },
+  {
+   "key": "wk-panel-288972",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Hydrolock Misty Blue Herringbone Tile Effect Single Shower Panel - 2400 x 598 x 11mm",
+   "code": "288972",
+   "url": "https://www.wickes.co.uk/p/288972",
+   "widthMm": 598,
+   "heightMm": 11,
+   "depthMm": 2400,
+   "pricePence": 26000,
+   "colour": "Misty blue herringbone",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 598 × 2400 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "herringbone",
+     "colors": [
+      "#9FB1BD",
+      "#9FB1BD",
+      "#99AAB5",
+      "#A4B6C3"
+     ],
+     "plankW": 50,
+     "plankL": 150,
+     "seam": "#E6E8E8"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-herringbone",
+   "variantLabel": "Misty blue herringbone"
+  },
+  {
+   "key": "wk-panel-288978",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Hydrolock Sage Green Herringbone Tile Effect Single Shower Panel - 2400 x 598 x 11mm",
+   "code": "288978",
+   "url": "https://www.wickes.co.uk/p/288978",
+   "widthMm": 598,
+   "heightMm": 11,
+   "depthMm": 2400,
+   "pricePence": 26000,
+   "colour": "Sage green herringbone",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 598 × 2400 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "herringbone",
+     "colors": [
+      "#A8B39C",
+      "#A8B39C",
+      "#A1AC96",
+      "#ADB8A1"
+     ],
+     "plankW": 50,
+     "plankL": 150,
+     "seam": "#E6E8E2"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £260 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-herringbone",
+   "variantLabel": "Sage green herringbone"
+  },
+  {
+   "key": "wk-panel-313766",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Contemporary Arctic Stone Hydrolock Tongue & Groove Shower Panel - 2400 x 598 x 11mm",
+   "code": "313766",
+   "url": "https://www.wickes.co.uk/p/313766",
+   "widthMm": 598,
+   "heightMm": 11,
+   "depthMm": 2400,
+   "pricePence": 18300,
+   "colour": "Arctic stone",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 598 × 2400 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "concrete",
+     "color": "#D9D9D6"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £183 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-contemporary",
+   "variantLabel": "Arctic stone"
+  },
+  {
+   "key": "wk-panel-313767",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Contemporary Marfil Cream Hydrolock Tongue & Groove Shower Panel - 2400 x 598 x 11mm",
+   "code": "313767",
+   "url": "https://www.wickes.co.uk/p/313767",
+   "widthMm": 598,
+   "heightMm": 11,
+   "depthMm": 2400,
+   "pricePence": 18300,
+   "colour": "Marfil cream",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 598 × 2400 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E7DDCB",
+     "vein": "#CDBFA6",
+     "sheet": 598,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £183 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-contemporary",
+   "variantLabel": "Marfil cream"
+  },
+  {
+   "key": "wk-panel-315570",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Hydrolock Tongue & Groove Cremona Marble Tile Effect Shower Panel - 2400 x 598 x 11mm",
+   "code": "315570",
+   "url": "https://www.wickes.co.uk/p/315570",
+   "widthMm": 598,
+   "heightMm": 11,
+   "depthMm": 2400,
+   "pricePence": 23300,
+   "colour": "Cremona marble tile",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 598 × 2400 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#EDEBE7",
+     "vary": 0.04,
+     "grout": "#CFCCC6",
+     "w": 598,
+     "h": 300,
+     "joint": 2,
+     "bond": "stack"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £233 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-panel-315565",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Pure Hydrolock Tongue & Groove Crystal Marble Single Shower Panel - 2400 x 1200 x 11mm",
+   "code": "315565",
+   "url": "https://www.wickes.co.uk/p/315565",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2400,
+   "pricePence": 39700,
+   "colour": "Crystal marble",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1200 × 2400 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#F2F1EE",
+     "vein": "#A7A49E",
+     "sheet": 1200,
+     "sheetH": 2400
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-pure",
+   "variantLabel": "Crystal marble"
+  },
+  {
+   "key": "wk-panel-315542",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Pure Hydrolock Tongue & Groove Levanto Marble Single Shower Panel - 2700 x 1200 x 11mm",
+   "code": "315542",
+   "url": "https://www.wickes.co.uk/p/315542",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2700,
+   "pricePence": 39700,
+   "colour": "Levanto marble",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1200 × 2700 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#7A6A63",
+     "vein": "#D9D2CB",
+     "sheet": 1200,
+     "sheetH": 2700
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-pure",
+   "variantLabel": "Levanto marble"
+  },
+  {
+   "key": "wk-panel-315546",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Multipanel Pure Hydrolock Tongue & Groove Valmasino Marble Single Shower Panel - 2700 x 1200 x 11mm",
+   "code": "315546",
+   "url": "https://www.wickes.co.uk/p/315546",
+   "widthMm": 1200,
+   "heightMm": 11,
+   "depthMm": 2700,
+   "pricePence": 39700,
+   "colour": "Valmasino marble",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1200 × 2700 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E8E6E2",
+     "vein": "#8C8A86",
+     "sheet": 1200,
+     "sheetH": 2700
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "multipanel"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £397 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-multipanel-pure",
+   "variantLabel": "Valmasino marble"
+  },
+  {
+   "key": "wk-panel-231690",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Concept White Metro Single Shower Panel - 2440 x 1220 x 4mm",
+   "code": "231690",
+   "url": "https://www.wickes.co.uk/p/231690",
+   "widthMm": 1220,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 21400,
+   "colour": "White metro",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1220 × 2440 mm, 4 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#F3F3F1",
+     "vary": 0.02,
+     "grout": "#D9D9D5",
+     "w": 200,
+     "h": 100,
+     "joint": 3,
+     "bond": "half"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "unknown"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £214 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-wetwall-concept",
+   "variantLabel": "White metro"
+  },
+  {
+   "key": "wk-panel-231692",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Concept Grey Metro Single Shower Panel - 2440 x 1220 x 4mm",
+   "code": "231692",
+   "url": "https://www.wickes.co.uk/p/231692",
+   "widthMm": 1220,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 21400,
+   "colour": "Grey metro",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1220 × 2440 mm, 4 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "tiles",
+     "color": "#A3A6A8",
+     "vary": 0.03,
+     "grout": "#D6D7D7",
+     "w": 200,
+     "h": 100,
+     "joint": 3,
+     "bond": "half"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "unknown"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £214 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-wetwall-concept",
+   "variantLabel": "Grey metro"
+  },
+  {
+   "key": "wk-panel-284833",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Elite Terrazzo Tongue & Groove Single Shower Panel - 2420 x 600mm",
+   "code": "284833",
+   "url": "https://www.wickes.co.uk/p/284833",
+   "widthMm": 600,
+   "heightMm": 10,
+   "depthMm": 2420,
+   "pricePence": 23900,
+   "colour": "Terrazzo",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 600 × 2420 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "granite",
+     "base": "#E6E1DA",
+     "colors": [
+      "#8C7F73",
+      "#C4BFB9",
+      "#B6A596"
+     ]
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £239 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-wetwall-elite",
+   "variantLabel": "Terrazzo"
+  },
+  {
+   "key": "wk-panel-348219",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Elite Warm Travertine Tongue & Groove Single Shower Panel - 2420 x 600 x 10mm",
+   "code": "348219",
+   "url": "https://www.wickes.co.uk/p/348219",
+   "widthMm": 600,
+   "heightMm": 10,
+   "depthMm": 2420,
+   "pricePence": 24500,
+   "colour": "Warm travertine",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 600 × 2420 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#D8C7AF",
+     "vein": "#BFAA8E",
+     "sheet": 600,
+     "sheetH": 2420
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £245 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-wetwall-elite",
+   "variantLabel": "Warm travertine"
+  },
+  {
+   "key": "wk-panel-348266",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Elite Copper Cream Sequence Tongue & Groove Single Shower Panel - 2420 x 1200 x 10mm",
+   "code": "348266",
+   "url": "https://www.wickes.co.uk/p/348266",
+   "widthMm": 1200,
+   "heightMm": 10,
+   "depthMm": 2420,
+   "pricePence": 51400,
+   "colour": "Copper cream sequence",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1200 × 2420 mm, 10 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#E7DCCB",
+     "vein": "#B98F6A",
+     "sheet": 1200,
+     "sheetH": 2420
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £514 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-panel-310651",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Mermaid Brera Marble Single Shower Panel - 2420 x 585 x 11mm",
+   "code": "310651",
+   "url": "https://www.wickes.co.uk/p/310651",
+   "widthMm": 585,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 25400,
+   "colour": "Brera marble",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 585 × 2420 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "stone",
+     "color": "#8E8C89",
+     "vein": "#D8D6D2",
+     "sheet": 585,
+     "sheetH": 2420
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "wetwall-mermaid"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £254 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-wetwall-mermaid",
+   "variantLabel": "Brera marble"
+  },
+  {
+   "key": "wk-panel-348284",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Mermaid Moonlit Sand Tongue & Groove Shower Panel - 2420 x 585 x 11mm",
+   "code": "348284",
+   "url": "https://www.wickes.co.uk/p/348284",
+   "widthMm": 585,
+   "heightMm": 11,
+   "depthMm": 2420,
+   "pricePence": 13000,
+   "colour": "Moonlit sand",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 585 × 2420 mm, 11 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "concrete",
+     "color": "#D3C8B7"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "tongueGroove",
+     "trimSystem": "wetwall-mermaid"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £130 including VAT. Sizes from the page; the panels join edge to edge by their tongue and groove (no joining strip between them). The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-wetwall-mermaid",
+   "variantLabel": "Moonlit sand"
+  },
+  {
+   "key": "wk-panel-309347",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Alloy Neptune Blue Single Shower Panel - 2440 x 1200 x 4mm",
+   "code": "309347",
+   "url": "https://www.wickes.co.uk/p/309347",
+   "widthMm": 1200,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 48300,
+   "colour": "Neptune blue",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1200 × 2440 mm, 4 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "paint",
+     "color": "#2F4A63"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "unknown"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £483 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-panel-348178",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Alloy Fossil Earth Single Shower Panel - 2440 x 1200 x 4mm",
+   "code": "348178",
+   "url": "https://www.wickes.co.uk/p/348178",
+   "widthMm": 1200,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 43700,
+   "colour": "Fossil earth",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 1200 × 2440 mm, 4 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "concrete",
+     "color": "#A79A88"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "unknown"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £437 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-wetwall-fossil",
+   "variantLabel": "1200 mm wide"
+  },
+  {
+   "key": "wk-panel-348180",
+   "retailer": "Wickes",
+   "room": "flooring",
+   "category": "Wall panels",
+   "name": "Wetwall Alloy Fossil Earth Single Shower Panel - 2440 x 600 x 4mm",
+   "code": "348180",
+   "url": "https://www.wickes.co.uk/p/348180",
+   "widthMm": 600,
+   "heightMm": 4,
+   "depthMm": 2440,
+   "pricePence": 22100,
+   "colour": "Fossil earth",
+   "finish": "",
+   "material": "",
+   "summary": "Shower and bathroom wall panel, 600 × 2440 mm, 4 mm thick.",
+   "spec": {
+    "kind": "surface",
+    "uses": [
+     "wall"
+    ],
+    "surface": {
+     "kind": "concrete",
+     "color": "#A79A88"
+    },
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "colour": "verified",
+     "pattern": "approximated"
+    },
+    "options": {
+     "panelJoint": "unknown"
+    }
+   },
+   "note": "From Wickes' product page, read 18 Dec 2026: £221 including VAT. Sizes from the page; the page doesn't say how panels join. The pattern is drawn by the app, so compare with the photo.",
+   "checkedOn": "2026-12-18",
+   "family": "wk-wetwall-fossil",
+   "variantLabel": "600 mm wide"
   }
  ]
 }

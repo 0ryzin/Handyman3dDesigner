@@ -75,6 +75,7 @@ pub const CATEGORIES: [(&str, &[&str]); 6] = [
             "Carpet",
             "Wood flooring",
             "Wall panels",
+            "Panel trims",
             "Splashbacks",
             "Paint and finishes",
             "Underlay and accessories",
@@ -322,6 +323,11 @@ pub fn subcategory(kind: &str, style: &str, mounting: &str, name: &str) -> &'sta
         "mirror" => "Mirrors",
         "wardrobe" if style == "sliding" || has("sliding") => "Sliding door",
         "wardrobe" => "Hinged door",
+        "panelTrim" if has("internal corner") || has("inner corner") || has("type a ") => "Internal corners",
+        "panelTrim" if has("external corner") || has("outer corner") || has("type b ") => "External corners",
+        "panelTrim" if has("end cap") || has("end trim") || has("panel profile") => "End caps",
+        "panelTrim" if has("joint") || has("h-section") => "Straight joints",
+        "panelTrim" => "Other profiles",
         _ => "",
     }
 }

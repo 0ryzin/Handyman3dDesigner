@@ -1,10 +1,11 @@
+import { PanelAreaEditor, sheetOf } from "./PanelAreaEditor";
 import { SmoothnessReadout, smoothnessOn } from "./Smoothness";
 import { ProposalDialog } from "./Proposal";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, Basket, BASKET_CHANGED, LibraryProduct, designApi, DesignView, Edit, errorText, ItemView, OpeningSpec, OpeningView, Outline, ProductConfig, Project, RoomView, SceneView } from "../api";
 import { ProductLibrary } from "./ProductLibrary";
 import { ProductConfigurator } from "./ProductConfigurator";
-import { PanelPlacer } from "./PanelPlacer";
+import { PanelPlacer, spansAgainstWalls } from "./PanelPlacer";
 import { FRONTS, kindInfo, needsVariant, optionName, remember, rememberedConfig, Snap, worktopName, worktopOptions } from "./products";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { Modal } from "../components/Modal";
@@ -120,6 +121,24 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
     setDialog({ kind: "configure", config: pending });
     onPendingUsed?.();
   }, [pending, view?.room]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Placing wall panels: each click on a wall in 3D puts one panel of this product there.
+  const [panelPlacing, setPanelPlacing] = useState<LibraryProduct | null>(null);
+  const [panelProducts, setPanelProducts] = useState<LibraryProduct[]>([]);
+  const selectNewPanel = useRef(false);
+  useEffect(() => { api.productLibrary().then((l) => setPanelProducts(l.filter((p) => p.category === "Wall panels"))).catch(() => setPanelProducts([])); }, []);
+  useEffect(() => {
+    if (!panelPlacing) return;
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") setPanelPlacing(null); };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [panelPlacing]);
+  // A panel just placed is selected, so it can be sized straight away.
+  useEffect(() => {
+    if (!selectNewPanel.current || !view?.room) return;
+    selectNewPanel.current = false;
+    const ids = (view.room.panelAreas ?? []).map((a) => Number(a.id.slice(1)) || 0);
+    if (ids.length) { setSelected({ kind: "panel", id: `W${Math.max(...ids)}` }); setPanelTab("room"); }
+  }, [view]); // eslint-disable-line react-hooks/exhaustive-deps
   const [defaults, setDefaults] = useState<ProductConfig[]>([]);
   const [placing, setPlacing] = useState<(Placing & { fromDrag: boolean }) | null>(null);
   const [itemPreview, setItemPreview] = useState<SceneView | null>(null);
@@ -423,7 +442,43 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
     );
   }
 
+  /** A click on wall `wallIx` at `along` mm while placing panels: one panel there, snapped to the
+   * corner or the panels beside it, standing on a bath or shower tray in front of it if there is one. */
+  async function placePanel(wallIx: number, along: number) {
+    const p = panelPlacing;
+    const r = view?.room;
+    if (!p || !r) return;
+    const w = r.walls[wallIx];
+    const [sw, sh] = sheetOf(p);
+    const key = productFinishKey(p.shopKey);
+    const others = (r.panelAreas ?? []).filter((a) => a.wall === wallIx);
+    const inside = others.find((a) => along >= a.fromMm && along <= a.toMm);
+    if (inside) { setSelected({ kind: "panel", id: inside.id }); return; }
+    // On a bath or shower tray standing against this wall here, the panels start on its rim.
+    let bottom = 0;
+    for (const it of view.items.filter((i) => ["bath", "showerTray", "showerBath"].includes(i.config.kind))) {
+      for (const [wi, a, b] of spansAgainstWalls(r, it)) {
+        if (wi === wallIx && along >= a - 50 && along <= b + 50) bottom = Math.max(bottom, (it.config.elevationMm || 0) + it.config.heightMm);
+      }
+    }
+    let from = along - sw / 2;
+    if (from < 150) from = 0;
+    for (const a of others) {
+      if (Math.abs(from - a.toMm) < 150) from = a.toMm;
+      if (Math.abs(from + sw - a.fromMm) < 150) from = a.fromMm - sw;
+    }
+    from = Math.max(0, Math.min(from, w.lengthMm - Math.min(sw, w.lengthMm)));
+    let to = Math.min(w.lengthMm, from + sw);
+    const next = others.filter((a) => a.fromMm >= from).sort((a, b) => a.fromMm - b.fromMm)[0];
+    if (next && to > next.fromMm) to = next.fromMm;
+    if (to - from < 50) return;
+    const top = Math.min(r.ceilingMm, bottom + sh);
+    selectNewPanel.current = true;
+    await apply({ edit: "setPanels", area: { id: "", wall: wallIx, key, fromMm: Math.round(from), toMm: Math.round(to), bottomMm: Math.round(bottom), topMm: Math.round(top) } }, `${p.name}: wall ${w.label}`);
+  }
+
   const sel = selected;
+  const selPanel = sel?.kind === "panel" ? (room.panelAreas ?? []).find((a) => a.id === sel.id) ?? null : null;
   const selWall = sel?.kind === "wall" ? room.walls[sel.index] : null;
   const selOpening = sel?.kind === "opening" ? room.openings.find((o) => o.label === sel.label) ?? null : null;
   const selItem = sel?.kind === "item" ? view.items.find((i) => i.id === sel.id) ?? null : null;
@@ -521,13 +576,21 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
             <section className="d-card">
               <ProductLibrary defaults={defaults} roomType={project.roomType} version={libVersion}
                 onShop={() => setDialog({ kind: "shop" })}
-                onSurface={(p) => setDialog({ kind: "surface", product: p })}
+                onSurface={(p) => {
+                  if (p.category === "Wall panels") { setViewKind("3d"); setPanelPlacing(p); }
+                  else setDialog({ kind: "surface", product: p });
+                }}
                 onOpen={(c) => setDialog({ kind: "configure", config: c.source ? c : rememberedConfig(c) })}
                 onDragStart={(c) => void startPlacing(rememberedConfig(c), true)}
                 onDragEnd={() => setPlacing((p) => (p?.fromDrag ? null : p))} />
             </section>
           )}
           {panelTab === "room" && <>
+          {selPanel && view && (
+            <PanelAreaEditor projectId={project.id} view={view} area={selPanel} product={panelProducts.find((p) => productFinishKey(p.shopKey) === selPanel.key)}
+              apply={apply} onClose={() => setSelected(null)}
+              onRemove={async () => { if (await apply({ edit: "removePanels", id: selPanel.id }, "Removed wall panels")) setSelected(null); }} />
+          )}
           {selOpening && (
             <OpeningPanel projectId={project.id} room={room} opening={selOpening} apply={apply} onView={setView}
               onRemove={() => setDialog({ kind: "remove", opening: selOpening })} onClose={() => setSelected(null)} />
@@ -605,6 +668,13 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
           </>}
         </aside>
         <section className="d-view">
+          {panelPlacing && (
+            <div className="panel-placing">
+              <span><strong>Placing {panelPlacing.name}.</strong> Click a wall where a panel should go: each click adds one panel, next to the corner or the panels already there.</span>
+              <button className="btn sm" onClick={() => setDialog({ kind: "surface", product: panelPlacing })}>More ways…</button>
+              <button className="btn sm primary" onClick={() => setPanelPlacing(null)}>Done</button>
+            </div>
+          )}
           {smoothnessOn() && viewKind === "3d" && <SmoothnessReadout />}
           {viewKind === "plan" && room.walls.length >= 3 ? (
             <PlanEditor room={room} items={view.items} selected={selected} onSelect={setSelected} apply={apply} onDragOpening={onDragOpening} onMoveItem={onMoveItem} />
@@ -612,7 +682,8 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
             <Viewport3D ref={vp} scene={view.scene} room={room} wallMode={wallMode} selected={selected} onPick={setSelected}
               navMode={navMode} quality={quality} onDragOpening={onDragOpening}
               items={view.items} itemPreview={itemPreview} placing={placing} onPlace={onPlace}
-              onMoveItem={onMoveItem} onTurnItem={onTurnItem} onTurnPlacing={turnPlacing} onCancelPlacing={cancelPlacing} />
+              onMoveItem={onMoveItem} onTurnItem={onTurnItem} onTurnPlacing={turnPlacing} onCancelPlacing={cancelPlacing}
+              panelPlacing={!!panelPlacing} onPlacePanel={(wi, along) => void placePanel(wi, along)} />
           ) : (
             <div className="pad"><p className="problem">{room.problem ?? "The room can't be drawn yet."}</p></div>
           )}

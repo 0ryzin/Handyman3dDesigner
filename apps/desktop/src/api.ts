@@ -547,7 +547,9 @@ export type Edit =
   | { edit: "setPanels"; area: PanelArea }
   | { edit: "removePanels"; id: string };
 /** Wall panels on part of a wall: from/to along it (from its start corner) and bottom/top heights. */
-export interface PanelArea { id: string; wall: number; key: string; fromMm: number; toMm: number; bottomMm: number; topMm: number }
+export interface PanelArea { id: string; wall: number; key: string; fromMm: number; toMm: number; bottomMm: number; topMm: number; trimFinish?: string }
+/** Smart Fit: where placed wall panels meet, and the profile chosen for it. */
+export interface FitJoin { kind: "straight" | "internalCorner" | "externalCorner" | "edge" | "top"; wall: number; atMm: number; toMm: number; bottomMm: number; topMm: number; areas: string[]; role: string; product: string | null; reason: string }
 
 export interface WallView {
   index: number; label: string; id: number; lengthMm: number; thicknessMm: number;
@@ -573,7 +575,7 @@ export interface DesignView { room: RoomView | null; items: ItemView[]; scene: S
 export interface MaterialPiece { place: string; wMm: number; hMm: number }
 export interface MaterialBoard { wMm: number; hMm: number; cuts: [number, number, string][]; leftMm: number; reused: boolean }
 export interface MaterialLine {
-  key: string; name: string; retailer: string; code: string; kind: "floor" | "panels" | "tiles";
+  key: string; name: string; retailer: string; code: string; kind: "floor" | "panels" | "tiles" | "trims";
   surfaces: string[]; areaM2: number; fullPieces: number; cutPieces: MaterialPiece[]; piecesToBuy: number;
   packs: number | null; buyQty: number; buyUnit: string; unitPricePence: number; totalPence: number;
   wasteM2: number; allowance: number; notes: string[]; boards: MaterialBoard[];
@@ -593,6 +595,8 @@ export const designApi = {
   productDefaults: () => invoke<ProductConfig[]>("product_defaults"),
   /** Floor and wall material quantities for the room (pieces, cuts, packs, cost, Smart Cut). */
   materials: (projectId: number) => invoke<MaterialLine[]>("design_materials", { projectId }),
+  smartfitJoins: (projectId: number) => invoke<FitJoin[]>("smartfit_joins", { projectId }),
+  smartfitFinishes: (panelKey: string) => invoke<string[]>("smartfit_finishes", { panelKey }),
   setDetail: (level: number) => invoke<void>("set_detail", { level }),
   productOptions: (config: ProductConfig) => invoke<ProductOptions>("product_options", { config }),
   productPreview: (config: ProductConfig, context = false) => invoke<SceneView>("product_preview", { config, context }),

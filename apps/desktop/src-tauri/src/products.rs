@@ -293,6 +293,15 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     }
+    // Joining profiles and trims for wall panels: Smart Fit places and counts them.
+    if p.spec.as_ref().is_some_and(|s| s.kind == "panelTrim") {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "A joining profile or trim for wall panels: Smart Fit puts it where placed panels need it and adds it to the basket.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     // Cooker hoods have no 3D model yet: say so plainly rather than draw something else.
     if p.spec.as_ref().is_some_and(|s| s.kind == "hood") {
         return Compatibility {

@@ -20,7 +20,7 @@ export type Quality = "standard" | "high";
 /** A door/window being dragged: along its wall (distance from the right-hand corner) or up/down (windows). */
 export type OpeningDrag = { kind: "along"; fromRightMm: number } | { kind: "height"; sillMm: number };
 type Look = "full" | "cut" | "ghost";
-export type Picked = { kind: "wall"; index: number } | { kind: "opening"; label: string } | { kind: "item"; id: string } | null;
+export type Picked = { kind: "wall"; index: number } | { kind: "opening"; label: string } | { kind: "item"; id: string } | { kind: "panel"; id: string } | null;
 /** A product being put into the room: it follows the pointer until the user clicks. */
 export interface Placing { config: ProductConfig; preview: SceneView; rot: number }
 
@@ -45,7 +45,7 @@ const SELECT = new THREE.Color("#568F72");
 const CUT = 0.3;
 const SEE_THROUGH = 0.16;
 
-interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; item: string | null; part: string; material: THREE.MeshStandardMaterial; glass: boolean; look: Look }
+interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; item: string | null; panel: string | null; part: string; material: THREE.MeshStandardMaterial; glass: boolean; look: Look }
 
 /** Plan millimetres (y up) → scene metres (y up, plan y becomes −z). */
 /** Final render camera: an automatic eye-level shot, or the view as set up in the designer. */
@@ -90,7 +90,10 @@ export const Viewport3D = forwardRef<ViewportHandle, {
   onTurnItem: (id: string, by: number) => void;
   onTurnPlacing: () => void;
   onCancelPlacing: () => void;
-}>(function Viewport3D({ scene, room, wallMode, selected, onPick, navMode, quality, onDragOpening, items: placed, itemPreview, placing, onPlace, onMoveItem, onTurnItem, onTurnPlacing, onCancelPlacing }, ref) {
+  /** Placing wall panels: a click on a wall puts a panel there (mm along the wall, mm up). */
+  panelPlacing?: boolean;
+  onPlacePanel?: (wall: number, alongMm: number, upMm: number) => void;
+}>(function Viewport3D({ scene, room, wallMode, selected, onPick, navMode, quality, onDragOpening, items: placed, itemPreview, placing, onPlace, onMoveItem, onTurnItem, onTurnPlacing, onCancelPlacing, panelPlacing, onPlacePanel }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const handles = useRef<HTMLDivElement>(null);
   const readout = useRef<HTMLDivElement>(null);
@@ -120,8 +123,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     res?: { full: number; low: number };
     dispose: () => void;
   } | null>(null);
-  const props = useRef({ room, wallMode, selected, onPick, onDragOpening, placed, placing, onPlace, onMoveItem, itemPreview });
-  props.current = { room, wallMode, selected, onPick, onDragOpening, placed, placing, onPlace, onMoveItem, itemPreview };
+  const props = useRef({ room, wallMode, selected, onPick, onDragOpening, placed, placing, onPlace, onMoveItem, itemPreview, panelPlacing, onPlacePanel });
+  props.current = { room, wallMode, selected, onPick, onDragOpening, placed, placing, onPlace, onMoveItem, itemPreview, panelPlacing, onPlacePanel };
   const itemHandles = useRef<HTMLDivElement>(null);
   /** The ghost shown while placing or moving a product, and where it would go. */
   const ghostRef = useRef<{ group: THREE.Group; config: ProductConfig; rot: number; moving: string | null; snap: Snap | null; bad?: boolean } | null>(null);
@@ -265,7 +268,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
         const hidden = it.wall != null && faded.has(it.wall) && !keep;
         const look: Look = !hidden ? "full" : mode === "see-through" ? "ghost" : "cut";
         const m = it.material;
-        const isSel = sel != null && ((sel.kind === "wall" && it.wall === sel.index && it.opening == null && it.item == null) || (sel.kind === "opening" && it.opening === sel.label) || (sel.kind === "item" && it.item === sel.id));
+        const isSel = sel != null && ((sel.kind === "wall" && it.wall === sel.index && it.opening == null && it.item == null && it.panel == null) || (sel.kind === "opening" && it.opening === sel.label) || (sel.kind === "item" && it.item === sel.id) || (sel.kind === "panel" && it.panel === sel.id));
         if (look !== it.look) {
           it.look = look;
           const opacity = it.glass ? (look === "full" ? 0.28 : 0.08) : look === "ghost" ? SEE_THROUGH : 1;
@@ -606,8 +609,15 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       if (stub) { props.current.onPick({ kind: "wall", index: stub[0] }); return; }
       const hit = first;
       const it = hit && c.items.find((i) => i.mesh === hit.object);
+      // Placing wall panels: the click puts one where it landed on a wall (or on panels already there).
+      if (props.current.panelPlacing && it && it.wall != null && it.item == null && it.opening == null) {
+        const at = onWall(e, it.wall);
+        if (at) props.current.onPlacePanel?.(it.wall, at[0], at[1]);
+        return;
+      }
       if (!it) props.current.onPick(null);
       else if (it.item) props.current.onPick({ kind: "item", id: it.item });
+      else if (it.panel) props.current.onPick({ kind: "panel", id: it.panel });
       else if (it.opening) props.current.onPick({ kind: "opening", label: it.opening });
       else if (it.wall != null) props.current.onPick({ kind: "wall", index: it.wall });
       else props.current.onPick(null);
@@ -664,7 +674,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     // Meshes are merged per owner (a product, door/window or wall) and material, so a room is drawn
     // in a few dozen draw calls instead of hundreds (every screw and hinge was its own mesh). Mirrors
     // stay separate: each needs its own reflection plane in the final render.
-    type Bucket = { geoms: THREE.BufferGeometry[]; def: (typeof scene.materials)[number] | undefined; key: string; wall: number | null; opening: string | null; item: string | null; part: string; glass: boolean; realMaterial: boolean; uv: boolean };
+    type Bucket = { geoms: THREE.BufferGeometry[]; def: (typeof scene.materials)[number] | undefined; key: string; wall: number | null; opening: string | null; item: string | null; panel: string | null; part: string; glass: boolean; realMaterial: boolean; uv: boolean };
     const buckets = new Map<string, Bucket>();
     let solo = 0;
     for (const m of scene.meshes) {
@@ -674,8 +684,11 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       let wall: number | null = null;
       let opening: string | null = null;
       const item: string | null = parts[0] === "item" ? parts[1] : null;
+      const panel: string | null = parts[0] === "panel" ? parts[1] : null;
       const part = parts[2] === "part" ? parts.slice(3).join(":") : parts[2] ?? "";
       if (parts[0] === "wall") wall = wallIndexById.get(Number(parts[1])) ?? null;
+      // Placed wall panels ("panel:<area>:<wall id>:…") fade with their wall.
+      if (panel) wall = wallIndexById.get(Number(parts[2])) ?? null;
       if (parts[0] === "opening") {
         const o = openingById.get(Number(parts[1]));
         if (o) { opening = o.label; wall = o.wall; }
@@ -695,7 +708,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const key = mirror ? `solo${solo++}` : `${parts[0]}:${parts[1]}|${m.material}|${leaf ? "leaf" : ""}|${uv ? "uv" : ""}`;
       const b = buckets.get(key);
       if (b) b.geoms.push(g);
-      else buckets.set(key, { geoms: [g], def, key: def?.key ?? "", wall, opening, item, part: leaf ? "leaf" : part, glass, realMaterial, uv });
+      else buckets.set(key, { geoms: [g], def, key: def?.key ?? "", wall, opening, item, panel, part: leaf ? "leaf" : part, glass, realMaterial, uv });
     }
     for (const b of buckets.values()) {
       const g = b.geoms.length === 1 ? b.geoms[0] : (mergeGeometries(b.geoms) ?? b.geoms[0]);
@@ -717,9 +730,9 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       mesh.castShadow = !b.glass;
       mesh.receiveShadow = true;
       c.group.add(mesh);
-      if (b.wall != null && b.item == null) mesh.userData.roomWall = true;
+      if (b.wall != null && b.item == null && b.panel == null) mesh.userData.roomWall = true;
       mesh.userData.matKey = b.key;
-      items.push({ mesh, wall: b.wall, opening: b.opening, item: b.item, part: b.part, material: mat, glass: b.glass, look: "full" });
+      items.push({ mesh, wall: b.wall, opening: b.opening, item: b.item, panel: b.panel, part: b.part, material: mat, glass: b.glass, look: "full" });
     }
     c.items = items;
 

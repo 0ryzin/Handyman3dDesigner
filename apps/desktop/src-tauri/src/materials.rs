@@ -184,6 +184,21 @@ pub fn for_room(room: &RoomView) -> Vec<MaterialLine> {
         let regions: Vec<&Region> = walls.iter().filter(|(kk, _)| *kk == k).map(|(_, r)| r).collect();
         out.push(wall_line(item, &regions));
     }
+    // Smart Fit: the joining profiles and trims the placed panels need, less those in the kits.
+    let kits: Vec<(String, i64)> = out.iter().filter(|l| l.buy_unit == "kit").map(|l| (format!("shop:{}", l.key), l.buy_qty)).collect();
+    for f in crate::smartfit::lines(room, &kits) {
+        let Some(t) = crate::shop::items().iter().find(|i| i.key == f.key) else { continue };
+        let mut l = base_line(t, "trims");
+        l.surfaces = vec!["Smart Fit".into()];
+        l.pieces_to_buy = f.to_buy;
+        l.buy_qty = f.to_buy;
+        l.buy_unit = "length".into();
+        l.full_pieces = f.needed;
+        l.total_pence = f.total_pence;
+        l.notes = f.notes.clone();
+        l.notes.insert(0, format!("{} needed, {} mm each.", f.needed, f.length_mm));
+        out.push(l);
+    }
     out
 }
 
@@ -329,10 +344,21 @@ fn wall_line(item: &crate::shop::ShopItem, regions: &[&Region]) -> MaterialLine 
         if reused > 0 {
             l.notes.push(format!("Smart Cut: {reused} offcut{} reused for other walls, so {} panel{} instead of {}.", if reused == 1 { " is" } else { "s are" }, l.pieces_to_buy, if l.pieces_to_buy == 1 { "" } else { "s" }, pieces.len()));
         }
-        // "Aquadry 1 panel … kit" is one panel; other kits don't say how many panels they hold.
+        // Panels sold in packs or kits (the number in each is recorded from the retailer's page).
+        // "Aquadry 1 panel … kit" is one panel; other kits without a stated count are said so.
         let lower = item.name.to_lowercase();
         let one_panel = lower.contains("1 panel ") || lower.contains("single panel");
-        if lower.contains("kit") && !one_panel {
+        let per_pack: i64 = item.spec.options.get("panelsPerPack").and_then(|n| n.parse().ok()).unwrap_or(0);
+        if per_pack > 1 {
+            let packs = (l.pieces_to_buy + per_pack - 1) / per_pack;
+            l.packs = Some(packs);
+            l.buy_qty = packs;
+            l.buy_unit = if lower.contains("kit") { "kit".into() } else { "pack".into() };
+            let spare = packs * per_pack - l.pieces_to_buy;
+            let unit = if packs == 1 { l.buy_unit.clone() } else { format!("{}s", l.buy_unit) };
+            let spare_txt = if spare > 0 { format!(", {spare} panel{} spare", if spare == 1 { "" } else { "s" }) } else { String::new() };
+            l.notes.push(format!("Sold in {}s of {per_pack} panels: {} needed → {packs} {unit}{spare_txt}.", l.buy_unit, l.pieces_to_buy));
+        } else if lower.contains("kit") && !one_panel {
             l.buy_qty = l.pieces_to_buy;
             l.buy_unit = "panel".into();
             l.unit_price_pence = 0;

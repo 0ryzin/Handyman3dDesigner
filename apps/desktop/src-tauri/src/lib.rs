@@ -19,6 +19,7 @@ mod sink;
 mod fronts;
 mod options;
 mod panels;
+mod smartfit;
 mod openings_style;
 mod shower;
 mod images;
@@ -611,6 +612,18 @@ fn business_file(app: &tauri::AppHandle) -> std::path::PathBuf {
     data_dir(app).join("business.json")
 }
 
+/// Smart Fit: how the placed wall panels meet and which profiles go there, with the finishes the
+/// trims of a panel's system come in.
+#[tauri::command]
+fn smartfit_joins(db: State<'_, Db>, project_id: i64) -> Result<Vec<smartfit::Join>, String> {
+    with_db(&db, |c| Ok(design::get(c, project_id)?.room.map(|r| smartfit::joins(&r)).unwrap_or_default()))
+}
+
+#[tauri::command]
+fn smartfit_finishes(panel_key: String) -> Vec<String> {
+    smartfit::finishes_for(&panel_key)
+}
+
 /// Timings for the "Show smoothness" readout: how long the last room build took.
 #[tauri::command]
 fn perf_info() -> serde_json::Value {
@@ -854,6 +867,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             perf_info,
+            smartfit_joins,
+            smartfit_finishes,
             business_get,
             business_save,
             app_info,
