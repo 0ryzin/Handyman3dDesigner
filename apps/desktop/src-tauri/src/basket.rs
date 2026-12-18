@@ -166,7 +166,69 @@ fn placed_counts(c: &Connection, project_id: i64) -> Vec<(i64, String, crate::pr
     out
 }
 
+/// Keeps the basket in step with the room: every product placed in the room, and every floor or
+/// wall product it uses (in the quantity the room needs), has a line that follows the room
+/// (`follows_room`). Placing, removing or adding more of a product changes its line; a line no
+/// longer in the room goes. Lines added or changed by hand (and labour) are left alone, and a
+/// product that already has a hand-made line gets no second one, so nothing is counted twice.
+fn sync_room(c: &Connection, project_id: i64) {
+    let mut wanted: Vec<(i64, i64)> = Vec::new();
+    let mut want = |id: i64, q: i64| match wanted.iter_mut().find(|w| w.0 == id) {
+        Some(w) => w.1 += q,
+        None => wanted.push((id, q)),
+    };
+    let catalogue_id = |key: &str| -> i64 {
+        c.query_row("SELECT id FROM products WHERE shop_key = ?1 ORDER BY id LIMIT 1", params![key], |r| r.get(0))
+            .ok()
+            .or_else(|| crate::shop::add_to_catalogue(c, key).ok().map(|p| p.id))
+            .unwrap_or(0)
+    };
+    for (id, key, _, n) in placed_counts(c, project_id) {
+        let id = if id > 0 { id } else if !key.is_empty() { catalogue_id(&key) } else { 0 };
+        if id > 0 {
+            want(id, n);
+        }
+    }
+    if let Ok(view) = crate::design::get(c, project_id) {
+        if let Some(room) = view.room {
+            for m in crate::materials::for_room(&room) {
+                let id = catalogue_id(&m.key);
+                if id > 0 && m.buy_qty > 0 {
+                    want(id, m.buy_qty);
+                }
+            }
+        }
+    }
+    let lines: Vec<(i64, Option<i64>, i64, bool)> = c
+        .prepare("SELECT id, product_id, quantity, follows_room FROM basket_items WHERE project_id = ?1 AND line_kind = 'product'")
+        .and_then(|mut st| st.query_map(params![project_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get::<_, i64>(3)? != 0)))?.collect::<Result<Vec<_>, _>>())
+        .unwrap_or_default();
+    for (line, pid, qty, follows) in &lines {
+        if !follows {
+            continue;
+        }
+        match pid.and_then(|p| wanted.iter().find(|w| w.0 == p)) {
+            Some(w) if w.1 != *qty => {
+                let _ = c.execute("UPDATE basket_items SET quantity = ?1 WHERE id = ?2", params![w.1.min(MAX_QTY), line]);
+            }
+            Some(_) => {}
+            None => {
+                let _ = c.execute("DELETE FROM basket_items WHERE id = ?1", params![line]);
+            }
+        }
+    }
+    for (id, q) in wanted {
+        if lines.iter().any(|l| l.1 == Some(id)) {
+            continue;
+        }
+        if insert_item(c, project_id, id, q.clamp(1, MAX_QTY)).is_ok() {
+            let _ = c.execute("UPDATE basket_items SET follows_room = 1 WHERE project_id = ?1 AND product_id = ?2", params![project_id, id]);
+        }
+    }
+}
+
 /// Brings material lines that follow the room up to date with the room's quantities.
+#[allow(dead_code)]
 fn sync_materials(c: &Connection, project_id: i64) {
     let lines: Vec<(i64, i64, String)> = c
         .prepare("SELECT b.id, b.quantity, COALESCE(p.shop_key, '') FROM basket_items b LEFT JOIN products p ON p.id = b.product_id WHERE b.project_id = ?1 AND b.follows_room = 1")
@@ -200,7 +262,12 @@ pub fn add_material(c: &Connection, project_id: i64, product_id: i64, quantity: 
 }
 
 pub fn get_basket(c: &Connection, project_id: i64) -> Result<Basket, String> {
-    sync_materials(c, project_id);
+    sync_room(c, project_id);
+    basket_now(c, project_id)
+}
+
+/// The basket as it is stored (without bringing it in step with the room first).
+fn basket_now(c: &Connection, project_id: i64) -> Result<Basket, String> {
     let mut st = c
         .prepare(&format!("{SELECT} WHERE b.project_id = ?1 ORDER BY b.added_at, b.id"))
         .map_err(es)?;
@@ -319,6 +386,11 @@ pub fn set_price(c: &Connection, item_id: i64, pence: i64) -> Result<Basket, Str
 
 /// Adds a product, or raises the quantity if it is already in this project's basket.
 pub fn add_item(c: &Connection, project_id: i64, product_id: i64, quantity: i64) -> Result<Basket, String> {
+    insert_item(c, project_id, product_id, quantity)?;
+    get_basket(c, project_id)
+}
+
+fn insert_item(c: &Connection, project_id: i64, product_id: i64, quantity: i64) -> Result<(), String> {
     if !(1..=MAX_QTY).contains(&quantity) {
         return Err(format!("The quantity must be between 1 and {MAX_QTY}."));
     }
@@ -354,7 +426,7 @@ pub fn add_item(c: &Connection, project_id: i64, product_id: i64, quantity: i64)
             .map_err(es)?;
         }
     }
-    get_basket(c, project_id)
+    Ok(())
 }
 
 fn project_of(c: &Connection, item_id: i64) -> Result<i64, String> {
@@ -375,6 +447,15 @@ pub fn set_quantity(c: &Connection, item_id: i64, quantity: i64) -> Result<Baske
 
 pub fn remove_item(c: &Connection, item_id: i64) -> Result<Basket, String> {
     let project = project_of(c, item_id)?;
+    // A line that follows the room comes back while the product is in the room.
+    let follows: bool = c.query_row("SELECT follows_room FROM basket_items WHERE id = ?1", params![item_id], |r| r.get::<_, i64>(0)).map(|v| v != 0).unwrap_or(false);
+    if follows {
+        let pid: Option<i64> = c.query_row("SELECT product_id FROM basket_items WHERE id = ?1", params![item_id], |r| r.get(0)).ok().flatten();
+        let in_room = placed_counts(c, project).iter().any(|(id, ..)| Some(*id) == pid && *id > 0);
+        if in_room {
+            return Err("This product is in the room, so it stays in the basket. Remove it from the room, or mark it as supplied if the customer already has it.".into());
+        }
+    }
     c.execute("DELETE FROM basket_items WHERE id = ?1", params![item_id]).map_err(es)?;
     get_basket(c, project)
 }

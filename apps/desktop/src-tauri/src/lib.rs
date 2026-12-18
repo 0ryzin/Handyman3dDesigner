@@ -514,6 +514,7 @@ fn data_dir(app: &tauri::AppHandle) -> std::path::PathBuf {
 #[tauri::command]
 fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
     let Ok(out) = std::env::var("H3D_SMOKE_OUT") else {
+        background_price_checks(app.clone());
         return Ok(());
     };
     let (products, schema, customers, projects) = with_db(&db, |c| {
@@ -541,6 +542,51 @@ fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
     std::fs::write(&out, report.to_string()).map_err(|e| e.to_string())?;
     app.exit(0);
     Ok(())
+}
+
+/// Re-checks built-in products' prices in the background after start-up, so opening the app is
+/// never held up: only retailers whose sites let a program read a product page (IKEA), one page
+/// every few seconds, at most 30 per session, only prices not checked in the last 7 days. It stops
+/// at the first refusal and never works round one. Howdens' pages are never read (its terms), and
+/// B&Q's and Wickes' sites refuse programs, so their prices stay as checked by hand, with the
+/// date they were checked.
+fn background_price_checks(app: tauri::AppHandle) {
+    use tauri::Manager;
+    std::thread::spawn(move || {
+        std::thread::sleep(std::time::Duration::from_secs(30));
+        let week_ago = db::now() - 7 * 24 * 3600;
+        let due: Vec<String> = {
+            let state = app.state::<Db>();
+            let Ok(guard) = state.0.lock() else { return };
+            let Ok(c) = guard.as_ref() else { return };
+            shop::items()
+                .iter()
+                .filter(|i| i.retailer == "IKEA")
+                .filter(|i| {
+                    c.query_row("SELECT checked_at FROM shop_refresh WHERE key = ?1", rusqlite::params![i.key], |r| r.get::<_, i64>(0))
+                        .map(|t| t < week_ago)
+                        .unwrap_or(true)
+                })
+                .map(|i| i.key.clone())
+                .take(30)
+                .collect()
+        };
+        for key in due {
+            let Ok(read) = shop::read_item(&key) else { continue };
+            let refused = !read.problem.is_empty() && read.price_pence == 0 && read.image_url.is_empty();
+            {
+                let state = app.state::<Db>();
+                let Ok(guard) = state.0.lock() else { return };
+                if let Ok(c) = guard.as_ref() {
+                    let _ = shop::record(c, &key, &read);
+                }
+            }
+            if refused {
+                return;
+            }
+            std::thread::sleep(std::time::Duration::from_secs(6));
+        }
+    });
 }
 
 // ---- Room design

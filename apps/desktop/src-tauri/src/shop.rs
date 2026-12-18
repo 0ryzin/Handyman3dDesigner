@@ -631,6 +631,13 @@ pub fn record(c: &Connection, key: &str, r: &PageRead) -> Result<(), String> {
         params![key, r.image_url, r.price_pence, r.availability, now, r.problem],
     )
     .map_err(|e| e.to_string())?;
+    // A price read from the retailer's own page becomes the catalogue product's price, with the
+    // date it was read (basket lines keep their saved price and show that it has changed).
+    if r.price_pence > 0 {
+        let today = crate::util::today_iso();
+        c.execute("UPDATE products SET price_pence = ?1, last_verified = ?2 WHERE shop_key = ?3", params![r.price_pence, today, key])
+            .map_err(|e| e.to_string())?;
+    }
     // A catalogue product made from this entry gets the picture address if it has none.
     if !r.image_url.is_empty() {
         c.execute(
