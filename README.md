@@ -4,7 +4,7 @@
 
 ![The 3D designer with an L-shaped kitchen built from real catalogue products](docs/screenshots/designer-3d.png)
 
-> **Status: version `0.2.0` (development milestone), 18 December 2026.**
+> **Status: version `0.3.0` (quality milestone), 18 December 2026.**
 > The application installs and runs on Windows, and every feature listed under [What it can do](#what-it-can-do) is built and covered by automated tests on Windows.
 > **It has not yet been tested by hand on the owner's own Windows PC.** That test is the condition for the first proper release (`0.1.0`).
 > Features that are planned but not built are listed separately under [Not built yet](#not-built-yet).
@@ -340,6 +340,7 @@ These are planned and **not** in the application:
 
 | Version | Date | What it is |
 |---|---|---|
+| `0.3.0` | 18 Dec 2026 | Quality milestone, given to the owner directly. Taskbar icon fixed; smoother 3D view (fewer draw calls, shadows only redrawn when needed, rooms built once); wall panels placed one at a time; Smart Fit (real joining profiles and trims); Smart Paint (70 real paints, coats, tins); ceilings (smooth, stippled, colours) and 21 real ceiling lights; interior proposal views and a to-scale floor plan with a product schedule; bath screen and shower at the tap end; the brief's plain categories with sticky controls; first-use tour; 1,118 genuine products (B&Q 281, Howdens 280, IKEA 268, Wickes 289) with colours sampled from product photos; database ready for Smart Check |
 | `0.2.0` | 18 Dec 2026 | Development milestone, given to the owner directly. Real retailer corner units, wall panels placed per wall or part of a wall, shower fittings and shower-over-bath, bath taps, P-shaped shower baths, real mirror reflections, ceiling and downlights, five render views, basket that follows the room, background IKEA price checks, business profile and customer proposal (PDF), window and door types with real hinges and handles, tall oven housings, new logo and darker navy, product menus with subcategories |
 | `0.1.0-dev.15` | 18 Dec 2026 | Development build, given to the owner directly. Smart Corner Join (mitre, mason's mitre, butt joint), retailer worktops with their own edge, thickness and decor, product-specific handles (bow, J-pull, sized to each front), wall panels drawn as real sheets, better stone, concrete and wood-print materials |
 | `0.1.0-dev.14` | 12 Dec 2026 | Corner worktop joins, L-shaped corner base unit, sinks as separate products with worktop cut-outs, complete shower rails, tray drain positions (not published as a release) |
