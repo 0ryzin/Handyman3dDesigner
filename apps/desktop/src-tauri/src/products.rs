@@ -304,6 +304,17 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes: Vec::new(),
         };
     }
+    // Shower enclosures, shower doors and bath screens bought as products: in the room the glass
+    // is chosen on the shower tray or bath it stands on (a matching size and style), and the
+    // product itself goes on the quote.
+    if p.spec.as_ref().is_some_and(|s| s.kind == "showerGlass") {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "Shower glass (an enclosure, door or bath screen): in the room, choose the glass on the shower tray or bath it stands on; this product goes in the basket and quote.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     // Ceiling lights go on the ceiling, chosen in the room's Ceiling card.
     if p.spec.as_ref().is_some_and(|s| s.kind == "ceilingLight") {
         return Compatibility {

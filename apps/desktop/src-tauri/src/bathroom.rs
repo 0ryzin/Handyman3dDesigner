@@ -512,7 +512,7 @@ pub fn bath_screen(c: &ProductConfig, out: &mut Vec<Part>) {
     let fm = metal(&c.handle_finish);
     // Always at the tap end, where the shower is: the bath's left end as drawn, or the right end
     // of a right-handed P-shaped bath (drawn mirrored).
-    let right = c.style == "pShapedRight";
+    let right = c.style == "pShapedRight" || c.style == "lShapedRight";
     let sw = 800.0f64.min(w * 0.5);
     let z = d - 35.0;
     let (x0, x1) = if right { (w - sw, w - 2.0) } else { (2.0, sw) };
@@ -540,7 +540,7 @@ mod tests {
 
     #[test]
     fn the_bath_screen_and_shower_are_at_the_tap_end() {
-        for style in ["straight", "pShapedLeft", "pShapedRight"] {
+        for style in ["straight", "pShapedLeft", "pShapedRight", "lShapedLeft", "lShapedRight"] {
             let mut c = base("bath");
             c.style = style.into();
             c.tap = "filler".into();

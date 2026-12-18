@@ -515,11 +515,16 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
         // Straight bath: a broad rim round an inner tub with sloping sides, a plain front panel,
         // and the waste at the tap end. A P-shaped shower bath widens into a curved front at the
         // shower end (left for "pShapedLeft"), giving room to stand under the shower.
-        let p_shaped = c.style.starts_with("pShaped");
+        // An L-shaped shower bath is the same, with a square shower end instead of a curved one.
+        let l_shaped = c.style.starts_with("lShaped");
+        let p_shaped = c.style.starts_with("pShaped") || l_shaped;
         let narrow = c.options.get("narrowMm").and_then(|v| v.parse::<f64>().ok()).unwrap_or(if d > 760.0 { 700.0 } else { d - 120.0 }).clamp(500.0, d);
         let xs = (w * 0.5).clamp(600.0, 900.0);
         let (outer, inner) = if p_shaped {
-            (p_outline(0.0, 0.0, w, narrow, d, xs, 25.0), p_outline(75.0, 70.0, w - 75.0, narrow - 70.0, d - 75.0, xs, 140.0))
+            (
+                shaped_outline(0.0, 0.0, w, narrow, d, xs, 25.0, l_shaped),
+                shaped_outline(75.0, 70.0, w - 75.0, narrow - 70.0, d - 75.0, xs, 140.0, l_shaped),
+            )
         } else {
             (rounded_rect(0.0, 0.0, w, d, 25.0), rounded_rect(75.0, 70.0, w - 75.0, d - 70.0, 150.0))
         };
@@ -572,7 +577,7 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
             let outlet = crate::fittings::thermostatic_bar(&mut out, "shower-valve", metal, x, h + 520.0, true);
             crate::fittings::rigid_riser(&mut out, "shower-riser", metal, outlet, 2050.0_f64.max(h + 1350.0), 100.0, true);
         }
-        if p_shaped && c.style == "pShapedRight" {
+        if p_shaped && (c.style == "pShapedRight" || c.style == "lShapedRight") {
             crate::shower::mirror_all(&mut out, w);
         }
     }
@@ -584,6 +589,12 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
 /// out to `z1`. Corners rounded `r`. The same number of points for any size, so an outer and an
 /// inner outline can be joined.
 pub fn p_outline(x0: f64, z0: f64, x1: f64, zn: f64, z1: f64, xs: f64, r: f64) -> Vec<[f64; 2]> {
+    shaped_outline(x0, z0, x1, zn, z1, xs, r, false)
+}
+
+/// The outline of a P-shaped (curved) or L-shaped (square) shower bath; see `p_outline`.
+#[allow(clippy::too_many_arguments)]
+pub fn shaped_outline(x0: f64, z0: f64, x1: f64, zn: f64, z1: f64, xs: f64, r: f64, square: bool) -> Vec<[f64; 2]> {
     let r = r.min((zn - z0) / 2.0).max(0.0);
     let mut out = Vec::new();
     let arc = |out: &mut Vec<[f64; 2]>, cx: f64, cz: f64, rx: f64, rz: f64, from: f64, to: f64, n: usize| {
@@ -593,9 +604,27 @@ pub fn p_outline(x0: f64, z0: f64, x1: f64, zn: f64, z1: f64, xs: f64, r: f64) -
         }
     };
     arc(&mut out, x1 - r, zn - r, r, r, 0.0, 90.0, 6);
-    // The curved shower end: half an ellipse from the end of the straight front round to the end.
+    // The shower end: half an ellipse from the end of the straight front round to the end, or for
+    // an L-shape a square step out and along (the same number of points, so outlines still join).
     let rx = (xs - x0) / 2.0;
-    arc(&mut out, x0 + rx, zn, rx, z1 - zn, 0.0, 180.0, 14);
+    if square {
+        let c = r.min(rx / 2.0).min((z1 - zn) / 2.0).max(1.0);
+        let path = [[xs, zn], [xs, z1 - c], [xs - c, z1], [x0 + c, z1], [x0, z1 - c], [x0, zn]];
+        let len: Vec<f64> = path.windows(2).map(|p| ((p[1][0] - p[0][0]).powi(2) + (p[1][1] - p[0][1]).powi(2)).sqrt()).collect();
+        let total: f64 = len.iter().sum();
+        for k in 0..=14 {
+            let mut t = total * k as f64 / 14.0;
+            let mut i = 0;
+            while i < len.len() - 1 && t > len[i] {
+                t -= len[i];
+                i += 1;
+            }
+            let f = if len[i] > 0.0 { (t / len[i]).clamp(0.0, 1.0) } else { 0.0 };
+            out.push([path[i][0] + (path[i + 1][0] - path[i][0]) * f, path[i][1] + (path[i + 1][1] - path[i][1]) * f]);
+        }
+    } else {
+        arc(&mut out, x0 + rx, zn, rx, z1 - zn, 0.0, 180.0, 14);
+    }
     arc(&mut out, x0 + r, z0 + r, r, r, 180.0, 270.0, 6);
     arc(&mut out, x1 - r, z0 + r, r, r, 270.0, 360.0, 6);
     out
