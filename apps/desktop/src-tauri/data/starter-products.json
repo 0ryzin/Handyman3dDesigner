@@ -26561,6 +26561,424 @@
    "family": "howdens-corner-1000",
    "variantLabel": "White",
    "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "ik-metod-oven-tall-vallstena-200",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Tall cabinets",
+   "name": "METOD High cabinet for oven with 2 doors/shelves, white/Vallstena white, 60x60x200 cm",
+   "code": "s39507376",
+   "url": "https://www.ikea.com/gb/en/p/metod-high-cab-f-oven-w-2-doors-shelves-white-vallstena-white-s39507376/",
+   "widthMm": 600,
+   "heightMm": 2080,
+   "depthMm": 620,
+   "pricePence": 17700,
+   "colour": "white/Vallstena white",
+   "finish": "",
+   "material": "Particleboard frame",
+   "summary": "Tall housing for one built-in oven at eye level, with a door below and a door above and shelves behind them.",
+   "spec": {
+    "kind": "tallCabinet",
+    "doors": 1,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "price": "verified",
+     "colour": "verified",
+     "doors": "verified",
+     "layout": "verified",
+     "handle": "uncertain"
+    },
+    "options": {
+     "ovens": "single",
+     "legMm": "80"
+    }
+   },
+   "note": "From IKEA's page (read 18 Dec 2026): £177. Frame 60 cm wide, 60 cm deep, 200 cm high; the photo shows a door below the oven space and a taller door above. Legs, plinth and suspension rail are sold separately: drawn on 8 cm legs (2080 mm). Depth drawn as 620 mm with the doors (estimated). The oven is not included: a generic built-in oven is drawn in the space so the housing reads correctly. Handles are sold separately, so none are drawn.",
+   "family": "ikea-metod-oven-tall",
+   "variantLabel": "200 cm, Vallstena white",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "ik-metod-oven-tall-vallstena-220",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Tall cabinets",
+   "name": "METOD High cabinet for oven with 2 doors/shelves, white/Vallstena white, 60x60x220 cm",
+   "code": "s19507377",
+   "url": "https://www.ikea.com/gb/en/p/metod-high-cab-f-oven-w-2-doors-shelves-white-vallstena-white-s19507377/",
+   "widthMm": 600,
+   "heightMm": 2280,
+   "depthMm": 620,
+   "pricePence": 18300,
+   "colour": "white/Vallstena white",
+   "finish": "",
+   "material": "Particleboard frame",
+   "summary": "Tall housing for one built-in oven at eye level, with a door below and a door above and shelves behind them.",
+   "spec": {
+    "kind": "tallCabinet",
+    "doors": 1,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "price": "verified",
+     "colour": "verified",
+     "doors": "verified",
+     "layout": "verified",
+     "handle": "uncertain"
+    },
+    "options": {
+     "ovens": "single",
+     "legMm": "80"
+    }
+   },
+   "note": "From IKEA's page (read 18 Dec 2026): £183. Frame 60 cm wide, 60 cm deep, 220 cm high; the photo shows a door below the oven space and a taller door above. Legs, plinth and suspension rail are sold separately: drawn on 8 cm legs (2280 mm). Depth drawn as 620 mm with the doors (estimated). The oven is not included: a generic built-in oven is drawn in the space so the housing reads correctly. Handles are sold separately, so none are drawn.",
+   "family": "ikea-metod-oven-tall",
+   "variantLabel": "220 cm, Vallstena white",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "ik-metod-oven-tall-vallstena-240",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Tall cabinets",
+   "name": "METOD High cabinet for oven with 2 doors/shelves, white/Vallstena white, 60x60x240 cm",
+   "code": "s09507392",
+   "url": "https://www.ikea.com/gb/en/p/metod-high-cab-f-oven-w-2-doors-shelves-white-vallstena-white-s09507392/",
+   "widthMm": 600,
+   "heightMm": 2480,
+   "depthMm": 620,
+   "pricePence": 22800,
+   "colour": "white/Vallstena white",
+   "finish": "",
+   "material": "Particleboard frame",
+   "summary": "Tall housing for one built-in oven at eye level, with a door below and a door above and shelves behind them.",
+   "spec": {
+    "kind": "tallCabinet",
+    "doors": 1,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.white-matt",
+    "status": {
+     "width": "verified",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "price": "verified",
+     "colour": "verified",
+     "doors": "verified",
+     "layout": "verified",
+     "handle": "uncertain"
+    },
+    "options": {
+     "ovens": "single",
+     "legMm": "80"
+    }
+   },
+   "note": "From IKEA's page (read 18 Dec 2026): £228. Frame 60 cm wide, 60 cm deep, 240 cm high; the photo shows a door below the oven space and a taller door above. Legs, plinth and suspension rail are sold separately: drawn on 8 cm legs (2480 mm). Depth drawn as 620 mm with the doors (estimated). The oven is not included: a generic built-in oven is drawn in the space so the housing reads correctly. Handles are sold separately, so none are drawn. IKEA lists a ventilated top cabinet as part of this height.",
+   "family": "ikea-metod-oven-tall",
+   "variantLabel": "240 cm, Vallstena white",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "ik-metod-oven-tall-voxtorp-gloss-220",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Tall cabinets",
+   "name": "METOD High cabinet for oven with 2 doors/shelves, white/Voxtorp high-gloss white, 60x60x220 cm",
+   "code": "s39463754",
+   "url": "https://www.ikea.com/gb/en/p/metod-high-cab-f-oven-w-2-doors-shelves-white-voxtorp-high-gloss-white-s39463754/",
+   "widthMm": 600,
+   "heightMm": 2280,
+   "depthMm": 620,
+   "pricePence": 26700,
+   "colour": "white/Voxtorp high-gloss white",
+   "finish": "",
+   "material": "Particleboard frame",
+   "summary": "Tall housing for one built-in oven at eye level, with a door below and a door above and shelves behind them.",
+   "spec": {
+    "kind": "tallCabinet",
+    "doors": 1,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.white-gloss",
+    "status": {
+     "width": "verified",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "price": "verified",
+     "colour": "verified",
+     "doors": "verified",
+     "layout": "verified",
+     "handle": "uncertain"
+    },
+    "options": {
+     "ovens": "single",
+     "legMm": "80"
+    }
+   },
+   "note": "From IKEA's page (read 18 Dec 2026): £267. Frame 60 cm wide, 60 cm deep, 220 cm high; the photo shows a door below the oven space and a taller door above. Legs, plinth and suspension rail are sold separately: drawn on 8 cm legs (2280 mm). Depth drawn as 620 mm with the doors (estimated). The oven is not included: a generic built-in oven is drawn in the space so the housing reads correctly. Voxtorp doors have an integrated grip instead of a handle.",
+   "family": "ikea-metod-oven-tall",
+   "variantLabel": "220 cm, Voxtorp high-gloss white",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "ik-metod-oven-tall-aspudden-grey-green-220",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Tall cabinets",
+   "name": "METOD High cabinet for oven with 2 doors/shelves, white/Aspudden dark grey-green, 60x60x220 cm",
+   "code": "s99605449",
+   "url": "https://www.ikea.com/gb/en/p/metod-high-cab-f-oven-w-2-doors-shelves-white-aspudden-dark-grey-green-s99605449/",
+   "widthMm": 600,
+   "heightMm": 2280,
+   "depthMm": 620,
+   "pricePence": 26500,
+   "colour": "white/Aspudden dark grey-green",
+   "finish": "",
+   "material": "Particleboard frame",
+   "summary": "Tall housing for one built-in oven at eye level, with a door below and a door above and shelves behind them.",
+   "spec": {
+    "kind": "tallCabinet",
+    "doors": 1,
+    "drawers": 0,
+    "doorStyle": "slab",
+    "handle": "none",
+    "front": "front.sage",
+    "status": {
+     "width": "verified",
+     "height": "uncertain",
+     "depth": "uncertain",
+     "price": "verified",
+     "colour": "verified",
+     "doors": "verified",
+     "layout": "verified",
+     "handle": "uncertain"
+    },
+    "options": {
+     "ovens": "single",
+     "legMm": "80"
+    }
+   },
+   "note": "From IKEA's page (read 18 Dec 2026): £265. Frame 60 cm wide, 60 cm deep, 220 cm high; the photo shows a door below the oven space and a taller door above. Legs, plinth and suspension rail are sold separately: drawn on 8 cm legs (2280 mm). Depth drawn as 620 mm with the doors (estimated). The oven is not included: a generic built-in oven is drawn in the space so the housing reads correctly. Handles are sold separately, so none are drawn. The colour is drawn with the app's nearest green, which is lighter than Aspudden dark grey-green.",
+   "family": "ikea-metod-oven-tall",
+   "variantLabel": "220 cm, Aspudden dark grey-green",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-345840",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "AEG NPU5C40B Multifunction Double Oven - Black",
+   "code": "345840",
+   "url": "https://www.wickes.co.uk/AEG-NPU5C40B-Multifunction-Double-Oven---Black/p/345840",
+   "widthMm": 594,
+   "heightMm": 888,
+   "depthMm": 568,
+   "pricePence": 74900,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in double oven for an 888 mm housing space.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified"
+    },
+    "options": {}
+   },
+   "note": "Built-in appliance: it goes in an oven housing, so it's listed for the quote rather than drawn in the room (a tall housing set to the matching oven layout shows a generic oven). Sizes and price (£749 including VAT) from Wickes' page, read 18 Dec 2026.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-323350",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Bosch MBA533BB3B Series 4 Built-in Double Oven - Black",
+   "code": "323350",
+   "url": "https://www.wickes.co.uk/Bosch-MBA533BB3B-Series-4-Built-in-Double-Oven---Black/p/323350",
+   "widthMm": 594,
+   "heightMm": 888,
+   "depthMm": 550,
+   "pricePence": 81900,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in double oven for an 888 mm housing space.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified"
+    },
+    "options": {}
+   },
+   "note": "Built-in appliance: it goes in an oven housing, so it's listed for the quote rather than drawn in the room (a tall housing set to the matching oven layout shows a generic oven). Sizes and price (£819 including VAT) from Wickes' page, read 18 Dec 2026.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-292120",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Bosch MHA133BR0B Series 2 Double Oven - Stainless Steel",
+   "code": "292120",
+   "url": "https://www.wickes.co.uk/Bosch-MHA133BR0B-Series-2-Double-Oven---Stainless-Steel/p/292120",
+   "widthMm": 594,
+   "heightMm": 888,
+   "depthMm": 550,
+   "pricePence": 69900,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in double oven for an 888 mm housing space.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified"
+    },
+    "options": {}
+   },
+   "note": "Built-in appliance: it goes in an oven housing, so it's listed for the quote rather than drawn in the room (a tall housing set to the matching oven layout shows a generic oven). Sizes and price (£699 including VAT) from Wickes' page, read 18 Dec 2026.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-311077",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "CDA DC941SS Built-In Double Oven - Stainless Steel",
+   "code": "311077",
+   "url": "https://www.wickes.co.uk/CDA-DC941SS-Built-In-Double-Oven---Stainless-Steel/p/311077",
+   "widthMm": 595,
+   "heightMm": 888,
+   "depthMm": 540,
+   "pricePence": 54900,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in double oven for an 888 mm housing space.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified"
+    },
+    "options": {}
+   },
+   "note": "Built-in appliance: it goes in an oven housing, so it's listed for the quote rather than drawn in the room (a tall housing set to the matching oven layout shows a generic oven). Sizes and price (£549 including VAT) from Wickes' page, read 18 Dec 2026.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-323250",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "CDA SL300BL Twelve function multifunction oven - Black",
+   "code": "323250",
+   "url": "https://www.wickes.co.uk/CDA-SL300BL-Twelve-function-multifunction-oven---Black/p/323250",
+   "widthMm": 595,
+   "heightMm": 595,
+   "depthMm": 570,
+   "pricePence": 38900,
+   "colour": "Black",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single oven for a 600 mm housing space.",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified"
+    },
+    "options": {}
+   },
+   "note": "Built-in appliance: it goes in an oven housing, so it's listed for the quote rather than drawn in the room (a tall housing set to the matching oven layout shows a generic oven). Sizes and price (£389 including VAT) from Wickes' page, read 18 Dec 2026.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-311334",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "Hoover HO6 C32118X Electric Twin Dial Oven - Stainless Steel",
+   "code": "311334",
+   "url": "https://www.wickes.co.uk/Hoover-HO6-C32118X-Electric-Twin-Dial-Oven---Stainless-Steel/p/311334",
+   "widthMm": 595,
+   "heightMm": 595,
+   "depthMm": 0,
+   "pricePence": 19500,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in single oven for a 600 mm housing space (depth not stated on the page).",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified"
+    },
+    "options": {}
+   },
+   "note": "Built-in appliance: it goes in an oven housing, so it's listed for the quote rather than drawn in the room (a tall housing set to the matching oven layout shows a generic oven). Sizes and price (£195 including VAT) from Wickes' page, read 18 Dec 2026.",
+   "checkedOn": "2026-12-18"
+  },
+  {
+   "key": "wk-345900",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Ovens",
+   "name": "CDA VM551SS Wall unit microwave oven - Stainless Steel",
+   "code": "345900",
+   "url": "https://www.wickes.co.uk/CDA-VM551SS-Wall-unit-microwave-oven---Stainless-Steel/p/345900",
+   "widthMm": 595,
+   "heightMm": 320,
+   "depthMm": 0,
+   "pricePence": 29900,
+   "colour": "Stainless steel",
+   "finish": "",
+   "material": "",
+   "summary": "Built-in microwave for a wall unit (depth not stated on the page).",
+   "spec": {
+    "kind": "integrated",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified"
+    },
+    "options": {}
+   },
+   "note": "Built-in appliance: it goes in an oven housing, so it's listed for the quote rather than drawn in the room (a tall housing set to the matching oven layout shows a generic oven). Sizes and price (£299 including VAT) from Wickes' page, read 18 Dec 2026.",
+   "checkedOn": "2026-12-18"
   }
  ]
 }

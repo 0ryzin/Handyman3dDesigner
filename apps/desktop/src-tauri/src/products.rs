@@ -391,8 +391,9 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
                 "The retailer's height ({h} mm) is the cabinet itself, so it's shown standing on 150 mm legs."
             ));
         }
-        // Howdens tall carcasses are 1942 or 2122 mm without their feet.
-        "tallCabinet" if (1700..=2200).contains(&h) => {
+        // Howdens tall carcasses are 1942 or 2122 mm without their feet. A product that states its
+        // own legs (legMm) already gives its height on them.
+        "tallCabinet" if (1700..=2200).contains(&h) && !spec.is_some_and(|s| s.options.contains_key("legMm")) => {
             c.height_mm = h + PLINTH as i64;
             notes.push(format!(
                 "The retailer's height ({h} mm) is the cabinet itself, so it's shown standing on 150 mm legs."
