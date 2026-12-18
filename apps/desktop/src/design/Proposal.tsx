@@ -11,34 +11,116 @@ import { RenderView } from "./Viewport3D";
 
 type Render = (w: number, h: number, samples: number, onProgress: (f: number) => void, cancelled: () => boolean, view: RenderView) => Promise<string | null>;
 
+// Pictures from inside the room, as the customer will see it. The plan is drawn to scale
+// separately (not a picture from above); an overview from above can still be added.
 const VIEWS: [RenderView, string][] = [
   ["eye", "The room at eye level"],
+  ["doorway", "From the doorway"],
   ["eye2", "From the other corner"],
-  ["overview", "Overview"],
-  ["plan", "From above"],
+  ["eye3", "From a third corner"],
+  ["overview", "Overview from above (optional)"],
 ];
 
-/** The floor plan: walls with their lengths, doors and windows, and each product's footprint. */
-function PlanSvg({ room, items }: { room: RoomView; items: ItemView[] }) {
-  const xs = room.corners.map((c) => c[0]), ys = room.corners.map((c) => c[1]);
-  const pad = 450;
-  const [x0, x1, y0, y1] = [Math.min(...xs) - pad, Math.max(...xs) + pad, Math.min(...ys) - pad, Math.max(...ys) + pad];
+type Pt = [number, number];
+
+/** Where a placed product sits, in words: which wall, and how far from the left-hand corner as seen
+ * from inside the room (the same way round as the wall elevations). */
+function inPoly(p: Pt, poly: number[][]) {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+}
+
+/** The product another one is set into or stands on (a hob in a base unit, a basin on a vanity). */
+function hostOf(it: ItemView, items: ItemView[]): ItemView | undefined {
+  const e = (x: ItemView) => x.config.elevationMm || 0;
+  const under = (o: ItemView) => e(o) < e(it) || (e(o) === e(it) && o.config.widthMm * o.depthMm > it.config.widthMm * it.depthMm);
+  return items.find((o) => o.id !== it.id && under(o) && e(o) < 1000 && inPoly([it.xMm, it.yMm], o.corners));
+}
+
+export function positionText(room: RoomView, it: ItemView, items: ItemView[] = []): string {
+  const s = spansAgainstWalls(room, it);
+  const host = hostOf(it, items);
+  if (!s.length && host) return `In or on ${host.id}`;
+  if (!s.length) return "Free-standing in the room";
+  return s.map(([wi, a, b]) => {
+    const w = room.walls[wi];
+    const L = w.lengthMm;
+    const u = [(w.end[0] - w.start[0]) / (L || 1), (w.end[1] - w.start[1]) / (L || 1)];
+    const flip = u[0] * w.outward[1] - u[1] * w.outward[0] < 0;
+    const left = flip ? L - b : a;
+    return `Wall ${w.label}, ${mmText(left)} from the left`;
+  }).join("; ");
+}
+
+/**
+ * The floor plan, to scale, seen straight down: the walls at their real thickness with their inside
+ * lengths dimensioned, doors (with the way they open) and windows in the walls, and every product's
+ * footprint numbered to match the schedule. A drawing, not a picture of the 3D room.
+ */
+export function PlanSvg({ room, items }: { room: RoomView; items: ItemView[] }) {
+  const n = room.corners.length;
+  // Outside corners: each inside corner pushed out by the two walls meeting there (mitred).
+  const outer: Pt[] = room.corners.map((c, i) => {
+    const w1 = room.walls[(i - 1 + n) % n], w2 = room.walls[i];
+    const t1 = w1?.thicknessMm || 100, t2 = w2?.thicknessMm || 100;
+    const o1 = w1?.outward ?? [0, 0], o2 = w2?.outward ?? [0, 0];
+    const dot = o1[0] * o2[0] + o1[1] * o2[1];
+    const k = 1 / Math.max(0.2, 1 + dot);
+    const t = (t1 + t2) / 2;
+    return [c[0] + (o1[0] + o2[0]) * t * k, c[1] + (o1[1] + o2[1]) * t * k];
+  });
+  const all = [...room.corners, ...outer];
+  const xs = all.map((c) => c[0]), ys = all.map((c) => c[1]);
+  const pad = 900;
+  const [x0, x1, y0, y1] = [Math.min(...xs) - pad, Math.max(...xs) + pad, Math.min(...ys) - pad, Math.max(...ys) + pad + 500];
   // Plan y runs up; the drawing's y runs down.
-  const P = (p: [number, number]) => `${p[0]},${y1 - (p[1] - y0)}`;
+  const X = (p: Pt) => p[0];
+  const Y = (p: Pt) => y1 - (p[1] - y0);
+  const P = (p: Pt) => `${X(p)},${Y(p)}`;
   const big = Math.max(x1 - x0, y1 - y0);
-  const fWall = big / 48, fItem = big / 75;
+  const fDim = big / 55, fItem = big / 70;
+  const along = (w: RoomView["walls"][number], d: number, out = 0): Pt => {
+    const L = w.lengthMm || 1;
+    return [w.start[0] + ((w.end[0] - w.start[0]) / L) * d + w.outward[0] * out, w.start[1] + ((w.end[1] - w.start[1]) / L) * d + w.outward[1] * out];
+  };
+  const wallPath = `M ${outer.map(P).join(" L ")} Z M ${room.corners.map(P).join(" L ")} Z`;
   return (
-    <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="pp-plan" role="img" aria-label="Floor plan">
-      <polygon points={room.corners.map((c) => P(c)).join(" ")} fill="#F7F6F2" stroke="#070C17" strokeWidth={60} strokeLinejoin="miter" />
+    <svg viewBox={`${x0} ${y0} ${x1 - x0} ${y1 - y0}`} className="pp-plan" role="img" aria-label="Floor plan to scale">
+      <polygon points={room.corners.map(P).join(" ")} fill="#FBFAF7" />
+      <path d={wallPath} fill="#2B3446" fillRule="evenodd" stroke="#070C17" strokeWidth={8} />
       {room.openings.filter((o) => o.span).map((o) => {
         const w = room.walls[o.wall];
-        const len = w.lengthMm || 1;
-        const u = [(w.end[0] - w.start[0]) / len, (w.end[1] - w.start[1]) / len];
+        const t = w.thicknessMm || 100;
         const [a, b] = o.span as [number, number];
-        const pa: [number, number] = [w.start[0] + u[0] * a, w.start[1] + u[1] * a];
-        const pb: [number, number] = [w.start[0] + u[0] * b, w.start[1] + u[1] * b];
         const door = o.kind === "door" || o.kind === "doubleDoor" || o.kind === "opening";
-        return <line key={o.label} x1={P(pa).split(",")[0]} y1={P(pa).split(",")[1]} x2={P(pb).split(",")[0]} y2={P(pb).split(",")[1]} stroke={door ? "#FFFFFF" : "#8FB3D9"} strokeWidth={door ? 70 : 50} />;
+        const hole = [along(w, a, -4), along(w, b, -4), along(w, b, t + 4), along(w, a, t + 4)];
+        const parts = [<polygon key="h" points={hole.map(P).join(" ")} fill="#FFFFFF" stroke="#070C17" strokeWidth={8} />];
+        if (!door) {
+          // A window: the frame line and the glass line along the wall.
+          parts.push(<line key="g1" x1={X(along(w, a, t * 0.4))} y1={Y(along(w, a, t * 0.4))} x2={X(along(w, b, t * 0.4))} y2={Y(along(w, b, t * 0.4))} stroke="#6B8FB5" strokeWidth={14} />);
+          parts.push(<line key="g2" x1={X(along(w, a, t * 0.6))} y1={Y(along(w, a, t * 0.6))} x2={X(along(w, b, t * 0.6))} y2={Y(along(w, b, t * 0.6))} stroke="#6B8FB5" strokeWidth={14} />);
+        } else if (o.kind !== "opening") {
+          // Door leaves drawn open at 90° with the arc they sweep. Left and right are as seen from
+          // inside the room, where the wall's far end is on the left.
+          const side = o.swing === "out" ? 1 : -1;
+          const base = o.swing === "out" ? t : 0;
+          const leaves: [number, number][] = o.kind === "doubleDoor" ? [[a, (a + b) / 2], [b, (a + b) / 2]] : [o.hinge === "left" ? [b, a] : [a, b]];
+          leaves.forEach(([h, e], k) => {
+            const r = Math.abs(e - h);
+            const H = along(w, h, base), E = along(w, e, base), O = along(w, h, base + side * r);
+            // The short way round from the open leaf to the closed position (screen y runs down,
+            // so a positive cross product is clockwise: SVG's sweep flag 1).
+            const cross = (X(O) - X(H)) * (Y(E) - Y(H)) - (Y(O) - Y(H)) * (X(E) - X(H));
+            const sweep = cross > 0 ? 1 : 0;
+            parts.push(<line key={`l${k}`} x1={X(H)} y1={Y(H)} x2={X(O)} y2={Y(O)} stroke="#070C17" strokeWidth={14} />);
+            parts.push(<path key={`a${k}`} d={`M ${P(O)} A ${r} ${r} 0 0 ${sweep} ${P(E)}`} fill="none" stroke="#070C17" strokeWidth={8} strokeDasharray="30 22" />);
+          });
+        }
+        return <g key={o.label}>{parts}</g>;
       })}
       {[...items].sort((a, b) => (a.config.elevationMm || 0) - (b.config.elevationMm || 0)).map((it) => {
         // Wall cupboards and other things up the wall: dashed, labelled near the wall so they
@@ -47,23 +129,42 @@ function PlanSvg({ room, items }: { room: RoomView; items: ItemView[] }) {
         const r = (it.rotationDeg * Math.PI) / 180;
         const f = [Math.sin(r), -Math.cos(r)];
         // Hobs and sinks sit in the unit under them: their labels go towards the front instead.
-        const inset = ["hob", "sink", "tap"].includes(it.config.kind);
+        const inset = ["hob", "sink", "tap"].includes(it.config.kind) || (!high && !!hostOf(it, items));
         const back = high ? it.depthMm / 2 - fItem * 0.9 : inset ? -(it.depthMm / 2 + fItem * 0.2) : 0;
-        const [lx, ly] = P([it.xMm - f[0] * back, it.yMm - f[1] * back]).split(",").map(Number);
+        const l: Pt = [it.xMm - f[0] * back, it.yMm - f[1] * back];
         return (
           <g key={it.id}>
-            <polygon points={it.corners.map((c) => P(c)).join(" ")} fill={high ? "none" : "#568F72"} fillOpacity={0.18} stroke="#568F72" strokeWidth={14} strokeDasharray={high ? "40 30" : undefined} />
-            <text x={lx} y={ly} fontSize={high ? fItem * 0.85 : fItem} textAnchor="middle" dominantBaseline="middle" fill={high ? "#3D6B54" : "#070C17"}>{it.id}</text>
+            <polygon points={it.corners.map((c) => P(c as Pt)).join(" ")} fill={high ? "none" : "#568F72"} fillOpacity={0.18} stroke="#3D6B54" strokeWidth={12} strokeDasharray={high ? "40 30" : undefined} />
+            <text x={X(l)} y={Y(l)} fontSize={high ? fItem * 0.85 : fItem} textAnchor="middle" dominantBaseline="middle" fill={high ? "#3D6B54" : "#070C17"} fontWeight={600}>{it.id}</text>
           </g>
         );
       })}
       {room.walls.map((w) => {
-        const mx = (w.start[0] + w.end[0]) / 2 + w.outward[0] * 300, my = (w.start[1] + w.end[1]) / 2 + w.outward[1] * 300;
+        // Dimension line outside the wall: the inside length, with end ticks.
+        const off = (w.thicknessMm || 100) + 330;
+        const A = along(w, 0, off), B = along(w, w.lengthMm, off);
+        const tick = (p: Pt, q: Pt) => <line x1={X(p)} y1={Y(p)} x2={X(q)} y2={Y(q)} stroke="#555" strokeWidth={8} />;
+        const M = along(w, w.lengthMm / 2, off + fDim * 0.75);
         const vertical = Math.abs(w.outward[0]) > Math.abs(w.outward[1]);
-        const q = P([mx, my]).split(",");
-        return <text key={w.index} x={Number(q[0])} y={Number(q[1])} fontSize={fWall} textAnchor="middle" dominantBaseline="middle" fill="#333"
-          transform={vertical ? `rotate(${w.outward[0] > 0 ? 90 : -90} ${q[0]} ${q[1]})` : undefined}>{w.label}: {mmText(w.lengthMm)}</text>;
+        return (
+          <g key={w.index}>
+            <line x1={X(A)} y1={Y(A)} x2={X(B)} y2={Y(B)} stroke="#555" strokeWidth={8} />
+            {tick(along(w, 0, off - 110), along(w, 0, off + 110))}
+            {tick(along(w, w.lengthMm, off - 110), along(w, w.lengthMm, off + 110))}
+            {tick(along(w, 0, (w.thicknessMm || 100) + 40), along(w, 0, off - 110))}
+            {tick(along(w, w.lengthMm, (w.thicknessMm || 100) + 40), along(w, w.lengthMm, off - 110))}
+            <text x={X(M)} y={Y(M)} fontSize={fDim} textAnchor="middle" dominantBaseline="middle" fill="#222"
+              transform={vertical ? `rotate(${w.outward[0] > 0 ? 90 : -90} ${X(M)} ${Y(M)})` : undefined}>Wall {w.label}: {mmText(w.lengthMm)}</text>
+          </g>
+        );
       })}
+      {/* Scale bar: one metre. */}
+      <g>
+        <rect x={x0 + 300} y={y1 - 420} width={1000} height={70} fill="#070C17" />
+        <rect x={x0 + 800} y={y1 - 420} width={500} height={70} fill="#FFFFFF" stroke="#070C17" strokeWidth={8} />
+        <text x={x0 + 300} y={y1 - 230} fontSize={fDim * 0.8} fill="#222">0</text>
+        <text x={x0 + 1300} y={y1 - 230} fontSize={fDim * 0.8} fill="#222" textAnchor="end">1 m</text>
+      </g>
     </svg>
   );
 }
@@ -119,7 +220,7 @@ function lineGroups(items: BasketItem[]) {
  * separately, the totals and the notes. Printed, or saved as a PDF from the print window.
  */
 export function ProposalDialog({ project, view, render, onClose }: { project: Project; view: DesignView; render: Render; onClose: () => void }) {
-  const [chosen, setChosen] = useState<RenderView[]>(["eye", "eye2", "overview", "plan"]);
+  const [chosen, setChosen] = useState<RenderView[]>(["eye", "doorway", "eye2"]);
   const [stage, setStage] = useState<"choose" | "making" | "ready">("choose");
   const [progress, setProgress] = useState<{ step: string; f: number }>({ step: "", f: 0 });
   const [doc, setDoc] = useState<{ renders: { label: string; url: string }[]; basket: Basket; business: BusinessProfile; pics: Map<string, string> } | null>(null);
@@ -231,7 +332,7 @@ export function ProposalDialog({ project, view, render, onClose }: { project: Pr
         <section className="pp-page">
           <h2>Plan and measurements</h2>
           <PlanSvg room={room} items={view.items} />
-          <p className="small muted">Shaded: on the floor. Dashed: on the wall above (wall cupboards and similar).</p>
+          <p className="small muted">Drawn to scale, seen from straight above. Walls are dark, with their inside lengths; doors are drawn open with the way they swing; windows are the blue lines. Shaded: on the floor. Dashed: on the wall above (wall cupboards and similar). Positions are measured from the left-hand corner of each wall as you face it.</p>
           <table className="q-table pp-meas">
             <tbody>
               <tr><td>Floor area</td><td>{room.areaM2.toFixed(2)} m²</td><td>Ceiling height</td><td>{mmText(room.ceilingMm)}</td></tr>
@@ -239,7 +340,21 @@ export function ProposalDialog({ project, view, render, onClose }: { project: Pr
               {room.openings.length > 0 && <tr><td>Doors and windows</td><td colSpan={3}>{room.openings.map((o) => `${o.name} ${mmText(o.widthMm)} × ${mmText(o.heightMm)}`).join(" · ")}</td></tr>}
             </tbody>
           </table>
-          <p className="small">{view.items.map((it) => `${it.id}: ${it.config.source?.name ?? it.name}`).join(" · ")}</p>
+          {view.items.length > 0 && (
+            <table className="q-table pp-sched">
+              <thead><tr><th>No.</th><th>Product</th><th>Size (W × D × H)</th><th>Position</th></tr></thead>
+              <tbody>
+                {view.items.map((it) => (
+                  <tr key={it.id}>
+                    <td><strong>{it.id}</strong></td>
+                    <td>{it.config.source?.name ?? it.name}</td>
+                    <td>{mmText(it.config.widthMm)} × {mmText(it.depthMm)} × {mmText(it.config.heightMm)}</td>
+                    <td>{positionText(room, it, view.items)}{(it.config.elevationMm || 0) > 0 ? `, ${mmText(it.config.elevationMm || 0)} off the floor` : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </section>
         {wallsWithThings.length > 0 && (
           <section className="pp-page">

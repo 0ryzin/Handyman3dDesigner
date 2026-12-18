@@ -51,7 +51,7 @@ interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; 
 /** Final render camera: an automatic eye-level shot, or the view as set up in the designer. */
 /** Final render views: the best eye-level view, the eye-level view from the second-best corner,
  * a high three-quarter overview, a plan from above, or the view on screen. */
-export type RenderView = "eye" | "eye2" | "overview" | "plan" | "current";
+export type RenderView = "eye" | "eye2" | "eye3" | "doorway" | "overview" | "plan" | "current";
 /** Recent frame timings (time spent drawing, draw calls, triangles), for the "Show smoothness" readout. */
 export const framePerf = {
   times: [] as number[],
@@ -903,7 +903,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       // The picture is taken of a copy of the room as it would be finished: no selection glow, and
       // for an eye-level shot every wall standing (the cut-away walls are only a designer's aid).
       const saved = { ...props.current };
-      const eyeLevel = view === "eye" || view === "eye2";
+      const eyeLevel = view === "eye" || view === "eye2" || view === "eye3" || view === "doorway";
       props.current = { ...props.current, selected: null, wallMode: eyeLevel ? "up" : view === "plan" || view === "overview" ? "auto" : props.current.wallMode };
       c.applyWallVisibility();
       const scene = c.world.clone(true);
@@ -1034,7 +1034,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
           cam.far = 100;
         }
         if (eyeLevel) {
-          const shot = eyeShot(room, props.current.placed, W / H, ceiling, view === "eye2" ? 1 : 0);
+          const shot = eyeShot(room, props.current.placed, W / H, ceiling, view === "eye2" ? 1 : view === "eye3" ? 2 : view === "doorway" ? "door" : 0);
           cam.fov = shot.fov;
           cam.position.copy(shot.pos);
           cam.up.set(0, 1, 0);
@@ -1271,7 +1271,19 @@ function buildExtras(extras: THREE.Group, room: RoomView) {
  * enough to take in everything that has been placed, with the frame shifted down (a "shift lens")
  * to show the floor and worktops rather than the ceiling.
  */
-function eyeShot(room: RoomView, items: ItemView[], aspect: number, ceiling: number, rank = 0): { pos: THREE.Vector3; target: THREE.Vector3; fov: number; shift: number } {
+/** Where someone stands just inside the room's (first) door, or null when it has none. */
+function doorwaySpot(room: RoomView): [number, number] | null {
+  const o = room.openings.find((x) => x.span && (x.kind === "door" || x.kind === "doubleDoor" || x.kind === "opening"));
+  if (!o?.span) return null;
+  const w = room.walls[o.wall];
+  const len = w.lengthMm || 1;
+  const u = [(w.end[0] - w.start[0]) / len, (w.end[1] - w.start[1]) / len];
+  const c = (o.span[0] + o.span[1]) / 2;
+  // 450 mm in from the wall's inner face (outward points out of the room).
+  return [w.start[0] + u[0] * c - w.outward[0] * 450, w.start[1] + u[1] * c - w.outward[1] * 450];
+}
+
+function eyeShot(room: RoomView, items: ItemView[], aspect: number, ceiling: number, rank: number | "door" = 0): { pos: THREE.Vector3; target: THREE.Vector3; fov: number; shift: number } {
   const pts = items.flatMap((it) => it.corners);
   const weight = items.map((it) => it.config.widthMm);
   const total = weight.reduce((a, b) => a + b, 0) || 1;
@@ -1288,7 +1300,8 @@ function eyeShot(room: RoomView, items: ItemView[], aspect: number, ceiling: num
     .filter((p) => !inside(p));
   // Corners in order of how far they are from the furniture; `rank` 1 is the second-best view.
   const ranked = (spots.length ? spots : [mid]).slice().sort((a, b) => Math.hypot(b[0] - centre[0], b[1] - centre[1]) - Math.hypot(a[0] - centre[0], a[1] - centre[1]));
-  const from = ranked[Math.min(rank, ranked.length - 1)];
+  const door = rank === "door" ? doorwaySpot(room) : null;
+  const from = door && !inside(door) ? door : ranked[Math.min(typeof rank === "number" ? rank : 0, ranked.length - 1)];
   const camH = Math.min(1.4, ceiling - 0.6);
   const pos = toScene(from, camH);
   // Look towards the furniture, turned so the widest spread of it sits in the middle of the frame.
