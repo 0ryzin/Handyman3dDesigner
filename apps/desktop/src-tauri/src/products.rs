@@ -786,12 +786,15 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("thickness", h, 12, 100)?;
         }
         "hob" => {
+            // Plug-in two-zone hobs are as shallow as about 380 mm.
             range("width", w, 280, 1000)?;
-            range("depth", d, 400, 600)?;
+            range("depth", d, 350, 600)?;
         }
         "sink" => {
+            // Small prep sinks are about 300 mm front to back; sinks with a visible front
+            // (farmhouse style) reach about 650 mm.
             range("width", w, 300, 1300)?;
-            range("depth", d, 350, 560)?;
+            range("depth", d, 280, 700)?;
             range("bowl depth", h, 100, 300)?;
         }
         "fridge" => {
@@ -811,8 +814,9 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("depth", d, 400, 900)?;
         }
         "basin" => {
+            // Basins for the top of a vanity unit can be as thin as about 60 mm.
             range("width", w, 300, 1300)?;
-            range("height", h, 80, 1000)?;
+            range("height", h, 50, 1000)?;
             range("depth", d, 200, 650)?;
         }
         "bath" => {
