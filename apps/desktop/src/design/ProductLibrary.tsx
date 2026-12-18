@@ -8,7 +8,7 @@ import { applyFilter, categoriesOf, checkedText, groupVersions, retailersOf, sub
 import { KINDS, kindInfo } from "./products";
 import { productFinishKey, swatchImage } from "./finishes";
 
-const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors and walls"], ["all", "Every room"]];
+const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors and paint"], ["general", "Lighting"], ["all", "Every room"]];
 
 /**
  * The designer's product library: every built-in product and everything in My Catalogue (once

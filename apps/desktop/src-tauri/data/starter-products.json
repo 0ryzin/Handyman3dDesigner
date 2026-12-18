@@ -30378,7 +30378,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#5E6266"
+     "color": "#5E6266",
+     "tones": [
+      "#55585C",
+      "#5E6266",
+      "#666A6E"
+     ],
+     "fleck": "#424547"
     },
     "status": {
      "width": "verified",
@@ -31278,7 +31284,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#D9D9D6"
+     "color": "#D9D9D6",
+     "tones": [
+      "#C4C4C0",
+      "#D9D9D6",
+      "#EAEAE8"
+     ],
+     "fleck": "#9B9B93"
     },
     "status": {
      "width": "verified",
@@ -31829,7 +31841,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#D3C8B7"
+     "color": "#D3C8B7",
+     "tones": [
+      "#C4B59F",
+      "#D3C8B7",
+      "#DFD7CB"
+     ],
+     "fleck": "#A6906E"
     },
     "status": {
      "width": "verified",
@@ -31912,7 +31930,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#A79A88"
+     "color": "#A79A88",
+     "tones": [
+      "#9A8B77",
+      "#A79A88",
+      "#B1A696"
+     ],
+     "fleck": "#7A6D5A"
     },
     "status": {
      "width": "verified",
@@ -31954,7 +31978,13 @@
     ],
     "surface": {
      "kind": "concrete",
-     "color": "#A79A88"
+     "color": "#A79A88",
+     "tones": [
+      "#9A8B77",
+      "#A79A88",
+      "#B1A696"
+     ],
+     "fleck": "#7A6D5A"
     },
     "status": {
      "width": "verified",

@@ -201,8 +201,13 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
     let r = refresh_of(c, &i.key)?;
     let image_url = r.as_ref().map(|r| r.image_url.clone()).filter(|u| !u.is_empty()).unwrap_or_else(|| i.image_url.clone());
     let fit = crate::products::from_catalogue(&as_product(i, &image_url));
+    // Shown in the plain categories (the same as the designer's product list).
+    let (room, category, subcategory) = crate::taxonomy::shown(&i.room, &i.category, &i.spec.kind, &i.spec.style, &i.spec.mounting, &i.name);
+    let mut item = i.clone();
+    item.room = room;
+    item.category = category;
     Ok(ShopEntry {
-        item: i.clone(),
+        item,
         image_url,
         live_price_pence: r.as_ref().map(|r| r.price_pence).unwrap_or(0),
         availability: r.as_ref().map(|r| r.availability.clone()).unwrap_or_default(),
@@ -214,7 +219,7 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
         config: fit.config,
         fit_notes: fit.notes,
         accessories: crate::accessories::for_product(&i.spec.kind, &i.name, &i.summary, &i.spec.tap),
-        subcategory: crate::taxonomy::subcategory(&i.spec.kind, &i.spec.style, &i.spec.mounting, &i.name).into(),
+        subcategory,
     })
 }
 
@@ -355,6 +360,7 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
                 (crate::products::from_catalogue(&p), p)
             }
         };
+        let shown = crate::taxonomy::shown(&i.room, &i.category, &i.spec.kind, &i.spec.style, &i.spec.mounting, &i.name);
         out.push(LibraryProduct {
             id: format!("shop:{}", i.key),
             shop_key: i.key.clone(),
@@ -362,8 +368,8 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             name: product.name.clone(),
             retailer: product.retailer.clone(),
             code: product.code.clone(),
-            room: i.room.clone(),
-            category: i.category.clone(),
+            room: shown.0,
+            category: shown.1,
             kind: i.spec.kind.clone(),
             width_mm: product.width_mm,
             height_mm: product.height_mm,
@@ -377,7 +383,7 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             fit_message: fit.message,
             config: fit.config,
             spec: Some(product.spec.clone().unwrap_or_else(|| i.spec.clone())),
-            subcategory: crate::taxonomy::subcategory(&i.spec.kind, &i.spec.style, &i.spec.mounting, &i.name).into(),
+            subcategory: shown.2,
             family: i.family.clone(),
             variant_label: i.variant_label.clone(),
             checked_on: if product.last_verified.is_empty() { i.checked_on.clone() } else { product.last_verified.clone() },
@@ -391,6 +397,14 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             .cloned()
             .or_else(|| crate::taxonomy::CATEGORIES.iter().find(|(_, cats)| cats.contains(&p.category.as_str())).map(|(r, _)| r.to_string()))
             .unwrap_or_else(|| "general".into());
+        // The user's own products: older category names are shown in the plain ones too.
+        let (kind, style, mounting) = p
+            .spec
+            .as_ref()
+            .map(|sp| (sp.kind.clone(), sp.style.clone(), sp.mounting.clone()))
+            .or_else(|| fit.config.as_ref().map(|c| (c.kind.clone(), c.style.clone(), String::new())))
+            .unwrap_or_default();
+        let (room, category, subcategory) = crate::taxonomy::shown(&room, &p.category, &kind, &style, &mounting, &p.name);
         out.push(LibraryProduct {
             id: format!("cat:{}", p.id),
             shop_key: p.shop_key.clone(),
@@ -399,7 +413,7 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             retailer: p.retailer.clone(),
             code: p.code.clone(),
             room,
-            category: p.category.clone(),
+            category,
             kind: fit.config.as_ref().map(|c| c.kind.clone()).unwrap_or_default(),
             width_mm: p.width_mm,
             height_mm: p.height_mm,
@@ -411,13 +425,7 @@ pub fn library(c: &Connection) -> Result<Vec<LibraryProduct>, String> {
             url: p.product_url.clone(),
             fit: fit.status,
             fit_message: fit.message,
-            subcategory: p
-                .spec
-                .as_ref()
-                .map(|sp| crate::taxonomy::subcategory(&sp.kind, &sp.style, &sp.mounting, &p.name))
-                .or_else(|| fit.config.as_ref().map(|c| crate::taxonomy::subcategory(&c.kind, &c.style, "", &p.name)))
-                .unwrap_or("")
-                .into(),
+            subcategory,
             config: fit.config,
             spec: p.spec.clone(),
             family: String::new(),
@@ -743,6 +751,10 @@ mod tests {
             if i.spec.kind == "surface" {
                 assert_eq!(fit.status, "surface", "{}", i.key);
                 assert!(i.spec.surface.get("kind").is_some(), "{} has no surface pattern", i.key);
+                // Stone and concrete effects are drawn from their tones: without them the swatch can't be drawn.
+                if i.spec.surface.get("kind").and_then(|k| k.as_str()) == Some("concrete") {
+                    assert!(i.spec.surface.get("tones").and_then(|t| t.as_array()).is_some_and(|t| !t.is_empty()), "{} has no tones", i.key);
+                }
                 continue;
             }
             if complete {
@@ -897,7 +909,7 @@ mod tests {
         let c = catalogue::test_conn();
         let before = library(&c).expect("library");
         assert_eq!(before.len(), items().len(), "all built-in products are there from the start");
-        assert!(before.iter().any(|p| p.category == "Vanity units" && p.fit == "generated" && p.config.is_some()));
+        assert!(before.iter().any(|p| p.category == "Bathroom furniture" && p.fit == "generated" && p.config.is_some()));
         // Adding a built-in product to My Catalogue doesn't make a second entry.
         let added = add_to_catalogue(&c, "ik-malm-2-white").expect("add");
         let after = library(&c).expect("library");

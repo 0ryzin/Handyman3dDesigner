@@ -10,7 +10,7 @@ import { kindInfo } from "../design/products";
 import { ModelThumb } from "./ModelThumb";
 import { productFinishKey, registerProductFinishes, swatchImage } from "../design/finishes";
 
-const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors and walls"]];
+const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors and paint"], ["general", "Lighting"]];
 const STATUS: Record<string, [string, string]> = {
   verified: ["Checked", "st-found"],
   uncertain: ["Please check", "st-guessed"],

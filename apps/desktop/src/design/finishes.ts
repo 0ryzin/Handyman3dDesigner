@@ -609,7 +609,7 @@ function draw(f: Finish): Drawn {
     // on decors with a directional texture), then fine dark pores and specks.
     g.fillStyle = t.color;
     g.fillRect(0, 0, PX, PX);
-    const tones = [...t.tones].sort((a, b) => new THREE.Color(a).getHSL({ h: 0, s: 0, l: 0 }).l - new THREE.Color(b).getHSL({ h: 0, s: 0, l: 0 }).l);
+    const tones = [...(Array.isArray(t.tones) && t.tones.length ? t.tones : [t.color])].sort((a, b) => new THREE.Color(a).getHSL({ h: 0, s: 0, l: 0 }).l - new THREE.Color(b).getHSL({ h: 0, s: 0, l: 0 }).l);
     cloud(g, t.streaks ? fbm(r, 2, 8, 5) : fbm(r, 3, 3, 6), [tones[0], t.color, tones[tones.length - 1]]);
     g.globalAlpha = 0.35;
     cloud(g, fbm(r, 12, 12, 3), [shade(t.color, -0.05), t.color, shade(t.color, 0.04)], 0.5);

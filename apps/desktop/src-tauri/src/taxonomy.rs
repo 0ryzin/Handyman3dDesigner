@@ -7,10 +7,13 @@ pub const ROOMS: [(&str, &str); 6] = [
     ("bathroom", "Bathroom"),
     ("bedroom", "Bedroom and storage"),
     ("utility", "Utility room"),
-    ("flooring", "Flooring and walls"),
-    ("general", "Doors and general"),
+    ("flooring", "Floors, walls and paint"),
+    ("general", "Lighting, doors and general"),
 ];
 
+/// The categories shown when browsing each room, in order (the same in the Shop, My Catalogue and
+/// the designer). Products are shown under these (see `shown`), whatever older category they were
+/// stored with.
 pub const CATEGORIES: [(&str, &[&str]); 6] = [
     (
         "kitchen",
@@ -18,47 +21,39 @@ pub const CATEGORIES: [(&str, &[&str]); 6] = [
             "Base cabinets",
             "Wall cabinets",
             "Tall cabinets",
-            "Drawer units",
-            "Sink units",
+            "Corner cabinets",
+            "Drawer cabinets",
+            "Doors and handles",
             "Worktops",
-            "Cabinet doors and panels",
-            "Handles",
             "Sinks and taps",
-            "Hobs",
-            "Ovens",
-            "Fridges and freezers",
+            "Appliances",
             "Splashbacks",
-            "Other appliances",
+            "Accessories",
         ],
     ),
     (
         "bathroom",
         &[
-            "Toilets",
-            "Basins",
-            "Vanity units",
             "Baths",
+            "Shower baths",
             "Shower enclosures",
             "Shower trays",
-            "Taps",
-            "Bathroom cabinets",
+            "Shower fittings",
+            "Toilets",
+            "Basins",
+            "Bathroom furniture",
             "Mirrors",
             "Towel rails and radiators",
             "Wall panels",
+            "Wall panel trims",
             "Tiles",
+            "Taps",
             "Accessories",
         ],
     ),
     (
         "bedroom",
-        &[
-            "Wardrobes",
-            "Beds",
-            "Chests of drawers",
-            "Bedside tables",
-            "Shelving and storage",
-            "Handles and accessories",
-        ],
+        &["Beds", "Mattresses", "Bedside tables", "Wardrobes", "Chests of drawers", "Storage", "Handles and accessories"],
     ),
     (
         "utility",
@@ -68,35 +63,66 @@ pub const CATEGORIES: [(&str, &[&str]); 6] = [
         "flooring",
         &[
             "Laminate",
-            "Vinyl",
             "LVT",
-            "Ceramic tiles",
+            "Vinyl",
             "Porcelain tiles",
-            "Carpet",
+            "Ceramic tiles",
             "Wood flooring",
-            "Wall panels",
-            "Panel trims",
-            "Splashbacks",
-            "Paint and finishes",
+            "Carpet",
             "Underlay and accessories",
+            "Paint and finishes",
+            "Splashbacks",
         ],
     ),
     (
         "general",
         &[
+            "Lighting and electrical fittings",
             "Internal doors",
             "Door handles and ironmongery",
             "Timber and sheet materials",
-            "Lighting and electrical fittings",
             "Fixings and adhesives",
             "Tools",
         ],
     ),
 ];
 
+/// Categories used before 0.3 (still accepted, and shown under their new place by `shown`).
+const OLDER: [(&str, &[&str]); 4] = [
+    ("kitchen", &["Drawer units", "Sink units", "Cabinet doors and panels", "Handles", "Hobs", "Ovens", "Fridges and freezers", "Other appliances"]),
+    ("bathroom", &["Vanity units", "Bathroom cabinets"]),
+    ("bedroom", &["Shelving and storage"]),
+    ("flooring", &["Wall panels", "Panel trims"]),
+];
+
+/// Where a product is shown: (room, category, subcategory). Older categories are merged into the
+/// plainer ones above (hobs, ovens and fridges under Appliances; vanity units and cabinets under
+/// Bathroom furniture; wall panels with the bathroom), with the old name kept as the subcategory
+/// where it helps.
+pub fn shown(room: &str, category: &str, kind: &str, style: &str, mounting: &str, name: &str) -> (String, String, String) {
+    let sub = subcategory(kind, style, mounting, name).to_string();
+    let s = |r: &str, c: &str, sc: &str| (r.to_string(), c.to_string(), sc.to_string());
+    match (room, category) {
+        ("kitchen", "Base cabinets" | "Wall cabinets") if sub.starts_with("Corner") => s("kitchen", "Corner cabinets", &sub),
+        ("kitchen", "Drawer units") => s("kitchen", "Drawer cabinets", &sub),
+        ("kitchen", "Sink units") => s("kitchen", "Base cabinets", "Sink units"),
+        ("kitchen", "Hobs" | "Ovens" | "Fridges and freezers" | "Other appliances") => {
+            s("kitchen", "Appliances", if sub.is_empty() { category } else { &sub })
+        }
+        ("kitchen", "Cabinet doors and panels" | "Handles") => s("kitchen", "Doors and handles", category),
+        ("bathroom", "Baths") if sub == "Shower baths" => s("bathroom", "Shower baths", ""),
+        ("bathroom", "Vanity units") => s("bathroom", "Bathroom furniture", &if sub.is_empty() { "Vanity units".to_string() } else { format!("Vanity units, {}", sub.to_lowercase()) }),
+        ("bathroom", "Bathroom cabinets") => s("bathroom", "Bathroom furniture", if sub.is_empty() { category } else { &sub }),
+        ("bedroom", "Shelving and storage") => s("bedroom", "Storage", &sub),
+        ("flooring", "Wall panels") => s("bathroom", "Wall panels", &sub),
+        ("flooring", "Panel trims") => s("bathroom", "Wall panel trims", &sub),
+        _ => s(room, category, &sub),
+    }
+}
+
 /// Whether `category` is one of the app's categories for `room`.
 pub fn is_category(room: &str, category: &str) -> bool {
-    CATEGORIES.iter().any(|(r, cats)| *r == room && cats.contains(&category))
+    CATEGORIES.iter().chain(OLDER.iter()).any(|(r, cats)| *r == room && cats.contains(&category))
 }
 
 pub fn is_room(id: &str) -> bool {
@@ -346,5 +372,23 @@ mod subcategory_tests {
         assert_eq!(subcategory("vanityUnit", "", "wall", "Vanity"), "Wall-hung");
         assert_eq!(subcategory("bath", "pShapedLeft", "", "P-shaped shower bath"), "Shower baths");
         assert_eq!(subcategory("chestOfDrawers", "", "", "MALM"), "");
+    }
+
+    #[test]
+    fn older_categories_are_shown_in_the_plain_ones() {
+        use super::{is_category, shown, CATEGORIES};
+        let cat = |r: &str, c: &str, k: &str, st: &str, n: &str| shown(r, c, k, st, "", n);
+        assert_eq!(cat("kitchen", "Hobs", "hob", "", "Induction hob").1, "Appliances");
+        assert_eq!(cat("kitchen", "Base cabinets", "baseCabinet", "lCornerRight", "Corner unit").1, "Corner cabinets");
+        assert_eq!(cat("bathroom", "Baths", "bath", "pShapedLeft", "P-shaped shower bath").1, "Shower baths");
+        assert_eq!(cat("bathroom", "Vanity units", "vanityUnit", "", "Vanity").1, "Bathroom furniture");
+        let panel = cat("flooring", "Wall panels", "surface", "", "Shower panel");
+        assert_eq!((panel.0.as_str(), panel.1.as_str()), ("bathroom", "Wall panels"));
+        // Everything shown is in the room's list, so nothing is hidden from browsing.
+        for i in crate::shop::items() {
+            let (r, c, _) = shown(&i.room, &i.category, &i.spec.kind, &i.spec.style, &i.spec.mounting, &i.name);
+            assert!(CATEGORIES.iter().any(|(rr, cs)| *rr == r && cs.contains(&c.as_str())), "{}: {r} / {c}", i.key);
+            assert!(is_category(&i.room, &i.category));
+        }
     }
 }
