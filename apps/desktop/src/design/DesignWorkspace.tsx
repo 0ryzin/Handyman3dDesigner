@@ -135,10 +135,12 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
   const [panelProducts, setPanelProducts] = useState<LibraryProduct[]>([]);
   const selectNewPanel = useRef(false);
   const [lightProducts, setLightProducts] = useState<LibraryProduct[]>([]);
+  const [productNames, setProductNames] = useState<Record<string, string>>({});
   useEffect(() => {
     api.productLibrary().then((l) => {
       setPanelProducts(l.filter((p) => p.category === "Wall panels"));
       setLightProducts(l.filter((p) => p.kind === "ceilingLight"));
+      setProductNames(Object.fromEntries(l.filter((p) => p.shopKey).map((p) => [`shop:${p.shopKey}`, p.name])));
     }).catch(() => setPanelProducts([]));
   }, []);
   useEffect(() => {
@@ -382,7 +384,9 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
       return (
         <Modal title={`Where should ${p.name} go?`} onClose={() => setDialog(null)}>
           <div className="form">
-            <p className="small muted">{p.retailer} · code {p.code} · {p.widthMm} × {p.depthMm} mm. The pattern is drawn from its real size and colour.</p>
+            {p.spec?.options?.coverageM2PerL
+              ? <p className="small muted">{p.retailer} · code {p.code} · {p.spec.options.paintColour || p.colour}{p.spec.options.paintFinish ? `, ${p.spec.options.paintFinish.toLowerCase()}` : ""} · {p.spec.options.tinLitres} L tin · covers {p.spec.options.coverageM2PerL} m² per litre per coat ({p.retailer}'s figure). Smart Paint works out the tins in the Room tab.</p>
+              : <p className="small muted">{p.retailer} · code {p.code} · {p.widthMm} × {p.depthMm} mm. The pattern is drawn at its real size, in colours taken from the product photo.</p>}
             <div className="wbw-actions">
               {uses.includes("floor") && <button className="btn primary" onClick={async () => done(await apply({ edit: "setFinish", target: "floor", key }, `Floor: ${p.name}`))}>The floor</button>}
               {uses.includes("wall") && <button className="btn" onClick={async () => done(await apply({ edit: "setFinish", target: "walls", key }, `Walls: ${p.name}`))}>All walls</button>}
@@ -649,7 +653,7 @@ export function DesignWorkspace({ project, pending, onPendingUsed }: {
               {CEILINGS.map(([k, label]) => (
                 <button key={k} className={`chip ${(room.ceilingFinish || "paint.ceiling-white") === k ? "on" : ""}`} onClick={() => void apply({ edit: "setFinish", target: "ceiling", key: k }, `Ceiling: ${label}`)}>{label}</button>
               ))}
-              {room.ceilingFinish?.startsWith("shop:") && <span className="chip on">{room.ceilingFinish.replace("shop:", "")}</span>}
+              {room.ceilingFinish?.startsWith("shop:") && <span className="chip on">{productNames[room.ceilingFinish] ?? "A real paint"}</span>}
             </div>
             <label className="small ceil-light">Ceiling lights
               <select className="input" value={room.ceilingLight?.key ?? ""} onChange={(e) => void apply({ edit: "setCeilingLight", key: e.target.value, count: room.ceilingLight?.count ?? 1 }, e.target.value ? "Ceiling light chosen" : "Plain downlights")}>

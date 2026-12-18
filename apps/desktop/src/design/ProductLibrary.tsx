@@ -49,11 +49,14 @@ export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStar
   const cats = categoriesOf(inRoom, order);
   const subs = subcategoriesOf(inRoom, category);
   const retailers = retailersOf(inRoom);
+  // A search looks through every room when nothing is found in this one (e.g. a paint or a light
+  // searched for from a bathroom), so the user doesn't need to know where a product is filed.
+  const searchAll = q.trim() !== "" && category == null && applyFilter(inRoom, { category: null, subcategory: null, retailer, query: q }).length === 0;
   const groups = useMemo(() => {
-    const list = applyFilter(inRoom, { category, subcategory: sub, retailer, query: q })
+    const list = applyFilter(searchAll ? (all ?? []) : inRoom, { category, subcategory: sub, retailer, query: q })
       .sort((a, b) => Number(b.fit === "generated" || b.fit === "surface") - Number(a.fit === "generated" || a.fit === "surface") || a.name.localeCompare(b.name));
     return groupVersions(list);
-  }, [all, room, category, sub, retailer, q]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [all, room, category, sub, retailer, q, searchAll]); // eslint-disable-line react-hooks/exhaustive-deps
   const count = groups.reduce((n, g) => n + g.length, 0);
   const pick = (g: LibraryProduct[]) => g.find((p) => p.id === chosen[g[0].family]) ?? g[0];
 
@@ -80,7 +83,7 @@ export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStar
             {subs.map(([c, n]) => <button key={c} className={`chip ${sub === c ? "on" : ""}`} onClick={() => setSub(c)}>{c} <span className="muted">{n}</span></button>)}
           </div>
         )}
-        <span className="muted small">{count} product{count === 1 ? "" : "s"}{groups.length < count ? ` (${groups.length} with versions grouped)` : ""}</span>
+        <span className="muted small">{count} product{count === 1 ? "" : "s"}{groups.length < count ? ` (${groups.length} with versions grouped)` : ""}{searchAll && count > 0 ? " found in other rooms" : ""}</span>
       </div>
       {error && <p className="problem small">{error}</p>}
       {all === null ? <p className="muted small">Loading products…</p> : groups.length === 0 ? <p className="muted small">No products match. Try another category or retailer, or clear the search.</p> : (
@@ -98,13 +101,17 @@ export function ProductLibrary({ defaults, roomType, version, onOpen, onDragStar
               const src = swatchImage(productFinishKey(p.shopKey));
               return (
                 <div key={p.id} className="lib-item">
-                  <button className="lib-real-card" onClick={() => onSurface(p)} title={`Apply ${p.name} to the floor or walls`}>
+                  <button className="lib-real-card" onClick={() => onSurface(p)} title={`Use ${p.name} in the room`}>
                     <span className="lib-icon">{src && <img src={src} alt="" style={{ width: 44, height: 44, borderRadius: 8 }} />}</span>
                     <span className="lib-real-text">
                       <strong>{p.name}</strong>
                       <span className="muted small">{p.retailer} · {p.subcategory || p.category}</span>
                       <span className="small lib-price">{price}</span>
-                      <span className="small ok-text">Click to put it on the floor or walls</span>
+                      <span className="small ok-text">{(() => {
+                        const u = p.spec?.uses ?? [];
+                        const where = [u.includes("floor") && "the floor", u.includes("wall") && "walls", u.includes("ceiling") && "the ceiling"].filter(Boolean) as string[];
+                        return `Click to put it on ${where.length ? where.join(where.length > 2 ? ", " : " or ").replace(/, ([^,]*)$/, " or $1") : "the floor or walls"}`;
+                      })()}</span>
                     </span>
                   </button>
                   {versions}
