@@ -387,6 +387,8 @@ pub fn set_price(c: &Connection, item_id: i64, pence: i64) -> Result<Basket, Str
 /// Adds a product, or raises the quantity if it is already in this project's basket.
 pub fn add_item(c: &Connection, project_id: i64, product_id: i64, quantity: i64) -> Result<Basket, String> {
     insert_item(c, project_id, product_id, quantity)?;
+    // Adding more by hand (a spare, say) makes the line the user's own: it stops following the room.
+    let _ = c.execute("UPDATE basket_items SET follows_room = 0 WHERE project_id = ?1 AND product_id = ?2", params![project_id, product_id]);
     get_basket(c, project_id)
 }
 

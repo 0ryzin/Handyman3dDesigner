@@ -2422,19 +2422,17 @@ mod tests {
             it.config.source = Some(crate::products::SourceRef { catalogue_id: pid, name: "Unit".into(), ..Default::default() });
             apply(&c, p, Edit::AddItem { item: it }).expect("place");
         }
+        // The basket follows the room: one line for both, counted once, nothing left "placed only".
         let b = basket::get_basket(&c, p).expect("basket");
-        assert!(b.items.is_empty());
-        assert_eq!(b.total_pence, 0, "placing does not add to the basket");
-        assert_eq!((b.placed_only.len(), b.placed_only[0].count, b.placed_only[0].price_pence), (1, 2, 1050));
-        // "Add the room's products": one line for both, and doing it again changes nothing.
-        let b = basket::ensure_quantity(&c, p, pid, 2).expect("ensure");
         assert_eq!((b.items.len(), b.items[0].quantity, b.items[0].placed, b.total_pence), (1, 2, 2, 2100));
-        assert!(b.placed_only.is_empty());
-        let b = basket::ensure_quantity(&c, p, pid, 2).expect("ensure again");
+        assert!(b.items[0].follows_room && b.placed_only.is_empty());
+        // "Add the room's products" changes nothing: no second line.
+        let b = basket::ensure_quantity(&c, p, pid, 2).expect("ensure");
         assert_eq!((b.items.len(), b.total_pence), (1, 2100), "no duplicate");
-        // Add to Basket adds a spare without touching the room.
+        // Add to Basket adds a spare without touching the room; the line is then the user's own.
         let b = basket::add_item(&c, p, pid, 1).expect("add");
         assert_eq!((b.items[0].quantity, b.items[0].placed, b.total_pence), (3, 2, 3150));
+        assert!(!b.items[0].follows_room);
         assert_eq!(placed_items(&c, p).expect("items").len(), 2);
         // Bought or supplied: still part of the project's cost, not still to buy.
         let line = b.items[0].id;
@@ -2448,6 +2446,22 @@ mod tests {
         apply(&c, p, Edit::RemoveItem { id: "P1".into() }).expect("remove");
         let b = basket::get_basket(&c, p).expect("basket");
         assert_eq!((b.items[0].placed, b.total_pence), (1, 6000));
+        // A line that follows the room grows and shrinks with it, and goes when the product does.
+        let mut other = crate::catalogue::sample_input("IKEA", "R2");
+        other.price = "5.00".into();
+        let pid2 = crate::catalogue::save_product(&c, &other, "manual").expect("product 2").id;
+        for x in [1800.0, 2600.0] {
+            let mut it = against_back("baseCabinet", x);
+            it.config.source = Some(crate::products::SourceRef { catalogue_id: pid2, name: "Unit 2".into(), ..Default::default() });
+            apply(&c, p, Edit::AddItem { item: it }).expect("place 2");
+        }
+        let line2 = |b: &basket::Basket| b.items.iter().find(|i| i.product_id == Some(pid2)).map(|i| i.quantity);
+        assert_eq!(line2(&basket::get_basket(&c, p).expect("b")), Some(2));
+        let ids: Vec<String> = placed_items(&c, p).expect("items").iter().filter(|i| i.config.source.as_ref().is_some_and(|s| s.catalogue_id == pid2)).map(|i| i.id.clone()).collect();
+        apply(&c, p, Edit::RemoveItem { id: ids[0].clone() }).expect("remove one");
+        assert_eq!(line2(&basket::get_basket(&c, p).expect("b")), Some(1));
+        apply(&c, p, Edit::RemoveItem { id: ids[1].clone() }).expect("remove other");
+        assert_eq!(line2(&basket::get_basket(&c, p).expect("b")), None, "gone with the product");
     }
 
     #[test]
