@@ -52,7 +52,8 @@ fn glass(options: &BTreeMap<String, String>) -> &'static str {
     }
 }
 
-/// The hinge side a window's opening sash is hung on ("left"/"right"), or `default`.
+/// The hinge side a window's opening sash is hung on ("left"/"right" as seen from inside the room),
+/// or `default`. Seen from inside, the wall's far end (high u) is on the left.
 fn hinged_left(options: &BTreeMap<String, String>, default_left: bool) -> bool {
     match options.get("hinged").map(String::as_str) {
         Some("left") => true,
@@ -200,13 +201,13 @@ pub fn restyle(kind: &str, style: &str, options: &BTreeMap<String, String>, engi
                 "sideHung" => {
                     // The handle is on the side away from the hinges.
                     sash(&mut add, "sash-main", fm, gl, a, b, lo, hi, zo0, zo1, pn);
-                    let hu = if hinged_left(options, true) { b - 26.0 } else { a + 26.0 };
+                    let hu = if hinged_left(options, false) { a + 26.0 } else { b - 26.0 };
                     handle_upright(&mut add, "handle", hu, (lo + hi) / 2.0, zo0);
                 }
                 "tiltTurn" => {
                     sash(&mut add, "sash-main", fm, gl, a, b, lo, hi, zo0, zo1, pn);
                     // Tilt-and-turn handle on the side, a little below the middle.
-                    let hu = if hinged_left(options, true) { b - 26.0 } else { a + 26.0 };
+                    let hu = if hinged_left(options, false) { a + 26.0 } else { b - 26.0 };
                     handle_upright(&mut add, "handle", hu, lo + (hi - lo) * 0.45, zo0);
                 }
                 "bottomHung" => {
@@ -221,10 +222,11 @@ pub fn restyle(kind: &str, style: &str, options: &BTreeMap<String, String>, engi
                     let n = secs.len() as f64;
                     let width = (b - a - (n - 1.0) * fw) / n;
                     for (i, c) in secs.iter().enumerate() {
-                        let u0 = a + i as f64 * (width + fw);
-                        let u1 = u0 + width;
+                        // Sections are listed from the left as seen from inside: from the wall's far end.
+                        let u1 = b - i as f64 * (width + fw);
+                        let u0 = u1 - width;
                         if i > 0 {
-                            add.push(bx(&format!("frame-mullion-{i}"), fm, [u0 - fw, lo, w0], [u0, hi, w1]));
+                            add.push(bx(&format!("frame-mullion-{i}"), fm, [u1, lo, w0], [u1 + fw, hi, w1]));
                         }
                         let name = format!("sash-{i}");
                         match c {
@@ -241,7 +243,8 @@ pub fn restyle(kind: &str, style: &str, options: &BTreeMap<String, String>, engi
                             }
                             _ => {
                                 sash(&mut add, &name, fm, gl, u0, u1, lo, hi, zo0, zo1, pn);
-                                let hu = if *c == 'L' { u1 - 26.0 } else { u0 + 26.0 };
+                                // Hinged on the left (seen from inside) = the high-u side: handle at the low-u edge.
+                                let hu = if *c == 'L' { u0 + 26.0 } else { u1 - 26.0 };
                                 handle_upright(&mut add, &format!("handle-{i}"), hu, (lo + hi) / 2.0, zo0);
                             }
                         }
@@ -279,9 +282,10 @@ pub fn restyle(kind: &str, style: &str, options: &BTreeMap<String, String>, engi
                 }
                 _ => {
                     // Casement: a fixed light and an opening sash split by a mullion. The opening
-                    // sash is hinged on the outer jamb (right by default), its handle by the mullion.
+                    // sash is hinged on the outer jamb (on the left, seen from inside, by default),
+                    // its handle by the mullion.
                     add.push(bx("frame-mullion", fm, [mid - fw / 2.0, lo, w0], [mid + fw / 2.0, hi, w1]));
-                    if hinged_left(options, false) {
+                    if !hinged_left(options, true) {
                         sash(&mut add, "sash-open", fm, gl, a, mid - fw / 2.0, lo, hi, zo0, zo1, pn);
                         sash(&mut add, "sash-fixed", fm, gl, mid + fw / 2.0, b, lo, hi, zf0, zf1, pn);
                         handle_upright(&mut add, "handle", mid - fw / 2.0 - 26.0, (lo + hi) / 2.0, zo0);
@@ -516,9 +520,10 @@ mod tests {
         assert!(add.iter().any(|p| p.name.starts_with("handle-2")), "bottom-hung has a handle");
         opts.insert("mirror".to_string(), "yes".to_string());
         assert_eq!(sections(&opts), vec!['B', 'F', 'R'], "mirrored: order reversed, hinges swapped");
-        // A casement hinged on the left has its opening sash on the left.
+        // A casement hinged on the right (seen from inside) has its opening sash at the wall's start
+        // end, which is on the right from inside.
         let mut c = BTreeMap::new();
-        c.insert("hinged".to_string(), "left".to_string());
+        c.insert("hinged".to_string(), "right".to_string());
         let (_, add) = restyle("window", "", &c, &engine, 100.0, 0.0).expect("casement");
         let left_of = |n: &str| add.iter().find(|p| p.name == n).map(|p| if let Shape::Box { min, .. } = &p.shape { min[0] } else { 0.0 }).unwrap();
         assert!(left_of("sash-open-l") < left_of("sash-fixed-l"));

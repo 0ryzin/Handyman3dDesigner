@@ -130,10 +130,10 @@ export function OpeningPanel({ projectId, room, opening, apply, onView, onRemove
             <>
               {opening.kind === "window" && ["", "sideHung", "tiltTurn"].includes(spec.style ?? "") && (
                 <label className="small">{spec.style ? "Hinged on (as seen from inside)" : "Opening part (as seen from inside)"}
-                  <select className="input" value={spec.options?.hinged ?? (spec.style ? "left" : "right")} onChange={(e) => setOpt("hinged", e.target.value)}>
+                  <select className="input" value={spec.options?.hinged ?? (spec.style ? "right" : "left")} onChange={(e) => setOpt("hinged", e.target.value)}>
                     {spec.style
                       ? <><option value="left">Left (handle on the right)</option><option value="right">Right (handle on the left)</option></>
-                      : <><option value="right">Right, hinged on the right</option><option value="left">Left, hinged on the left (mirrored)</option></>}
+                      : <><option value="left">Left, hinged on the left</option><option value="right">Right, hinged on the right (mirrored)</option></>}
                   </select>
                 </label>
               )}

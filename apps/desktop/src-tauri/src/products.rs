@@ -850,6 +850,12 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("height", h, 200, 2400)?;
             range("depth", d, 200, 700)?;
         }
+        // Tall units go up to IKEA's 240 cm high cabinets standing on their 8 cm legs.
+        "tallCabinet" => {
+            range("width", w, 150, 1200)?;
+            range("height", h, 200, 2500)?;
+            range("depth", d, 200, 700)?;
+        }
         _ => {
             range("width", w, 150, 1200)?;
             range("height", h, 200, 2400)?;
