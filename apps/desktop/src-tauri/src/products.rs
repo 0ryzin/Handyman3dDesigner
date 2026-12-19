@@ -900,10 +900,10 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             }
         }
         "bed" => {
-            // From a small single (about 75 cm mattress) to a super king with a wide frame.
-            range("width", w, 700, 2300)?;
+            // From a child's bed (70 × 160 cm mattress) to a king with a wide shelf headboard.
+            range("width", w, 700, 2500)?;
             range("height", h, 250, 1600)?;
-            range("depth", d, 1700, 2500)?;
+            range("depth", d, 1500, 2500)?;
         }
         "shelving" => {
             range("width", w, 250, 2500)?;

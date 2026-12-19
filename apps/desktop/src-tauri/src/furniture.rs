@@ -772,7 +772,12 @@ pub fn bed(c: &ProductConfig) -> Vec<Part> {
     let deck = c.options.get("deck").and_then(|v| v.parse::<f64>().ok()).unwrap_or(if c.style == "storage" { 330.0 } else { 280.0 }).clamp(120.0, 500.0);
     let rail_low = if c.style == "storage" { 20.0 } else { (deck - 160.0).max(80.0) };
     // Headboard (full height), footboard (just above the deck, unless a storage bed).
-    out.push(rbx("headboard", skin, [0.0, if upholstered { 80.0 } else { 0.0 }, 0.0], [w, h.max(deck + 200.0), board_t], if upholstered { 25.0 } else { 4.0 }));
+    if h >= deck + 150.0 {
+        out.push(rbx("headboard", skin, [0.0, if upholstered { 80.0 } else { 0.0 }, 0.0], [w, h, board_t], if upholstered { 25.0 } else { 4.0 }));
+    } else {
+        // No headboard (a low platform frame): just the head rail.
+        out.push(rbx("head-rail", skin, [0.0, rail_low, 0.0], [w, deck, board_t], 4.0));
+    }
     out.push(rbx("rail-left", skin, [0.0, rail_low, board_t], [rail_t, deck, d], 4.0));
     out.push(rbx("rail-right", skin, [w - rail_t, rail_low, board_t], [w, deck, d], 4.0));
     out.push(rbx("foot-rail", skin, [rail_t, rail_low, d - rail_t], [w - rail_t, deck, d], 4.0));
