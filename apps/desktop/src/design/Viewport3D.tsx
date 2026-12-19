@@ -52,7 +52,7 @@ interface Item { mesh: THREE.Mesh; wall: number | null; opening: string | null; 
 /** Final render camera: an automatic eye-level shot, or the view as set up in the designer. */
 /** Final render views: the best eye-level view, the eye-level view from the second-best corner,
  * a high three-quarter overview, a plan from above, or the view on screen. */
-export type RenderView = "eye" | "eye2" | "eye3" | "doorway" | "overview" | "plan" | "current";
+export type RenderView = "eye" | "eye2" | "eye3" | "eye4" | "doorway" | "overview" | "plan" | "current";
 /** Recent frame timings (time spent drawing, draw calls, triangles), for the "Show smoothness" readout. */
 export const framePerf = {
   times: [] as number[],
@@ -917,7 +917,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       // The picture is taken of a copy of the room as it would be finished: no selection glow, and
       // for an eye-level shot every wall standing (the cut-away walls are only a designer's aid).
       const saved = { ...props.current };
-      const eyeLevel = view === "eye" || view === "eye2" || view === "eye3" || view === "doorway";
+      const eyeLevel = view === "eye" || view === "eye2" || view === "eye3" || view === "eye4" || view === "doorway";
       props.current = { ...props.current, selected: null, wallMode: eyeLevel ? "up" : view === "plan" || view === "overview" ? "auto" : props.current.wallMode };
       c.applyWallVisibility();
       const scene = c.world.clone(true);
@@ -1073,7 +1073,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
           cam.far = 100;
         }
         if (eyeLevel) {
-          const shot = eyeShot(room, props.current.placed, W / H, ceiling, view === "eye2" ? 1 : view === "eye3" ? 2 : view === "doorway" ? "door" : 0);
+          const shot = eyeShot(room, props.current.placed, W / H, ceiling, view === "eye2" ? 1 : view === "eye3" ? 2 : view === "eye4" ? 3 : view === "doorway" ? "door" : 0);
           cam.fov = shot.fov;
           cam.position.copy(shot.pos);
           cam.up.set(0, 1, 0);

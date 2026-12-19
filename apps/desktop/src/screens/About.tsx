@@ -141,7 +141,7 @@ export function AboutScreen({ info }: { info: AppInfo }) {
       </div>
       <div className="card">
         <h3>Getting started</h3>
-        <p className="small">A short tour in eight steps: starting a project, measuring the room, plan and 3D, finding and placing products, finishes, Smart Cut, Smart Fit and Smart Paint, and the customer proposal.</p>
+        <p className="small">A short tour in ten steps: starting a project, measuring the room, plan and 3D, finding and placing products, finishes, Smart Cut, Smart Fit and Smart Paint, editing a wall, final renders and the customer proposal.</p>
         <div><button className="btn primary" onClick={openTour}>Show the tour</button></div>
       </div>
       <div className="card">

@@ -18,6 +18,7 @@ const VIEWS: [RenderView, string][] = [
   ["doorway", "From the doorway"],
   ["eye2", "From the other corner"],
   ["eye3", "From a third corner"],
+  ["eye4", "From the fourth corner"],
   ["overview", "Overview from above (optional)"],
 ];
 
@@ -164,6 +165,7 @@ export function PlanSvg({ room, items }: { room: RoomView; items: ItemView[] }) 
         <rect x={x0 + 800} y={y1 - 420} width={500} height={70} fill="#FFFFFF" stroke="#070C17" strokeWidth={8} />
         <text x={x0 + 300} y={y1 - 230} fontSize={fDim * 0.8} fill="#222">0</text>
         <text x={x0 + 1300} y={y1 - 230} fontSize={fDim * 0.8} fill="#222" textAnchor="end">1 m</text>
+        <text x={x0 + 1500} y={y1 - 340} fontSize={fDim * 0.9} fill="#222" fontWeight={600}>Floor area {room.areaM2.toFixed(2)} m² · perimeter {(room.perimeterMm / 1000).toFixed(2)} m</text>
       </g>
     </svg>
   );
@@ -220,7 +222,7 @@ function lineGroups(items: BasketItem[]) {
  * separately, the totals and the notes. Printed, or saved as a PDF from the print window.
  */
 export function ProposalDialog({ project, view, render, onClose }: { project: Project; view: DesignView; render: Render; onClose: () => void }) {
-  const [chosen, setChosen] = useState<RenderView[]>(["eye", "doorway", "eye2"]);
+  const [chosen, setChosen] = useState<RenderView[]>(["eye", "doorway", "eye2", "eye3", "eye4"]);
   const [stage, setStage] = useState<"choose" | "making" | "ready">("choose");
   const [progress, setProgress] = useState<{ step: string; f: number }>({ step: "", f: 0 });
   const [doc, setDoc] = useState<{ renders: { label: string; url: string }[]; basket: Basket; business: BusinessProfile; pics: Map<string, string> } | null>(null);

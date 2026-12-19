@@ -90,6 +90,22 @@ function Picture({ step }: { step: number }) {
         <text x="255" y="96" fontSize="11" textAnchor="middle" fill={NAVY} fontWeight="700">5 L</text>
         <text x="255" y="158" fontSize="11" textAnchor="middle" fill="#333">Smart Paint</text>
       </>);
+    case 7: // A selected wall
+      return frame(<>
+        <rect x="40" y="30" width="240" height="110" fill="#fff" stroke={LINE} />
+        <rect x="40" y="30" width="240" height="8" fill={GREEN} />
+        <rect x="70" y="60" width="50" height="80" fill="#E9E4DA" stroke={SLATE} />
+        <rect x="170" y="55" width="70" height="45" fill="#DCEBE6" stroke={SLATE} />
+        <text x="160" y="24" fontSize="12" textAnchor="middle" fill={NAVY} fontWeight="700">Wall B selected</text>
+      </>);
+    case 8: // Final render
+      return frame(<>
+        <rect x="60" y="22" width="200" height="126" rx="6" fill="#2A3346" />
+        <path d="M60 120 L140 80 L260 105 L260 148 L60 148 Z" fill="#E9E4DA" />
+        <rect x="160" y="60" width="60" height="45" fill="#A6B8A9" />
+        <circle cx="110" cy="40" r="6" fill="#FFF3C8" /><circle cx="210" cy="40" r="6" fill="#FFF3C8" />
+        <text x="160" y="164" fontSize="11" textAnchor="middle" fill="#333">4K picture with lights and reflections</text>
+      </>);
     default: // Proposal
       return frame(<>
         <rect x="95" y="18" width="130" height="140" rx="6" fill="#fff" stroke={LINE} />
@@ -111,6 +127,8 @@ const STEPS: { title: string; text: string; where: string }[] = [
   { title: "Add and move products", text: "Click a product, then click where it goes: it lines up against the nearest wall and next to other units. Drag it to move it; select it to turn it, change its options or remove it.", where: "In the 3D view or the plan" },
   { title: "Floors, walls and ceilings", text: "Choose finishes for the floor and walls in the Room tab, or select a wall in the 3D view: real flooring, tiles, wall panels and paints. The ceiling has its own card, with real ceiling lights.", where: "Room tab, or select a wall" },
   { title: "Smart Cut, Smart Fit and Smart Paint", text: "Smart Cut works out the panels, planks and tiles to buy and how to cut them. Smart Fit adds the joining profiles and trims wall panels need. Smart Paint works out litres and tins from the retailer's stated coverage. All of them go into the materials list and the basket.", where: "Room → Materials and quantities" },
+  { title: "Edit a wall", text: "Click a wall in the 3D view or the plan to select it: you can add a door or window on it, give it its own paint, tiles or panels, or place wall panels one at a time. Change a wall's length in the Room tab. In 3D the walls nearest you are cut away so you can see in.", where: "Click a wall, in 3D or the plan" },
+  { title: "Final render", text: "Final render makes a finished picture of the 3D view on screen, at Full HD or 4K, with real lighting, shadows, reflections in mirrors and the ceiling lights on. It takes a minute or two; you can cancel it. Save the picture or send it to the customer.", where: "Final render… above the room (3D view)" },
   { title: "Give the customer a proposal", text: "Customer proposal makes pictures from inside the room, a plan to scale with every product numbered, the products and prices, labour and the total. Print it or save it as a PDF.", where: "Customer proposal… above the room" },
 ];
 

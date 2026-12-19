@@ -833,7 +833,7 @@ function FinalRender({ name, onClose, render }: {
       <div className="form">
         <p className="small">Makes a finished picture of the room, drawn at the full size (not enlarged): every wall standing, soft shadows from the daylight and the ceiling light, shading in the corners and under units, real reflections in mirrors, the ceiling with its downlights, and smooth edges from 16 passes. It can take a minute or two; the designer isn't changed.</p>
         <div className="seg" role="radiogroup" aria-label="View">
-          {([["eye", "Eye level (best corner)"], ["eye2", "Eye level (other corner)"], ["eye3", "Eye level (third corner)"], ["doorway", "From the doorway"], ["overview", "Overview from above"], ["plan", "Plan from above"], ["current", "The view on screen"]] as [RenderView, string][]).map(([v, t]) => (
+          {([["eye", "Eye level (best corner)"], ["eye2", "Eye level (other corner)"], ["eye3", "Eye level (third corner)"], ["eye4", "Eye level (fourth corner)"], ["doorway", "From the doorway"], ["overview", "Overview from above"], ["plan", "Plan from above"], ["current", "The view on screen"]] as [RenderView, string][]).map(([v, t]) => (
             <button key={v} role="radio" aria-checked={view === v} className={view === v ? "on" : ""} onClick={() => setView(v)} disabled={progress !== null}>{t}</button>
           ))}
         </div>
