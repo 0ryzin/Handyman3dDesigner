@@ -452,7 +452,7 @@ export interface OpeningSpec {
 }
 
 export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "sink" | "fridge"
-  | "vanityUnit" | "toilet" | "basin" | "bath" | "showerTray" | "wardrobe" | "chestOfDrawers" | "bedsideTable"
+  | "vanityUnit" | "toilet" | "basin" | "bath" | "showerTray" | "wardrobe" | "chestOfDrawers" | "bedsideTable" | "bed" | "shelving"
   | "mirror" | "mirrorCabinet" | "bathroomWallCabinet" | "tallBathroomCabinet" | "towelRail" | "radiator" | "accessory";
 export interface ProductConfig {
   kind: ProductKind;
