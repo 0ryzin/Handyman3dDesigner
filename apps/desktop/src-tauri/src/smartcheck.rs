@@ -167,7 +167,8 @@ pub struct CheckRow {
     pub product_key: String,
     pub retailer: String,
     pub checked_at: String,
-    /// "ok", "changed" (a new price), "unavailable", "failed" or "manual" (check by hand).
+    /// "ok", "changed" (a new price), "unavailable", "missing" (the page has gone), "failed" or
+    /// "manual" (check by hand).
     pub status: String,
     pub price_pence: Option<i64>,
     pub previous_price_pence: Option<i64>,
@@ -206,6 +207,8 @@ pub fn outcome(key: &str, retailer: &str, read: &crate::shop::PageRead, before: 
         ("ok", "The price is the same.".to_string())
     } else if unavailable {
         ("unavailable", "The retailer shows this product as unavailable.".to_string())
+    } else if read.problem.contains("isn't there") {
+        ("missing", "The product's page has gone: the retailer may have withdrawn it. The price shown hasn't been changed.".to_string())
     } else {
         (
             "failed",
@@ -405,6 +408,23 @@ pub fn price_status(c: Option<&Connection>, i: &crate::shop::ShopItem, today: i6
         },
         trade_account: String::new(),
     }
+}
+
+/// A price the user checked on the retailer's website themselves, recorded like any other check
+/// (with the price before it), and used from now on.
+pub fn manual_check(c: &Connection, key: &str, retailer: &str, price_pence: i64) -> Result<CheckRow, String> {
+    if price_pence <= 0 {
+        return Err("Please type the price shown on the website, like 129.00.".into());
+    }
+    let before = current_price(c, key);
+    let read = crate::shop::PageRead { price_pence, ..Default::default() };
+    let mut row = outcome(key, retailer, &read, before, "by hand", &format!("Checked by you on {retailer}'s website"));
+    if row.status == "ok" {
+        row.message = "You checked the price: it's the same.".into();
+    }
+    record(c, &row)?;
+    crate::shop::record(c, key, &read)?;
+    Ok(row)
 }
 
 pub fn set_state(c: &Connection, key: &str, value: &str) {

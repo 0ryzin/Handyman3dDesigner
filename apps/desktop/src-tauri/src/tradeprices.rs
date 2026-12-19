@@ -229,19 +229,18 @@ pub fn loose_prices(text: &str) -> Vec<(String, Option<i64>)> {
     out
 }
 
-/// The best reading of pasted text: a table if it has one with prices, else the loose reading.
+/// The best reading of pasted text: as a table, or loosely (see below), whichever finds more prices.
 pub fn read_text(text: &str) -> Vec<(String, Option<i64>)> {
     let (h, r) = text_rows(text);
     let table = rows_to_prices(&h, &r);
-    if table.iter().any(|(_, p)| p.is_some()) {
-        table
+    let loose = loose_prices(text);
+    let priced = |v: &[(String, Option<i64>)]| v.iter().filter(|(_, p)| p.is_some()).count();
+    // A quote laid out as a table reads best as one; a copied web page (code and price on
+    // different lines) reads best loosely. Whichever finds more prices is used.
+    if priced(&loose) > priced(&table) {
+        loose
     } else {
-        let loose = loose_prices(text);
-        if loose.is_empty() {
-            table
-        } else {
-            loose
-        }
+        table
     }
 }
 

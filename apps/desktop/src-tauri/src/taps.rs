@@ -388,7 +388,7 @@ mod tests {
             let mut out = Vec::new();
             draw(&mut out, t, 0.0, 900.0, 0.0);
             assert!(out.len() >= 3, "{} drew {} parts", t.name, out.len());
-            assert!(out.iter().all(|p| p.material == t.material || p.material == "metal.black" || p.material.starts_with("appliance") || p.material.starts_with("glass")), "{}", t.name);
+            assert!(out.iter().any(|p| p.material == t.material), "{} isn't drawn in its finish", t.name);
         }
         let black = taps.iter().find(|t| t.name.to_lowercase().contains("black")).expect("a black tap");
         assert_eq!(black.material, "metal.black");

@@ -264,6 +264,7 @@ export const api = {
   appInfo: () => invoke<AppInfo>("app_info"),
   perfInfo: () => invoke<{ lastBuildMs: number }>("perf_info"),
   smartcheckStatus: () => invoke<RetailerChecks[]>("smartcheck_status"),
+  smartcheckManual: (key: string, price: string) => invoke<ShopEntry>("smartcheck_manual", { key, price }),
   smartcheckHistory: (key: string) => invoke<CheckRow[]>("smartcheck_history", { key }),
   smartcheckOverdue: (retailer: string) => invoke<OverdueProduct[]>("smartcheck_overdue", { retailer }),
   smartcheckLastRun: () => invoke<string>("smartcheck_last_run"),
@@ -559,7 +560,7 @@ export interface PriceStatus {
   status: "confirmed" | "outdated" | "unconfirmed"; checkedOn: string; source: string; vat: string; tradeAccount: string;
 }
 export interface CheckRow {
-  productKey: string; retailer: string; checkedAt: string; status: "ok" | "changed" | "unavailable" | "failed" | "manual";
+  productKey: string; retailer: string; checkedAt: string; status: "ok" | "changed" | "unavailable" | "missing" | "failed" | "manual";
   pricePence: number | null; previousPricePence: number | null; availability: string; source: string; method: string; message: string;
 }
 export interface OverdueProduct { key: string; name: string; code: string; retailer: string; lastChecked: string; url: string; automatic: boolean }

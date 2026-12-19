@@ -1,4 +1,4 @@
-import { CheckHistory, PriceBadge, priceLine } from "./PriceCheck";
+import { CheckHistory, ManualCheck, PriceBadge, priceLine } from "./PriceCheck";
 import { subcategoriesOf } from "./productFilters";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, designApi, errorText, money, ProductConfig, RoomInfo, SceneView, ShopEntry, Supplier } from "../api";
@@ -397,6 +397,7 @@ function ShopDetail({ entry, versions, onVersion, pictures, inRoom, basketProjec
             {e.availability && <> · {e.availability}</>}
           </p>
           <CheckHistory productKey={e.key} refresh={e.readAt} />
+          <ManualCheck productKey={e.key} retailer={e.retailer} onDone={onChanged} />
           {e.fit !== "surface" && (
             <p className="small">
               <span className={`badge ${e.modelConfidence === "approximation" ? "warn" : "ok"}`}>

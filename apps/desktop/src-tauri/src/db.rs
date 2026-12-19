@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 11;
+pub const LATEST_SCHEMA: i32 = 12;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -328,6 +328,7 @@ CREATE TABLE smartcheck_state (
 /// quotes can re-apply that account's prices exactly. Product textures from the user's own images.
 const V12: &str = "
 ALTER TABLE trade_prices ADD COLUMN vat_percent REAL;
+UPDATE retailer_check_policy SET note = 'The site refuses programs: check the price on its website and record it with \"I checked this price\".' WHERE retailer IN ('B&Q', 'Wickes');
 CREATE TABLE product_textures (
   product_key TEXT PRIMARY KEY,
   file TEXT NOT NULL,

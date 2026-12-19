@@ -29,14 +29,14 @@ export function priceLine(s: PriceStatus | undefined, retailer: string) {
   const acct = s.tradeAccount ? ` (${s.tradeAccount})` : "";
   if (s.status === "unconfirmed") {
     return retailer === "Howdens"
-      ? "No price yet: Howdens trade prices depend on your account. Bring them in from your own quote or price list (About › Prices from your accounts), or type one in."
+      ? "No price yet: Howdens trade prices depend on your account. Open Howdens and copy your prices in under Settings › Retailer accounts."
       : `No confirmed price (${when}).`;
   }
   return `${s.status === "confirmed" ? "Confirmed" : "Last confirmed"}: ${s.source}${acct}, ${when}${vat}.${s.status === "outdated" ? " It may have changed since; check before quoting." : ""}`;
 }
 
 const WHAT: Record<CheckRow["status"], string> = {
-  ok: "Same price", changed: "Price changed", unavailable: "Unavailable", failed: "Couldn't check", manual: "Check by hand",
+  ok: "Same price", changed: "Price changed", unavailable: "Unavailable", missing: "Page gone", failed: "Couldn't check", manual: "Check by hand",
 };
 
 /** The last few checks of one product (Smart Check history). */
@@ -55,5 +55,31 @@ export function CheckHistory({ productKey, refresh }: { productKey: string; refr
         ))}
       </ul>
     </details>
+  );
+}
+
+/**
+ * "I checked this price": for retailers whose pages programs can't read (B&Q, Wickes), the user
+ * looks at the product on the retailer's website and types the price shown; it is recorded as a
+ * check with today's date and the price before it.
+ */
+export function ManualCheck({ productKey, retailer, onDone }: { productKey: string; retailer: string; onDone: (e: import("../api").ShopEntry) => void }) {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  if (retailer === "Howdens") return null;
+  if (!open) return <button className="btn small" onClick={() => setOpen(true)}>I checked this price…</button>;
+  return (
+    <span className="inline-edit">
+      <span className="small">Price on {retailer}'s website today: £</span>
+      <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" placeholder="0.00"
+        onKeyDown={(e) => { if (e.key === "Escape") setOpen(false); }} />
+      <button className="btn small primary" onClick={async () => {
+        try { onDone(await api.smartcheckManual(productKey, value)); setOpen(false); setValue(""); setErr(null); }
+        catch (x) { setErr(String(x)); }
+      }}>Save</button>
+      <button className="btn small" onClick={() => setOpen(false)}>Cancel</button>
+      {err && <span className="error">{err}</span>}
+    </span>
   );
 }

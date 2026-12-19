@@ -780,6 +780,17 @@ fn trade_price_set(db: State<'_, Db>, code: String, price: String, account: Stri
     with_db(&db, |c| tradeprices::import(c, &[(code, Some(p))], account.trim(), includes_vat, vat_percent, "Typed in from your Howdens account"))
 }
 
+/// A price the user checked on the retailer's website themselves.
+#[tauri::command]
+fn smartcheck_manual(db: State<'_, Db>, key: String, price: String) -> Result<shop::ShopEntry, String> {
+    let p = tradeprices::money(&price).ok_or("Please type the price shown on the website, like 129.00.")?;
+    let item = shop::items().iter().find(|i| i.key == key).ok_or("That product isn't in the Shop.")?;
+    with_db(&db, |c| {
+        smartcheck::manual_check(c, &key, &item.retailer, p)?;
+        shop::get(c, &key)
+    })
+}
+
 #[tauri::command]
 fn smartcheck_history(db: State<'_, Db>, key: String) -> Result<Vec<smartcheck::CheckRow>, String> {
     with_db(&db, |c| smartcheck::history(c, &key))
@@ -1072,6 +1083,7 @@ pub fn run() {
             texture_set,
             texture_remove,
             texture_list,
+            smartcheck_manual,
             smartfit_joins,
             smartfit_finishes,
             business_get,

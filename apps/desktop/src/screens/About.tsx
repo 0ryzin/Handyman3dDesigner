@@ -38,7 +38,7 @@ function ProductChecks() {
               <td>{r.current} <span className="muted small">(every {r.refreshDays} days)</span></td>
               <td>{r.due ? <button className="linklike" onClick={() => setOpen(open === r.retailer ? null : r.retailer)}>{r.due} — show</button> : 0}</td>
               <td>{r.newestCheck || "—"}</td>
-              <td className="small">{r.retailer === "Howdens" ? "From your quote or price list" : r.automatic ? "Automatically" : "When opened in the Shop"}</td>
+              <td className="small">{r.retailer === "Howdens" ? "From your quote or price list" : r.automatic ? "Automatically" : "By you (I checked this price)"}</td>
             </tr>
           ))}
         </tbody>
@@ -49,7 +49,7 @@ function ProductChecks() {
           {open === "Howdens"
             ? <p className="small">Howdens prices depend on your trade account, so the app never reads them from Howdens' website. Bring them in below from your own quote or price list.</p>
             : overdue[0] && !overdue[0].automatic
-              ? <p className="small">{open} doesn't let programs read its pages, so these are checked when you open them in the Shop window: the price on the page is recorded with today's date.</p>
+              ? <p className="small">{open} doesn't let programs read its pages, so these can't be checked automatically. Open one in the Shop, look at it on {open}'s website and use "I checked this price": it's recorded with today's date.</p>
               : <p className="small">These are checked in the background, a few at a time, after the app starts.</p>}
           <ul className="plain-list small">
             {overdue.slice(0, 50).map((o) => <li key={o.key}>{o.name} <span className="muted">· {o.code} · last checked {o.lastChecked || "never"}</span></li>)}
@@ -57,7 +57,7 @@ function ProductChecks() {
           {overdue.length > 50 && <p className="muted small">…and {overdue.length - 50} more.</p>}
         </div>
       )}
-      <p className="muted small">Smart Check keeps prices current without slowing the app. IKEA products are re-checked in the background after start-up, overdue ones first, one page every few seconds and at most 40 a session; it stops if IKEA refuses. B&Q and Wickes don't let programs read their pages, so their prices are checked when you open a product in the Shop window. A check that fails never replaces a price, and every check is kept with its date, so a price that has changed shows what it was before. Prices are as the retailers show them; check before quoting.</p>
+      <p className="muted small">Smart Check keeps prices current without slowing the app. IKEA products are re-checked in the background after start-up, overdue ones first, one page every few seconds and at most 40 a session; it stops if IKEA refuses. B&Q and Wickes don't let programs read their pages, so their prices can't be checked automatically: open the product on their website and record the price with "I checked this price" on the product in the Shop. A check that fails never replaces a price, and every check is kept with its date, so a price that has changed shows what it was before. Prices are as the retailers show them; check before quoting.</p>
       {last && <p className="muted small">Last background check: {last.replace("T", " ").replace("Z", " UTC")}</p>}
     </>
   );

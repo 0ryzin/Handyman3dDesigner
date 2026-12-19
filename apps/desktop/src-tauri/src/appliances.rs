@@ -161,7 +161,10 @@ pub fn fits(a: &ApplianceSpec, holder: &ProductConfig, slot: &str) -> Result<Opt
     if a.width > w + 1.0 {
         return Err(format!("It's {} mm wide; this unit is {} mm.", a.width, w));
     }
-    if a.width < w - 160.0 {
+    // Built-in appliances are made a little narrower than the unit they go in: ovens, dishwashers
+    // and washing machines by a few millimetres, integrated fridges and freezers by up to about 60.
+    let slack = if matches!(a.kind, "fridge" | "freezer" | "fridgeFreezer" | "wineCooler") { 70.0 } else { 30.0 };
+    if w - a.width > slack {
         return Err(format!("It's {} mm wide, for a {} mm unit; this unit is {} mm.", a.width, if a.width < 500.0 { 450 } else { 600 }, w));
     }
     let body = holder.height_mm as f64 - crate::products::leg_h(holder);
