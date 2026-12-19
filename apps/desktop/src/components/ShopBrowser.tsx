@@ -90,6 +90,8 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
   useEffect(() => { if (category && !cats.includes(category)) setCategory(null); }, [room]); // eslint-disable-line react-hooks/exhaustive-deps
   const retailers = Array.from(new Set(inRoomList.map((e) => e.retailer))).sort();
   const subs = subcategoriesOf(inRoomList, category);
+  // Long lists show 120 products at a time (with "Show more"), so opening a big category stays quick.
+  const [limit, setLimit] = useState(120);
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase();
     const l = inRoomList.filter((e) =>
@@ -106,7 +108,13 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
     const seen = new Set<string>();
     return sorted.filter((e) => !e.family || (seen.has(e.family) ? false : (seen.add(e.family), true)));
   }, [entries, room, category, sub, retailer, query, sort, onlyFits]);
-  const versions = (e: ShopEntry) => (e.family ? (entries ?? []).filter((x) => x.family === e.family) : [e]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => setLimit(120), [room, category, sub, retailer, query, sort, onlyFits]);
+  const families = useMemo(() => {
+    const m = new Map<string, ShopEntry[]>();
+    for (const x of entries ?? []) if (x.family) m.set(x.family, [...(m.get(x.family) ?? []), x]);
+    return m;
+  }, [entries]);
+  const versions = (e: ShopEntry) => (e.family ? families.get(e.family) ?? [e] : [e]);
 
   // Photos load by themselves for the products on screen: each product's own page is read once,
   // one at a time and unhurried. Products whose page couldn't be read can be tried again.
@@ -184,7 +192,7 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
           {error && <p className="problem">{error}</p>}
           {entries === null ? <p className="muted pad">Loading…</p> : shown.length === 0 ? <p className="muted pad">No products match. Try another category or clear the search.</p> : (
             <div className="shopb-grid">
-              {shown.map((e) => (
+              {shown.slice(0, limit).map((e) => (
                 <button key={e.key} className="shopb-card" onClick={() => setDetail(e.key)}>
                   <Thumb e={e} pictures={pictures(e.retailer)} />
                   <span className="shopb-retailer">{e.retailer}</span>
@@ -198,6 +206,9 @@ export function ShopBrowser({ inRoom, startRoom, onAddToRoom, basketProjectId }:
                   </span>
                 </button>
               ))}
+              {shown.length > limit && (
+                <button className="btn shopb-more" onClick={() => setLimit((n) => n + 120)}>Show {Math.min(120, shown.length - limit)} more of {shown.length - limit}</button>
+              )}
             </div>
           )}
         </section>
@@ -318,6 +329,14 @@ function ShopDetail({ entry, versions, onVersion, pictures, inRoom, basketProjec
             {e.availability && <> · {e.availability}</>}
           </p>
           <CheckHistory productKey={e.key} refresh={e.readAt} />
+          {e.fit !== "surface" && (
+            <p className="small">
+              <span className={`badge ${e.modelConfidence === "approximation" ? "warn" : "ok"}`}>
+                {e.modelConfidence === "verified" ? "Verified model" : e.modelConfidence === "specification" ? "Specification-based model" : "Approximate model"}
+              </span>{" "}
+              <span className="muted">{e.modelConfidence === "specification" ? "Drawn to the retailer's stated sizes and options; not from the maker's own 3D files." : e.modelConfidence === "approximation" ? `Approximate: ${e.modelNote}.` : "From the maker's own 3D files."}</span>
+            </p>
+          )}
           {versions.length > 1 && (
             <div className="shopd-versions">
               <span className="small muted">Versions sold:</span>

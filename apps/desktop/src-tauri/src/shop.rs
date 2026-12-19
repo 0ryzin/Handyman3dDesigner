@@ -127,6 +127,12 @@ pub struct ShopEntry {
     /// How sure the price is (confirmed / outdated / unconfirmed), when and where it was checked,
     /// and whether it includes VAT.
     pub price_status: crate::smartcheck::PriceStatus,
+    /// How closely the 3D model follows the real product: "verified" (from the maker's own CAD or
+    /// 3D files: none yet), "specification" (drawn to the retailer's stated sizes and options),
+    /// or "approximation" (a size, option or pattern is missing or assumed).
+    pub model_confidence: String,
+    /// What makes it an approximation, in plain words (empty otherwise).
+    pub model_note: String,
 }
 
 pub fn items() -> &'static [ShopItem] {
@@ -224,6 +230,8 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
         accessories: crate::accessories::for_product(&i.spec.kind, &i.name, &i.summary, &i.spec.tap),
         subcategory,
         price_status: crate::smartcheck::price_status(Some(c), i, crate::smartcheck::today()),
+        model_confidence: confidence(i).0,
+        model_note: confidence(i).1,
     })
 }
 
@@ -710,6 +718,37 @@ pub fn page_of(key: &str) -> Result<(String, String), String> {
     Ok((i.retailer.clone(), i.url.clone()))
 }
 
+/// How closely a product's 3D model follows the real thing (see `ShopEntry::model_confidence`).
+/// No product has the maker's own CAD yet, so none is "verified"; one drawn from the retailer's
+/// stated sizes and options is "specification"; anything with a missing or assumed size, option
+/// or pattern is an "approximation", with the reasons.
+pub fn confidence(i: &ShopItem) -> (String, String) {
+    let st = &i.spec.status;
+    let mut why: Vec<String> = Vec::new();
+    for (k, word) in [("width", "width"), ("height", "height"), ("depth", "depth")] {
+        match st.get(k).map(String::as_str) {
+            Some("missing") => why.push(format!("{word} not given by the retailer")),
+            Some("uncertain") => why.push(format!("{word} not confirmed")),
+            _ => {}
+        }
+    }
+    for (k, v) in st {
+        if ["width", "height", "depth", "price", "colour"].contains(&k.as_str()) {
+            continue;
+        }
+        match v.as_str() {
+            "approximated" => why.push(format!("{} drawn from its description", k.to_lowercase())),
+            "uncertain" | "missing" => why.push(format!("{} assumed", k.to_lowercase())),
+            _ => {}
+        }
+    }
+    if why.is_empty() {
+        ("specification".into(), String::new())
+    } else {
+        ("approximation".into(), why.join("; "))
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -936,6 +975,20 @@ mod tests {
                 if !p.kind.is_empty() {
                     assert_eq!(cfg.kind, p.kind, "{}", p.name);
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn model_confidence_is_honest() {
+        // No product has the maker's own 3D files, so none may claim a verified model, and an
+        // approximation always says why.
+        for i in items() {
+            let (c, why) = confidence(i);
+            assert!(c == "specification" || c == "approximation", "{}", i.key);
+            assert_eq!(c == "approximation", !why.is_empty(), "{}", i.key);
+            if ["width", "height", "depth"].iter().any(|k| i.spec.status.get(*k).is_some_and(|v| v == "missing")) {
+                assert_eq!(c, "approximation", "{}", i.key);
             }
         }
     }

@@ -539,6 +539,9 @@ export interface ShopEntry {
   /** Listed under this within its category. */
   subcategory: string;
   priceStatus: PriceStatus;
+  /** "verified" (maker's CAD), "specification" (retailer's sizes and options) or "approximation". */
+  modelConfidence: "verified" | "specification" | "approximation";
+  modelNote: string;
 }
 export interface PriceStatus {
   status: "confirmed" | "outdated" | "unconfirmed"; checkedOn: string; source: string; vat: string; tradeAccount: string;
