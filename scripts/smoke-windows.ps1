@@ -1,33 +1,25 @@
+# With -OldInstaller: first installs that older version and opens a real database with it, then
+# installs this version over it (an upgrade) and checks the data survives.
 # Installs the NSIS installer silently, launches the installed app three times against
 # different data folders (fresh, a real development-build-1 database, the same database again),
 # checks what the app reports, then uninstalls. Used by CI; can also be run locally.
 param(
   [Parameter(Mandatory = $true)][string]$Installer,
   [Parameter(Mandatory = $true)][string]$Fixture,
-  [int]$ExpectedProducts = 0
+  [int]$ExpectedProducts = 0,
+  [string]$OldInstaller = ""
 )
 $ErrorActionPreference = "Stop"
 $tmp = if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { $env:TEMP }
 
-Write-Host "Installer: $(Split-Path $Installer -Leaf) ($([math]::Round((Get-Item $Installer).Length/1MB,1)) MB)"
-$p = Start-Process $Installer -ArgumentList "/S" -Wait -PassThru
-if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
-$dir = Join-Path $env:LOCALAPPDATA "Handyman 3D Designer"
-if (-not (Test-Path $dir)) { throw "Install folder not found: $dir" }
-$exe = Get-ChildItem $dir -Filter *.exe | Where-Object { $_.Name -notlike "uninstall*" } | Select-Object -First 1
-if (-not $exe) { throw "Installed app exe not found" }
-$ver = (Get-Item $exe.FullName).VersionInfo
-Write-Host "Exe: $($exe.Name)  ProductName: $($ver.ProductName)  FileVersion: $($ver.FileVersion)"
-$lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "*Handyman*" -ErrorAction SilentlyContinue
-if (-not $lnk) { throw "No Start menu shortcut" }
-Write-Host "Start menu: $($lnk.FullName -join ', ')"
 
+$exe = $null
 function Invoke-App([string]$label, [string]$data) {
   $out = Join-Path $tmp "smoke-$label.json"
   Remove-Item $out -ErrorAction SilentlyContinue
   $env:H3D_SMOKE_OUT = $out
   $env:H3D_DATA_DIR = $data
-  $app = Start-Process $exe.FullName -PassThru
+  $app = Start-Process $script:exe.FullName -PassThru
   $deadline = (Get-Date).AddSeconds(90)
   while (-not (Test-Path $out) -and (Get-Date) -lt $deadline -and -not $app.HasExited) { Start-Sleep -Milliseconds 400 }
   Remove-Item Env:H3D_SMOKE_OUT, Env:H3D_DATA_DIR
@@ -46,6 +38,37 @@ function Assert-Equal($label, $what, $actual, $expected) {
   if ($actual -ne $expected) { throw "[$label] $what : expected $expected, got $actual" }
   Write-Host "  ok  [$label] $what = $actual"
 }
+
+
+$upg = Join-Path $tmp "h3d-upgrade"
+if ($OldInstaller) {
+  # 0. The previous version, installed and used: its database must carry over.
+  Write-Host "Old installer: $(Split-Path $OldInstaller -Leaf)"
+  $p0 = Start-Process $OldInstaller -ArgumentList "/S" -Wait -PassThru
+  if ($p0.ExitCode -ne 0) { throw "Old installer exited with $($p0.ExitCode)" }
+  $dir0 = Join-Path $env:LOCALAPPDATA "Handyman 3D Designer"
+  $script:exe = Get-ChildItem $dir0 -Filter *.exe | Where-Object { $_.Name -notlike "uninstall*" } | Select-Object -First 1
+  Write-Host "Old exe FileVersion: $((Get-Item $script:exe.FullName).VersionInfo.FileVersion)"
+  Remove-Item $upg -Recurse -ErrorAction SilentlyContinue
+  New-Item -ItemType Directory $upg | Out-Null
+  Copy-Item $Fixture (Join-Path $upg "handyman3d.sqlite")
+  $r0 = Invoke-App "old-version" $upg
+  Assert-Equal "old-version" "schemaVersion" $r0.schemaVersion 10
+  Assert-Equal "old-version" "customerCount" $r0.customerCount 2
+}
+Write-Host "Installer: $(Split-Path $Installer -Leaf) ($([math]::Round((Get-Item $Installer).Length/1MB,1)) MB)"
+$p = Start-Process $Installer -ArgumentList "/S" -Wait -PassThru
+if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
+$dir = Join-Path $env:LOCALAPPDATA "Handyman 3D Designer"
+if (-not (Test-Path $dir)) { throw "Install folder not found: $dir" }
+$script:exe = Get-ChildItem $dir -Filter *.exe | Where-Object { $_.Name -notlike "uninstall*" } | Select-Object -First 1
+$exe = $script:exe
+if (-not $exe) { throw "Installed app exe not found" }
+$ver = (Get-Item $exe.FullName).VersionInfo
+Write-Host "Exe: $($exe.Name)  ProductName: $($ver.ProductName)  FileVersion: $($ver.FileVersion)"
+$lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "*Handyman*" -ErrorAction SilentlyContinue
+if (-not $lnk) { throw "No Start menu shortcut" }
+Write-Host "Start menu: $($lnk.FullName -join ', ')"
 
 # 1. Brand-new install: no data yet.
 $fresh = Join-Path $tmp "h3d-fresh"
@@ -76,6 +99,20 @@ $r = Invoke-App "reopen" $old
 Assert-Equal "reopen" "schemaVersion" $r.schemaVersion 11
 Assert-Equal "reopen" "projectCount" $r.projectCount 3
 Assert-Equal "reopen" "backupFiles" $r.backupFiles 1
+
+if ($OldInstaller) {
+  # The database the old version used: migrated by this version, nothing lost, backed up first.
+  $r = Invoke-App "upgraded" $upg
+  Assert-Equal "upgraded" "schemaVersion" $r.schemaVersion 11
+  Assert-Equal "upgraded" "customerCount" $r.customerCount 2
+  Assert-Equal "upgraded" "projectCount" $r.projectCount 3
+  if ($r.backupFiles -lt 2) { throw "[upgraded] expected a backup before each migration, found $($r.backupFiles)" }
+  Write-Host "  ok  [upgraded] backups = $($r.backupFiles)"
+  $nv = (Get-Item $exe.FullName).VersionInfo.FileVersion
+  if (-not $nv.StartsWith("0.3.1")) { throw "[upgraded] installed version is $nv, expected 0.3.1" }
+  Write-Host "  ok  [upgraded] installed version = $nv"
+  Write-Host "UPGRADE FROM 0.3.0 PASSED"
+}
 
 # 4. Uninstall removes the program but leaves user data alone.
 $un = Join-Path $dir "uninstall.exe"
