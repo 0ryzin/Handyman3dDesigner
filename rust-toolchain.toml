@@ -1,0 +1,6 @@
+# Pinned to the stable channel; the exact version (1.97 at time of writing) is
+# recorded by CI. Pin to an exact version once all build machines can download it.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
