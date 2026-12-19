@@ -3192,7 +3192,7 @@ mod tests {
             ("multi", &[("sections", "L,F,R"), ("glass", "obscure")]),
             ("multi", &[("sections", "F,B"), ("mirror", "yes")]),
             ("", &[("hinged", "left"), ("glass", "frosted")]),
-            ("bottomHung", &[("glass", "privacy")]),
+            ("bottomHung", &[("glass", "privacy"), ("shownOpen", "yes")]),
             ("sideHung", &[("hinged", "right"), ("frame", "anthracite")]),
         ];
         for (i, (st, opts)) in wins.iter().enumerate() {

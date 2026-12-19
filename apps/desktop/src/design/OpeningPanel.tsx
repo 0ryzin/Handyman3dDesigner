@@ -126,6 +126,12 @@ export function OpeningPanel({ projectId, room, opening, apply, onView, onRemove
               </select>
             </label>
           )}
+          {isWindow && opening.kind === "window" && (spec.style === "bottomHung" || (spec.style === "multi" && (spec.options?.sections ?? "").includes("B"))) && (
+            <label className="check small">
+              <input type="checkbox" checked={spec.options?.shownOpen === "yes"} onChange={(e) => setOpt("shownOpen", e.target.checked ? "yes" : "no")} />
+              Show the bottom-hung part open (tipped out about 45°)
+            </label>
+          )}
           {isWindow && (
             <>
               {opening.kind === "window" && ["", "sideHung", "tiltTurn"].includes(spec.style ?? "") && (

@@ -687,6 +687,18 @@ pub enum Shape {
     /// profile; a point given twice makes a crisp edge there. Closed top and bottom where the
     /// profile doesn't reach the axis.
     Lathe { centre: [f64; 2], profile: Vec<(f64, f64)> },
+    /// A block with any eight corners (a box turned about an axis, such as a window sash tipped
+    /// open). Corner `i` is the box corner with x = bit 0, y = bit 1, z = bit 2 of `i` (0 = min).
+    Hexa { corners: [[f64; 3]; 8] },
+}
+
+/// The box from `min` to `max` as eight corners (see `Shape::Hexa`).
+pub fn box_corners(min: [f64; 3], max: [f64; 3]) -> [[f64; 3]; 8] {
+    let mut c = [[0.0; 3]; 8];
+    for (i, k) in c.iter_mut().enumerate() {
+        *k = [if i & 1 == 0 { min[0] } else { max[0] }, if i & 2 == 0 { min[1] } else { max[1] }, if i & 4 == 0 { min[2] } else { max[2] }];
+    }
+    c
 }
 
 /// A box with rounded edges.
@@ -1992,6 +2004,27 @@ pub fn part_mesh(p: &Part) -> (Vec<[f64; 3]>, Vec<[f64; 3]>, Vec<[f64; 2]>, Vec<
                     } else {
                         (v[0], v[1])
                     };
+                    uv.push([s / 1000.0, t / 1000.0]);
+                }
+                idx.extend([base, base + 1, base + 2, base, base + 2, base + 3]);
+            }
+        }
+        Shape::Hexa { corners: c } => {
+            // Six four-cornered faces, wound outwards like the box's, each with its own normal.
+            let faces: [[usize; 4]; 6] = [[5, 1, 3, 7], [0, 4, 6, 2], [6, 7, 3, 2], [0, 1, 5, 4], [4, 5, 7, 6], [1, 0, 2, 3]];
+            for q in faces {
+                let [a, b, d] = [c[q[0]], c[q[1]], c[q[3]]];
+                let e1 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+                let e2 = [d[0] - a[0], d[1] - a[1], d[2] - a[2]];
+                let mut n = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]];
+                let l = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt().max(1e-9);
+                n = [n[0] / l, n[1] / l, n[2] / l];
+                let base = pos.len() as u32;
+                for &k in &q {
+                    let v = c[k];
+                    pos.push(v);
+                    nor.push(n);
+                    let (s, t) = if n[0].abs() > 0.5 { (v[2], v[1]) } else if n[1].abs() > 0.5 { (v[0], v[2]) } else { (v[0], v[1]) };
                     uv.push([s / 1000.0, t / 1000.0]);
                 }
                 idx.extend([base, base + 1, base + 2, base, base + 2, base + 3]);

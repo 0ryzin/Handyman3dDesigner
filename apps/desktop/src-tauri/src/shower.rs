@@ -86,6 +86,14 @@ pub fn mirror_all(parts: &mut [Part], w: f64) {
                 inner.iter_mut().for_each(|q| q[0] = fx(q[0]));
             }
             Shape::Lathe { centre, .. } => centre[0] = fx(centre[0]),
+            Shape::Hexa { corners } => {
+                // Mirrored corner order keeps the faces facing outwards.
+                let c = *corners;
+                for (i, k) in corners.iter_mut().enumerate() {
+                    let q = c[i ^ 1];
+                    *k = [fx(q[0]), q[1], q[2]];
+                }
+            }
         }
     }
 }

@@ -153,6 +153,27 @@ fn handle_upright(out: &mut Vec<Part>, name: &str, u: f64, v: f64, z: f64) {
     out.push(bx(&format!("{name}-lever"), "metal.chrome", [u - 9.0, v - 110.0, z - 30.0], [u + 9.0, v + 5.0, z - 18.0]));
 }
 
+/// Tips parts (a bottom-hung sash and its handle) open outwards about the hinge along the
+/// sash's bottom outer edge (height `v0`, depth `w`), by `deg` degrees.
+fn tip_out(parts: &mut [Part], v0: f64, w: f64, deg: f64) {
+    let (s, c) = deg.to_radians().sin_cos();
+    for p in parts.iter_mut() {
+        if let Shape::Box { min, max } = p.shape {
+            let mut k = crate::products::box_corners(min, max);
+            for q in k.iter_mut() {
+                let (dv, dw) = (q[1] - v0, q[2] - w);
+                *q = [q[0], v0 + dv * c - dw * s, w + dv * s + dw * c];
+            }
+            p.shape = Shape::Hexa { corners: k };
+        }
+    }
+}
+
+/// Whether a bottom-hung sash is shown open (about 45°, as such windows usually open).
+fn shown_open(options: &BTreeMap<String, String>) -> bool {
+    options.get("shownOpen").is_some_and(|v| v == "yes")
+}
+
 /// A window handle on the top rail of a sash (bottom-hung windows are worked from the top).
 fn handle_top(out: &mut Vec<Part>, name: &str, mid: f64, hi: f64, z: f64) {
     out.push(bx(&format!("{name}-base"), "metal.chrome", [mid - 40.0, hi - 40.0, z - 12.0], [mid + 40.0, hi - 14.0, z]));
@@ -213,8 +234,12 @@ pub fn restyle(kind: &str, style: &str, options: &BTreeMap<String, String>, engi
                 "bottomHung" => {
                     // Hinged along the bottom, opening outwards: the sash sits on the outer side of
                     // the frame and is worked by a handle on its top rail.
+                    let start = add.len();
                     sash(&mut add, "sash-main", fm, gl, a, b, lo, hi, zf0 + 4.0, w1 + 8.0, pn);
                     handle_top(&mut add, "handle", mid - 55.0, hi, zf0 + 4.0);
+                    if shown_open(options) {
+                        tip_out(&mut add[start..], lo, w1 + 8.0, 45.0);
+                    }
                 }
                 "multi" => {
                     // Sections side by side, split by mullions; each fixed or opening its own way.
@@ -232,8 +257,12 @@ pub fn restyle(kind: &str, style: &str, options: &BTreeMap<String, String>, engi
                         match c {
                             'F' => sash(&mut add, &name, fm, gl, u0, u1, lo, hi, zf0, zf1, pn),
                             'B' => {
+                                let start = add.len();
                                 sash(&mut add, &name, fm, gl, u0, u1, lo, hi, zf0 + 4.0, w1 + 8.0, pn);
                                 handle_top(&mut add, &format!("handle-{i}"), (u0 + u1) / 2.0 - 55.0, hi, zf0 + 4.0);
+                                if shown_open(options) {
+                                    tip_out(&mut add[start..], lo, w1 + 8.0, 45.0);
+                                }
                             }
                             'T' => {
                                 sash(&mut add, &name, fm, gl, u0, u1, lo, hi, zo0, zo1, pn);
@@ -563,5 +592,28 @@ mod tests {
         assert_eq!(add.iter().filter(|p| p.name.contains("-hinge")).count(), 3, "external doors hang on three hinges");
         assert!(add.iter().any(|p| p.name.ends_with("-keyhole")));
         assert!(add.iter().filter(|p| p.name.contains("-hinge")).all(|p| p.material == "metal.black"));
+    }
+
+    #[test]
+    fn a_bottom_hung_window_shown_open_tips_out_45_degrees() {
+        let engine = vec![
+            frame("frame-right", [1000.0, 900.0, 5.0], [1060.0, 1950.0, 75.0]),
+            frame("frame-left", [2140.0, 900.0, 5.0], [2200.0, 1950.0, 75.0]),
+            frame("glass-left", [1060.0, 960.0, 38.0], [2140.0, 1890.0, 42.0]),
+        ];
+        let mut opts = BTreeMap::new();
+        let (_, closed) = restyle("window", "bottomHung", &opts, &engine, 100.0, 0.0).expect("styled");
+        assert!(closed.iter().all(|p| !matches!(p.shape, Shape::Hexa { .. })), "closed by default");
+        opts.insert("shownOpen".to_string(), "yes".to_string());
+        let (_, open) = restyle("window", "bottomHung", &opts, &engine, 100.0, 0.0).expect("styled");
+        let glass = open.iter().find(|p| p.name == "sash-main-glass").expect("glass");
+        let Shape::Hexa { corners } = &glass.shape else { panic!("tipped") };
+        // The top of the glass has moved outwards (into +w, beyond the wall's outer face) by
+        // about as much as it has dropped: 45 degrees.
+        let top = corners.iter().max_by(|a, b| a[1].total_cmp(&b[1])).expect("top");
+        let bottom = corners.iter().min_by(|a, b| a[1].total_cmp(&b[1])).expect("bottom");
+        let rise = top[1] - bottom[1];
+        let out = top[2] - bottom[2];
+        assert!(out > 0.0 && (rise - out).abs() / rise < 0.08, "rise {rise} out {out}");
     }
 }
