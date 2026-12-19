@@ -892,3 +892,6 @@ dd { margin: 0; }
 kbd { font: 11px/1 ui-monospace, monospace; padding: 2px 5px; border: 1px solid #C9D1DC; border-bottom-width: 2px; border-radius: 4px; background: #F6F8FA; }
 .pp-pic { position: relative; }
 .pp-credit { display: block; font-size: 8px; color: #7a8190; text-align: center; line-height: 1.1; }
+.trade-form > .seg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; border: 0; padding: 0; }
+.trade-form > .seg label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.q-table td.mono { white-space: nowrap; }
