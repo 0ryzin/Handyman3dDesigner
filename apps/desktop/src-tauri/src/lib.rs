@@ -10,6 +10,7 @@ mod db;
 mod design;
 mod engine;
 mod extract;
+mod features;
 mod bathroom;
 mod furniture;
 mod fittings;
@@ -23,6 +24,7 @@ mod smartfit;
 mod smartpaint;
 mod ceilinglight;
 mod smartcheck;
+mod taps;
 mod tradeprices;
 mod openings_style;
 mod shower;
@@ -665,6 +667,12 @@ fn trade_import_text(db: State<'_, Db>, text: String, account: String, includes_
     with_db(&db, |c| tradeprices::import(c, &prices, account.trim(), includes_vat, vat_percent, "Copied from your Howdens account or quote"))
 }
 
+/// The catalogue taps for a sink, basin or bath: those that fit first, the rest with the reason.
+#[tauri::command]
+fn tap_choices(config: products::ProductConfig) -> Vec<taps::TapChoice> {
+    taps::choices(&config)
+}
+
 /// What pasted text would bring in, shown before anything is saved.
 #[tauri::command]
 fn trade_preview_text(db: State<'_, Db>, text: String, account: String) -> Result<tradeprices::Preview, String> {
@@ -1027,6 +1035,7 @@ pub fn run() {
             trade_accounts,
             trade_use_account,
             howdens_open_window,
+            tap_choices,
             smartfit_joins,
             smartfit_finishes,
             business_get,

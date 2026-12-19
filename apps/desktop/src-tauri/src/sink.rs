@@ -87,7 +87,11 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
             _ => ", drainer on the right",
         }
     )];
-    if value(g, "tap") == "mixer" {
+    if let Some(t) = crate::taps::chosen(c) {
+        let main = list.iter().find(|(_, _, h)| !h).copied().unwrap_or((bx0, bx1, false));
+        let (ty, tz) = if under { (e, -40.0) } else { (top, zb0 / 2.0) };
+        crate::taps::draw(&mut out, &t, (main.0 + main.1) / 2.0, ty, tz);
+    } else if value(g, "tap") == "mixer" {
         components.push("Generic swan-neck mixer tap (not part of the sink; chosen separately)".into());
     }
     ProductOptions { groups: b.groups, components, walls: Vec::new() }
@@ -134,7 +138,8 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
     let (w, d) = (c.width_mm as f64, c.depth_mm as f64);
     let e = c.elevation_mm as f64;
     let depth = (c.height_mm as f64).clamp(100.0, 300.0);
-    let steel = "metal.brushed-steel";
+    let (steel, bowl_mat) = crate::features::sink_materials(c);
+    let stone = !steel.starts_with("metal.");
     let under = c.style == "undermount";
     let flush = c.style == "flush";
     let mut out = Vec::new();
@@ -143,7 +148,7 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
     let (bz0, bz1) = bowl_zone(c);
     // The deck: top of the steel round the bowls. Inset decks rest on the worktop; flush decks
     // are let into a rebate, level with it; undermount sinks have none (the worktop is the deck).
-    let top = if flush { e + 0.3 } else { e + 3.0 };
+    let top = if flush { e + 0.3 } else if stone { e + 10.0 } else { e + 3.0 };
     let rim = 25.0;
     let (zb0, zb1) = if under { (z0 + 8.0, d - 8.0) } else { (70.0_f64.min(d * 0.16), d - rim) };
     let (bx0, bx1) = if under { (bz0 + 8.0, bz1 - 8.0) } else { ((bz0 + rim).max(x0 + rim), (bz1 - rim).min(x1 - rim)) };
@@ -153,10 +158,11 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
     let bowl_top = if under { e - wt + 0.5 } else { top };
     for (i, (a, b, half)) in list.iter().enumerate() {
         let dep = if *half { depth * 0.72 } else { depth };
-        let outline = rounded_rect(*a, zb0, *b, zb1, if under { 18.0 } else { 9.0 });
+        // Composite and ceramic bowls have softer, rounder corners than pressed steel.
+        let outline = rounded_rect(*a, zb0, *b, zb1, if stone { 45.0 } else if under { 18.0 } else { 9.0 });
         out.push(Part {
             name: format!("sink-bowl{i}"),
-            material: "sink.bowl".into(),
+            material: bowl_mat.into(),
             shape: Shape::Recess { outline, y_top: bowl_top, profile: vec![(8.0, 0.997), (dep * 0.5, 0.99), (dep - 14.0, 0.982), (dep, 0.965)] },
         });
         let (cx, cz) = ((a + b) / 2.0, (zb0 + zb1) / 2.0 + 10.0);
@@ -180,7 +186,7 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
         deck.push(("sink-deck-end".into(), [x, y0, zb0], [x1, top, zb1]));
         for (n, a, b) in deck {
             if b[0] - a[0] > 0.5 && b[2] - a[2] > 0.5 {
-                out.push(rbx(&n, steel, a, b, 1.2));
+                out.push(rbx(&n, steel, a, b, if stone { 3.0 } else { 1.2 }));
             }
         }
         // The drainer: pressed ribs running towards the bowl, on its side of the deck.
@@ -193,7 +199,11 @@ pub fn sink(c: &ProductConfig) -> Vec<Part> {
             }
         }
     }
-    if value(g, "tap") == "mixer" {
+    if let Some(t) = crate::taps::chosen(c) {
+        let main = list.iter().find(|(_, _, h)| !h).copied().unwrap_or((bx0, bx1, false));
+        let (ty, tz) = if under { (e, -40.0) } else { (top, zb0 / 2.0) };
+        crate::taps::draw(&mut out, &t, (main.0 + main.1) / 2.0, ty, tz);
+    } else if value(g, "tap") == "mixer" {
         let (a, b, _) = list.first().copied().unwrap_or((bx0, bx1, false));
         let main = list.iter().find(|(_, _, h)| !h).copied().unwrap_or((a, b, false));
         let cx = (main.0 + main.1) / 2.0;

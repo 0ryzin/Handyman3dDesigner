@@ -162,10 +162,41 @@ fn pillar_taps(out: &mut Vec<Part>, name: &str, x: f64, y: f64, z: f64, gap: f64
 }
 
 pub(crate) fn tap_for(out: &mut Vec<Part>, c: &ProductConfig, x: f64, y: f64, z: f64, reach: f64) {
+    // A real tap chosen from the catalogue is drawn from its own facts.
+    if let Some(t) = crate::taps::chosen(c) {
+        crate::taps::draw(out, &t, x, y, z);
+        return;
+    }
     match c.tap.as_str() {
         "mixer" => mixer_tap(out, "tap", x, y, z, reach),
         "pillars" => pillar_taps(out, "tap", x, y, z, 160.0),
+        "threeHole" => crate::fittings::three_hole_mixer(out, "tap", "metal.chrome", x, y, z, reach, 100.0),
         _ => {}
+    }
+}
+
+/// Where a basin's tap holes are across its width, from the number it has (stated by the product,
+/// else from the tap chosen): one in the middle, two for pillar taps, three for a three-hole mixer.
+fn tap_holes(c: &ProductConfig, cx: f64) -> Vec<f64> {
+    let n = c.options.get("tapHoles").map(String::as_str).unwrap_or(match c.tap.as_str() {
+        "pillars" => "2",
+        "threeHole" => "3",
+        _ => "1",
+    });
+    match n {
+        "0" => vec![],
+        "2" => vec![cx - 80.0, cx + 80.0],
+        "3" => vec![cx - 100.0, cx, cx + 100.0],
+        _ => vec![cx],
+    }
+}
+
+/// Open tap holes (shown when no tap is drawn in them).
+fn holes(out: &mut Vec<Part>, c: &ProductConfig, cx: f64, y: f64, z: f64) {
+    if c.tap.is_empty() || c.tap == "none" {
+        for (i, x) in tap_holes(c, cx).into_iter().enumerate() {
+            out.push(cyl(&format!("tap-hole{i}"), "metal.black", [x, y, z], 17.0, 0.8));
+        }
     }
 }
 
@@ -359,12 +390,16 @@ fn seat_and_lid(out: &mut Vec<Part>, c: &ProductConfig, cx: f64, z0: f64, z1: f6
     let seat = wc_outline(c, cx, z0, z1, half + 4.0);
     out.push(prism("seat-gap", "shadow.gap", scaled(&seat, 0.97), top - 20.0, top - 17.5, 1.0));
     // Seat and lid with rounded-over top edges (a softly tapered band on top of each).
-    out.push(prism("seat", "sanitary.seat", seat.clone(), top - 17.5, top - 11.0, 1.0));
-    out.push(prism("seat-round", "sanitary.seat", scaled(&seat, 0.985), top - 11.0, top - 8.0, 1.0 / 0.985));
+    // A slim seat is a thin flat ring and lid; a standard or soft-close seat is thicker with a
+    // rounded-over edge.
+    let slim = c.options.get("seat").is_some_and(|x| x == "slim");
+    let (ring_t, lid_t, round) = if slim { (5.0, 6.0, 1.5) } else { (6.5, 11.0, 5.0) };
+    out.push(prism("seat", "sanitary.seat", seat.clone(), top - 17.5, top - 17.5 + ring_t, 1.0));
+    out.push(prism("seat-round", "sanitary.seat", scaled(&seat, 0.985), top - 17.5 + ring_t, top - 8.0, 1.0 / 0.985));
     let lid = wc_outline(c, cx, z0 + 6.0, z1 - 4.0, half - 2.0);
     out.push(prism("lid-gap", "shadow.gap", scaled(&lid, 0.97), top - 8.0, top - 6.0, 1.0));
-    out.push(prism("lid", "sanitary.seat", lid.clone(), top - 6.0, top + 5.0, 1.0));
-    out.push(prism("lid-round", "sanitary.seat", scaled(&lid, 0.975), top + 5.0, top + 10.0, 1.0 / 0.975));
+    out.push(prism("lid", "sanitary.seat", lid.clone(), top - 6.0, top - 6.0 + lid_t, 1.0));
+    out.push(prism("lid-round", "sanitary.seat", scaled(&lid, 0.975), top - 6.0 + lid_t, top - 6.0 + lid_t + round, 1.0 / 0.975));
     // Hinges: a chrome post fixed through the pan on each side, carrying the seat's barrel.
     for dx in [-half * 0.55, half * 0.55] {
         let k = if dx < 0.0 { "-l" } else { "-r" };
@@ -423,15 +458,42 @@ pub fn toilet(c: &ProductConfig) -> Vec<Part> {
             seat_and_lid(&mut out, c, cx, 30.0, d + 5.0, half, top);
         }
         _ => {
-            // Close-coupled: pan in front, cistern on its back.
+            // Close-coupled: pan in front, cistern on its back. The cistern's shape follows the
+            // product: rounded, square, traditional (moulded lid, lever) or low-level (raised on
+            // a flush pipe above the pan).
+            let cistern = c.options.get("cistern").map(String::as_str).unwrap_or(if square { "square" } else { "rounded" });
             let cistern_d = 180.0_f64.min(d * 0.3);
-            let top = SEAT.min(h - 200.0).max(300.0);
-            pan_body(&mut out, c, s, wc_outline(c, cx, cistern_d * 0.6, d, half), 0.0, top - 20.0, true);
+            let low_level = cistern == "lowLevel";
+            let top = if low_level { SEAT } else { SEAT.min(h - 200.0).max(300.0) };
+            let traditional = c.options.get("look").is_some_and(|l| l == "traditional");
+            pan_body(&mut out, c, s, wc_outline(c, cx, cistern_d * 0.6, d, half), 0.0, top - 20.0, !traditional);
+            if traditional {
+                // A period pan's moulded foot.
+                out.push(prism("pan-plinth", s, scaled(&wc_outline(c, cx, cistern_d * 0.6, d, half), 0.7), 0.0, 40.0, 1.0));
+            }
             seat_and_lid(&mut out, c, cx, cistern_d + 10.0, d + 5.0, half, top);
-            let r = if square { 14.0 } else { 45.0 };
-            out.push(prism("cistern", s, rounded_rect(cx - half, 10.0, cx + half, cistern_d, r), top - 40.0, h - 20.0, 1.0));
-            out.push(prism("cistern-lid-gap", "shadow.gap", rounded_rect(cx - half + 2.0, 12.0, cx + half - 2.0, cistern_d - 2.0, r), h - 21.0, h - 19.0, 1.0));
-            out.push(prism("cistern-lid", s, rounded_rect(cx - half - 3.0, 7.0, cx + half + 3.0, cistern_d + 4.0, r + 2.0), h - 19.0, h, 1.0));
+            let r = match cistern {
+                "square" => 6.0,
+                "traditional" | "lowLevel" => 18.0,
+                _ => 45.0,
+            };
+            let cw = if low_level || traditional { half + 30.0 } else { half };
+            let y0 = if low_level { (h - 300.0).max(top + 150.0) } else { top - 40.0 };
+            out.push(prism("cistern", s, rounded_rect(cx - cw, 10.0, cx + cw, cistern_d, r), y0, h - 20.0, 1.0));
+            out.push(prism("cistern-lid-gap", "shadow.gap", rounded_rect(cx - cw + 2.0, 12.0, cx + cw - 2.0, cistern_d - 2.0, r), h - 21.0, h - 19.0, 1.0));
+            out.push(prism("cistern-lid", s, rounded_rect(cx - cw - 3.0, 7.0, cx + cw + 3.0, cistern_d + 4.0, r + 2.0), h - 19.0, h, 1.0));
+            if cistern == "traditional" || low_level {
+                // Moulded lid: a second, smaller step on top, and a lever on the front left.
+                out.push(prism("cistern-lid-step", s, rounded_rect(cx - cw + 12.0, 16.0, cx + cw - 12.0, cistern_d - 8.0, r), h, h + 10.0, 0.97));
+                let ly = h - 70.0;
+                out.push(Part { name: "flush-lever-boss".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx - cw + 40.0, ly, cistern_d], to: [cx - cw + 40.0, ly, cistern_d + 14.0], radius: 14.0 } });
+                out.push(Part { name: "flush-lever".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx - cw + 40.0, ly, cistern_d + 12.0], to: [cx - cw - 50.0, ly - 12.0, cistern_d + 12.0], radius: 5.0 } });
+                if low_level {
+                    // The flush pipe down from the cistern into the back of the pan.
+                    out.push(Part { name: "flush-pipe".into(), material: "metal.chrome".into(), shape: Shape::Tube { from: [cx, y0 + 2.0, cistern_d * 0.55], to: [cx, top - 60.0, cistern_d * 0.55], radius: 19.0 } });
+                }
+                return out;
+            }
             // Dual flush button.
             out.push(cyl("flush-button", "metal.chrome", [cx, h, cistern_d / 2.0 + 5.0], 22.0, 4.0));
             out.push(bx("flush-split", "shadow.gap", [cx - 0.8, h + 3.9, cistern_d / 2.0 - 15.0], [cx + 0.8, h + 4.4, cistern_d / 2.0 + 25.0]));
@@ -468,16 +530,42 @@ pub fn basin(c: &ProductConfig) -> Vec<Part> {
         tap_for(&mut out, c, w / 2.0, e, -60.0, 150.0);
         return out;
     }
-    let depth = (bowl_h - 35.0).max(60.0);
     let shape = c.options.get("shape").map(String::as_str).unwrap_or("");
+    if c.style == "vanityTop" {
+        // A ceramic top for a vanity unit with the bowl moulded in: a thin slab the full size of
+        // the unit, the bowl sunk into it and hanging down inside the unit, tap deck behind.
+        let slab = h.clamp(15.0, 40.0);
+        let bw = (w * 0.62).min(560.0).max(260.0);
+        let (zb0, zb1) = ((d * 0.24).max(90.0), d - 45.0);
+        let outer = rounded_rect(0.0, 0.0, w, d, 10.0);
+        let inner = basin_outline(if shape == "round" || shape == "oval" { "oval" } else { "" }, w / 2.0 - bw / 2.0, zb0, w / 2.0 + bw / 2.0, zb1, 70.0);
+        let dep = 135.0;
+        out.push(rim("basin-top", s, outer, inner.clone(), top - slab, top));
+        out.push(prism("basin-under", s, scaled(&inner, 1.06), top - dep - 12.0, top - slab + 1.0, 0.85));
+        bowl(&mut out, inner, top, dep);
+        holes(&mut out, c, w / 2.0, top, zb0 / 2.0);
+        tap_for(&mut out, c, w / 2.0, top, zb0 / 2.0, (zb1 - zb0) * 0.32);
+        return out;
+    }
+    let depth = (bowl_h - 35.0).max(60.0);
     let outer = basin_outline(shape, 0.0, 0.0, w, d, r);
     let inner = basin_outline(shape, 48.0, 95.0, w - 48.0, d - 28.0, (r - 20.0).max(40.0));
-    out.push(prism("basin", s, outer.clone(), top - bowl_h, top - depth - 2.0, 0.78));
-    out.push(rim("basin-rim", s, outer, inner.clone(), top - depth - 2.0, top));
-    bowl(&mut out, inner, top, depth);
-    if c.tap.is_empty() || c.tap == "none" {
-        out.push(cyl("tap-hole", "metal.black", [w / 2.0, top, 52.0], 17.0, 0.8));
+    if c.style == "semiRecessed" {
+        // Part-way into a unit's top: the back sits down inside the unit; the front stands out
+        // past the unit with a tall front face.
+        let front: Vec<[f64; 2]> = outer.iter().map(|p| [p[0], p[1].max(d * 0.55)]).collect();
+        out.push(prism("basin", s, front, top - bowl_h, top - depth - 2.0, 0.9));
+        out.push(prism("basin-back", s, scaled(&outer, 0.96), top - bowl_h + 30.0, top - depth - 2.0, 0.9));
+    } else {
+        out.push(prism("basin", s, outer.clone(), top - bowl_h, top - depth - 2.0, 0.78));
     }
+    out.push(rim("basin-rim", s, outer.clone(), inner.clone(), top - depth - 2.0, top));
+    if c.options.get("look").is_some_and(|l| l == "traditional") {
+        // A rolled rim round the front, as on period basins.
+        out.push(rim("basin-roll", s, scaled(&outer, 1.015), scaled(&outer, 0.94), top - 14.0, top + 6.0));
+    }
+    bowl(&mut out, inner, top, depth);
+    holes(&mut out, c, w / 2.0, top, 52.0);
     tap_for(&mut out, c, w / 2.0, top, 52.0, 110.0);
     if c.style == "semiPedestal" && top - bowl_h - e > 60.0 {
         // Semi-pedestal: a short shroud under the bowl that stops above the floor.
@@ -562,7 +650,9 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
         let shower = c.options.get("bathShower").map(String::as_str).unwrap_or("none");
         let tz = if p_shaped { narrow / 2.0 } else { d / 2.0 };
         let metal = if c.handle_finish.is_empty() || !c.handle_finish.starts_with("metal.") { "metal.chrome" } else { c.handle_finish.as_str() };
-        if !c.tap.is_empty() && c.tap != "none" {
+        if let Some(t) = crate::taps::chosen(c) {
+            crate::taps::draw(&mut out, &t, 38.0, h, tz);
+        } else if !c.tap.is_empty() && c.tap != "none" {
             let kind = if shower == "deckMixer" { "showerMixer" } else if c.tap == "pillars" { "pillars" } else { "filler" };
             crate::fittings::bath_taps(&mut out, "tap", metal, 38.0, h, tz, kind);
         } else {

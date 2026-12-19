@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { designApi, errorText, ProductConfig, ProductOptions, SceneView } from "../api";
+import { designApi, errorText, ProductConfig, ProductOptions, SceneView, TapChoice } from "../api";
 import { Modal } from "../components/Modal";
 import { APPLIANCE_FINISHES, FRONTS, HANDLE_FINISHES, kindInfo, needsVariant, Option, REAL_WORKTOPS, SANITARY, worktopOptions, WORKTOPS } from "./products";
 import { swatchImage } from "./finishes";
@@ -15,6 +15,47 @@ function Swatches({ items, value, onPick }: { items: Option[]; value: string; on
           <small>{o.name}</small>
         </button>
       ))}
+    </div>
+  );
+}
+
+/**
+ * A real tap from the catalogue for this sink, basin or bath: drawn on it in the room and added to
+ * the basket with it. Taps that don't fit (wrong kind, wrong number of tap holes) are listed
+ * greyed out with the reason.
+ */
+function RealTap({ c, set }: { c: ProductConfig; set: (p: Partial<ProductConfig>) => void }) {
+  const [list, setList] = useState<TapChoice[] | null>(null);
+  const holes = c.options?.tapHoles ?? "";
+  useEffect(() => {
+    let alive = true;
+    designApi.tapChoices(c).then((l) => alive && setList(l)).catch(() => alive && setList([]));
+    return () => { alive = false; };
+    // The list depends on the kind, fitting and tap holes, not on every change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.kind, c.style, holes]);
+  const key = c.options?.tapKey ?? "";
+  const chosen = list?.find((t) => t.key === key);
+  const pick = (k: string) => {
+    const options = { ...(c.options ?? {}) };
+    if (k) options.tapKey = k; else delete options.tapKey;
+    set({ options, ...(k ? { tap: c.tap && c.tap !== "none" ? c.tap : "mixer" } : {}) });
+  };
+  if (!list || list.length === 0) return null;
+  return (
+    <div className="real-tap">
+      <label className="small">Real tap from the catalogue
+        <select value={key} onChange={(e) => pick(e.target.value)}>
+          <option value="">None chosen (a plain tap is shown)</option>
+          {list.map((t) => (
+            <option key={t.key} value={t.key} disabled={!t.ok}>
+              {t.retailer}: {t.name}{t.pricePence ? ` (£${(t.pricePence / 100).toFixed(2)})` : ""}{t.ok ? "" : ` — ${t.note}`}
+            </option>
+          ))}
+        </select>
+      </label>
+      {chosen && <p className="small muted">Drawn from its stated type, finish, height and spout reach, and added to the basket with this {c.kind === "sink" ? "sink" : c.kind === "bath" ? "bath" : "basin"}.{chosen.note ? ` ${chosen.note}` : ""}</p>}
+      {holes && <p className="small muted">This product has {holes === "0" ? "no tap hole" : `${holes} tap hole${holes === "1" ? "" : "s"}`}, as its name states.</p>}
     </div>
   );
 }
@@ -198,8 +239,9 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
           {info.taps && (
             <section>
               <h4>Tap {c.tapIncluded ? <span className="muted small">(comes with this product)</span> : <span className="muted small">(an extra, not included)</span>}</h4>
-              <Seg label="Tap" value={c.tap || "none"} options={c.kind === "bath" ? [["none", "None"], ["pillars", "Pillar taps"], ["mixer", "Mixer"]] : [["none", "None"], ["mixer", "Mixer tap"], ["pillars", "Pillar taps"]]}
-                onPick={(v) => set({ tap: v, tapIncluded: c.tapIncluded && v === "mixer" })} />
+              {!c.options?.tapKey && <Seg label="Tap" value={c.tap || "none"} options={c.kind === "bath" ? [["none", "None"], ["pillars", "Pillar taps"], ["mixer", "Mixer"]] : [["none", "None"], ["mixer", "Mixer tap"], ["pillars", "Pillar taps"]]}
+                onPick={(v) => set({ tap: v, tapIncluded: c.tapIncluded && v === "mixer" })} />}
+              {!c.tapIncluded && <RealTap c={c} set={set} />}
             </section>
           )}
           {info.wastes && c.style !== "quadrant" && !c.source && (
@@ -212,6 +254,12 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
             <p className="muted small">Waste: {c.waste === "end" ? "at one end" : c.waste === "corner" ? "in the corner" : c.waste ? "in the centre" : "where the retailer doesn't say; shown in the centre"}. It's moulded into this tray, so it can't be moved.</p>
           )}
           {opts && <OptionGroups opts={opts} c={c} set={set} />}
+          {c.kind === "sink" && (
+            <section>
+              <h4>Real tap</h4>
+              <RealTap c={c} set={set} />
+            </section>
+          )}
           {info.sanitary && (
             <section className={missing && !info.hasFront ? "needs" : ""}>
               <h4>{c.kind === "vanityUnit" ? "Basin colour" : "Colour"}</h4>

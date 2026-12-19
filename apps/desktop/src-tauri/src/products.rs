@@ -561,6 +561,12 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             }
         }
     }
+    // Product-specific features stated in the product's name (pan, cistern, seat, tap holes, fitting).
+    match kind {
+        "toilet" => crate::features::toilet(&mut c, &p.name, &mut notes),
+        "basin" => crate::features::basin(&mut c, &p.name, &mut notes),
+        _ => {}
+    }
     // Heights above the floor for things that hang on the wall.
     match kind {
         "vanityUnit" if c.mounting == "wall" => {
@@ -568,10 +574,12 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             notes.push("Hung so its top is about 850 mm above the floor; change it if needed.".into());
         }
         "vanityUnit" => c.elevation_mm = 0,
-        "basin" if c.style == "wallHung" || c.style == "semiPedestal" => {
+        "basin" if matches!(c.style.as_str(), "wallHung" | "semiPedestal") => {
             c.elevation_mm = (850 - c.height_mm).max(0);
         }
         "basin" if c.style == "countertop" => c.elevation_mm = 720,
+        // Basins that sit in or on a unit's top: the top's height less what stands above it.
+        "basin" if c.style == "vanityTop" || c.style == "semiRecessed" => c.elevation_mm = (850 - c.height_mm).max(0),
         "basin" => c.elevation_mm = 0,
         "toilet" if c.style == "wallHung" => {
             // Hung so the seat's top is about 430 mm above the floor.
@@ -608,6 +616,7 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
             } else if n.contains("single bowl") {
                 c.options.insert("bowlCount".into(), "1".into());
             }
+            crate::features::sink_material(&mut c, &p.name, &p.colour, &p.material, &mut notes);
             notes.append(&mut sink_notes);
             notes.push("Place it on a worktop: the worktop is cut out to suit it. The tap is a generic one; choose the real tap separately.".into());
         }
@@ -636,6 +645,15 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         config: Some(c),
         notes,
     }
+}
+
+/// Products fitted to this one and drawn with it (a tap on a sink, a shower kit on a tray, an
+/// appliance in its housing), by the option that names them. They are real catalogue products:
+/// each goes in the basket with the product it is fitted to.
+pub const FITTED: &[&str] = &["tapKey", "showerKey", "glassKey", "applianceKey", "appliance2Key", "hoodKey"];
+
+pub fn fitted_keys(c: &ProductConfig) -> Vec<String> {
+    FITTED.iter().filter_map(|k| c.options.get(*k)).filter(|v| !v.is_empty()).cloned().collect()
 }
 
 fn shaker() -> String {
@@ -1971,6 +1989,17 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "appliance.black" => ("Black", [0x22, 0x23, 0x25], 0.3, 0.1),
         "appliance.hob-ring" => ("Hob zone", [0x3A, 0x3B, 0x3E], 0.3, 0.0),
         "sink.bowl" => ("Sink bowl", [0x8E, 0x92, 0x96], 0.3, 0.8),
+        "sink.composite-black" => ("Black composite", [0x26, 0x26, 0x27], 0.55, 0.0),
+        "sink.composite-grey" => ("Grey composite", [0x5E, 0x5F, 0x60], 0.55, 0.0),
+        "sink.composite-beige" => ("Beige composite", [0xC9, 0xBF, 0xAE], 0.55, 0.0),
+        "sink.composite-white" => ("White composite", [0xEC, 0xEB, 0xE7], 0.5, 0.0),
+        "sink.ceramic-black" => ("Black ceramic", [0x22, 0x22, 0x24], 0.25, 0.0),
+        "sink.ceramic-grey" => ("Grey ceramic", [0x8A, 0x8B, 0x8D], 0.25, 0.0),
+        "metal.gold-steel" => ("Gold-coloured steel", [0xC2, 0xA2, 0x6A], 0.35, 0.9),
+        "metal.copper-steel" => ("Copper-coloured steel", [0xB8, 0x7A, 0x5A], 0.35, 0.9),
+        "metal.graphite-steel" => ("Graphite steel", [0x4A, 0x4B, 0x4D], 0.35, 0.9),
+        "metal.nickel" => ("Brushed nickel", [0xB9, 0xB4, 0xA8], 0.32, 0.95),
+        "metal.bronze" => ("Patinated bronze", [0x6B, 0x52, 0x3C], 0.45, 0.85),
         "shadow.gap" => ("Shadow", [0x2A, 0x2C, 0x30], 0.9, 0.0),
         "trim.white" => ("White trim", [0xF0, 0xF0, 0xEE], 0.35, 0.0),
         "sanitary.white" => ("White ceramic", [0xF7, 0xF7, 0xF5], 0.15, 0.0),

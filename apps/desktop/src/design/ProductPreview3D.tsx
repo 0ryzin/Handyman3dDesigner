@@ -31,6 +31,13 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
   // mirroring the bright ceiling (all white from above) or the dark cabinet (black walls).
   if (key === "sink.bowl") return physical({ color: new THREE.Color("#B4BABF").convertSRGBToLinear(), roughness: 0.45, metalness: 0.5, envMapIntensity: 1.2 });
   if (key === "metal.brushed-steel" || key === "appliance.steel") return physical({ roughness: 0.3, metalness: 1, anisotropy: 0.6, envMapIntensity: 1.1 });
+  // Composite (granite or quartz) sinks: a matt stone surface with the fine light and dark flecks
+  // of the real material, at their real size (UVs are in metres).
+  if (key.startsWith("sink.composite")) return physical({ color: new THREE.Color(1, 1, 1), map: speckle(key, color), roughness: 0.62, clearcoat: 0.15, clearcoatRoughness: 0.5 });
+  if (key.startsWith("sink.ceramic")) return physical({ roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.1 });
+  // Coloured stainless (PVD) and other brushed metals: brushed like steel, in their own colour.
+  if (["metal.gold-steel", "metal.copper-steel", "metal.graphite-steel", "metal.nickel"].includes(key)) return physical({ roughness: 0.32, metalness: 1, anisotropy: 0.5, envMapIntensity: 1.1 });
+  if (key === "metal.bronze") return physical({ roughness: 0.45, metalness: 0.85, clearcoat: 0.2, clearcoatRoughness: 0.4 });
   if (key === "metal.brass") return physical({ color: new THREE.Color("#B8925A").convertSRGBToLinear(), roughness: 0.3, metalness: 1, anisotropy: 0.4, envMapIntensity: 1.1 });
   if (key === "metal.black" || key === "metal.anthracite") return physical({ roughness: 0.48, metalness: 0.25, clearcoat: 0.15, clearcoatRoughness: 0.5 });
   if (key.startsWith("metal.")) return physical({ roughness: def?.roughness ?? 0.4, metalness: def?.metalness ?? 0.8 });
@@ -77,6 +84,37 @@ export function productMaterial(def: SceneView["materials"][number] | undefined)
 }
 
 const GLASS_PATTERNS = new Map<string, THREE.Texture>();
+const SPECKLES = new Map<string, THREE.Texture>();
+
+/** Fine flecks of a composite sink, over its base colour: one 100 mm tile, repeated. */
+function speckle(key: string, base: THREE.Color): THREE.Texture {
+  const hit = SPECKLES.get(key);
+  if (hit) return hit;
+  const size = 256;
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = size;
+  const g = cv.getContext("2d")!;
+  const srgb = base.clone().convertLinearToSRGB();
+  g.fillStyle = `#${srgb.getHexString()}`;
+  g.fillRect(0, 0, size, size);
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const dark = srgb.r + srgb.g + srgb.b < 1.2;
+  for (let i = 0; i < 2600; i++) {
+    const light = rnd() < (dark ? 0.6 : 0.35);
+    const a = 0.25 + rnd() * 0.45;
+    g.fillStyle = light ? `rgba(255,255,255,${a * (dark ? 0.45 : 0.9)})` : `rgba(0,0,0,${a * (dark ? 0.6 : 0.25)})`;
+    const r = 0.4 + rnd() * 1.1;
+    g.beginPath(); g.arc(rnd() * size, rnd() * size, r, 0, Math.PI * 2); g.fill();
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(10, 10);
+  t.anisotropy = 4;
+  SPECKLES.set(key, t);
+  return t;
+}
 
 /** A tiling normal map for patterned glass, 100 mm square (product and room UVs are in metres). */
 export function glassPattern(kind: "frosted" | "obscure" | "privacy"): THREE.Texture | null {

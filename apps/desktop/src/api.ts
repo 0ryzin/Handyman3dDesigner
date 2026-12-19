@@ -636,8 +636,12 @@ export interface MaterialLine {
 }
 export interface OpeningType { kind: OpeningSpec["kind"]; name: string; widthMm: number; heightMm: number; sillMm: number }
 
+export interface TapChoice { key: string; name: string; retailer: string; pricePence: number; ok: boolean; note: string }
+
 export const designApi = {
   get: (projectId: number) => invoke<DesignView>("design_get", { projectId }),
+  /** Catalogue taps for a sink, basin or bath (those that fit first). */
+  tapChoices: (config: ProductConfig) => invoke<TapChoice[]>("tap_choices", { config }),
   preview: (recipe: RoomRecipe) => invoke<RoomView>("design_preview", { recipe }),
   apply: (projectId: number, edit: Edit) => changed(invoke<DesignView>("design_apply", { projectId, edit })),
   /** What an edit would look like, without saving it (live preview while dragging). */

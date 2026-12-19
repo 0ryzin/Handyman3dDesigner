@@ -316,10 +316,12 @@ pub fn subcategory(kind: &str, style: &str, mounting: &str, name: &str) -> &'sta
             "wallHung" => "Wall-hung",
             _ => "",
         },
-        "basin" => match style {
+        "basin" => match crate::features::basin_fitting(name).unwrap_or(style) {
             "pedestal" => "Full pedestal",
             "semiPedestal" => "Semi-pedestal",
             "countertop" => "Countertop",
+            "semiRecessed" => "Semi-recessed",
+            "vanityTop" => "Vanity tops (basin built in)",
             _ if mounting == "wall" => "Wall-hung",
             _ => "",
         },

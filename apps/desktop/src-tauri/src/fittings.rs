@@ -55,6 +55,29 @@ pub fn basin_mixer(out: &mut Vec<Part>, name: &str, x: f64, y: f64, z: f64, reac
     out.push(rbx(&format!("{name}-lever"), m, [x - 6.5, y + h + 9.0, z - 78.0], [x + 6.5, y + h + 17.0, z + 6.0], 3.5));
 }
 
+/// A three-hole basin mixer: a spout in the middle and a cross-head (or lever) handle either side,
+/// `gap` mm from it.
+#[allow(clippy::too_many_arguments)]
+pub fn three_hole_mixer(out: &mut Vec<Part>, name: &str, m: &str, x: f64, y: f64, z: f64, reach: f64, gap: f64) {
+    let mut body = escutcheon(24.0, 16.0, y);
+    body.extend([(16.0, y + 70.0), (13.0, y + 82.0), (0.0, y + 84.0)]);
+    out.push(lathe(format!("{name}-spout-body"), m, x, z, body));
+    let sy = y + 74.0;
+    let mut path = vec![[x, sy, z], [x, sy + 30.0, z + reach * 0.3]];
+    path.extend(arc(x, sy + 10.0, z + reach - 20.0, 20.0, std::f64::consts::FRAC_PI_2, 0.0, 6));
+    out.push(sweep(format!("{name}-spout"), m, path, 8.5));
+    aerator(out, name, m, x, sy - 12.0, z + reach, 9.0);
+    for (k, dx) in [("l", -gap), ("r", gap)] {
+        let hx = x + dx;
+        let mut v = escutcheon(22.0, 14.0, y);
+        v.extend([(14.0, y + 45.0), (11.0, y + 52.0), (0.0, y + 54.0)]);
+        out.push(lathe(format!("{name}-valve-{k}"), m, hx, z, v));
+        // A cross-head handle.
+        out.push(rbx(&format!("{name}-head-{k}a"), m, [hx - 26.0, y + 50.0, z - 5.0], [hx + 26.0, y + 58.0, z + 5.0], 3.5));
+        out.push(rbx(&format!("{name}-head-{k}b"), m, [hx - 5.0, y + 50.0, z - 26.0], [hx + 5.0, y + 58.0, z + 26.0], 3.5));
+    }
+}
+
 /// A swan-neck single-lever kitchen mixer standing at (x, y), spout reaching `reach` forward.
 pub fn kitchen_mixer(out: &mut Vec<Part>, name: &str, x: f64, y: f64, z: f64, reach: f64) {
     let m = "metal.chrome";

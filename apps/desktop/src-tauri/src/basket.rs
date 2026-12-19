@@ -150,8 +150,22 @@ const SELECT: &str = "SELECT b.id, b.project_id, b.product_id, b.retailer, b.nam
 fn placed_counts(c: &Connection, project_id: i64) -> Vec<(i64, String, crate::products::SourceRef, i64)> {
     let items = crate::design::placed_items(c, project_id).unwrap_or_default();
     let mut out: Vec<(i64, String, crate::products::SourceRef, i64)> = Vec::new();
-    for it in items {
-        let Some(src) = it.config.source.clone() else { continue };
+    // Taps, shower kits, glass and appliances chosen on a placed product count as placed too.
+    let fitted: Vec<crate::products::SourceRef> = items
+        .iter()
+        .flat_map(|it| crate::products::fitted_keys(&it.config))
+        .filter_map(|k| crate::shop::items().iter().find(|i| i.key == k))
+        .map(|i| crate::products::SourceRef {
+            catalogue_id: 0,
+            name: i.name.clone(),
+            retailer: i.retailer.clone(),
+            code: i.code.clone(),
+            url: i.url.clone(),
+            image_url: i.image_url.clone(),
+            shop_key: i.key.clone(),
+        })
+        .collect();
+    for src in items.iter().filter_map(|it| it.config.source.clone()).chain(fitted) {
         let mut id = src.catalogue_id;
         if id == 0 && !src.shop_key.is_empty() {
             id = c
@@ -189,6 +203,7 @@ fn sync_room(c: &Connection, project_id: i64) {
             want(id, n);
         }
     }
+
     if let Ok(view) = crate::design::get(c, project_id) {
         if let Some(room) = view.room {
             for m in crate::materials::for_room(&room) {
