@@ -58,6 +58,17 @@ if ($OldInstaller) {
   Assert-Equal "old-version" "schemaVersion" $r0.schemaVersion 12
   Assert-Equal "old-version" "customerCount" $r0.customerCount 2
 }
+$appData = Join-Path $env:APPDATA "uk.handyman3d.designer"
+if ($OldInstaller) {
+  # The installed app's own data folder, as a user's would be: the update must back it up first.
+  New-Item -ItemType Directory $appData -Force | Out-Null
+  if (-not (Test-Path (Join-Path $appData "handyman3d.sqlite"))) { Copy-Item $Fixture (Join-Path $appData "handyman3d.sqlite") }
+  # An interrupted update: the new installer is stopped part-way, then run again.
+  $pi = Start-Process $Installer -ArgumentList "/S" -PassThru
+  Start-Sleep -Milliseconds 700
+  if (-not $pi.HasExited) { Stop-Process -Id $pi.Id -Force; Write-Host "Interrupted the update part-way (as a failed update)" } else { Write-Host "The update finished before it could be interrupted" }
+  Start-Sleep -Seconds 2
+}
 Write-Host "Installer: $(Split-Path $Installer -Leaf) ($([math]::Round((Get-Item $Installer).Length/1MB,1)) MB)"
 $p = Start-Process $Installer -ArgumentList "/S" -Wait -PassThru
 if ($p.ExitCode -ne 0) { throw "Installer exited with $($p.ExitCode)" }
@@ -114,7 +125,22 @@ if ($OldInstaller) {
   Assert-Equal "upgraded" "businessName" $r.businessName "Upgrade Test Trading Name"
   if (-not $nv.StartsWith("0.3.3")) { throw "[upgraded] installed version is $nv, expected 0.3.3" }
   Write-Host "  ok  [upgraded] installed version = $nv"
-  Write-Host "UPGRADE FROM 0.3.1 PASSED"
+  # The installer backed up the installed app's database before updating.
+  $bk = Join-Path $appData "backups\before-update-to-$nv.sqlite"
+  if (-not (Test-Path $bk)) { $bk = Get-ChildItem (Join-Path $appData "backups") -Filter "before-update-to-*.sqlite" -ErrorAction SilentlyContinue | Select-Object -First 1 }
+  if (-not $bk) { throw "[upgraded] no database backup was made by the installer" }
+  Write-Host "  ok  [upgraded] installer backup: $bk"
+  Assert-Equal "upgraded" "database kept" (Test-Path (Join-Path $appData "handyman3d.sqlite")) $true
+  # One installed program in Windows (one uninstall entry), one Start menu shortcut, no leftovers.
+  $entries = @(Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall" | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like "Handyman 3D Designer*" })
+  Assert-Equal "upgraded" "uninstall entries" $entries.Count 1
+  Assert-Equal "upgraded" "registered version" $entries[0].DisplayVersion $nv.Substring(0, 5)
+  $lnks = @(Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Recurse -Filter "Handyman 3D Designer*.lnk" -ErrorAction SilentlyContinue)
+  Assert-Equal "upgraded" "Start menu shortcuts" $lnks.Count 1
+  $exes = @(Get-ChildItem $dir -Filter *.exe | Where-Object { $_.Name -notlike "uninstall*" })
+  Assert-Equal "upgraded" "program files" $exes.Count 1
+  Assert-Equal "upgraded" "previous copy removed" (Test-Path (Join-Path $dir "previous-version.exe.bak")) $false
+  Write-Host "UPGRADE FROM 0.3.2 PASSED"
 }
 
 # 4. Uninstall removes the program but leaves user data alone.
@@ -125,4 +151,7 @@ $gone = $false
 for ($i = 0; $i -lt 20 -and -not $gone; $i++) { Start-Sleep -Seconds 1; $gone = -not (Test-Path $exe.FullName) }
 Assert-Equal "uninstall" "program removed" $gone $true
 Assert-Equal "uninstall" "user data kept" (Test-Path (Join-Path $old "handyman3d.sqlite")) $true
+if ($OldInstaller) { Assert-Equal "uninstall" "app data folder kept" (Test-Path (Join-Path $appData "handyman3d.sqlite")) $true }
+$left = @(Get-ChildItem "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall" | ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object { $_.DisplayName -like "Handyman 3D Designer*" })
+Assert-Equal "uninstall" "uninstall entries left" $left.Count 0
 Write-Host "SMOKE TEST PASSED"

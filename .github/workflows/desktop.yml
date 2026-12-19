@@ -78,25 +78,25 @@ jobs:
           H3D_PROBE_RETAILER: "IKEA"
         run: cargo test --release live_retailer_probe -- --ignored --nocapture
 
-      - name: Get the version 0.3.1 installer (for the upgrade test)
+      - name: Get the version 0.3.2 installer (for the upgrade test)
         env:
           GH_TOKEN: ${{ github.token }}
         continue-on-error: true
         run: |
-          # The 0.3.1 installer as built by CI (run 50473002849, commit 5078a4d), as delivered.
-          gh run download 50473002849 -R ${{ github.repository }} -n windows-installer -D "$env:RUNNER_TEMP/v031"
-          Get-ChildItem "$env:RUNNER_TEMP/v031" -Recurse -Filter *.exe | ForEach-Object { Write-Host $_.FullName }
+          # The 0.3.2 installer as built by CI (run 50503155032, commit 49c344e), as delivered.
+          gh run download 50503155032 -R ${{ github.repository }} -n windows-installer -D "$env:RUNNER_TEMP/v032"
+          Get-ChildItem "$env:RUNNER_TEMP/v032" -Recurse -Filter *.exe | ForEach-Object { Write-Host $_.FullName }
 
-      - name: Install over 0.3.1, migrate a real v1 database, launch and uninstall
+      - name: Install over 0.3.2, migrate a real v1 database, launch and uninstall
         run: |
           # The newest installer: the build cache can keep installers from earlier versions.
           $installer = Get-ChildItem apps/desktop/src-tauri/target/release/bundle/nsis/*.exe | Sort-Object LastWriteTime -Descending | Select-Object -First 1
           if (-not $installer) { throw "No installer was produced" }
-          $old = Get-ChildItem "$env:RUNNER_TEMP/v031" -Recurse -Filter *_0.3.1_*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          $old = Get-ChildItem "$env:RUNNER_TEMP/v032" -Recurse -Filter *_0.3.2_*.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           if ($old) {
             ./scripts/smoke-windows.ps1 -Installer $installer.FullName -Fixture (Resolve-Path apps/desktop/ci/fixtures/dev1.sqlite).Path -OldInstaller $old.FullName
           } else {
-            Write-Host "UPGRADE TEST SKIPPED: the 0.3.1 installer couldn't be downloaded"
+            Write-Host "UPGRADE TEST SKIPPED: the 0.3.2 installer couldn't be downloaded"
             ./scripts/smoke-windows.ps1 -Installer $installer.FullName -Fixture (Resolve-Path apps/desktop/ci/fixtures/dev1.sqlite).Path
           }
 
