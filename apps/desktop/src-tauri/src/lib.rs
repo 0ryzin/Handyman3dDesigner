@@ -1,6 +1,7 @@
 //! Handyman 3D Designer desktop host (Tauri 2).
 
 mod accessories;
+mod appliances;
 mod basket;
 mod materials;
 mod candidates;
@@ -667,6 +668,18 @@ fn trade_import_text(db: State<'_, Db>, text: String, account: String, includes_
     with_db(&db, |c| tradeprices::import(c, &prices, account.trim(), includes_vat, vat_percent, "Copied from your Howdens account or quote"))
 }
 
+/// The catalogue appliances for a housing's space ("main" or "second"): those that fit first.
+#[tauri::command]
+fn appliance_choices(config: products::ProductConfig, slot: String) -> Vec<appliances::ApplianceChoice> {
+    appliances::choices(&config, &slot)
+}
+
+/// The catalogue shower kits for a shower tray or bath.
+#[tauri::command]
+fn shower_choices(config: products::ProductConfig) -> Vec<taps::TapChoice> {
+    taps::shower_choices(&config)
+}
+
 /// The catalogue taps for a sink, basin or bath: those that fit first, the rest with the reason.
 #[tauri::command]
 fn tap_choices(config: products::ProductConfig) -> Vec<taps::TapChoice> {
@@ -1036,6 +1049,8 @@ pub fn run() {
             trade_use_account,
             howdens_open_window,
             tap_choices,
+            appliance_choices,
+            shower_choices,
             smartfit_joins,
             smartfit_finishes,
             business_get,

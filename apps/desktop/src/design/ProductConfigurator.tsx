@@ -60,6 +60,81 @@ function RealTap({ c, set }: { c: ProductConfig; set: (p: Partial<ProductConfig>
   );
 }
 
+/**
+ * A real built-in appliance from the catalogue for this housing: an oven or microwave is drawn in
+ * it with its own front; a dishwasher, washing machine or fridge sits behind the housing's door
+ * (which changes to suit). It is added to the basket with the housing.
+ */
+function RealAppliance({ c, set, slot, label }: { c: ProductConfig; set: (p: Partial<ProductConfig>) => void; slot: "main" | "second"; label: string }) {
+  const [list, setList] = useState<TapChoice[] | null>(null);
+  const opt = slot === "main" ? "applianceKey" : "appliance2Key";
+  const ovens = c.options?.ovens ?? "";
+  useEffect(() => {
+    let alive = true;
+    designApi.applianceChoices(c, slot).then((l) => alive && setList(l)).catch(() => alive && setList([]));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.kind, c.widthMm, c.heightMm, ovens, slot]);
+  const key = c.options?.[opt] ?? "";
+  const chosen = list?.find((t) => t.key === key);
+  const pick = (k: string) => {
+    const options = { ...(c.options ?? {}) };
+    if (k) options[opt] = k; else delete options[opt];
+    set({ options });
+  };
+  if (!list || list.length === 0) return null;
+  return (
+    <div className="real-tap">
+      <label className="small">{label}
+        <select value={key} onChange={(e) => pick(e.target.value)}>
+          <option value="">None chosen{c.kind === "baseCabinet" ? " (an ordinary cupboard)" : " (a plain one is shown)"}</option>
+          {list.map((t) => (
+            <option key={t.key} value={t.key} disabled={!t.ok}>
+              {t.retailer}: {t.name}{t.pricePence ? ` (£${(t.pricePence / 100).toFixed(2)})` : ""}{t.ok ? "" : ` — ${t.note}`}
+            </option>
+          ))}
+        </select>
+      </label>
+      {chosen && <p className="small muted">Added to the basket with this unit.{chosen.note ? ` ${chosen.note}` : ""}</p>}
+      {key && !chosen && <p className="small error">The chosen appliance doesn't fit this unit any more; choose another.</p>}
+    </div>
+  );
+}
+
+/** A real shower kit from the catalogue for a shower tray or over a bath, drawn in its type and finish. */
+function RealShower({ c, set }: { c: ProductConfig; set: (p: Partial<ProductConfig>) => void }) {
+  const [list, setList] = useState<TapChoice[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    designApi.showerChoices(c).then((l) => alive && setList(l)).catch(() => alive && setList([]));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.kind]);
+  const key = c.options?.showerKey ?? "";
+  if (!list || list.length === 0) return null;
+  const pick = (k: string) => {
+    const options = { ...(c.options ?? {}) };
+    if (k) {
+      options.showerKey = k;
+      if (c.kind === "bath") options.bathShower = "riser";
+      else delete options.shower;
+    } else delete options.showerKey;
+    set({ options });
+  };
+  return (
+    <section>
+      <h4>Real shower</h4>
+      <label className="small">Shower from the catalogue
+        <select value={key} onChange={(e) => pick(e.target.value)}>
+          <option value="">None chosen (choose a type below)</option>
+          {list.map((t) => <option key={t.key} value={t.key} disabled={!t.ok}>{t.retailer}: {t.name}{t.pricePence ? ` (£${(t.pricePence / 100).toFixed(2)})` : ""}{t.ok ? "" : ` — ${t.note}`}</option>)}
+        </select>
+      </label>
+      {key && <p className="small muted">Drawn as its type in its finish, and added to the basket with this {c.kind === "bath" ? "bath" : "tray"}.</p>}
+    </section>
+  );
+}
+
 function Seg<T extends string | number>({ value, options, onPick, label }: { value: T; options: [T, string][]; onPick: (v: T) => void; label: string }) {
   return (
     <div className="seg sm" role="radiogroup" aria-label={label}>
@@ -254,6 +329,14 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
             <p className="muted small">Waste: {c.waste === "end" ? "at one end" : c.waste === "corner" ? "in the corner" : c.waste ? "in the centre" : "where the retailer doesn't say; shown in the centre"}. It's moulded into this tray, so it can't be moved.</p>
           )}
           {opts && <OptionGroups opts={opts} c={c} set={set} />}
+          {(c.kind === "ovenCabinet" || c.kind === "tallCabinet" || c.kind === "baseCabinet") && (
+            <section>
+              <h4>Built-in appliance</h4>
+              <RealAppliance c={c} set={set} slot="main" label={c.kind === "baseCabinet" ? "Integrated appliance behind the door" : c.kind === "tallCabinet" && !(c.options?.ovens && c.options.ovens !== "none") ? "Integrated fridge or freezer behind the doors" : "Oven"} />
+              {c.kind === "tallCabinet" && c.options?.ovens === "singleCompact" && <RealAppliance c={c} set={set} slot="second" label="Compact oven or microwave above" />}
+            </section>
+          )}
+          {(c.kind === "showerTray" || c.kind === "bath") && <RealShower c={c} set={set} />}
           {c.kind === "sink" && (
             <section>
               <h4>Real tap</h4>

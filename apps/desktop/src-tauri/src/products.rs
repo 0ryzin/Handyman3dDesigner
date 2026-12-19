@@ -292,7 +292,7 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
     if p.spec.as_ref().is_some_and(|s| s.kind == "integrated") {
         return Compatibility {
             status: "catalogue-only".into(),
-            message: "Built-in appliance: it fits inside a housing cabinet behind a door, so place the housing cabinet in the room. It's listed here for the quote.".into(),
+            message: "Built-in appliance: place its housing in the room (an oven housing, a tall housing, or a base unit for a dishwasher, washing machine or under-counter fridge), then choose this appliance on the housing. It's drawn there and added to the basket.".into(),
             config: None,
             notes: Vec::new(),
         };
@@ -301,7 +301,7 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
     if p.spec.as_ref().is_some_and(|s| s.kind == "tap" || s.kind == "showerKit") {
         return Compatibility {
             status: "catalogue-only".into(),
-            message: "A tap or shower fitting: it goes in the basket and quote; in the room it is chosen with the sink, basin or bath it fits.".into(),
+            message: "A tap or shower fitting: in the room, choose it on the sink, basin, bath or shower tray it fits (only those it fits are offered). It's drawn there and added to the basket.".into(),
             config: None,
             notes: Vec::new(),
         };
@@ -336,14 +336,6 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         };
     }
     // Cooker hoods have no 3D model yet: say so plainly rather than draw something else.
-    if p.spec.as_ref().is_some_and(|s| s.kind == "hood") {
-        return Compatibility {
-            status: "catalogue-only".into(),
-            message: "Cooker hood: listed here for the quote. Cooker hoods aren't drawn in the room yet.".into(),
-            config: None,
-            notes: Vec::new(),
-        };
-    }
     let spec = p.spec.as_ref().filter(|s| !s.kind.is_empty());
     let kind = match spec {
         Some(s) => match defaults().iter().find(|c| c.kind == s.kind) {
@@ -567,6 +559,9 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         "basin" => crate::features::basin(&mut c, &p.name, &mut notes),
         _ => {}
     }
+    if kind == "hood" {
+        crate::appliances::hood_style(&mut c, &p.name, &mut notes);
+    }
     // Heights above the floor for things that hang on the wall.
     match kind {
         "vanityUnit" if c.mounting == "wall" => {
@@ -757,6 +752,7 @@ pub fn kind_name(kind: &str) -> &'static str {
         "bedsideTable" => "Bedside table",
         "bed" => "Bed",
         "shelving" => "Shelving unit",
+        "hood" => "Cooker hood",
         "mirror" => "Mirror",
         "mirrorCabinet" => "Mirror cabinet",
         "bathroomWallCabinet" => "Bathroom wall cabinet",
@@ -830,6 +826,12 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
             range("width", w, 300, 1300)?;
             range("depth", d, 280, 700)?;
             range("bowl depth", h, 100, 300)?;
+        }
+        "hood" => {
+            // From a 520 mm canopy to a 1200 mm island hood; chimney hoods to about 1.3 m tall.
+            range("width", w, 400, 1250)?;
+            range("height", h, 30, 1400)?;
+            range("depth", d, 200, 700)?;
         }
         "fridge" => {
             range("width", w, 450, 1000)?;
@@ -1098,6 +1100,11 @@ pub fn defaults() -> Vec<ProductConfig> {
     chest.door_style = "slab".into();
     let mut bed = plain("bed", 1600, 1000, 2100);
     bed.door_style = "slab".into();
+    let mut hood = plain("hood", 600, 700, 500);
+    hood.style = "chimney".into();
+    hood.mounting = "wall".into();
+    hood.elevation_mm = 1560;
+    hood.appliance_finish = "appliance.steel".into();
     let mut shelving = plain("shelving", 800, 2020, 280);
     shelving.door_style = "slab".into();
     let mut bedside = plain("bedsideTable", 450, 550, 400);
@@ -1124,6 +1131,7 @@ pub fn defaults() -> Vec<ProductConfig> {
         bedside,
         bed,
         shelving,
+        hood,
         mirror,
         mirror_cab,
         bath_wall,
@@ -1686,50 +1694,38 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
             };
             // The product's own front layout (e.g. IKEA's stacked doors or drawers of different heights).
             let own = if c.kind == "ovenCabinet" { None } else { crate::fronts::for_config(c, 0.0, w, y0, y1) };
-            if let Some(cells) = own {
+            // An integrated dishwasher, washing machine or fridge chosen for this housing sits behind
+            // its door(s): one full-height door, or a fridge freezer's two doors split as it is.
+            let (main_app, second_app) = crate::appliances::chosen(c);
+            let behind = main_app.as_ref().filter(|a| crate::appliances::behind_door(a) && c.kind != "ovenCabinet");
+            if let Some(a) = behind {
+                let top = (y0 + a.height + 10.0).min(y1);
+                if c.kind == "tallCabinet" {
+                    let split = if a.kind == "fridgeFreezer" { y0 + (top - y0) * (1.0 - a.fridge_share) } else { y0 };
+                    if split > y0 + 60.0 {
+                        front(&mut out, c, "door-freezer", 0.0, w, y0, split - 1.5, fz, HandleAt::LowLeft);
+                    }
+                    front(&mut out, c, "door-fridge", 0.0, w, split + 1.5, top, fz, HandleAt::Left);
+                    if y1 - top > 60.0 {
+                        front(&mut out, c, "door-top", 0.0, w, top + 3.0, y1, fz, HandleAt::LowLeft);
+                    }
+                } else {
+                    front(&mut out, c, "door-appliance", 0.0, w, y0, y1, fz, HandleAt::Top);
+                }
+            } else if let Some(cells) = own {
                 crate::fronts::draw(&mut out, c, &cells, fz);
             } else if c.kind == "ovenCabinet" {
-                // Built-in single oven: control strip, glass door with a bar handle, drawer below.
+                // Built-in single oven (the chosen one, else a plain oven): control strip, door, handle;
+                // a drawer below.
                 let a = if c.appliance_finish.is_empty() {
                     "appliance.black-glass"
                 } else {
                     c.appliance_finish.as_str()
                 };
                 let oven_top = y1 - 10.0;
-                let oven_bottom = oven_top - 596.0;
-                out.push(rbx("oven-controls", a, [GAP, oven_top - 90.0, fz], [w - GAP, oven_top, fz + 22.0], 3.0));
-                out.push(rbx("oven-door", a, [GAP, oven_bottom, fz], [w - GAP, oven_top - 92.0, fz + 24.0], 4.0));
-                out.push(bx(
-                    "oven-window",
-                    "appliance.oven-glass",
-                    [70.0, oven_bottom + 90.0, fz + 24.0],
-                    [w - 70.0, oven_top - 190.0, fz + 25.0],
-                ));
-                out.push(bx(
-                    "oven-handle",
-                    "metal.brushed-steel",
-                    [80.0, oven_top - 140.0, fz + 46.0],
-                    [w - 80.0, oven_top - 124.0, fz + 58.0],
-                ));
-                for (i, x) in [80.0, w - 80.0].iter().enumerate() {
-                    out.push(bx(
-                        &format!("oven-handle-post{i}"),
-                        "metal.brushed-steel",
-                        [x - 6.0, oven_top - 138.0, fz + 24.0],
-                        [x + 6.0, oven_top - 126.0, fz + 46.0],
-                    ));
-                }
-                for i in 0..4 {
-                    let x = w / 2.0 - 120.0 + i as f64 * 80.0;
-                    // Round control knobs standing off the control strip, each with a pointer.
-                    let cy = oven_top - 46.0;
-                    out.push(Part {
-                        name: format!("oven-knob{i}"),
-                        material: "metal.brushed-steel".into(),
-                        shape: Shape::Tube { from: [x, cy, fz + 22.0], to: [x, cy, fz + 40.0], radius: 15.0 },
-                    });
-                    out.push(bx(&format!("oven-knob{i}-mark"), "shadow.gap", [x - 1.2, cy + 4.0, fz + 40.0], [x + 1.2, cy + 13.0, fz + 40.6]));
-                }
+                let oven_h = main_app.as_ref().map(|o| o.height.clamp(380.0, 720.0)).unwrap_or(596.0);
+                let oven_bottom = oven_top - oven_h;
+                crate::appliances::draw_oven(&mut out, "oven", main_app.as_ref(), a, w, oven_bottom, oven_top, fz, "single");
                 if oven_bottom - y0 > 80.0 {
                     front(&mut out, c, "drawer0", 0.0, w, y0, oven_bottom - 2.0, fz, HandleAt::Top);
                 }
@@ -1775,7 +1771,8 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
                         }
                     }
                     for (i, (kind, b0, b1)) in spaces.iter().enumerate() {
-                        built_in_oven(&mut out, &format!("oven{i}"), a, w, *b0, *b1, fz, kind);
+                        let chosen = if i == 0 { main_app.as_ref() } else { second_app.as_ref() };
+                        crate::appliances::draw_oven(&mut out, &format!("oven{i}"), chosen, a, w, *b0, *b1, fz, kind);
                     }
                 } else if doors > 0 && y - y0 > 60.0 {
                     let tall = c.kind == "tallCabinet" && y - y0 > 1400.0;
@@ -1988,6 +1985,8 @@ pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
         "appliance.white" => ("White", [0xF4, 0xF4, 0xF2], 0.3, 0.0),
         "appliance.black" => ("Black", [0x22, 0x23, 0x25], 0.3, 0.1),
         "appliance.hob-ring" => ("Hob zone", [0x3A, 0x3B, 0x3E], 0.3, 0.0),
+        "appliance.graphite" => ("Graphite", [0x3E, 0x40, 0x43], 0.3, 0.4),
+        "appliance.display" => ("Display", [0x0E, 0x16, 0x1A], 0.08, 0.0),
         "sink.bowl" => ("Sink bowl", [0x8E, 0x92, 0x96], 0.3, 0.8),
         "sink.composite-black" => ("Black composite", [0x26, 0x26, 0x27], 0.55, 0.0),
         "sink.composite-grey" => ("Grey composite", [0x5E, 0x5F, 0x60], 0.55, 0.0),
@@ -2732,36 +2731,6 @@ fn tall_oven_spaces(c: &ProductConfig, y0: f64, y1: f64) -> Option<Vec<(&'static
         at += h;
     }
     Some(out)
-}
-
-/// A built-in oven filling a housing space from `bottom` to `top`: a single oven (control strip,
-/// glazed door with a bar handle), a compact oven (control strip and glazed door), or a double
-/// oven (control strip, a small top oven and the main oven below).
-#[allow(clippy::too_many_arguments)]
-fn built_in_oven(out: &mut Vec<Part>, name: &str, a: &str, w: f64, bottom: f64, top: f64, fz: f64, kind: &str) {
-    let t = top - 2.0;
-    out.push(rbx(&format!("{name}-controls"), a, [GAP, t - 88.0, fz], [w - GAP, t, fz + 22.0], 3.0));
-    for i in 0..4 {
-        let x = w / 2.0 - 120.0 + i as f64 * 80.0;
-        let cy = t - 44.0;
-        out.push(Part { name: format!("{name}-knob{i}"), material: "metal.brushed-steel".into(), shape: Shape::Tube { from: [x, cy, fz + 22.0], to: [x, cy, fz + 38.0], radius: 14.0 } });
-    }
-    let mut door = |n: &str, d0: f64, d1: f64| {
-        out.push(rbx(&format!("{name}-{n}"), a, [GAP, d0, fz], [w - GAP, d1, fz + 24.0], 4.0));
-        out.push(bx(&format!("{name}-{n}-window"), "appliance.oven-glass", [70.0, d0 + 70.0, fz + 24.0], [w - 70.0, d1 - 110.0, fz + 25.0]));
-        out.push(bx(&format!("{name}-{n}-handle"), "metal.brushed-steel", [80.0, d1 - 60.0, fz + 46.0], [w - 80.0, d1 - 46.0, fz + 58.0]));
-        for (i, x) in [80.0, w - 80.0].iter().enumerate() {
-            out.push(bx(&format!("{name}-{n}-handle-post{i}"), "metal.brushed-steel", [x - 6.0, d1 - 58.0, fz + 24.0], [x + 6.0, d1 - 48.0, fz + 46.0]));
-        }
-    };
-    let below_controls = t - 90.0;
-    if kind == "double" {
-        let split = below_controls - (below_controls - bottom - 2.0) * 0.38;
-        door("top-door", split + 2.0, below_controls);
-        door("door", bottom + 2.0, split - 2.0);
-    } else {
-        door("door", bottom + 2.0, below_controls);
-    }
 }
 
 #[cfg(test)]

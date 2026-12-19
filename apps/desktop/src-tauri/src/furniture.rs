@@ -649,7 +649,13 @@ pub fn bath(c: &ProductConfig) -> Vec<Part> {
         // or a pair of ¾" pillar taps, on standard 180 mm centres.
         let shower = c.options.get("bathShower").map(String::as_str).unwrap_or("none");
         let tz = if p_shaped { narrow / 2.0 } else { d / 2.0 };
-        let metal = if c.handle_finish.is_empty() || !c.handle_finish.starts_with("metal.") { "metal.chrome" } else { c.handle_finish.as_str() };
+        let kit = c.options.get("showerKey").and_then(|k| crate::taps::shower_kit(k));
+        let metal = match &kit {
+            // A chosen shower kit's finish (the taps, if chosen from the catalogue, have their own).
+            Some(k) => k.1,
+            None if c.handle_finish.is_empty() || !c.handle_finish.starts_with("metal.") => "metal.chrome",
+            None => c.handle_finish.as_str(),
+        };
         if let Some(t) = crate::taps::chosen(c) {
             crate::taps::draw(&mut out, &t, 38.0, h, tz);
         } else if !c.tap.is_empty() && c.tap != "none" {
@@ -950,6 +956,7 @@ pub fn generate(c: &ProductConfig) -> Option<Vec<Part>> {
         "chestOfDrawers" | "bedsideTable" => chest(c),
         "bed" => bed(c),
         "shelving" => shelving(c),
+        "hood" => crate::appliances::hood(c),
         _ => return None,
     })
 }

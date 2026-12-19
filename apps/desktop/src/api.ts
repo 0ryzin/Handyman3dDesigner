@@ -457,7 +457,7 @@ export interface OpeningSpec {
   options?: Record<string, string>;
 }
 
-export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "sink" | "fridge"
+export type ProductKind = "baseCabinet" | "wallCabinet" | "tallCabinet" | "drawerCabinet" | "sinkCabinet" | "ovenCabinet" | "worktop" | "hob" | "sink" | "fridge" | "hood"
   | "vanityUnit" | "toilet" | "basin" | "bath" | "showerTray" | "wardrobe" | "chestOfDrawers" | "bedsideTable" | "bed" | "shelving"
   | "mirror" | "mirrorCabinet" | "bathroomWallCabinet" | "tallBathroomCabinet" | "towelRail" | "radiator" | "accessory";
 export interface ProductConfig {
@@ -642,6 +642,9 @@ export const designApi = {
   get: (projectId: number) => invoke<DesignView>("design_get", { projectId }),
   /** Catalogue taps for a sink, basin or bath (those that fit first). */
   tapChoices: (config: ProductConfig) => invoke<TapChoice[]>("tap_choices", { config }),
+  /** Catalogue appliances for a housing's space ("main" or "second"). */
+  showerChoices: (config: ProductConfig) => invoke<TapChoice[]>("shower_choices", { config }),
+  applianceChoices: (config: ProductConfig, slot: "main" | "second") => invoke<TapChoice[]>("appliance_choices", { config, slot }),
   preview: (recipe: RoomRecipe) => invoke<RoomView>("design_preview", { recipe }),
   apply: (projectId: number, edit: Edit) => changed(invoke<DesignView>("design_apply", { projectId, edit })),
   /** What an edit would look like, without saving it (live preview while dragging). */

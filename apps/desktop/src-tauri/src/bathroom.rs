@@ -192,6 +192,9 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
                     ("riser", "Thermostatic shower with riser and overhead head", ok()),
                 ],
             );
+            if let Some((_, _, name)) = c.options.get("showerKey").and_then(|k| crate::taps::shower_kit(k)) {
+                components.push(format!("Shower over the bath: {name} (drawn as a riser shower in its finish)"));
+            }
             match value(&b.groups, "bathShower").as_str() {
                 "deckMixer" => components.push("Bath shower mixer with handset and hose".into()),
                 "riser" => components.push("Exposed thermostatic bar shower mixer, rigid riser rail, 200 mm overhead head and handset".into()),

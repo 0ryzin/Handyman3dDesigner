@@ -275,17 +275,25 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
         );
     }
 
+    // A real shower kit chosen from the catalogue fixes the type to what it is.
+    let kit = c.options.get("showerKey").and_then(|k| crate::taps::shower_kit(k));
+    let kit_ok = |t: &str| -> Option<String> {
+        match &kit {
+            Some((k, _, name)) if *k != t => no(format!("The chosen shower ({name}) is a different type")),
+            _ => ok(),
+        }
+    };
     let shower = b.group(
         "shower",
         "Shower",
         "The valve and heads go on a wall of the shower.",
-        "mixerBar",
+        kit.as_ref().map(|k| k.0).unwrap_or("mixerBar"),
         vec![
-            ("none", "None yet", ok()),
-            ("mixerBar", "Bar mixer and rail", ok()),
-            ("rigidRiser", "Rigid riser kit", ok()),
-            ("concealed", "Concealed valve", ok()),
-            ("electric", "Electric shower", ok()),
+            ("none", "None yet", if kit.is_some() { no("A shower kit is chosen") } else { ok() }),
+            ("mixerBar", "Bar mixer and rail", kit_ok("mixerBar")),
+            ("rigidRiser", "Rigid riser kit", kit_ok("rigidRiser")),
+            ("concealed", "Concealed valve", kit_ok("concealed")),
+            ("electric", "Electric shower", kit_ok("electric")),
         ],
     );
     if shower != "none" {
@@ -849,7 +857,8 @@ fn hardware(c: &ProductConfig, g: &[OptionGroup], out: &mut Vec<Part>) {
     let walls = value(g, "walls");
     let side = value(g, "side");
     let on_side = value(g, "controls") == "side";
-    let fm = finish(&c.handle_finish);
+    // A chosen shower kit is drawn in its own finish.
+    let fm = c.options.get("showerKey").and_then(|k| crate::taps::shower_kit(k)).map(|k| k.1).unwrap_or_else(|| finish(&c.handle_finish));
     // Which wall, and where along it. u runs along the wall, v out from it.
     let side_is_left = quadrant || (walls == "corner" && side == "left") || (walls == "recess" && side == "right");
     let (u0, run) = if on_side {

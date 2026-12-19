@@ -339,6 +339,43 @@ pub fn draw(out: &mut Vec<Part>, t: &TapSpec, x: f64, y: f64, z: f64) {
     }
 }
 
+/// A catalogue shower kit as one of the shower types a tray or bath can show: "mixerBar"
+/// (thermostatic bar mixer on a slide rail), "rigidRiser" (riser rail with an overhead head and a
+/// handset) or "electric", with its finish.
+pub fn shower_kit(key: &str) -> Option<(&'static str, &'static str, String)> {
+    let i = crate::shop::items().iter().find(|i| i.key == key && i.spec.kind == "showerKit")?;
+    let n = i.name.to_lowercase();
+    let kind = if n.contains("electric") {
+        "electric"
+    } else if has(&n, &["riser", "head/handshower", "overhead", "rain"]) {
+        "rigidRiser"
+    } else {
+        "mixerBar"
+    };
+    let fin = i.spec.options.get("tapFinish").cloned().unwrap_or_default();
+    Some((kind, if fin.is_empty() { "metal.chrome" } else { finish_material(&fin) }, i.name.clone()))
+}
+
+/// Catalogue shower kits for a shower tray or a bath (for a bath, only those that can go over it).
+pub fn shower_choices(holder: &ProductConfig) -> Vec<TapChoice> {
+    let mut v: Vec<TapChoice> = crate::shop::items()
+        .iter()
+        .filter(|i| i.spec.kind == "showerKit")
+        .filter_map(|i| {
+            let (kind, _, _) = shower_kit(&i.key)?;
+            let (ok, note) = match holder.kind.as_str() {
+                "showerTray" => (true, String::new()),
+                "bath" if kind == "electric" => (false, "An electric shower over a bath isn't shown here; choose a mixer shower.".to_string()),
+                "bath" => (true, String::new()),
+                _ => return None,
+            };
+            Some(TapChoice { key: i.key.clone(), name: i.name.clone(), retailer: i.retailer.clone(), price_pence: i.price_pence, ok, note })
+        })
+        .collect();
+    v.sort_by(|a, b| b.ok.cmp(&a.ok).then(a.name.cmp(&b.name)));
+    v
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
