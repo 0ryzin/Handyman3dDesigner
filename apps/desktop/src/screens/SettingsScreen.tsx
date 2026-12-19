@@ -20,7 +20,7 @@ export function SettingsScreen() {
       </div>
       <div className="card">
         <h3>B&Q, IKEA and Wickes</h3>
-        <p className="small">These retailers show the same prices to everyone, so no account is needed. Their prices are checked by Smart Check (see Help & about).</p>
+        <p className="small">These retailers show the same prices to everyone, so no account is needed. IKEA prices are checked automatically each time the app opens. B&Q and Wickes don't let programs read their websites, so check a product's price on their site and use "I checked this price" on it in the Shop. The price indicator at the bottom right shows how the checks are going.</p>
       </div>
     </div>
   );
@@ -82,67 +82,71 @@ function HowdensAccount() {
   }
 
   const usable = preview?.rows.filter((r) => r.name && r.pricePence) ?? [];
+  const last = rows.reduce((m, r) => (r.checkedAt > m ? r.checkedAt : m), "");
+  const depot = accounts.chosen || account;
   return (
     <>
-      <p className="small">Howdens shows trade prices only to signed-in trade customers. Open Howdens' real website here, sign in there as usual, find your products, then copy their codes and prices back into the app.</p>
-      <ol className="steps-list small">
-        <li><b>Open Howdens.</b> It opens in its own window. You sign in on Howdens' own page; this app never sees or keeps your password, and the window forgets the sign-in when you close it.</li>
-        <li><b>Copy a price.</b> On a product, your basket or a quote, select the product code and price (or several lines) and press <kbd>Ctrl</kbd>+<kbd>C</kbd>.</li>
-        <li><b>Paste it below</b> with <kbd>Ctrl</kbd>+<kbd>V</kbd>. The app finds the codes, matches them to its Howdens products and shows what it will keep before anything is saved.</li>
-      </ol>
-      <div className="btn-row">
-        <button className="btn primary" onClick={() => api.howdensOpenWindow().catch((e) => setErr(errorText(e)))}><Icon name="open" size={15} /> Open Howdens</button>
-        <button className="btn" onClick={() => api.openUrl(HOWDENS).catch((e) => setErr(errorText(e)))}><Icon name="link" size={15} /> Open in my web browser instead</button>
+      <div className="hw-status">
+        <div><span className="small muted">Account</span><b>Not connected automatically</b></div>
+        <div><span className="small muted">Depot used for quotes</span>
+          {accounts.accounts.length > 1
+            ? <select value={accounts.chosen} onChange={(e) => useFor(e.target.value)}>{accounts.accounts.map((a) => <option key={a} value={a}>{a || "Your account"}</option>)}</select>
+            : <b>{depot || "Not set yet"}</b>}
+        </div>
+        <div><span className="small muted">Last prices brought in</span><b>{last ? new Date(last).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "None yet"}</b>{rows.length > 0 && <span className="small muted">{rows.length} price{rows.length === 1 ? "" : "s"}</span>}</div>
       </div>
-
+      <p className="small">Howdens doesn't offer a way for other apps to check trade prices, so the app can't check them by itself. Bring them in from a quote or price list from your Howdens account instead.</p>
       <div className="trade-form">
-        <label>Account or depot these prices are for
+        <label>Depot or account name
           <input value={account} onChange={(e) => setAccount(e.target.value)} placeholder="e.g. Paisley depot" list="howdens-accounts" />
           <datalist id="howdens-accounts">{accounts.accounts.map((a) => <option key={a} value={a} />)}</datalist>
         </label>
         <div className="seg small">
-          <span>Prices copied are</span>
-          <label className="check"><input type="radio" checked={!incVat} onChange={() => setIncVat(false)} /> excluding VAT</label>
-          <label className="check"><input type="radio" checked={incVat} onChange={() => setIncVat(true)} /> including VAT</label>
-          {preview?.vatHint && <span className="muted">(the copied text says {preview.vatHint} VAT)</span>}
+          <span>Prices are</span>
+          <label className="check"><input type="radio" checked={!incVat} onChange={() => setIncVat(false)} /> without VAT</label>
+          <label className="check"><input type="radio" checked={incVat} onChange={() => setIncVat(true)} /> with VAT</label>
+          {!incVat && <label className="check">VAT rate <input className="narrow-input" value={vat} onChange={(e) => setVat(e.target.value)} inputMode="decimal" />%</label>}
         </div>
-        {!incVat && <label>VAT rate to add for quotes (%)<input value={vat} onChange={(e) => setVat(e.target.value)} inputMode="decimal" /></label>}
-        <textarea value={text} onChange={(e) => setText(e.target.value)}
-          placeholder={"Paste here (Ctrl+V) what you copied from Howdens, e.g.\nProduct code: RKC8272   £98.00\nor lines from a quote: RKC8272  Base cabinet 1000mm  2  98.00"} />
       </div>
-      {preview && (
-        preview.rows.length === 0
-          ? <p className="small error">No Howdens product codes (three letters and four numbers, like RKC8272) were found in what was pasted. Copy the part of the page that shows the code as well as the price.</p>
-          : <table className="q-table">
-              <thead><tr><th>Code</th><th>Product</th><th>Price copied</th><th>Kept now for this account</th></tr></thead>
-              <tbody>{preview.rows.map((r) => (
-                <tr key={r.code}>
-                  <td className="mono">{r.code}</td>
-                  <td>{r.name || <span className="muted">Not in the catalogue, so it can't be kept</span>}</td>
-                  <td>{r.pricePence ? money(r.pricePence) : <span className="muted">No price found</span>}</td>
-                  <td>{r.currentPence ? money(r.currentPence) : <span className="muted">—</span>}</td>
-                </tr>))}
-              </tbody>
-            </table>
-      )}
       <div className="btn-row">
-        <button className="btn primary" disabled={usable.length === 0} onClick={keepPasted}>
-          {usable.length ? `Keep ${usable.length} price${usable.length === 1 ? "" : "s"}` : "Keep prices"}
-        </button>
-        <button className="btn" onClick={fromFile}>Import a quote or price list (CSV or Excel)…</button>
+        <button className="btn primary" onClick={fromFile}>Import a quote or price list…</button>
+        <button className="btn" onClick={() => api.howdensOpenWindow().catch((e) => setErr(errorText(e)))}>{rows.length ? "Reopen my Howdens account" : "Open my Howdens account"}</button>
       </div>
+      <p className="muted small">"Open my Howdens account" shows Howdens' own website so you can sign in and download a quote or price list (as CSV or Excel). You sign in on Howdens' page; this app never sees your password.</p>
       {msg && <p className="small ok-text">{msg}</p>}
       {err && <p className="small error">{err}</p>}
 
-      {accounts.accounts.length > 1 && (
-        <label className="small">Prices used in quotes
-          <select value={accounts.chosen} onChange={(e) => useFor(e.target.value)}>
-            {accounts.accounts.map((a) => <option key={a} value={a}>{a || "Your account"}</option>)}
-          </select>
-        </label>
+      <details className="small">
+        <summary>Other ways: paste prices, or open Howdens in your own browser</summary>
+        <p className="small">Copy product codes and prices (from Howdens' website or a quote) and paste them here. The app shows what it found before anything is kept.</p>
+        <textarea className="paste-box" value={text} onChange={(e) => setText(e.target.value)}
+          placeholder={"Paste here (Ctrl+V), e.g.\nRKC8272  Base cabinet 1000mm  98.00"} />
+        {preview && (
+          preview.rows.length === 0
+            ? <p className="small error">No Howdens product codes (like RKC8272) were found in what was pasted.</p>
+            : <table className="q-table">
+                <thead><tr><th>Code</th><th>Product</th><th>Price</th><th>Kept now</th></tr></thead>
+                <tbody>{preview.rows.map((r) => (
+                  <tr key={r.code}>
+                    <td className="mono">{r.code}</td>
+                    <td>{r.name || <span className="muted">Not in the catalogue</span>}</td>
+                    <td>{r.pricePence ? money(r.pricePence) : <span className="muted">No price found</span>}</td>
+                    <td>{r.currentPence ? money(r.currentPence) : "—"}</td>
+                  </tr>))}
+                </tbody>
+              </table>
+        )}
+        <div className="btn-row">
+          <button className="btn primary sm" disabled={usable.length === 0} onClick={keepPasted}>{usable.length ? `Keep ${usable.length} price${usable.length === 1 ? "" : "s"}` : "Keep prices"}</button>
+          <button className="btn sm" onClick={() => api.openUrl(HOWDENS).catch((e) => setErr(errorText(e)))}>Open Howdens in my web browser</button>
+        </div>
+      </details>
+      {rows.length > 0 && (
+        <details className="small">
+          <summary>Your Howdens prices ({rows.length})</summary>
+          <KeptPrices rows={rows} vat={pct()} onChanged={reload} onError={setErr} />
+        </details>
       )}
-      <KeptPrices rows={rows} vat={pct()} onChanged={reload} onError={setErr} />
-      <p className="muted small">Prices are kept separately for each account or depot, with the date they were copied; after 90 days they show as outdated until you copy them again. Automatic Howdens price checks aren't possible: Howdens has no public price service and doesn't allow its website to be read by programs. If Howdens ever offers an approved connection, prices can come from it into this same list.</p>
     </>
   );
 }
@@ -162,7 +166,7 @@ function KeptPrices({ rows, vat, onChanged, onError }: { rows: TradeRow[]; vat: 
   }
   return (
     <>
-      <div className="row-between"><h4>Your Howdens prices ({rows.length})</h4><input className="search-small" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a code or product" /></div>
+      <div className="row-between"><span /><input className="search-small" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a code or product" /></div>
       <div className="table-scroll">
         <table className="q-table">
           <thead><tr><th>Code</th><th>Product</th><th>Account</th><th>Price</th><th>Copied on</th><th>Status</th><th /></tr></thead>

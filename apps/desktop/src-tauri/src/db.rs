@@ -24,7 +24,7 @@ fn es(e: rusqlite::Error) -> String {
 // ---------------------------------------------------------------------------
 
 /// Schema version this build reads and writes.
-pub const LATEST_SCHEMA: i32 = 12;
+pub const LATEST_SCHEMA: i32 = 13;
 
 /// Development build 1 schema (customers always required for a project).
 const V1: &str = "
@@ -339,8 +339,15 @@ CREATE TABLE product_textures (
 );
 ";
 
+/// Smart Check's price changes and products needing attention stay listed until reviewed (checks
+/// made before this update count as seen).
+const V13: &str = "
+ALTER TABLE product_checks ADD COLUMN reviewed INTEGER NOT NULL DEFAULT 0;
+UPDATE product_checks SET reviewed = 1;
+";
+
 pub const MIGRATIONS: &[(i32, &str)] =
-    &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10), (11, V11), (12, V12)];
+    &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10), (11, V11), (12, V12), (13, V13)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";

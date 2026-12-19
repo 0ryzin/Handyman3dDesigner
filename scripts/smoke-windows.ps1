@@ -55,7 +55,7 @@ if ($OldInstaller) {
   # Business details (a setting kept beside the database) must survive the update too.
   [IO.File]::WriteAllText((Join-Path $upg "business.json"), '{"tradingName":"Upgrade Test Trading Name","phone":"0141 000 0000"}')
   $r0 = Invoke-App "old-version" $upg
-  Assert-Equal "old-version" "schemaVersion" $r0.schemaVersion 11
+  Assert-Equal "old-version" "schemaVersion" $r0.schemaVersion 12
   Assert-Equal "old-version" "customerCount" $r0.customerCount 2
 }
 Write-Host "Installer: $(Split-Path $Installer -Leaf) ($([math]::Round((Get-Item $Installer).Length/1MB,1)) MB)"
@@ -76,7 +76,7 @@ Write-Host "Start menu: $($lnk.FullName -join ', ')"
 $fresh = Join-Path $tmp "h3d-fresh"
 Remove-Item $fresh -Recurse -ErrorAction SilentlyContinue
 $r = Invoke-App "fresh" $fresh
-Assert-Equal "fresh" "schemaVersion" $r.schemaVersion 12
+Assert-Equal "fresh" "schemaVersion" $r.schemaVersion 13
 Assert-Equal "fresh" "customerCount" $r.customerCount 0
 Assert-Equal "fresh" "backupFiles" $r.backupFiles 0
 Assert-Equal "fresh" "productCount" $r.productCount $ExpectedProducts
@@ -87,7 +87,7 @@ Remove-Item $old -Recurse -ErrorAction SilentlyContinue
 New-Item -ItemType Directory $old | Out-Null
 Copy-Item $Fixture (Join-Path $old "handyman3d.sqlite")
 $r = Invoke-App "migrate-dev1" $old
-Assert-Equal "migrate-dev1" "schemaVersion" $r.schemaVersion 12
+Assert-Equal "migrate-dev1" "schemaVersion" $r.schemaVersion 13
 Assert-Equal "migrate-dev1" "customerCount" $r.customerCount 2
 Assert-Equal "migrate-dev1" "projectCount" $r.projectCount 3
 Assert-Equal "migrate-dev1" "productCount" $r.productCount $ExpectedProducts
@@ -98,21 +98,21 @@ Write-Host "  ok  backup has the same size as the original database: $($backup.N
 
 # 3. Opening the migrated database again must not migrate or back up again.
 $r = Invoke-App "reopen" $old
-Assert-Equal "reopen" "schemaVersion" $r.schemaVersion 12
+Assert-Equal "reopen" "schemaVersion" $r.schemaVersion 13
 Assert-Equal "reopen" "projectCount" $r.projectCount 3
 Assert-Equal "reopen" "backupFiles" $r.backupFiles 1
 
 if ($OldInstaller) {
   # The database the old version used: migrated by this version, nothing lost, backed up first.
   $r = Invoke-App "upgraded" $upg
-  Assert-Equal "upgraded" "schemaVersion" $r.schemaVersion 12
+  Assert-Equal "upgraded" "schemaVersion" $r.schemaVersion 13
   Assert-Equal "upgraded" "customerCount" $r.customerCount 2
   Assert-Equal "upgraded" "projectCount" $r.projectCount 3
   if ($r.backupFiles -lt 2) { throw "[upgraded] expected a backup before each migration, found $($r.backupFiles)" }
   Write-Host "  ok  [upgraded] backups = $($r.backupFiles)"
   $nv = (Get-Item $exe.FullName).VersionInfo.FileVersion
   Assert-Equal "upgraded" "businessName" $r.businessName "Upgrade Test Trading Name"
-  if (-not $nv.StartsWith("0.3.2")) { throw "[upgraded] installed version is $nv, expected 0.3.2" }
+  if (-not $nv.StartsWith("0.3.3")) { throw "[upgraded] installed version is $nv, expected 0.3.3" }
   Write-Host "  ok  [upgraded] installed version = $nv"
   Write-Host "UPGRADE FROM 0.3.1 PASSED"
 }

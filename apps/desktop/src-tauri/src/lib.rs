@@ -27,6 +27,7 @@ mod smartfit;
 mod smartpaint;
 mod ceilinglight;
 mod smartcheck;
+mod smartrun;
 mod taps;
 mod textures;
 mod tradeprices;
@@ -46,7 +47,7 @@ use std::sync::Mutex;
 use tauri::{Manager, State};
 
 /// Label shown in the app and used for release naming.
-const BUILD_LABEL: &str = "Version 0.3.2 (development)";
+const BUILD_LABEL: &str = "Version 0.3.3 (development)";
 
 /// Database file name inside the data folder.
 const DB_FILE: &str = "handyman3d.sqlite";
@@ -564,48 +565,67 @@ fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
 /// failed check is recorded and leaves the price alone. B&Q and Wickes refuse programs (checked
 /// from the Shop window) and Howdens' pages are never read (trade prices are imported).
 fn background_price_checks(app: tauri::AppHandle) {
-    use tauri::Manager;
+    start_price_checks(app, 8);
+}
+
+/// Starts Smart Check's automatic run on its own thread, `delay` seconds from now, unless one is
+/// already running. Start-up never waits for it.
+fn start_price_checks(app: tauri::AppHandle, delay: u64) {
+    use tauri::{Emitter, Manager};
+    if smartrun::status(None).state == "checking" {
+        return;
+    }
+    smartrun::begin();
     std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_secs(30));
+        std::thread::sleep(std::time::Duration::from_secs(delay));
         let due: Vec<String> = {
             let state = app.state::<Db>();
             let Ok(guard) = state.0.lock() else { return };
             let Ok(c) = guard.as_ref() else { return };
             smartcheck::set_state(c, "lastRunStarted", &smartcheck::now_iso());
-            smartcheck::due_automatic(c, smartcheck::today(), 40)
+            smartcheck::due_automatic(c, smartcheck::today(), 500)
         };
-        let (mut checked, mut changed, mut failed) = (0, 0, 0);
-        for key in due {
-            let Some(item) = shop::items().iter().find(|i| i.key == key) else { continue };
-            let Ok(read) = shop::read_item(&key) else { continue };
-            let refused = !read.problem.is_empty() && read.price_pence == 0 && read.image_url.is_empty();
-            {
-                let state = app.state::<Db>();
-                let Ok(guard) = state.0.lock() else { return };
-                if let Ok(c) = guard.as_ref() {
-                    let before = smartcheck::current_price(c, &key);
-                    let row = smartcheck::outcome(&key, &item.retailer, &read, before, "background", &format!("{}'s product page", item.retailer));
-                    match row.status.as_str() {
-                        "changed" => changed += 1,
-                        "failed" => failed += 1,
-                        _ => {}
-                    }
-                    checked += 1;
-                    let _ = smartcheck::record(c, &row);
-                    let _ = shop::record(c, &key, &read);
-                    smartcheck::set_state(
-                        c,
-                        "lastRun",
-                        &format!("{} · {checked} checked, {changed} price change(s), {failed} couldn't be read", smartcheck::now_iso()),
-                    );
-                }
-            }
-            if refused {
-                return;
-            }
-            std::thread::sleep(std::time::Duration::from_secs(6));
-        }
+        let state = app.state::<Db>();
+        let notify = |s: &smartrun::RunStatus| {
+            let _ = app.emit("smartcheck", s);
+        };
+        // One page every few seconds; while the connection is down, try again every minute for
+        // up to 15 minutes, then stop (the next start-up carries on).
+        let pause = |offline: bool| {
+            std::thread::sleep(std::time::Duration::from_secs(if offline { 60 } else { 4 }));
+            true
+        };
+        smartrun::run(&state.0, due, &|k| shop::read_item(k).unwrap_or_default(), &pause, 15, &notify);
     });
+}
+
+#[tauri::command]
+fn smartcheck_run_status(db: State<'_, Db>) -> Result<smartrun::RunStatus, String> {
+    with_db(&db, |c| Ok(smartrun::status(Some(c))))
+}
+
+#[tauri::command]
+fn smartcheck_changes(db: State<'_, Db>) -> Result<Vec<smartrun::Change>, String> {
+    with_db(&db, smartrun::changes)
+}
+
+#[tauri::command]
+fn smartcheck_mark_reviewed(db: State<'_, Db>, key: String) -> Result<smartrun::RunStatus, String> {
+    with_db(&db, |c| {
+        smartrun::mark_reviewed(c, &key)?;
+        Ok(smartrun::status(Some(c)))
+    })
+}
+
+#[tauri::command]
+fn smartcheck_support() -> Vec<smartrun::Support> {
+    smartrun::support()
+}
+
+/// Runs the automatic checks again now (if they aren't already running).
+#[tauri::command]
+fn smartcheck_check_now(app: tauri::AppHandle) {
+    start_price_checks(app, 0);
 }
 
 // ---- Business profile (shown on customer proposals)
@@ -1113,6 +1133,11 @@ pub fn run() {
             texture_list,
             smartcheck_manual,
             kitchen_finishing,
+            smartcheck_run_status,
+            smartcheck_changes,
+            smartcheck_mark_reviewed,
+            smartcheck_support,
+            smartcheck_check_now,
             glass_choices,
             kitchen_finishing_add,
             smartfit_joins,

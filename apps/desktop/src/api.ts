@@ -313,6 +313,11 @@ export const api = {
   deleteProduct: (id: number) => invoke<void>("delete_product", { id }),
   /** Opens a file chooser; resolves to the stored photo name, or null if cancelled. */
   pickPhoto: () => invoke<string | null>("pick_photo"),
+  smartcheckRunStatus: () => invoke<RunStatus>("smartcheck_run_status"),
+  smartcheckChanges: () => invoke<SmartChange[]>("smartcheck_changes"),
+  smartcheckMarkReviewed: (key: string) => invoke<RunStatus>("smartcheck_mark_reviewed", { key }),
+  smartcheckSupport: () => invoke<SmartSupport[]>("smartcheck_support"),
+  smartcheckCheckNow: () => invoke<void>("smartcheck_check_now"),
   kitchenFinishing: (projectId: number) => invoke<FinishingNeed[]>("kitchen_finishing", { projectId }),
   kitchenFinishingAdd: (projectId: number, key: string, quantity: number) => invoke<Basket>("kitchen_finishing_add", { projectId, key, quantity }),
   textureSet: (key: string, file: string, widthMm: number, heightMm: number, note: string) => invoke<void>("texture_set", { key, file, widthMm, heightMm, note }),
@@ -645,6 +650,12 @@ export interface MaterialLine {
 }
 export interface OpeningType { kind: OpeningSpec["kind"]; name: string; widthMm: number; heightMm: number; sillMm: number }
 
+export interface RunStatus { state: "waiting" | "checking" | "complete" | "offline" | "refused"; checked: number; total: number; changes: number; attention: number; message: string; finishedAt: string }
+export interface SmartChange {
+  productKey: string; name: string; retailer: string; code: string; status: "changed" | "missing" | "unavailable";
+  previousPence: number | null; newPence: number | null; checkedAt: string; message: string; account: string; vat: string;
+}
+export interface SmartSupport { retailer: string; automatic: boolean; how: string }
 export interface FinishingMatch { key: string; name: string; retailer: string; pricePence: number; quantity: number; why: string }
 export interface FinishingNeed { role: string; label: string; detail: string; lengthMm: number; count: number; matches: FinishingMatch[] }
 export interface TapChoice { key: string; name: string; retailer: string; pricePence: number; ok: boolean; note: string }

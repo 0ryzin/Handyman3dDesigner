@@ -895,3 +895,19 @@ kbd { font: 11px/1 ui-monospace, monospace; padding: 2px 5px; border: 1px solid 
 .trade-form > .seg { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 14px; align-items: center; border: 0; padding: 0; }
 .trade-form > .seg label { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
 .q-table td.mono { white-space: nowrap; }
+
+/* Smart Check status indicator */
+.sc-pill { position: fixed; right: 16px; bottom: 14px; z-index: 30; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 99px; border: 1px solid #DCE2EA; background: #fff; color: #3A4452; font-size: 12.5px; box-shadow: 0 2px 8px rgba(7, 12, 23, .08); cursor: pointer; }
+.sc-pill:hover { border-color: #B9C3D0; }
+.sc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+.sc-pill.busy .sc-dot { background: #8FA2B8; animation: sc-pulse 1.2s ease-in-out infinite; }
+.sc-pill.note .sc-dot { background: #D9A400; }
+.sc-pill.warn .sc-dot { background: var(--danger); }
+@keyframes sc-pulse { 50% { opacity: .35; } }
+
+.hw-status { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 10px; }
+.hw-status > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid #E1E6ED; border-radius: 8px; background: #F8FAFC; }
+.narrow-input { width: 56px; margin: 0 4px; }
+.paste-box { width: 100%; min-height: 80px; font-family: inherit; }
+details.small > summary { cursor: pointer; margin: 12px 0 6px; font-weight: 600; }
+.sc-review { padding: 4px 20px 16px; }

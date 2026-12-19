@@ -10,6 +10,7 @@ import { CatalogueScreen } from "./screens/CatalogueScreen";
 import { AboutScreen } from "./screens/About";
 import { BusinessScreen } from "./screens/BusinessScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
+import { SmartCheckStatus } from "./components/SmartCheckStatus";
 import { ProjectScreen } from "./screens/ProjectScreen";
 import { ToastProvider } from "./components/Toast";
 import { ShopScreen } from "./screens/ShopScreen";
@@ -116,6 +117,7 @@ export default function App() {
             </div>
           </nav>
           <main className="content">
+            {!openProject && <SmartCheckStatus />}
             {openProject ? (
               <ProjectScreen project={openProject} onBack={() => setOpenProject(null)} pending={pending} onPendingUsed={() => setPending(null)}
                 onChanged={setOpenProject} onDeleted={() => setOpenProject(null)} />
