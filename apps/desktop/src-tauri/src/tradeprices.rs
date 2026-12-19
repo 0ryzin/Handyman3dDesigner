@@ -188,7 +188,7 @@ pub fn preview(c: &Connection, prices: &[(String, Option<i64>)], account: &str, 
 
 /// "ex VAT" / "exc. VAT" / "excluding VAT" → excluding; "inc VAT" / "including VAT" → including.
 pub fn vat_hint(text: &str) -> &'static str {
-    let t = text.to_lowercase().replace(['.', '-'], " ");
+    let t = text.to_lowercase().replace(['.', '-'], " ").split_whitespace().collect::<Vec<_>>().join(" ");
     let ex = ["ex vat", "exc vat", "excl vat", "excluding vat", "exclusive of vat", "+ vat", "+vat"].iter().any(|k| t.contains(k));
     let inc = ["inc vat", "incl vat", "including vat", "inclusive of vat"].iter().any(|k| t.contains(k));
     match (ex, inc) {
