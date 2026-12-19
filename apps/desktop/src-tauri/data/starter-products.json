@@ -65894,6 +65894,738 @@
    },
    "checkedOn": "2026-12-18",
    "note": "Fitted to a sink: choose the sink's tap in the room. Sizes from Howdens' product page, read 18 Dec 2026. Trade prices aren't public: bring in your own from Help & about › Prices from your accounts."
+  },
+  {
+   "key": "wk-230291",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Linear 30mm Wetroom Shower Tray with End Drain Level Access - 1600 X 900mm",
+   "code": "230291",
+   "url": "https://www.wickes.co.uk/Linear-30mm-Wetroom-Shower-Tray-with-End-Drain-Level-Access---1600-X-900mm/p/230291",
+   "widthMm": 1600,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 49400,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1600 × 900 mm, 30 mm thick, end linear drain. Model EMLT-10-7516.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£494.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257889",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm End Drain Level Access - 1200 x 900mm",
+   "code": "257889",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-End-Drain-Level-Access---1200-x-900mm/p/257889",
+   "widthMm": 1200,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 36100,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1200 × 900 mm, 30 mm thick, end linear drain. Model AWLSHRTREND1200.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£361.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230282",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Linear 30mm Wetroom Shower Tray with Centre Drain Level Access - 1200 X 900mm",
+   "code": "230282",
+   "url": "https://www.wickes.co.uk/Linear-30mm-Wetroom-Shower-Tray-with-Centre-Drain-Level-Access---1200-X-900mm/p/230282",
+   "widthMm": 1200,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 43000,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1200 × 900 mm, 30 mm thick, centre linear drain. Model EMLT-10-8512.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearCentre",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£430.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257893",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm Offset Drain Level Access - 1200 x 900mm",
+   "code": "257893",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-Offset-Drain-Level-Access---1200-x-900mm/p/257893",
+   "widthMm": 1200,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 36100,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1200 × 900 mm, 30 mm thick, offset linear drain. Model AWLSHRTROFF1200.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearOffset",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£361.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257896",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm Offset Drain Level Access - 1800 x 900mm",
+   "code": "257896",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-Offset-Drain-Level-Access---1800-x-900mm/p/257896",
+   "widthMm": 1800,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 42300,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1800 × 900 mm, 30 mm thick, offset linear drain. Model AWLSHRTROFF1800.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearOffset",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£423.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230290",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with End Drain Level Access - 1400 X 900mm",
+   "code": "230290",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-End-Drain-Level-Access---1400-X-900mm/p/230290",
+   "widthMm": 1400,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 45800,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1400 × 900 mm, 30 mm thick, end linear drain. Model EMLT-10-7514.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£458.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230283",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with Centre Drain Level Access - 1200 X 1200mm",
+   "code": "230283",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-Centre-Drain-Level-Access---1200-X-1200mm/p/230283",
+   "widthMm": 1200,
+   "heightMm": 30,
+   "depthMm": 1200,
+   "pricePence": 45800,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1200 × 1200 mm, 30 mm thick, centre linear drain. Model EMLT-05-8512.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearCentre",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£458.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257888",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm End Drain Level Access - 900 x 900mm",
+   "code": "257888",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-End-Drain-Level-Access---900-x-900mm/p/257888",
+   "widthMm": 900,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 35000,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 900 × 900 mm, 30 mm thick, end linear drain. Model AWLSHRTREND900.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£350.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230287",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with End Drain Level Access - 1000 X 1000mm",
+   "code": "230287",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-End-Drain-Level-Access---1000-X-1000mm/p/230287",
+   "widthMm": 1000,
+   "heightMm": 30,
+   "depthMm": 1000,
+   "pricePence": 43000,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1000 × 1000 mm, 30 mm thick, end linear drain. Model EMLT-05-7510.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£430.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230281",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with Centre Drain Level Access - 1000 X 1000mm",
+   "code": "230281",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-Centre-Drain-Level-Access---1000-X-1000mm/p/230281",
+   "widthMm": 1000,
+   "heightMm": 30,
+   "depthMm": 1000,
+   "pricePence": 43000,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1000 × 1000 mm, 30 mm thick, centre linear drain. Model EMLT-05-8510.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearCentre",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£430.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230285",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with Centre Drain Level Access - 1600 X 900mm",
+   "code": "230285",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-Centre-Drain-Level-Access---1600-X-900mm/p/230285",
+   "widthMm": 1600,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 51200,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1600 × 900 mm, 30 mm thick, centre linear drain. Model EMLT-10-8516.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearCentre",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£512.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257892",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm End Drain Level Access - 1600 x 900mm",
+   "code": "257892",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-End-Drain-Level-Access---1600-x-900mm/p/257892",
+   "widthMm": 1600,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 39900,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1600 × 900 mm, 30 mm thick, end linear drain. Model AWLSHRTREND1600.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£399.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230289",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with End Drain Level Access - 1200 X 1200mm",
+   "code": "230289",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-End-Drain-Level-Access---1200-X-1200mm/p/230289",
+   "widthMm": 1200,
+   "heightMm": 30,
+   "depthMm": 1200,
+   "pricePence": 45800,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1200 × 1200 mm, 30 mm thick, end linear drain. Model EMLT-05-7512.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£458.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257890",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm End Drain Level Access - 1200 x 1200mm",
+   "code": "257890",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-End-Drain-Level-Access---1200-x-1200mm/p/257890",
+   "widthMm": 1200,
+   "heightMm": 30,
+   "depthMm": 1200,
+   "pricePence": 38400,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1200 × 1200 mm, 30 mm thick, end linear drain. Model AWSHTREND1200SQ.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£384.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230286",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with End Drain Level Access - 900 X 900mm",
+   "code": "230286",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-End-Drain-Level-Access---900-X-900mm/p/230286",
+   "widthMm": 900,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 41500,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 900 × 900 mm, 30 mm thick, end linear drain. Model EMLT-05-7509.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£415.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257894",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm Offset Drain Level Access - 1400 x 900mm",
+   "code": "257894",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-Offset-Drain-Level-Access---1400-x-900mm/p/257894",
+   "widthMm": 1400,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 38400,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1400 × 900 mm, 30 mm thick, offset linear drain. Model AWLSHRTROFF1400.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearOffset",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£384.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230288",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with End Drain Level Access - 1200 X 900mm",
+   "code": "230288",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-End-Drain-Level-Access---1200-X-900mm/p/230288",
+   "widthMm": 1200,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 44100,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1200 × 900 mm, 30 mm thick, end linear drain. Model EMLT-10-7512.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£441.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257895",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm Offset Drain Level Access - 1600 x 900mm",
+   "code": "257895",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-Offset-Drain-Level-Access---1600-x-900mm/p/257895",
+   "widthMm": 1600,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 39900,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1600 × 900 mm, 30 mm thick, offset linear drain. Model AWLSHRTROFF1600.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearOffset",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£399.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230280",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with Centre Drain Level Access - 900 X 900mm",
+   "code": "230280",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-Centre-Drain-Level-Access---900-X-900mm/p/230280",
+   "widthMm": 900,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 41500,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 900 × 900 mm, 30 mm thick, centre linear drain. Model EMLT-05-8509.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearCentre",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£415.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-257891",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with 600mm End Drain Level Access - 1400 x 900mm",
+   "code": "257891",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-600mm-End-Drain-Level-Access---1400-x-900mm/p/257891",
+   "widthMm": 1400,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 38400,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1400 × 900 mm, 30 mm thick, end linear drain. Model AWLSHRTREND1400.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearEnd",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "verified"
+    },
+    "options": {
+     "drainMm": "600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Comes with a 600 mm drain; the trap cover (or a tileable cover) is bought separately. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£384.00 including VAT) from Wickes' product page, read 19 Dec 2026."
+  },
+  {
+   "key": "wk-230284",
+   "retailer": "Wickes",
+   "room": "bathroom",
+   "category": "Shower trays",
+   "name": "Abacus Linear 30mm Wetroom Shower Tray with Centre Drain Level Access - 1400 X 900mm",
+   "code": "230284",
+   "url": "https://www.wickes.co.uk/Abacus-Linear-30mm-Wetroom-Shower-Tray-with-Centre-Drain-Level-Access---1400-X-900mm/p/230284",
+   "widthMm": 1400,
+   "heightMm": 30,
+   "depthMm": 900,
+   "pricePence": 45800,
+   "colour": "",
+   "finish": "",
+   "material": "",
+   "summary": "Level-access wet-room tray (tile over it), 1400 × 900 mm, 30 mm thick, centre linear drain. Model EMLT-10-8514.",
+   "spec": {
+    "kind": "showerTray",
+    "style": "rectangle",
+    "waste": "linearCentre",
+    "sanitary": "sanitary.white",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "verified",
+     "price": "verified",
+     "waste": "verified",
+     "drain": "uncertain"
+    },
+    "options": {}
+   },
+   "checkedOn": "2026-12-19",
+   "note": "The drain's length isn't stated, so it's drawn nearly the tray's width. For a level-access shower the tray is set into the floor and tiled over; it's drawn at its 30 mm thickness on the floor. Sizes and price (£458.00 including VAT) from Wickes' product page, read 19 Dec 2026."
   }
  ]
 }

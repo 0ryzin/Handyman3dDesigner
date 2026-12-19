@@ -138,7 +138,7 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
     let stated = c.waste.as_str();
     let square = w == d;
     let positions: Vec<(&str, &str)> = match stated {
-        "end" if !quadrant => vec![("front", "End, at the front"), ("rear", "End, at the back")],
+        "end" | "linearEnd" | "linearOffset" if !quadrant => vec![("front", "End, at the front"), ("rear", "End, at the back")],
         "corner" if !quadrant && square => vec![("frontRight", "Front right"), ("frontLeft", "Front left"), ("rearRight", "Back right"), ("rearLeft", "Back left")],
         "corner" if !quadrant => vec![("frontRight", "Front right"), ("rearLeft", "Back left")],
         _ => Vec::new(),
@@ -382,7 +382,14 @@ fn components(c: &ProductConfig, g: &[OptionGroup]) -> Vec<String> {
     } else {
         "Rectangular"
     };
-    out.push(format!("{shape} shower tray {} × {} mm, waste {}", c.width_mm, c.depth_mm, if c.waste.is_empty() { "centre" } else { c.waste.as_str() }));
+    let waste = match c.waste.as_str() {
+        "" => "centre",
+        "linearEnd" => "linear drain at one end (level access)",
+        "linearCentre" => "linear drain across the centre (level access)",
+        "linearOffset" => "offset linear drain (level access)",
+        other => other,
+    };
+    out.push(format!("{shape} shower tray {} × {} mm, waste {waste}", c.width_mm, c.depth_mm));
     let enc = value(g, "enclosure");
     if enc != "none" {
         out.push(format!(
@@ -458,6 +465,34 @@ pub fn tray(c: &ProductConfig) -> Vec<Part> {
     out.push(Part { name: "tray-rim".into(), material: s.into(), shape: Shape::Rim { outer: outline, inner: inner.clone(), y0: h - 10.0, y1: h } });
     out.push(Part { name: "tray-surface".into(), material: "sanitary.bowl".into(), shape: Shape::Recess { outline: inner, y_top: h + 0.2, profile: vec![(4.0, 0.98), (8.0, 0.96)] } });
     let pos = value(g, "wastePos");
+    // Level-access wet-room trays drain through a long slot grate across the tray's width
+    // (at an end, the centre, or offset), instead of a round waste. The grate's length is the
+    // drain length the retailer states (`drainMm`), or the tray's width less 100 mm.
+    if c.waste.starts_with("linear") {
+        let len = c.options.get("drainMm").and_then(|v| v.parse::<f64>().ok()).unwrap_or(w - 100.0).clamp(300.0, w - 60.0);
+        let zc = match (c.waste.as_str(), pos.as_str()) {
+            ("linearCentre", _) => d / 2.0,
+            (_, "rear") => 90.0,
+            _ => d - 90.0,
+        };
+        let x0 = if c.waste == "linearOffset" { 70.0 } else { (w - len) / 2.0 };
+        let top = h + 0.3;
+        out.push(bx("drain-channel", "shadow.gap", [x0 - 6.0, top - 8.0, zc - 41.0], [x0 + len + 6.0, top, zc + 41.0]));
+        out.push(bx("drain-frame", "metal.brushed-steel", [x0 - 6.0, top, zc - 41.0], [x0 + len + 6.0, top + 1.2, zc + 41.0]));
+        out.push(bx("drain-grate", "metal.brushed-steel", [x0, top + 0.4, zc - 35.0], [x0 + len, top + 1.4, zc + 35.0]));
+        let mut x = x0 + 20.0;
+        let mut k = 0;
+        while x + 12.0 < x0 + len - 15.0 {
+            out.push(bx(&format!("drain-slot{k}"), "shadow.gap", [x, top + 1.42, zc - 25.0], [x + 6.0, top + 1.6, zc + 25.0]));
+            x += 14.0;
+            k += 1;
+        }
+        let mut kit = Vec::new();
+        enclosure(c, g, &mut kit);
+        hardware(c, g, &mut kit);
+        out.extend(kit);
+        return out;
+    }
     let (wx, wz) = match c.waste.as_str() {
         "corner" if quadrant => (w.min(d) * 0.26, w.min(d) * 0.26),
         "end" if pos == "rear" => (w / 2.0, 110.0),
@@ -1112,6 +1147,22 @@ mod tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn wet_room_trays_have_a_linear_drain_not_a_round_waste() {
+        let mut c = crate::products::defaults().into_iter().find(|c| c.kind == "showerTray").expect("tray");
+        (c.width_mm, c.depth_mm, c.height_mm) = (1600, 900, 30);
+        for waste in ["linearEnd", "linearCentre", "linearOffset"] {
+            c.waste = waste.into();
+            c.options.insert("drainMm".into(), "600".into());
+            let parts = tray(&c);
+            assert!(parts.iter().any(|p| p.name == "drain-grate"), "{waste}");
+            assert!(!parts.iter().any(|p| p.name == "waste-cover"), "{waste}");
+            let Shape::Box { min, max } = parts.iter().find(|p| p.name == "drain-grate").expect("grate").shape else { panic!("box") };
+            assert!((max[0] - min[0] - 600.0).abs() < 0.5 && min[0] >= 0.0 && max[0] <= 1600.0);
+            assert!(crate::products::validate(&c).is_ok());
         }
     }
 }
