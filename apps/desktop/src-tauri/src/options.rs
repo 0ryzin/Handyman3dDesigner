@@ -98,8 +98,48 @@ pub fn for_config(c: &ProductConfig) -> ProductOptions {
         "sink" => crate::sink::options(c),
         "mirror" | "mirrorCabinet" | "towelRail" | "radiator" | "accessory" | "bath" => crate::bathroom::options(c),
         "tallCabinet" => tall_options(c),
+        "bed" => bed_options(c),
+        "shelving" => shelving_options(c),
         _ => ProductOptions::default(),
     }
+}
+
+fn bed_options(c: &ProductConfig) -> ProductOptions {
+    let mut b = Builder::new(c);
+    b.group(
+        "bedding",
+        "Bedding",
+        "Shown made up for the customer's pictures; it isn't part of the bed's price.",
+        "fabric.white",
+        vec![
+            ("fabric.white", "White bedding", None),
+            ("fabric.grey", "Grey bedding", None),
+            ("fabric.beige", "Beige bedding", None),
+            ("fabric.sage", "Sage bedding", None),
+            ("fabric.navy", "Navy bedding", None),
+            ("none", "No bedding (mattress only)", None),
+        ],
+    );
+    if c.style == "upholstered" {
+        b.group(
+            "fabric",
+            "Upholstery",
+            "The fabric of the headboard and frame.",
+            "fabric.grey",
+            vec![("fabric.grey", "Grey", None), ("fabric.beige", "Beige", None), ("fabric.sage", "Sage", None), ("fabric.navy", "Navy", None)],
+        );
+    }
+    ProductOptions { groups: b.groups, ..Default::default() }
+}
+
+fn shelving_options(c: &ProductConfig) -> ProductOptions {
+    let mut b = Builder::new(c);
+    let most = ((c.height_mm as f64 - 80.0) / 200.0).floor().clamp(1.0, 12.0) as usize;
+    let choices: Vec<(String, String)> = (1..=most).map(|n| (n.to_string(), format!("{n} shelf{}", if n == 1 { "" } else { "s" }))).collect();
+    let default = (((c.height_mm as f64 - 80.0) / 380.0).floor().max(2.0) as usize - 1).min(most).to_string();
+    b.group("shelves", "Shelves", "Shelves between the base and the top, evenly spaced.", &default, choices.iter().map(|(v, l)| (v.as_str(), l.as_str(), None)).collect());
+    b.group("back", "Back", "A back panel, or open at the back.", "panel", vec![("panel", "Back panel", None), ("open", "Open back", None)]);
+    ProductOptions { groups: b.groups, ..Default::default() }
 }
 
 /// Height inside a tall unit (above its plinth) each built-in oven layout needs: the oven space

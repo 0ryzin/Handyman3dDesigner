@@ -202,6 +202,8 @@ fn kind_for(category: &str, name: &str) -> Option<&'static str> {
         "Wardrobes" => Some("wardrobe"),
         "Chests of drawers" => Some("chestOfDrawers"),
         "Bedside tables" => Some("bedsideTable"),
+        "Beds" => Some("bed"),
+        "Shelving" | "Shelving units" | "Bookcases" => Some("shelving"),
         "Mirrors" => Some("mirror"),
         "Accessories" => Some("accessory"),
         "Bathroom cabinets" => {
@@ -735,6 +737,8 @@ pub fn kind_name(kind: &str) -> &'static str {
         "wardrobe" => "Wardrobe",
         "chestOfDrawers" => "Chest of drawers",
         "bedsideTable" => "Bedside table",
+        "bed" => "Bed",
+        "shelving" => "Shelving unit",
         "mirror" => "Mirror",
         "mirrorCabinet" => "Mirror cabinet",
         "bathroomWallCabinet" => "Bathroom wall cabinet",
@@ -894,6 +898,17 @@ pub fn validate(c: &ProductConfig) -> Result<(), String> {
                     return Err("A sliding wardrobe needs at least 450 mm depth: the two door tracks take about 60 mm in front of the hanging space.".into());
                 }
             }
+        }
+        "bed" => {
+            // From a small single (about 75 cm mattress) to a super king with a wide frame.
+            range("width", w, 700, 2300)?;
+            range("height", h, 250, 1600)?;
+            range("depth", d, 1700, 2500)?;
+        }
+        "shelving" => {
+            range("width", w, 250, 2500)?;
+            range("height", h, 300, 2600)?;
+            range("depth", d, 150, 600)?;
         }
         "chestOfDrawers" | "bedsideTable" => {
             range("width", w, 250, 2000)?;
@@ -1063,6 +1078,10 @@ pub fn defaults() -> Vec<ProductConfig> {
     let mut chest = plain("chestOfDrawers", 800, 800, 450);
     chest.drawers = 4;
     chest.door_style = "slab".into();
+    let mut bed = plain("bed", 1600, 1000, 2100);
+    bed.door_style = "slab".into();
+    let mut shelving = plain("shelving", 800, 2020, 280);
+    shelving.door_style = "slab".into();
     let mut bedside = plain("bedsideTable", 450, 550, 400);
     bedside.drawers = 2;
     bedside.door_style = "slab".into();
@@ -1085,6 +1104,8 @@ pub fn defaults() -> Vec<ProductConfig> {
         wardrobe,
         chest,
         bedside,
+        bed,
+        shelving,
         mirror,
         mirror_cab,
         bath_wall,
@@ -1921,6 +1942,12 @@ fn generate_parts(c: &ProductConfig) -> Vec<Part> {
 pub fn material(key: &str) -> (&'static str, [u8; 3], f32, f32) {
     match key {
         "front.white-matt" => ("White matt", [0xF1, 0xF0, 0xEC], 0.6, 0.0),
+        "fabric.white" => ("White bedding", [0xF2, 0xF1, 0xEE], 0.95, 0.0),
+        "fabric.grey" => ("Grey fabric", [0x8C, 0x8D, 0x8F], 0.95, 0.0),
+        "fabric.beige" => ("Beige fabric", [0xC9, 0xBC, 0xA6], 0.95, 0.0),
+        "fabric.sage" => ("Sage fabric", [0x9C, 0xAA, 0x94], 0.95, 0.0),
+        "fabric.navy" => ("Navy fabric", [0x33, 0x40, 0x5A], 0.95, 0.0),
+        "fabric.mattress" => ("Mattress", [0xEC, 0xEB, 0xE7], 0.9, 0.0),
         "front.white-gloss" => ("White gloss", [0xF6, 0xF6, 0xF4], 0.12, 0.0),
         "front.cashmere" => ("Cashmere", [0xD8, 0xCD, 0xBC], 0.55, 0.0),
         "front.sage" => ("Sage green", [0x8E, 0x9F, 0x87], 0.55, 0.0),

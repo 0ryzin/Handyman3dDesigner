@@ -755,6 +755,85 @@ pub fn chest(c: &ProductConfig) -> Vec<Part> {
     out
 }
 
+/// A bed frame seen as it stands: headboard against the wall (z = 0), side rails and foot along
+/// the length (depth), legs, slats hidden under the mattress, a mattress, and — unless chosen
+/// off — made-up bedding (a duvet folded back at the head and two pillows). Styles: "upholstered"
+/// (a padded headboard and rails in fabric), "panel" (a plain board headboard, the default) and
+/// "storage" (deep side drawers along both sides).
+pub fn bed(c: &ProductConfig) -> Vec<Part> {
+    let mut out = Vec::new();
+    let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
+    let frame = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+    let upholstered = c.style == "upholstered";
+    let skin = if upholstered { c.options.get("fabric").map(String::as_str).filter(|f| f.starts_with("fabric.")).unwrap_or("fabric.grey") } else { frame };
+    let rail_t = 30.0;
+    let board_t = if upholstered { 90.0 } else { 40.0 };
+    // Rails: their top is at the mattress base.
+    let deck = c.options.get("deck").and_then(|v| v.parse::<f64>().ok()).unwrap_or(if c.style == "storage" { 330.0 } else { 280.0 }).clamp(120.0, 500.0);
+    let rail_low = if c.style == "storage" { 20.0 } else { (deck - 160.0).max(80.0) };
+    // Headboard (full height), footboard (just above the deck, unless a storage bed).
+    out.push(rbx("headboard", skin, [0.0, if upholstered { 80.0 } else { 0.0 }, 0.0], [w, h.max(deck + 200.0), board_t], if upholstered { 25.0 } else { 4.0 }));
+    out.push(rbx("rail-left", skin, [0.0, rail_low, board_t], [rail_t, deck, d], 4.0));
+    out.push(rbx("rail-right", skin, [w - rail_t, rail_low, board_t], [w, deck, d], 4.0));
+    out.push(rbx("foot-rail", skin, [rail_t, rail_low, d - rail_t], [w - rail_t, deck, d], 4.0));
+    if c.style == "storage" {
+        // Two deep drawers each side, a shadow gap between them.
+        let len = (d - board_t - 20.0) / 2.0;
+        for (side, x0, x1) in [("l", -2.0, 0.0), ("r", w, w + 2.0)] {
+            for k in 0..2 {
+                let z0 = board_t + 10.0 + k as f64 * len;
+                out.push(bx(&format!("drawer-{side}{k}"), frame, [x0, rail_low + 15.0, z0 + 3.0], [x1, deck - 15.0, z0 + len - 3.0]));
+            }
+        }
+    } else {
+        // Legs at the corners, a little in from the rails.
+        for (n, x, z) in [("leg-fl", rail_t, d - rail_t), ("leg-fr", w - rail_t, d - rail_t), ("leg-bl", rail_t, board_t + 20.0), ("leg-br", w - rail_t, board_t + 20.0)] {
+            out.push(bx(n, if upholstered { "metal.black" } else { frame }, [x - 22.0, 0.0, z - 22.0], [x + 22.0, rail_low + 2.0, z + 22.0]));
+        }
+    }
+    // Mattress: sits inside the frame on the slats.
+    let m_h = c.options.get("mattress").and_then(|v| v.parse::<f64>().ok()).unwrap_or(200.0).clamp(80.0, 350.0);
+    let (mx0, mx1, mz0, mz1) = (rail_t + 5.0, w - rail_t - 5.0, board_t + 5.0, d - rail_t - 5.0);
+    out.push(rbx("mattress", "fabric.mattress", [mx0, deck - 40.0, mz0], [mx1, deck - 40.0 + m_h, mz1], 30.0));
+    if c.options.get("bedding").map(String::as_str) != Some("none") {
+        let top = deck - 40.0 + m_h;
+        let linen = c.options.get("bedding").map(String::as_str).filter(|f| f.starts_with("fabric.")).unwrap_or("fabric.white");
+        // Duvet over the mattress, hanging a little down the sides, folded back at the head.
+        out.push(rbx("duvet", linen, [mx0 - 25.0, top - 120.0, mz0 + 380.0], [mx1 + 25.0, top + 45.0, mz1 + 25.0], 35.0));
+        out.push(rbx("duvet-fold", linen, [mx0 - 20.0, top + 30.0, mz0 + 330.0], [mx1 + 20.0, top + 85.0, mz0 + 560.0], 25.0));
+        let pw = ((mx1 - mx0) / 2.0 - 40.0).clamp(300.0, 700.0);
+        let pillows = if mx1 - mx0 >= 1100.0 { 2 } else { 1 };
+        for k in 0..pillows {
+            let cx = if pillows == 1 { (mx0 + mx1) / 2.0 } else if k == 0 { mx0 + 20.0 + pw / 2.0 } else { mx1 - 20.0 - pw / 2.0 };
+            out.push(rbx(&format!("pillow{k}"), "fabric.white", [cx - pw / 2.0, top, mz0 + 40.0], [cx + pw / 2.0, top + 140.0, mz0 + 360.0], 60.0));
+        }
+    }
+    out
+}
+
+/// An open shelving unit (bookcase): two sides, a top and a base, and `shelves` evenly spaced
+/// shelves between them; an optional back panel.
+pub fn shelving(c: &ProductConfig) -> Vec<Part> {
+    let mut out = Vec::new();
+    let (w, h, d) = (c.width_mm as f64, c.height_mm as f64, c.depth_mm as f64);
+    let m = if c.front.is_empty() { "front.white-matt" } else { c.front.as_str() };
+    let t = 18.0;
+    out.push(bx("side-left", m, [0.0, 0.0, 0.0], [t, h, d]));
+    out.push(bx("side-right", m, [w - t, 0.0, 0.0], [w, h, d]));
+    out.push(bx("top", m, [t, h - t, 0.0], [w - t, h, d]));
+    out.push(bx("base", m, [t, 0.0, 0.0], [w - t, 60.0, d]));
+    if c.options.get("back").map(String::as_str) != Some("open") {
+        out.push(bx("back", m, [t, 60.0, 0.0], [w - t, h - t, 6.0]));
+    }
+    let n = c.options.get("shelves").and_then(|v| v.parse::<usize>().ok()).unwrap_or(((h - 80.0) / 380.0).floor().max(2.0) as usize - 1).min(12);
+    let (y0, y1) = (60.0, h - t);
+    for k in 1..=n {
+        let y = y0 + (y1 - y0) * k as f64 / (n + 1) as f64;
+        out.push(bx(&format!("shelf{k}"), m, [t, y - t / 2.0, 6.0], [w - t, y + t / 2.0, d - 10.0]));
+    }
+    out
+}
+
 pub fn generate(c: &ProductConfig) -> Option<Vec<Part>> {
     Some(match c.kind.as_str() {
         "vanityUnit" => vanity_unit(c),
@@ -774,6 +853,8 @@ pub fn generate(c: &ProductConfig) -> Option<Vec<Part>> {
         "accessory" => crate::bathroom::accessory(c),
         "wardrobe" => wardrobe(c),
         "chestOfDrawers" | "bedsideTable" => chest(c),
+        "bed" => bed(c),
+        "shelving" => shelving(c),
         _ => return None,
     })
 }
@@ -839,7 +920,7 @@ mod tests {
 
     #[test]
     fn bathroom_and_bedroom_products_are_built_and_valid() {
-        for kind in ["vanityUnit", "toilet", "basin", "bath", "showerTray", "wardrobe", "chestOfDrawers", "bedsideTable"] {
+        for kind in ["vanityUnit", "toilet", "basin", "bath", "showerTray", "wardrobe", "chestOfDrawers", "bedsideTable", "bed", "shelving"] {
             let c = defaults().into_iter().find(|c| c.kind == kind).unwrap_or_else(|| panic!("no default {kind}"));
             validate(&c).unwrap_or_else(|e| panic!("{kind}: {e}"));
             let parts = generate(&c);
@@ -886,5 +967,39 @@ mod tests {
         c.style = "wallHung".into();
         c.elevation_mm = 230;
         assert!(names(&c).contains(&"flush-plate".to_string()));
+    }
+
+    #[test]
+    fn beds_have_a_headboard_mattress_and_bedding_unless_chosen_off() {
+        let mut c = defaults().into_iter().find(|c| c.kind == "bed").expect("bed");
+        for style in ["", "upholstered", "storage"] {
+            c.style = style.into();
+            c.options.remove("bedding");
+            let parts = generate(&c).expect("bed");
+            for n in ["headboard", "mattress", "duvet", "pillow0"] {
+                assert!(parts.iter().any(|p| p.name == n), "{style}: {n}");
+            }
+            assert_eq!(parts.iter().any(|p| p.name.starts_with("drawer")), style == "storage");
+            c.options.insert("bedding".into(), "none".into());
+            assert!(!generate(&c).expect("bed").iter().any(|p| p.name == "duvet"));
+            // Nothing pokes out past the footprint (storage drawers by 2 mm at most).
+            for p in generate(&c).expect("bed") {
+                if let Shape::Box { min, max } | Shape::RoundedBox { min, max, .. } = p.shape {
+                    assert!(min[0] >= -2.0 && max[0] <= c.width_mm as f64 + 2.0 && min[2] >= 0.0 && max[2] <= c.depth_mm as f64 + 0.5, "{}", p.name);
+                }
+            }
+        }
+        // A single bed gets one pillow.
+        c.width_mm = 960;
+        c.options.remove("bedding");
+        assert_eq!(generate(&c).expect("bed").iter().filter(|p| p.name.starts_with("pillow")).count(), 1);
+    }
+
+    #[test]
+    fn shelving_has_the_shelves_asked_for() {
+        let mut c = defaults().into_iter().find(|c| c.kind == "shelving").expect("shelving");
+        c.options.insert("shelves".into(), "4".into());
+        assert_eq!(generate(&c).expect("shelving").iter().filter(|p| p.name.starts_with("shelf")).count(), 4);
+        assert!(validate(&c).is_ok());
     }
 }
