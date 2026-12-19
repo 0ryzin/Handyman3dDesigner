@@ -24,6 +24,7 @@ pub const CATEGORIES: [(&str, &[&str]); 6] = [
             "Corner cabinets",
             "Drawer cabinets",
             "Doors and handles",
+            "Kitchen finishing",
             "Worktops",
             "Sinks and taps",
             "Appliances",
@@ -307,6 +308,10 @@ pub fn subcategory(kind: &str, style: &str, mounting: &str, name: &str) -> &'sta
         }
         "worktop" if has("laminate") => "Laminate worktops",
         "worktop" if has("quartz") || has("granite") || has("stone") => "Stone and quartz",
+        "kitchenTrim" if has("plinth") => "Plinths",
+        "kitchenTrim" if has("cornice") || has("pelmet") || has("deco strip") || has("moulding") => "Cornice and pelmet",
+        "kitchenTrim" if has("filler") || has("blanking") => "Fillers",
+        "kitchenTrim" => "End and cover panels",
         "worktop" if has("solid") || has("oak") || has("wood") || has("walnut") || has("beech") => "Solid wood",
         "worktop" if has("compact") => "Compact worktops",
         "worktop" => "Worktops",

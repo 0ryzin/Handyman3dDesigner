@@ -327,6 +327,14 @@ pub fn from_catalogue(p: &crate::catalogue::Product) -> Compatibility {
         };
     }
     // Joining profiles and trims for wall panels: Smart Fit places and counts them.
+    if p.spec.as_ref().is_some_and(|s| s.kind == "kitchenTrim") {
+        return Compatibility {
+            status: "catalogue-only".into(),
+            message: "A kitchen plinth, cornice, pelmet, end panel or filler: the project's Kitchen finishing list works out how many the placed units need and offers this one where it matches their range and colour.".into(),
+            config: None,
+            notes: Vec::new(),
+        };
+    }
     if p.spec.as_ref().is_some_and(|s| s.kind == "panelTrim") {
         return Compatibility {
             status: "catalogue-only".into(),

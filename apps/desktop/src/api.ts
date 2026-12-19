@@ -313,6 +313,8 @@ export const api = {
   deleteProduct: (id: number) => invoke<void>("delete_product", { id }),
   /** Opens a file chooser; resolves to the stored photo name, or null if cancelled. */
   pickPhoto: () => invoke<string | null>("pick_photo"),
+  kitchenFinishing: (projectId: number) => invoke<FinishingNeed[]>("kitchen_finishing", { projectId }),
+  kitchenFinishingAdd: (projectId: number, key: string, quantity: number) => invoke<Basket>("kitchen_finishing_add", { projectId, key, quantity }),
   textureSet: (key: string, file: string, widthMm: number, heightMm: number, note: string) => invoke<void>("texture_set", { key, file, widthMm, heightMm, note }),
   textureRemove: (key: string) => invoke<void>("texture_remove", { key }),
   textureList: () => invoke<{ productKey: string; file: string; widthMm: number; heightMm: number; note: string; addedAt: string }[]>("texture_list"),
@@ -643,6 +645,8 @@ export interface MaterialLine {
 }
 export interface OpeningType { kind: OpeningSpec["kind"]; name: string; widthMm: number; heightMm: number; sillMm: number }
 
+export interface FinishingMatch { key: string; name: string; retailer: string; pricePence: number; quantity: number; why: string }
+export interface FinishingNeed { role: string; label: string; detail: string; lengthMm: number; count: number; matches: FinishingMatch[] }
 export interface TapChoice { key: string; name: string; retailer: string; pricePence: number; ok: boolean; note: string }
 
 export const designApi = {

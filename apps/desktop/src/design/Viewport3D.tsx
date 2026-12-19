@@ -9,7 +9,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { finishMaterial } from "./finishes";
 import { spansAgainstWalls } from "./PanelPlacer";
-import { addMirrors } from "./mirror";
+import { addMirrors, disposeMirrors } from "./mirror";
 import { ItemView, ProductConfig, RoomView, SceneView } from "../api";
 import { disposeGroup, meshesFrom, productMaterial } from "./ProductPreview3D";
 import { footprintDepth, frame as itemFrame, pointIn, snapItem, Snap } from "./products";
@@ -676,6 +676,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
   useEffect(() => {
     const c = ctx.current;
     if (!c) return;
+    disposeMirrors(liveMirrors.current);
+    liveMirrors.current = [];
     for (const it of c.items) { it.mesh.geometry.dispose(); it.material.dispose(); }
     c.group.clear();
     const aniso = Math.min(8, c.renderer.capabilities.getMaxAnisotropy());
@@ -797,6 +799,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     c.lamp.position.set(centre.x, Math.max(size.y, 2.4) - 0.25, centre.z);
     c.lamp.intensity = 2.2 * Math.max(1, (size.x * size.z) / 12);
     c.renderer.shadowMap.needsUpdate = true;
+    syncLiveMirrors();
 
     if (!c.fitted) {
       c.fitted = true;
@@ -840,11 +843,28 @@ export const Viewport3D = forwardRef<ViewportHandle, {
     return () => window.removeEventListener("keydown", k);
   }, [placing, onCancelPlacing, onTurnPlacing]);
 
+  // Mirrors in the live view: at High quality they show real reflections of the room (drawn at a
+  // lower resolution than in final renders); at Standard they show a reflection of a soft studio
+  // light instead, which costs nothing. Final renders always use full-resolution reflections.
+  const liveMirrors = useRef<THREE.Mesh[]>([]);
+  const qualityNow = useRef(quality);
+  qualityNow.current = quality;
+  const syncLiveMirrors = () => {
+    const c = ctx.current;
+    if (!c) return;
+    disposeMirrors(liveMirrors.current);
+    liveMirrors.current = [];
+    if (qualityNow.current !== "high") return;
+    const centre = new THREE.Box3().setFromObject(c.group).getCenter(new THREE.Vector3());
+    liveMirrors.current = addMirrors(c.group, centre, 512, true);
+  };
+
   // Graphics quality: High renders through a composer with soft corner shading (GTAO) and sharper shadows.
   useEffect(() => {
     const c = ctx.current;
     if (!c) return;
     const high = quality === "high";
+    syncLiveMirrors();
     // Standard: modest resolution, hard-edged shadows, no corner shading. High: full screen
     // resolution, soft shadows, sharper shadow maps, corner shading and finer curves.
     const full = Math.min(window.devicePixelRatio || 1, high ? 2 : 1.25);
@@ -920,6 +940,8 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       const eyeLevel = view === "eye" || view === "eye2" || view === "eye3" || view === "eye4" || view === "doorway";
       props.current = { ...props.current, selected: null, wallMode: eyeLevel ? "up" : view === "plan" || view === "overview" ? "auto" : props.current.wallMode };
       c.applyWallVisibility();
+      // The live view's lower-resolution mirror reflections are left out (the render makes its own).
+      for (const m of liveMirrors.current) m.visible = false;
       const scene = c.world.clone(true);
       // Wall materials are shared with the design view, which fades them again below; the copy keeps its own.
       const ownMaterials: THREE.Material[] = [];
@@ -1175,6 +1197,7 @@ export const Viewport3D = forwardRef<ViewportHandle, {
       } finally {
         for (const m of ownMaterials) m.dispose();
         for (const o of added) { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose?.(); (m.userData.mirrorTarget as THREE.WebGLRenderTarget | undefined)?.dispose(); }
+        for (const m of liveMirrors.current) m.visible = true;
         scene.traverse((o) => { const l = o as THREE.DirectionalLight; if ((l.isDirectionalLight || (o as THREE.PointLight).isPointLight) && l.shadow) l.shadow.map?.dispose(); });
         r.dispose();
         r.forceContextLoss();

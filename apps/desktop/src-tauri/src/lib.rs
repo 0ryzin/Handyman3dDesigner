@@ -12,6 +12,7 @@ mod design;
 mod engine;
 mod extract;
 mod features;
+mod finishing;
 mod bathroom;
 mod furniture;
 mod fittings;
@@ -692,6 +693,26 @@ fn texture_list(db: State<'_, Db>) -> Result<Vec<textures::UserTexture>, String>
     with_db(&db, textures::list)
 }
 
+/// The plinth, cornice, pelmet, end panels and fillers the project's kitchen units need, with
+/// matching products.
+#[tauri::command]
+fn kitchen_finishing(db: State<'_, Db>, project_id: i64) -> Result<Vec<finishing::Need>, String> {
+    with_db(&db, |c| {
+        let items = design::placed_items(c, project_id)?;
+        let walls = design::get(c, project_id)?.room.map(|r| r.walls).unwrap_or_default();
+        Ok(finishing::needs(&items, &walls))
+    })
+}
+
+/// Puts a matched finishing product in the basket (at least this many).
+#[tauri::command]
+fn kitchen_finishing_add(db: State<'_, Db>, project_id: i64, key: String, quantity: i64) -> Result<basket::Basket, String> {
+    with_db(&db, |c| {
+        let p = shop::add_to_catalogue(c, &key)?;
+        basket::ensure_quantity(c, project_id, p.id, quantity.max(1))
+    })
+}
+
 /// The catalogue shower kits for a shower tray or bath.
 #[tauri::command]
 fn shower_choices(config: products::ProductConfig) -> Vec<taps::TapChoice> {
@@ -1084,6 +1105,8 @@ pub fn run() {
             texture_remove,
             texture_list,
             smartcheck_manual,
+            kitchen_finishing,
+            kitchen_finishing_add,
             smartfit_joins,
             smartfit_finishes,
             business_get,

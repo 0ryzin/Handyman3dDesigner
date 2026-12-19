@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /**
- * Real mirror reflections for final renders: a flat mirror surface that, each time it is drawn,
+ * Real mirror reflections (final renders, and the live view at High quality at a lower resolution): a flat mirror surface that, each time it is drawn,
  * first draws the room from the mirrored camera (the camera reflected in the mirror's plane, with
  * the near plane cut along the mirror so nothing behind it shows) into a texture, then shows that
  * texture projected onto itself. This is the standard planar-reflection method; the picture in the
@@ -96,7 +96,7 @@ export function createMirror(geometry: THREE.BufferGeometry, size: number, tint 
  * for each, finds its face towards the room, its size and whether it is round, and puts a
  * reflecting surface just in front of it. Returns the objects added (to dispose of afterwards).
  */
-export function addMirrors(scene: THREE.Object3D, roomCentre: THREE.Vector3, size: number): THREE.Mesh[] {
+export function addMirrors(scene: THREE.Object3D, roomCentre: THREE.Vector3, size: number, attach = false): THREE.Mesh[] {
   const found: THREE.Mesh[] = [];
   scene.traverse((o) => {
     const m = o as THREE.Mesh;
@@ -153,6 +153,9 @@ export function addMirrors(scene: THREE.Object3D, roomCentre: THREE.Vector3, siz
     mirror.position.copy(at);
     mirror.lookAt(at.clone().add(n));
     scene.add(mirror);
+    // In the live view the reflecting surface rides on the mirror's glass, so it is hidden or
+    // faded with it (e.g. when its wall is cut away).
+    if (attach) m.attach(mirror);
     added.push(mirror);
   }
   return added;

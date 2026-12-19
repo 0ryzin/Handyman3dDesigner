@@ -71149,6 +71149,4851 @@
    },
    "checkedOn": "2026-12-19",
    "note": "The number of shelves isn't read from the page: it's set by height (change it in the options). Sizes and price (£89.00 including VAT) from IKEA's product page, read 19 Dec 2026; sizes not given there are marked as missing."
+  },
+  {
+   "key": "ik-forb-40327505",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Plinth, white, 220x8 cm",
+   "code": "403.275.05",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-plinth-white-40327505/",
+   "widthMm": 2200,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 1900,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Plinth for IKEA METOD kitchens, white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "METOD",
+     "trimLengthMm": "2200"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-70526787",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Plinth, matt anthracite, 220x8 cm",
+   "code": "705.267.87",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-plinth-matt-anthracite-70526787/",
+   "widthMm": 2200,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 2400,
+   "colour": "Matt anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Plinth for IKEA METOD kitchens, matt anthracite.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "METOD",
+     "trimLengthMm": "2200"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-50417666",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Plinth, matt white, 220x8 cm",
+   "code": "504.176.66",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-plinth-matt-white-50417666/",
+   "widthMm": 2200,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 1800,
+   "colour": "Matt white",
+   "finish": "",
+   "material": "",
+   "summary": "Plinth for IKEA METOD kitchens, matt white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "METOD",
+     "trimLengthMm": "2200"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-60558509",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Plinth, brown walnut effect, 220x8 cm",
+   "code": "605.585.09",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-plinth-brown-walnut-effect-60558509/",
+   "widthMm": 2200,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 1300,
+   "colour": "Brown walnut effect",
+   "finish": "",
+   "material": "",
+   "summary": "Plinth for IKEA METOD kitchens, brown walnut effect.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "METOD",
+     "trimLengthMm": "2200"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-60280776",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Plinth, off-white, 220x8 cm",
+   "code": "602.807.76",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-plinth-off-white-60280776/",
+   "widthMm": 2200,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 1800,
+   "colour": "Off-white",
+   "finish": "",
+   "material": "",
+   "summary": "Plinth for IKEA METOD kitchens, off-white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "METOD",
+     "trimLengthMm": "2200"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-80454110",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Plinth, dark grey, 220x8 cm",
+   "code": "804.541.10",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-plinth-dark-grey-80454110/",
+   "widthMm": 2200,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 1800,
+   "colour": "Dark grey",
+   "finish": "",
+   "material": "",
+   "summary": "Plinth for IKEA METOD kitchens, dark grey.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "METOD",
+     "trimLengthMm": "2200"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-70397506",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Plinth, high-gloss white, 220x8 cm",
+   "code": "703.975.06",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-plinth-high-gloss-white-70397506/",
+   "widthMm": 2200,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 1800,
+   "colour": "High-gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Plinth for IKEA METOD kitchens, high-gloss white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "METOD",
+     "trimLengthMm": "2200"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-30261307",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Decorative plinth, off-white, 221x8 cm",
+   "code": "302.613.07",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-decorative-plinth-off-white-30261307/",
+   "widthMm": 2210,
+   "heightMm": 80,
+   "depthMm": 0,
+   "pricePence": 2300,
+   "colour": "Off-white",
+   "finish": "",
+   "material": "",
+   "summary": "Decorative plinth for IKEA METOD kitchens, off-white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "METOD",
+     "trimLengthMm": "2210"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-70567848",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, high-gloss white, 62x220 cm",
+   "code": "705.678.48",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-high-gloss-white-70567848/",
+   "widthMm": 620,
+   "heightMm": 2200,
+   "depthMm": 0,
+   "pricePence": 5900,
+   "colour": "High-gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, high-gloss white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-90297884",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, white, 62x220 cm",
+   "code": "902.978.84",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-white-90297884/",
+   "widthMm": 620,
+   "heightMm": 2200,
+   "depthMm": 0,
+   "pricePence": 4200,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-70649000",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, dark grey, 39x81 cm",
+   "code": "706.490.00",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-dark-grey-70649000/",
+   "widthMm": 390,
+   "heightMm": 810,
+   "depthMm": 0,
+   "pricePence": 1500,
+   "colour": "Dark grey",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, dark grey.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-00567842",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, high-gloss white, 39x86 cm",
+   "code": "005.678.42",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-high-gloss-white-00567842/",
+   "widthMm": 390,
+   "heightMm": 860,
+   "depthMm": 0,
+   "pricePence": 2500,
+   "colour": "High-gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, high-gloss white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-40297886",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, white, 62x80 cm",
+   "code": "402.978.86",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-white-40297886/",
+   "widthMm": 620,
+   "heightMm": 800,
+   "depthMm": 0,
+   "pricePence": 2100,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-40234460",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, off-white, 62x220 cm",
+   "code": "402.344.60",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-off-white-40234460/",
+   "widthMm": 620,
+   "heightMm": 2200,
+   "depthMm": 0,
+   "pricePence": 5900,
+   "colour": "Off-white",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, off-white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-60648968",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, high-gloss white, 39x81 cm",
+   "code": "606.489.68",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-high-gloss-white-60648968/",
+   "widthMm": 390,
+   "heightMm": 810,
+   "depthMm": 0,
+   "pricePence": 1500,
+   "colour": "High-gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, high-gloss white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-50567854",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, high-gloss white, 62x80 cm",
+   "code": "505.678.54",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-high-gloss-white-50567854/",
+   "widthMm": 620,
+   "heightMm": 800,
+   "depthMm": 0,
+   "pricePence": 3300,
+   "colour": "High-gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, high-gloss white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-00526738",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, matt anthracite, 62x220 cm",
+   "code": "005.267.38",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-matt-anthracite-00526738/",
+   "widthMm": 620,
+   "heightMm": 2200,
+   "depthMm": 0,
+   "pricePence": 5900,
+   "colour": "Matt anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, matt anthracite.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-10297883",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, white, 39x86 cm",
+   "code": "102.978.83",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-white-10297883/",
+   "widthMm": 390,
+   "heightMm": 860,
+   "depthMm": 0,
+   "pricePence": 1800,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-40567840",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, high-gloss white, 39x240 cm",
+   "code": "405.678.40",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-high-gloss-white-40567840/",
+   "widthMm": 390,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 6100,
+   "colour": "High-gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, high-gloss white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-30297882",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, white, 39x240 cm",
+   "code": "302.978.82",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-white-30297882/",
+   "widthMm": 390,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 4200,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-40234436",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, off-white, 39x86 cm",
+   "code": "402.344.36",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-off-white-40234436/",
+   "widthMm": 390,
+   "heightMm": 860,
+   "depthMm": 0,
+   "pricePence": 2500,
+   "colour": "Off-white",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, off-white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-40526736",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, matt anthracite, 39x240 cm",
+   "code": "405.267.36",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-matt-anthracite-40526736/",
+   "widthMm": 390,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 6100,
+   "colour": "Matt anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, matt anthracite.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-50454079",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, dark grey, 39x240 cm",
+   "code": "504.540.79",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-dark-grey-50454079/",
+   "widthMm": 390,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 6100,
+   "colour": "Dark grey",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, dark grey.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-20567841",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Cover panel, matt white, 39x240 cm",
+   "code": "205.678.41",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-cover-panel-matt-white-20567841/",
+   "widthMm": 390,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 6100,
+   "colour": "Matt white",
+   "finish": "",
+   "material": "",
+   "summary": "Cover panel for IKEA METOD kitchens, matt white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "METOD",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-50397480",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Rounded deco strip/moulding, high-gloss white, 221 cm",
+   "code": "503.974.80",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-rounded-deco-strip-moulding-high-gloss-white-50397480/",
+   "widthMm": 2210,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2300,
+   "colour": "High-gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Rounded deco strip/moulding for IKEA METOD kitchens, high-gloss white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "METOD",
+     "trimLengthMm": "2210"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-70417665",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Rounded deco strip/moulding, matt white, 221 cm",
+   "code": "704.176.65",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-rounded-deco-strip-moulding-matt-white-70417665/",
+   "widthMm": 2210,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2300,
+   "colour": "Matt white",
+   "finish": "",
+   "material": "",
+   "summary": "Rounded deco strip/moulding for IKEA METOD kitchens, matt white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "METOD",
+     "trimLengthMm": "2210"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-50454084",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Rounded deco strip/moulding, dark grey, 221 cm",
+   "code": "504.540.84",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-rounded-deco-strip-moulding-dark-grey-50454084/",
+   "widthMm": 2210,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2300,
+   "colour": "Dark grey",
+   "finish": "",
+   "material": "",
+   "summary": "Rounded deco strip/moulding for IKEA METOD kitchens, dark grey.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "METOD",
+     "trimLengthMm": "2210"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-00526743",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Deco strip, matt anthracite, 221x1 cm",
+   "code": "005.267.43",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-deco-strip-matt-anthracite-00526743/",
+   "widthMm": 2210,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2300,
+   "colour": "Matt anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Deco strip for IKEA METOD kitchens, matt anthracite.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "METOD",
+     "trimLengthMm": "2210"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-00558480",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Deco strip, brown walnut effect, 221 cm",
+   "code": "005.584.80",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-deco-strip-brown-walnut-effect-00558480/",
+   "widthMm": 2210,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 1400,
+   "colour": "Brown walnut effect",
+   "finish": "",
+   "material": "",
+   "summary": "Deco strip for IKEA METOD kitchens, brown walnut effect.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "METOD",
+     "trimLengthMm": "2210"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-20297887",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Rounded deco strip/moulding, white, 221 cm",
+   "code": "202.978.87",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-rounded-deco-strip-moulding-white-20297887/",
+   "widthMm": 2210,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2000,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Rounded deco strip/moulding for IKEA METOD kitchens, white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "METOD",
+     "trimLengthMm": "2210"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "ik-forb-70206960",
+   "retailer": "IKEA",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "FÖRBÄTTRA Rounded deco strip/moulding, off-white, 221 cm",
+   "code": "702.069.60",
+   "url": "https://www.ikea.com/gb/en/p/foerbaettra-rounded-deco-strip-moulding-off-white-70206960/",
+   "widthMm": 2210,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2300,
+   "colour": "Off-white",
+   "finish": "",
+   "material": "",
+   "summary": "Rounded deco strip/moulding for IKEA METOD kitchens, off-white.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "METOD",
+     "trimLengthMm": "2210"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes as IKEA states them (length × height for plinths and strips; width × height for cover panels). Thickness isn't stated."
+  },
+  {
+   "key": "wk-fin-122928",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Dakota White Continuous Plinth - 2.6m",
+   "code": "122928",
+   "url": "https://www.wickes.co.uk/Wickes-Dakota-White-Continuous-Plinth---2-6m/p/122928",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3100,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Dakota White Continuous Plinth - 2.6m for the Wickes Dakota kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Dakota",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-122923",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando/Madison White Gloss Continuous Plinth - 2.6m",
+   "code": "122923",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Madison-White-Gloss-Continuous-Plinth---2-6m/p/122923",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4100,
+   "colour": "White Gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando/Madison White Gloss Continuous Plinth - 2.6m for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Orlando/Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309140",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando Scandi Oak - 2.6m Plinth",
+   "code": "309140",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Scandi-Oak---2-6m-Plinth/p/309140",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Scandi Oak",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando Scandi Oak - 2.6m Plinth for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Orlando",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-250015",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Navy Reversible Continuous Plinth - 2.6m",
+   "code": "250015",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Navy-Reversible-Continuous-Plinth---2-6m/p/250015",
+   "widthMm": 2600,
+   "heightMm": 140,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Navy",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Navy Reversible Continuous Plinth - 2.6m for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-122918",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando/Madison Grey Gloss Continuous Plinth - 2.6m",
+   "code": "122918",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Madison-Grey-Gloss-Continuous-Plinth---2-6m/p/122918",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Grey Gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando/Madison Grey Gloss Continuous Plinth - 2.6m for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Orlando/Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307279",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Stone Shaker Continuous Plinth - 2.6m",
+   "code": "307279",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Stone-Shaker-Continuous-Plinth---2-6m/p/307279",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Stone",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Stone Shaker Continuous Plinth - 2.6m for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307367",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando Marine Blue Plinth - 2.6m",
+   "code": "307367",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Marine-Blue-Plinth---2-6m/p/307367",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3600,
+   "colour": "Marine Blue",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando Marine Blue Plinth - 2.6m for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Orlando",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-304934",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Dark Grey Gloss Continuous Plinth - 2.6m",
+   "code": "304934",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Dark-Grey-Gloss-Continuous-Plinth---2-6m/p/304934",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3900,
+   "colour": "Dark Grey Gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Dark Grey Gloss Continuous Plinth - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309006",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Porcelain - 2.6m Plinth",
+   "code": "309006",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Porcelain---2-6m-Plinth/p/309006",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Porcelain",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Porcelain - 2.6m Plinth for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307492",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Sage Shaker Continuous Plinth - 2.6m",
+   "code": "307492",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Sage-Shaker-Continuous-Plinth---2-6m/p/307492",
+   "widthMm": 2600,
+   "heightMm": 140,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Sage",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Sage Shaker Continuous Plinth - 2.6m for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309051",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Forest Green - 2.6m Plinth",
+   "code": "309051",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Forest-Green---2-6m-Plinth/p/309051",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Forest Green",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Forest Green - 2.6m Plinth for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307144",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Grey Reversible Continuous Plinth - 2.6m",
+   "code": "307144",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Grey-Reversible-Continuous-Plinth---2-6m/p/307144",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Grey",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Grey Reversible Continuous Plinth - 2.6m for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-308961",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Reed Green - 2.6m Plinth",
+   "code": "308961",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Reed-Green---2-6m-Plinth/p/308961",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Reed Green",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Reed Green - 2.6m Plinth for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309228",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Gloss Stone - 2.6m Plinth",
+   "code": "309228",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Gloss-Stone---2-6m-Plinth/p/309228",
+   "widthMm": 2600,
+   "heightMm": 140,
+   "depthMm": 0,
+   "pricePence": 3900,
+   "colour": "Gloss Stone",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Gloss Stone - 2.6m Plinth for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-311783",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Modular Single Oak Plinth - 2440mm",
+   "code": "311783",
+   "url": "https://www.wickes.co.uk/Wickes-Modular-Single-Oak-Plinth---2440mm/p/311783",
+   "widthMm": 2440,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2000,
+   "colour": "Oak",
+   "finish": "",
+   "material": "",
+   "summary": "Modular Single Oak Plinth - 2440mm for the Wickes Modular kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Modular",
+     "trimLengthMm": "2440"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-122946",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Dakota White Matt Slab Contemporary Cornice - 2.6m",
+   "code": "122946",
+   "url": "https://www.wickes.co.uk/Wickes-Dakota-White-Matt-Slab-Contemporary-Cornice---2-6m/p/122946",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2400,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Dakota White Matt Slab Contemporary Cornice - 2.6m for the Wickes Dakota kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Dakota",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-311782",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Modular Single White Plinth - 2440mm",
+   "code": "311782",
+   "url": "https://www.wickes.co.uk/Wickes-Modular-Single-White-Plinth---2440mm/p/311782",
+   "widthMm": 2440,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 2000,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Modular Single White Plinth - 2440mm for the Wickes Modular kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Modular",
+     "trimLengthMm": "2440"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-304978",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Grey Gloss Continuous Plinth - 2.6m",
+   "code": "304978",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Grey-Gloss-Continuous-Plinth---2-6m/p/304978",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3900,
+   "colour": "Grey Gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Grey Gloss Continuous Plinth - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307055",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Reed Green Plinth - 2.6m",
+   "code": "307055",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Reed-Green-Plinth---2-6m/p/307055",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3900,
+   "colour": "Reed Green",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Reed Green Plinth - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307411",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando Reed Green Plinth - 2.6m",
+   "code": "307411",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Reed-Green-Plinth---2-6m/p/307411",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3600,
+   "colour": "Reed Green",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando Reed Green Plinth - 2.6m for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Orlando",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-305469",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Marine Blue Plinth - 2.6m",
+   "code": "305469",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Marine-Blue-Plinth---2-6m/p/305469",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3900,
+   "colour": "Marine Blue",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Marine Blue Plinth - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307506",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Matt White Continuous Plinth - 2.6m",
+   "code": "307506",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Matt-White-Continuous-Plinth---2-6m/p/307506",
+   "widthMm": 2600,
+   "heightMm": 140,
+   "depthMm": 0,
+   "pricePence": 3900,
+   "colour": "Matt White",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Matt White Continuous Plinth - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309184",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando Gloss Stone - 2.6m Plinth",
+   "code": "309184",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Gloss-Stone---2-6m-Plinth/p/309184",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Gloss Stone",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando Gloss Stone - 2.6m Plinth for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Orlando",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307280",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Stone Shaker Contemporary Cornice - 2.6m",
+   "code": "307280",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Stone-Shaker-Contemporary-Cornice---2-6m/p/307280",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Stone",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Stone Shaker Contemporary Cornice - 2.6m for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-122947",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando/Madison White Gloss Contemporary Cornice - 2.6m",
+   "code": "122947",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Madison-White-Gloss-Contemporary-Cornice---2-6m/p/122947",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "White Gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando/Madison White Gloss Contemporary Cornice - 2.6m for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Orlando/Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-308916",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Dusky Pink - 2.6m Plinth",
+   "code": "308916",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Dusky-Pink---2-6m-Plinth/p/308916",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Dusky Pink",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Dusky Pink - 2.6m Plinth for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-122984",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando/Madison Grey Gloss Contemporary Cornice - 2.6m",
+   "code": "122984",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Madison-Grey-Gloss-Contemporary-Cornice---2-6m/p/122984",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3900,
+   "colour": "Grey Gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando/Madison Grey Gloss Contemporary Cornice - 2.6m for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Orlando/Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-250018",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Navy Shaker Decorative Wall End Panel - 18mm",
+   "code": "250018",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Navy-Shaker-Decorative-Wall-End-Panel---18mm/p/250018",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 4600,
+   "colour": "Navy",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Navy Shaker Decorative Wall End Panel - 18mm for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Ohio",
+     "panelFor": "wall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Wickes doesn't state this panel's size consistently; check before ordering."
+  },
+  {
+   "key": "wk-fin-250017",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Navy Shaker Decorative Tall End Panel - 18mm",
+   "code": "250017",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Navy-Shaker-Decorative-Tall-End-Panel---18mm/p/250017",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 8500,
+   "colour": "Navy",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Navy Shaker Decorative Tall End Panel - 18mm for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Ohio",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Wickes doesn't state this panel's size consistently; check before ordering."
+  },
+  {
+   "key": "wk-fin-311780",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Modular Single End Panel - Oak",
+   "code": "311780",
+   "url": "https://www.wickes.co.uk/Wickes-Modular-Single-End-Panel---Oak/p/311780",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 5000,
+   "colour": "Oak",
+   "finish": "",
+   "material": "",
+   "summary": "Modular Single End Panel - Oak for the Wickes Modular kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Modular",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Wickes doesn't state this panel's size consistently; check before ordering."
+  },
+  {
+   "key": "wk-fin-311779",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Modular Single End Panel - White",
+   "code": "311779",
+   "url": "https://www.wickes.co.uk/Wickes-Modular-Single-End-Panel---White/p/311779",
+   "widthMm": 0,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 5000,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Modular Single End Panel - White for the Wickes Modular kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "missing",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Modular",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Wickes doesn't state this panel's size consistently; check before ordering."
+  },
+  {
+   "key": "wk-fin-250014",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Navy Shaker Contemporary Cornice - 2.6m",
+   "code": "250014",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Navy-Shaker-Contemporary-Cornice---2-6m/p/250014",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Navy",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Navy Shaker Contemporary Cornice - 2.6m for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307145",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Grey Shaker Contemporary Cornice - 2.6m",
+   "code": "307145",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Grey-Shaker-Contemporary-Cornice---2-6m/p/307145",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Grey",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Grey Shaker Contemporary Cornice - 2.6m for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-304935",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Dark Grey Gloss Contemporary Cornice - 2.6m",
+   "code": "304935",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Dark-Grey-Gloss-Contemporary-Cornice---2-6m/p/304935",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Dark Grey Gloss",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Dark Grey Gloss Contemporary Cornice - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307493",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Sage Shaker Contemporary Cornice - 2.6m",
+   "code": "307493",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Sage-Shaker-Contemporary-Cornice---2-6m/p/307493",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Sage",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Sage Shaker Contemporary Cornice - 2.6m for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307056",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Reed Green Cornice - 2.6m",
+   "code": "307056",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Reed-Green-Cornice---2-6m/p/307056",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Reed Green",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Reed Green Cornice - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-305480",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Marine Blue Cornice - 2.6m",
+   "code": "305480",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Marine-Blue-Cornice---2-6m/p/305480",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Marine Blue",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Marine Blue Cornice - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-304979",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Gloss Grey Cornice - 2.6m",
+   "code": "304979",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Gloss-Grey-Cornice---2-6m/p/304979",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Gloss Grey",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Gloss Grey Cornice - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307368",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando Marine Blue Cornice - 2.6m",
+   "code": "307368",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Marine-Blue-Cornice---2-6m/p/307368",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Marine Blue",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando Marine Blue Cornice - 2.6m for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Orlando",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307412",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando Reed Green Cornice - 2.6m",
+   "code": "307412",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Reed-Green-Cornice---2-6m/p/307412",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Reed Green",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando Reed Green Cornice - 2.6m for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Orlando",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-307507",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Matt White Contemporary Cornice - 2.6m",
+   "code": "307507",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Matt-White-Contemporary-Cornice---2-6m/p/307507",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Matt White",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Matt White Contemporary Cornice - 2.6m for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "cornice",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309007",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Porcelain - 2.6m Cornice/Pelmet",
+   "code": "309007",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Porcelain---2-6m-Cornice-Pelmet/p/309007",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Porcelain",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Porcelain - 2.6m Cornice/Pelmet for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309052",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Forest Green - 2.6m Cornice/Pelmet",
+   "code": "309052",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Forest-Green---2-6m-Cornice-Pelmet/p/309052",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Forest Green",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Forest Green - 2.6m Cornice/Pelmet for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-308962",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Reed Green - 2.6m Cornice/Pelmet",
+   "code": "308962",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Reed-Green---2-6m-Cornice-Pelmet/p/308962",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Reed Green",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Reed Green - 2.6m Cornice/Pelmet for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309229",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Madison Gloss Stone - 2.6m Cornice/Pelmet",
+   "code": "309229",
+   "url": "https://www.wickes.co.uk/Wickes-Madison-Gloss-Stone---2-6m-Cornice-Pelmet/p/309229",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Gloss Stone",
+   "finish": "",
+   "material": "",
+   "summary": "Madison Gloss Stone - 2.6m Cornice/Pelmet for the Wickes Madison kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Madison",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309185",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando Gloss Stone - 2.6m Cornice/Pelmet",
+   "code": "309185",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Gloss-Stone---2-6m-Cornice-Pelmet/p/309185",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Gloss Stone",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando Gloss Stone - 2.6m Cornice/Pelmet for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Orlando",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-308917",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Dusky Pink - 2.6m Cornice/Pelmet",
+   "code": "308917",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Dusky-Pink---2-6m-Cornice-Pelmet/p/308917",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Dusky Pink",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Dusky Pink - 2.6m Cornice/Pelmet for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309097",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Hazy Blue - 2.6m Cornice/Pelmet",
+   "code": "309097",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Hazy-Blue---2-6m-Cornice-Pelmet/p/309097",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3400,
+   "colour": "Hazy Blue",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Hazy Blue - 2.6m Cornice/Pelmet for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309141",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Orlando Scandi Oak - 2.6m Cornice/Pelmet",
+   "code": "309141",
+   "url": "https://www.wickes.co.uk/Wickes-Orlando-Scandi-Oak---2-6m-Cornice-Pelmet/p/309141",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Scandi Oak",
+   "finish": "",
+   "material": "",
+   "summary": "Orlando Scandi Oak - 2.6m Cornice/Pelmet for the Wickes Orlando kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Orlando",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "wk-fin-309096",
+   "retailer": "Wickes",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "Wickes Ohio Hazy Blue - 2.6m Plinth",
+   "code": "309096",
+   "url": "https://www.wickes.co.uk/Wickes-Ohio-Hazy-Blue---2-6m-Plinth/p/309096",
+   "widthMm": 2600,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3700,
+   "colour": "Hazy Blue",
+   "finish": "",
+   "material": "",
+   "summary": "Ohio Hazy Blue - 2.6m Plinth for the Wickes Ohio kitchen range.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Ohio",
+     "trimLengthMm": "2600"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Length from the product name; other sizes aren't stated consistently on the page."
+  },
+  {
+   "key": "bq-fin-3663602640257",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia White Square edge Gloss white slab Plinth, (L)2400mm",
+   "code": "3663602640257",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-white-square-edge-gloss-white-slab-plinth-l-2400mm/3663602640257_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia White Square edge Gloss white slab Plinth, (L)2400mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Stevia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640455",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Cream Square edge Gloss cream slab Plinth, (L)2400mm",
+   "code": "3663602640455",
+   "url": "https://www.diy.com/departments/goodhome-stevia-cream-square-edge-gloss-cream-slab-plinth-l-2400mm/3663602640455_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Cream",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Cream Square edge Gloss cream slab Plinth, (L)2400mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Stevia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340442174",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Sandstone Stone effect Square edge Plinth, (L)2400mm",
+   "code": "5059340442174",
+   "url": "https://www.diy.com/departments/goodhome-stevia-sandstone-stone-effect-square-edge-plinth-l-2400mm/5059340442174_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Sandstone Stone effect",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Sandstone Stone effect Square edge Plinth, (L)2400mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Stevia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640851",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Anthracite Square edge Gloss anthracite slab Plinth, (L)2400mm",
+   "code": "3663602640851",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-anthracite-square-edge-gloss-anthracite-slab-plinth-l-2400mm/3663602640851_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Anthracite Square edge Gloss anthracite slab Plinth, (L)2400mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Stevia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640264",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss white Straight Cornice & pelmet, (L)2400mm (H)35mm",
+   "code": "3663602640264",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-white-straight-cornice-pelmet-l-2400mm-h-35mm/3663602640264_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 35,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss white Straight Cornice & pelmet, (L)2400mm (H)35mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Stevia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640219",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss white slab Standard Base End support panel (H)870mm (W)590mm",
+   "code": "3663602640219",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-white-slab-standard-base-end-support-panel-h-870mm-w-590mm/3663602640219_BQ.prd",
+   "widthMm": 590,
+   "heightMm": 870,
+   "depthMm": 0,
+   "pricePence": 5000,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss white slab Standard Base End support panel (H)870mm (W)590mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340090481",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Light grey Square edge Plinth, (L)2400mm",
+   "code": "5059340090481",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-light-grey-square-edge-plinth-l-2400mm/5059340090481_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Light grey",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Light grey Square edge Plinth, (L)2400mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340442211",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Matt sandstone slab Standard Base End support panel (H)870mm (W)590mm",
+   "code": "5059340442211",
+   "url": "https://www.diy.com/departments/goodhome-stevia-matt-sandstone-slab-standard-base-end-support-panel-h-870mm-w-590mm/5059340442211_BQ.prd",
+   "widthMm": 590,
+   "heightMm": 870,
+   "depthMm": 0,
+   "pricePence": 5000,
+   "colour": "Matt sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Matt sandstone slab Standard Base End support panel (H)870mm (W)590mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640417",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss cream slab Standard Base End support panel (H)870mm (W)590mm",
+   "code": "3663602640417",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-cream-slab-standard-base-end-support-panel-h-870mm-w-590mm/3663602640417_BQ.prd",
+   "widthMm": 590,
+   "heightMm": 870,
+   "depthMm": 0,
+   "pricePence": 5000,
+   "colour": "Gloss cream",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss cream slab Standard Base End support panel (H)870mm (W)590mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602647645",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss white Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "3663602647645",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-white-standard-appliance-filler-panel-h-115mm-w-597mm/3663602647645_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 3600,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss white Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340398518",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss white Slab Tall Clad on end panel (H)2400mm (W)640mm",
+   "code": "5059340398518",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-white-slab-tall-clad-on-end-panel-h-2400mm-w-640mm/5059340398518_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 10000,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss white Slab Tall Clad on end panel (H)2400mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022721150",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Carbon Square edge Plinth, (L)2400mm",
+   "code": "5063022721150",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-carbon-square-edge-plinth-l-2400mm/5063022721150_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Carbon",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Carbon Square edge Plinth, (L)2400mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640813",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss anthracite slab Standard End support panel (H)870mm (W)590mm",
+   "code": "3663602640813",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-anthracite-slab-standard-end-support-panel-h-870mm-w-590mm/3663602640813_BQ.prd",
+   "widthMm": 590,
+   "heightMm": 870,
+   "depthMm": 0,
+   "pricePence": 5000,
+   "colour": "Gloss anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss anthracite slab Standard End support panel (H)870mm (W)590mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640462",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss cream Straight Cornice & pelmet, (L)2400mm (H)35mm",
+   "code": "3663602640462",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-cream-straight-cornice-pelmet-l-2400mm-h-35mm/3663602640462_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 35,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Gloss cream",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss cream Straight Cornice & pelmet, (L)2400mm (H)35mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Stevia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640226",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss white slab Standard Wall Clad on end panel (H)960mm (W)360mm",
+   "code": "3663602640226",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-white-slab-standard-wall-clad-on-end-panel-h-960mm-w-360mm/3663602640226_BQ.prd",
+   "widthMm": 360,
+   "heightMm": 960,
+   "depthMm": 0,
+   "pricePence": 5900,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss white slab Standard Wall Clad on end panel (H)960mm (W)360mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "wall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340398464",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Matt midnight blue Tall Clad on end panel (H)2400mm (W)640mm",
+   "code": "5059340398464",
+   "url": "https://www.diy.com/departments/goodhome-stevia-matt-midnight-blue-tall-clad-on-end-panel-h-2400mm-w-640mm/5059340398464_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 10000,
+   "colour": "Matt midnight blue",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Matt midnight blue Tall Clad on end panel (H)2400mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340242910",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss white Slab Standard Clad on end panel (H)934mm (W)640mm",
+   "code": "5059340242910",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-white-slab-standard-clad-on-end-panel-h-934mm-w-640mm/5059340242910_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 934,
+   "depthMm": 0,
+   "pricePence": 6400,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss white Slab Standard Clad on end panel (H)934mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340442129",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Matt sandstone effect Straight Slab Cornice & pelmet, (L)2400mm (H)35mm",
+   "code": "5059340442129",
+   "url": "https://www.diy.com/departments/goodhome-stevia-matt-sandstone-effect-straight-slab-cornice-pelmet-l-2400mm-h-35mm/5059340442129_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 35,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Matt sandstone effect",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Matt sandstone effect Straight Slab Cornice & pelmet, (L)2400mm (H)35mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Stevia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340398495",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss light grey Slab Standard Clad on end panel (H)2400mm (W)640mm",
+   "code": "5059340398495",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-light-grey-slab-standard-clad-on-end-panel-h-2400mm-w-640mm/5059340398495_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 10000,
+   "colour": "Gloss light grey",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss light grey Slab Standard Clad on end panel (H)2400mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340442198",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Matt sandstone slab Tall Appliance & larder Clad on end panel (H)2400mm (W)640mm",
+   "code": "5059340442198",
+   "url": "https://www.diy.com/departments/goodhome-stevia-matt-sandstone-slab-tall-appliance-larder-clad-on-end-panel-h-2400mm-w-640mm/5059340442198_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 10000,
+   "colour": "Matt sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Matt sandstone slab Tall Appliance & larder Clad on end panel (H)2400mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640868",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss anthracite Straight Cornice & pelmet, (L)2400mm (H)35mm",
+   "code": "3663602640868",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-anthracite-straight-cornice-pelmet-l-2400mm-h-35mm/3663602640868_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 35,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Gloss anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss anthracite Straight Cornice & pelmet, (L)2400mm (H)35mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Stevia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640158",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss white light oak effect Standard Wall End panel (H)720mm (W)320mm",
+   "code": "3663602640158",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-white-light-oak-effect-standard-wall-end-panel-h-720mm-w-320mm/3663602640158_BQ.prd",
+   "widthMm": 320,
+   "heightMm": 720,
+   "depthMm": 0,
+   "pricePence": 4300,
+   "colour": "Gloss white light oak effect",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss white light oak effect Standard Wall End panel (H)720mm (W)320mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "wall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340442181",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Matt sandstone slab Standard Base Clad on end panel (H)934mm (W)640mm",
+   "code": "5059340442181",
+   "url": "https://www.diy.com/departments/goodhome-stevia-matt-sandstone-slab-standard-base-clad-on-end-panel-h-934mm-w-640mm/5059340442181_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 934,
+   "depthMm": 0,
+   "pricePence": 6400,
+   "colour": "Matt sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Matt sandstone slab Standard Base Clad on end panel (H)934mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340242972",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss anthracite Slab Standard Clad on end panel (H)934mm (W)640mm",
+   "code": "5059340242972",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-anthracite-slab-standard-clad-on-end-panel-h-934mm-w-640mm/5059340242972_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 934,
+   "depthMm": 0,
+   "pricePence": 6400,
+   "colour": "Gloss anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss anthracite Slab Standard Clad on end panel (H)934mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640202",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss white slab Tall Appliance & larder End panel (H)2190mm (W)570mm, Pair",
+   "code": "3663602640202",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-white-slab-tall-appliance-larder-end-panel-h-2190mm-w-570mm-pair/3663602640202_BQ.prd",
+   "widthMm": 570,
+   "heightMm": 2190,
+   "depthMm": 0,
+   "pricePence": 11000,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss white slab Tall Appliance & larder End panel (H)2190mm (W)570mm, Pair.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "tall",
+     "packOf": "2"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sold as a pair. Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340242941",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss cream wood effect Slab Standard Clad on end panel (H)934mm (W)640mm",
+   "code": "5059340242941",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-cream-wood-effect-slab-standard-clad-on-end-panel-h-934mm-w-640mm/5059340242941_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 934,
+   "depthMm": 0,
+   "pricePence": 6400,
+   "colour": "Gloss cream wood effect",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss cream wood effect Slab Standard Clad on end panel (H)934mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340398501",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss cream Slab Tall End panel (H)2400mm (W)640mm",
+   "code": "5059340398501",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-cream-slab-tall-end-panel-h-2400mm-w-640mm/5059340398501_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 10000,
+   "colour": "Gloss cream",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss cream Slab Tall End panel (H)2400mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602640196",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss white wood effect Standard Larder & Appliance End panel (H)2010mm (W)570mm, Pair",
+   "code": "3663602640196",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-white-wood-effect-standard-larder-appliance-end-panel-h-2010mm-w-570mm-pair/3663602640196_BQ.prd",
+   "widthMm": 570,
+   "heightMm": 2010,
+   "depthMm": 0,
+   "pricePence": 9900,
+   "colour": "Gloss white wood effect",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss white wood effect Standard Larder & Appliance End panel (H)2010mm (W)570mm, Pair.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "tall",
+     "packOf": "2"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sold as a pair. Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340398488",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss anthracite Gloss anthracite Tall Clad on end panel (H)2400mm (W)640mm",
+   "code": "5059340398488",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-anthracite-gloss-anthracite-tall-clad-on-end-panel-h-2400mm-w-640mm/5059340398488_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 10000,
+   "colour": "Gloss anthracite Gloss anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss anthracite Gloss anthracite Tall Clad on end panel (H)2400mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340243009",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia & Garcinia Gloss light grey Slab Standard End panel (H)934mm (W)640mm",
+   "code": "5059340243009",
+   "url": "https://www.diy.com/departments/goodhome-stevia-garcinia-gloss-light-grey-slab-standard-end-panel-h-934mm-w-640mm/5059340243009_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 934,
+   "depthMm": 0,
+   "pricePence": 6400,
+   "colour": "Gloss light grey",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia & Garcinia Gloss light grey Slab Standard End panel (H)934mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Stevia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022724175",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Reed Green Square edge Plinth, (L)2400mm",
+   "code": "5063022724175",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-reed-green-square-edge-plinth-l-2400mm/5063022724175_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 0,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Reed Green",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Reed Green Square edge Plinth, (L)2400mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "missing",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "plinth",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602637882",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Caraway Matt white Standard Larder & Appliance End panel (H)2010mm (W)600mm, Pack of 2",
+   "code": "3663602637882",
+   "url": "https://www.diy.com/departments/goodhome-caraway-matt-white-standard-larder-appliance-end-panel-h-2010mm-w-600mm-pack-of-2/3663602637882_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 2010,
+   "depthMm": 0,
+   "pricePence": 7100,
+   "colour": "Matt white",
+   "finish": "",
+   "material": "",
+   "summary": "Caraway Matt white Standard Larder & Appliance End panel (H)2010mm (W)600mm, Pack of 2.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Caraway",
+     "panelFor": "tall",
+     "packOf": "2"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sold as a pair. Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602637561",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Caraway Matt white Standard Blanking panel (H)719mm (W)455mm",
+   "code": "3663602637561",
+   "url": "https://www.diy.com/departments/goodhome-caraway-matt-white-standard-blanking-panel-h-719mm-w-455mm/3663602637561_BQ.prd",
+   "widthMm": 455,
+   "heightMm": 719,
+   "depthMm": 0,
+   "pricePence": 2000,
+   "colour": "Matt white",
+   "finish": "",
+   "material": "",
+   "summary": "Caraway Matt white Standard Blanking panel (H)719mm (W)455mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "blanking",
+     "range": "Caraway"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340090443",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Gloss light grey Gloss light grey slab Standard End panel (H)870mm (W)590mm",
+   "code": "5059340090443",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-gloss-light-grey-gloss-light-grey-slab-standard-end-panel-h-870mm-w-590mm/5059340090443_BQ.prd",
+   "widthMm": 590,
+   "heightMm": 870,
+   "depthMm": 0,
+   "pricePence": 5000,
+   "colour": "Gloss light grey Gloss light grey",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Gloss light grey Gloss light grey slab Standard End panel (H)870mm (W)590mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Garcinia",
+     "panelFor": "base"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602637905",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Caraway Tall Appliance & larder End panel (H)2190mm (W)600mm, Pack of 2",
+   "code": "3663602637905",
+   "url": "https://www.diy.com/departments/goodhome-caraway-tall-appliance-larder-end-panel-h-2190mm-w-600mm-pack-of-2/3663602637905_BQ.prd",
+   "widthMm": 600,
+   "heightMm": 2190,
+   "depthMm": 0,
+   "pricePence": 7600,
+   "colour": "White",
+   "finish": "",
+   "material": "",
+   "summary": "Caraway Tall Appliance & larder End panel (H)2190mm (W)600mm, Pack of 2.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Caraway",
+     "panelFor": "tall",
+     "packOf": "2"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sold as a pair. Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022723796",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Gloss reed green Standard Clad on end panel (H)2400mm (W)640mm",
+   "code": "5063022723796",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-gloss-reed-green-standard-clad-on-end-panel-h-2400mm-w-640mm/5063022723796_BQ.prd",
+   "widthMm": 640,
+   "heightMm": 2400,
+   "depthMm": 0,
+   "pricePence": 10000,
+   "colour": "Gloss reed green",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Gloss reed green Standard Clad on end panel (H)2400mm (W)640mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "endPanel",
+     "range": "Garcinia",
+     "panelFor": "tall"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022724366",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Sandstone Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm",
+   "code": "5063022724366",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-sandstone-straight-smooth-cornice-pelmet-l-2400mm-h-16mm/5063022724366_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 16,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Sandstone Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022720771",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt carbon Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm",
+   "code": "5063022720771",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-carbon-straight-smooth-cornice-pelmet-l-2400mm-h-16mm/5063022720771_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 16,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Matt carbon",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt carbon Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022724243",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt sandstone Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm",
+   "code": "5063022724243",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-sandstone-straight-smooth-cornice-pelmet-l-2400mm-h-16mm/5063022724243_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 16,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Matt sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt sandstone Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602472018",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt grey Straight Cornice & pelmet, (L)2400mm (H)35mm",
+   "code": "3663602472018",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-grey-straight-cornice-pelmet-l-2400mm-h-35mm/3663602472018_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 35,
+   "depthMm": 0,
+   "pricePence": 5400,
+   "colour": "Matt grey",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt grey Straight Cornice & pelmet, (L)2400mm (H)35mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340129525",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt navy blue Straight Cornice & pelmet, (L)2400mm (H)35mm",
+   "code": "5059340129525",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-navy-blue-straight-cornice-pelmet-l-2400mm-h-35mm/5059340129525_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 35,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Matt navy blue",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt navy blue Straight Cornice & pelmet, (L)2400mm (H)35mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022723758",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Gloss reed green Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm",
+   "code": "5063022723758",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-gloss-reed-green-straight-smooth-cornice-pelmet-l-2400mm-h-16mm/5063022723758_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 16,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Gloss reed green",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Gloss reed green Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022722010",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt ocean blue Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm",
+   "code": "5063022722010",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-ocean-blue-straight-smooth-cornice-pelmet-l-2400mm-h-16mm/5063022722010_BQ.prd",
+   "widthMm": 2400,
+   "heightMm": 16,
+   "depthMm": 0,
+   "pricePence": 3500,
+   "colour": "Matt ocean blue",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt ocean blue Straight Smooth Cornice & pelmet, (L)2400mm (H)16mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "corniceAndPelmet",
+     "range": "Garcinia",
+     "trimLengthMm": "2400"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602651291",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Gloss white Standard Appliance Filler panel (H)58mm (W)597mm",
+   "code": "3663602651291",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-gloss-white-standard-appliance-filler-panel-h-58mm-w-597mm/3663602651291_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Gloss white Standard Appliance Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602648161",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss cream slab Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "3663602648161",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-cream-slab-standard-appliance-filler-panel-h-115mm-w-597mm/3663602648161_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 3600,
+   "colour": "Gloss cream",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss cream slab Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602651284",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Gloss white Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "3663602651284",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-gloss-white-standard-appliance-filler-panel-h-115mm-w-597mm/3663602651284_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Gloss white Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602473398",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt stone shaker Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "3663602473398",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-stone-shaker-standard-appliance-filler-panel-h-115mm-w-597mm/3663602473398_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 7200,
+   "colour": "Matt stone shaker",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt stone shaker Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602648178",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss cream slab Standard Appliance Filler panel (H)58mm (W)597mm",
+   "code": "3663602648178",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-cream-slab-standard-appliance-filler-panel-h-58mm-w-597mm/3663602648178_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3100,
+   "colour": "Gloss cream",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss cream slab Standard Appliance Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602647652",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss white slab Standard Appliance Filler panel (H)58mm (W)597mm",
+   "code": "3663602647652",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-white-slab-standard-appliance-filler-panel-h-58mm-w-597mm/3663602647652_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3100,
+   "colour": "Gloss white",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss white slab Standard Appliance Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340442419",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Matt sandstone Matt sandstone slab Standard Appliance & larder Appliance Filler panel (H)115mm (W)597mm",
+   "code": "5059340442419",
+   "url": "https://www.diy.com/departments/goodhome-stevia-matt-sandstone-matt-sandstone-slab-standard-appliance-larder-appliance-filler-panel-h-115mm-w-597mm/5059340442419_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 3600,
+   "colour": "Matt sandstone Matt sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Matt sandstone Matt sandstone slab Standard Appliance & larder Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602649205",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss anthracite slab Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "3663602649205",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-anthracite-slab-standard-appliance-filler-panel-h-115mm-w-597mm/3663602649205_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 3600,
+   "colour": "Gloss anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss anthracite slab Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340254258",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss grey slab Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "5059340254258",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-grey-slab-standard-appliance-filler-panel-h-115mm-w-597mm/5059340254258_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 3600,
+   "colour": "Gloss grey",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss grey slab Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-3663602649212",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Gloss anthracite slab Standard Appliance Filler panel (H)58mm (W)597mm",
+   "code": "3663602649212",
+   "url": "https://www.diy.com/departments/goodhome-stevia-gloss-anthracite-slab-standard-appliance-filler-panel-h-58mm-w-597mm/3663602649212_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3100,
+   "colour": "Gloss anthracite",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Gloss anthracite slab Standard Appliance Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022720344",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt carbon Standard Appliance Filler panel (H)58mm (W)597mm",
+   "code": "5063022720344",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-carbon-standard-appliance-filler-panel-h-58mm-w-597mm/5063022720344_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Matt carbon",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt carbon Standard Appliance Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022724137",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt sandstone Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "5063022724137",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-sandstone-standard-appliance-filler-panel-h-115mm-w-597mm/5063022724137_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Matt sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt sandstone Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022723314",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Gloss reed green Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "5063022723314",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-gloss-reed-green-standard-appliance-filler-panel-h-115mm-w-597mm/5063022723314_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Gloss reed green",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Gloss reed green Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022720078",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt carbon Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "5063022720078",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-carbon-standard-appliance-filler-panel-h-115mm-w-597mm/5063022720078_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Matt carbon",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt carbon Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022724304",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Gloss reed green Standard Appliance Filler panel (H)58mm (W)597mm",
+   "code": "5063022724304",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-gloss-reed-green-standard-appliance-filler-panel-h-58mm-w-597mm/5063022724304_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Gloss reed green",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Gloss reed green Standard Appliance Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5059340442402",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Stevia Matt sandstone slab Standard Appliance & larder Filler panel (H)58mm (W)597mm",
+   "code": "5059340442402",
+   "url": "https://www.diy.com/departments/goodhome-stevia-matt-sandstone-slab-standard-appliance-larder-filler-panel-h-58mm-w-597mm/5059340442402_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3100,
+   "colour": "Matt sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Stevia Matt sandstone slab Standard Appliance & larder Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Stevia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022722393",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt reed green Standard Appliance Filler panel (H)58mm (W)597mm",
+   "code": "5063022722393",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-reed-green-standard-appliance-filler-panel-h-58mm-w-597mm/5063022722393_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Matt reed green",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt reed green Standard Appliance Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022722119",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt reed green Standard Appliance Filler panel (H)115mm (W)597mm",
+   "code": "5063022722119",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-reed-green-standard-appliance-filler-panel-h-115mm-w-597mm/5063022722119_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 115,
+   "depthMm": 0,
+   "pricePence": 4000,
+   "colour": "Matt reed green",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt reed green Standard Appliance Filler panel (H)115mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
+  },
+  {
+   "key": "bq-fin-5063022724021",
+   "retailer": "B&Q",
+   "room": "kitchen",
+   "category": "Kitchen finishing",
+   "name": "GoodHome Garcinia Matt sandstone Standard Appliance Filler panel (H)58mm (W)597mm",
+   "code": "5063022724021",
+   "url": "https://www.diy.com/departments/goodhome-garcinia-matt-sandstone-standard-appliance-filler-panel-h-58mm-w-597mm/5063022724021_BQ.prd",
+   "widthMm": 597,
+   "heightMm": 58,
+   "depthMm": 0,
+   "pricePence": 3800,
+   "colour": "Matt sandstone",
+   "finish": "",
+   "material": "",
+   "summary": "Garcinia Matt sandstone Standard Appliance Filler panel (H)58mm (W)597mm.",
+   "spec": {
+    "kind": "kitchenTrim",
+    "status": {
+     "width": "verified",
+     "height": "verified",
+     "depth": "missing",
+     "price": "verified",
+     "colour": "verified"
+    },
+    "options": {
+     "trimRole": "filler",
+     "range": "Garcinia"
+    }
+   },
+   "checkedOn": "2026-12-19",
+   "note": "Sizes from the product name."
   }
  ]
 }

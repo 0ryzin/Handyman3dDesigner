@@ -1173,7 +1173,7 @@ pub fn product_preview_in_context(config: &crate::products::ProductConfig) -> Re
 // ---------------------------------------------------------------------------------------------
 // What the interface receives
 
-#[derive(Serialize, Debug, Clone)]
+#[derive(Serialize, Debug, Clone, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct WallView {
     pub index: usize,

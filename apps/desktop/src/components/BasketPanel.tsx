@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, Basket, BASKET_CHANGED, BasketItem, dateText, errorText, money, PlacedOnly, Project, sizeText } from "../api";
+import { api, Basket, BASKET_CHANGED, BasketItem, dateText, errorText, FinishingNeed, money, PlacedOnly, Project, sizeText } from "../api";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Icon } from "./Icon";
 import { ProductImage } from "./ProductImage";
@@ -80,6 +80,7 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
     return (
       <div className="basket">
         {error && <p className="error pad">{error}</p>}
+      <KitchenFinishing project={project} basket={basket} onAdded={(b) => { setBasket(b); onChanged(b.itemCount); }} />
         {placedOnly}
         <div className="empty-state">
           <Icon name="cart" size={48} stroke={1.4} />
@@ -173,5 +174,43 @@ export function BasketPanel({ project, version, onChanged, onBrowse }: {
         </ConfirmDialog>
       )}
     </div>
+  );
+}
+
+/**
+ * Kitchen finishing: what the placed kitchen units need (plinth, cornice, pelmet, end panels,
+ * fillers) and the real products that match their range and colour, with how many to buy. Shown
+ * only for projects with kitchen units.
+ */
+function KitchenFinishing({ project, basket, onAdded }: { project: Project; basket: Basket; onAdded: (b: Basket) => void }) {
+  const [needs, setNeeds] = useState<FinishingNeed[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { api.kitchenFinishing(project.id).then(setNeeds).catch(() => setNeeds([])); }, [project.id, basket.itemCount]);
+  if (!needs || needs.length === 0) return null;
+  const inBasket = (name: string) => basket.items.find((i) => i.name === name);
+  return (
+    <section className="placed-only">
+      <h3>Kitchen finishing</h3>
+      <p className="muted small">Worked out from where the units stand. Lengths allow 5% for cuts. Products are offered only where one of the same retailer matches the units' range or colour.</p>
+      {needs.map((n) => (
+        <div key={n.label} className="finishing-need">
+          <p className="small"><b>{n.label}</b> · {n.detail}</p>
+          {n.matches.length === 0
+            ? <p className="small muted">No matching product in the catalogue: choose one from the retailer and add it by hand.</p>
+            : <ul className="plain-list small">{n.matches.map((m) => {
+                const have = inBasket(m.name);
+                return (
+                  <li key={m.key}>
+                    {m.quantity} × {m.name}{m.pricePence ? ` (£${(m.pricePence / 100).toFixed(2)} each)` : ""} <span className="muted">— {m.why}</span>{" "}
+                    {have && have.quantity >= m.quantity
+                      ? <span className="badge ok">In the basket</span>
+                      : <button className="btn sm" onClick={() => api.kitchenFinishingAdd(project.id, m.key, m.quantity).then(onAdded).catch((e) => setErr(errorText(e)))}>{have ? `Make it ${m.quantity}` : "Add to basket"}</button>}
+                  </li>
+                );
+              })}</ul>}
+        </div>
+      ))}
+      {err && <p className="error small">{err}</p>}
+    </section>
   );
 }
