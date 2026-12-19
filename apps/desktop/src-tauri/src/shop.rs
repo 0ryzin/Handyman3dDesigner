@@ -133,6 +133,10 @@ pub struct ShopEntry {
     pub model_confidence: String,
     /// What makes it an approximation, in plain words (empty otherwise).
     pub model_note: String,
+    /// For floors, walls, panels and worktops: how close the drawn texture is ("source-matched"
+    /// from the user's own image, else "approximate"), and why. Empty for other products.
+    pub texture_confidence: String,
+    pub texture_note: String,
 }
 
 pub fn items() -> &'static [ShopItem] {
@@ -232,6 +236,8 @@ fn entry(c: &Connection, i: &ShopItem) -> Result<ShopEntry, String> {
         price_status: crate::smartcheck::price_status(Some(c), i, crate::smartcheck::today()),
         model_confidence: confidence(i).0,
         model_note: confidence(i).1,
+        texture_confidence: crate::textures::class_for(Some(c), i).map(|x| x.0).unwrap_or_default(),
+        texture_note: crate::textures::class_for(Some(c), i).map(|x| x.1).unwrap_or_default(),
     })
 }
 

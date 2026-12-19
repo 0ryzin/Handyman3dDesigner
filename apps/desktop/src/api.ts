@@ -312,6 +312,9 @@ export const api = {
   deleteProduct: (id: number) => invoke<void>("delete_product", { id }),
   /** Opens a file chooser; resolves to the stored photo name, or null if cancelled. */
   pickPhoto: () => invoke<string | null>("pick_photo"),
+  textureSet: (key: string, file: string, widthMm: number, heightMm: number, note: string) => invoke<void>("texture_set", { key, file, widthMm, heightMm, note }),
+  textureRemove: (key: string) => invoke<void>("texture_remove", { key }),
+  textureList: () => invoke<{ productKey: string; file: string; widthMm: number; heightMm: number; note: string; addedAt: string }[]>("texture_list"),
   productImage: (name: string) => invoke<string>("product_image", { name }),
   openUrl: (url: string) => invoke<void>("open_url", { url }),
   pickImportFile: () => invoke<PickedFile | null>("pick_import_file"),
@@ -548,6 +551,9 @@ export interface ShopEntry {
   /** "verified" (maker's CAD), "specification" (retailer's sizes and options) or "approximation". */
   modelConfidence: "verified" | "specification" | "approximation";
   modelNote: string;
+  /** Floors, walls, panels and worktops: "source-matched" (from the user's own image) or "approximate". */
+  textureConfidence: "" | "verified" | "source-matched" | "approximate";
+  textureNote: string;
 }
 export interface PriceStatus {
   status: "confirmed" | "outdated" | "unconfirmed"; checkedOn: string; source: string; vat: string; tradeAccount: string;

@@ -836,6 +836,8 @@ const swatchCache = new Map<string, string>();
 export function swatchImage(key: string): string | null {
   const f = finishByKey.get(key);
   if (!f) return null;
+  const own = USER_TEXTURES.get(key);
+  if (own) return own.url;
   let url = swatchCache.get(key);
   if (!url) {
     const d = drawn(f);
@@ -852,10 +854,55 @@ export function swatchImage(key: string): string | null {
   return url;
 }
 
+/**
+ * Textures from the user's own images (a photo of a sample, or the maker's texture file), by finish
+ * key, with the real size one image covers. They replace the drawn pattern for that product.
+ */
+const USER_TEXTURES = new Map<string, { img: HTMLImageElement; url: string; wMm: number; hMm: number }>();
+
+/** Uses an image (data URL) as the texture of these finish keys, covering wMm × hMm. */
+export function setUserTexture(keys: string[], url: string, wMm: number, hMm: number): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      for (const k of keys) {
+        USER_TEXTURES.set(k, { img, url, wMm, hMm });
+        textureCache.delete(k);
+        swatchCache.delete(k);
+      }
+      resolve();
+    };
+    img.onerror = () => resolve();
+    img.src = url;
+  });
+}
+
+export function clearUserTexture(keys: string[]) {
+  for (const k of keys) {
+    USER_TEXTURES.delete(k);
+    textureCache.delete(k);
+    swatchCache.delete(k);
+  }
+}
+
+/** The finish keys a product's surface can be stored under (floor/wall product, or worktop). */
+export const productFinishKeys = (shopKey: string, retailer: string, code: string) => [productFinishKey(shopKey), worktopFinishKey(retailer, code)];
+
 /** Textures are shared by every surface with the same finish (they are never disposed with a material). */
 const textureCache = new Map<string, { map: THREE.Texture; bump: THREE.Texture | null }>();
 function textures(f: Finish, anisotropy: number) {
   let t = textureCache.get(f.key);
+  const own = USER_TEXTURES.get(f.key);
+  if (!t && own) {
+    const map = new THREE.Texture(own.img);
+    map.needsUpdate = true;
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    map.repeat.set(1000 / own.wMm, 1000 / own.hMm);
+    map.anisotropy = anisotropy;
+    t = { map, bump: null };
+    textureCache.set(f.key, t);
+  }
   if (!t) {
     const d = drawn(f);
     const aspect = (d.color as HTMLCanvasElement & { aspect?: [number, number] }).aspect;

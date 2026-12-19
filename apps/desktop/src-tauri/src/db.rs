@@ -325,9 +325,17 @@ CREATE TABLE smartcheck_state (
 ";
 
 /// Howdens prices remember the VAT rate they were converted at, so switching the account used for
-/// quotes can re-apply that account's prices exactly.
+/// quotes can re-apply that account's prices exactly. Product textures from the user's own images.
 const V12: &str = "
 ALTER TABLE trade_prices ADD COLUMN vat_percent REAL;
+CREATE TABLE product_textures (
+  product_key TEXT PRIMARY KEY,
+  file TEXT NOT NULL,
+  width_mm REAL NOT NULL,
+  height_mm REAL NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
+  added_at TEXT NOT NULL
+);
 ";
 
 pub const MIGRATIONS: &[(i32, &str)] =

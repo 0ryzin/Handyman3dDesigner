@@ -26,6 +26,7 @@ mod smartpaint;
 mod ceilinglight;
 mod smartcheck;
 mod taps;
+mod textures;
 mod tradeprices;
 mod openings_style;
 mod shower;
@@ -674,6 +675,23 @@ fn appliance_choices(config: products::ProductConfig, slot: String) -> Vec<appli
     appliances::choices(&config, &slot)
 }
 
+/// A texture for a product from an image the user is allowed to use (stored photo name from
+/// `pick_photo`), covering `width_mm` × `height_mm` of the real surface.
+#[tauri::command]
+fn texture_set(db: State<'_, Db>, key: String, file: String, width_mm: f64, height_mm: f64, note: String) -> Result<(), String> {
+    with_db(&db, |c| textures::set(c, &key, &file, width_mm, height_mm, note.trim()))
+}
+
+#[tauri::command]
+fn texture_remove(db: State<'_, Db>, key: String) -> Result<(), String> {
+    with_db(&db, |c| textures::remove(c, &key))
+}
+
+#[tauri::command]
+fn texture_list(db: State<'_, Db>) -> Result<Vec<textures::UserTexture>, String> {
+    with_db(&db, textures::list)
+}
+
 /// The catalogue shower kits for a shower tray or bath.
 #[tauri::command]
 fn shower_choices(config: products::ProductConfig) -> Vec<taps::TapChoice> {
@@ -1051,6 +1069,9 @@ pub fn run() {
             tap_choices,
             appliance_choices,
             shower_choices,
+            texture_set,
+            texture_remove,
+            texture_list,
             smartfit_joins,
             smartfit_finishes,
             business_get,

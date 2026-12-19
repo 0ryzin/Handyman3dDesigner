@@ -14,7 +14,7 @@ import { ProjectScreen } from "./screens/ProjectScreen";
 import { ToastProvider } from "./components/Toast";
 import { ShopScreen } from "./screens/ShopScreen";
 import type { ProductConfig } from "./api";
-import { registerProductFinishes } from "./design/finishes";
+import { productFinishKeys, registerProductFinishes, setUserTexture } from "./design/finishes";
 import { setRealWorktops } from "./design/products";
 
 type View = "projects" | "customers" | "shop" | "catalogue" | "business" | "settings" | "about";
@@ -58,6 +58,16 @@ export default function App() {
         const [, lib] = await Promise.all([api.catalogueFacets(), api.productLibrary()]);
         // Real floor and wall products become finishes the room can use.
         registerProductFinishes(lib.filter((p) => p.spec?.surface).map((p) => ({ ...p, spec: p.spec })));
+        // The user's own texture images for products (replacing the drawn pattern).
+        try {
+          const mine = await api.textureList();
+          await Promise.all(mine.map(async (t) => {
+            const p = lib.find((x) => x.shopKey === t.productKey);
+            if (!p) return;
+            const url = await api.productImage(t.file);
+            if (url) await setUserTexture(productFinishKeys(p.shopKey, p.retailer, p.code), url, t.widthMm, t.heightMm);
+          }));
+        } catch { /* drawn patterns are used */ }
         // Retailer worktops can be put on the base units' worktops.
         setRealWorktops(lib.filter((p) => p.kind === "worktop" && p.config && p.config.worktopFinish.startsWith("worktop.p.")).map((p) => ({ key: p.shopKey, name: p.name, retailer: p.retailer, code: p.code, config: p.config! })));
         at("Ready", 1);

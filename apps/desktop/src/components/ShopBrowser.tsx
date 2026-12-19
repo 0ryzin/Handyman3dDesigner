@@ -9,7 +9,7 @@ import { useToast } from "./Toast";
 import { ProductPreview3D } from "../design/ProductPreview3D";
 import { kindInfo } from "../design/products";
 import { ModelThumb } from "./ModelThumb";
-import { productFinishKey, registerProductFinishes, swatchImage } from "../design/finishes";
+import { clearUserTexture, productFinishKey, productFinishKeys, registerProductFinishes, setUserTexture, swatchImage } from "../design/finishes";
 
 const ROOMS: [string, string][] = [["kitchen", "Kitchen"], ["bathroom", "Bathroom"], ["bedroom", "Bedroom"], ["flooring", "Floors and paint"], ["general", "Lighting"]];
 const STATUS: Record<string, [string, string]> = {
@@ -228,6 +228,74 @@ function SurfaceSwatch({ e }: { e: ShopEntry }) {
   return <div className="shop-noimg big surface-swatch">{src ? <img src={src} alt="" /> : <span className="small muted">Pattern not available</span>}</div>;
 }
 
+/** The size one repeat of a product's pattern covers (plank, tile or sheet), as stated. */
+function repeatSize(e: ShopEntry): [number, number] {
+  const t = (e.spec?.surface ?? {}) as Record<string, unknown>;
+  const n = (k: string) => (typeof t[k] === "number" ? (t[k] as number) : 0);
+  if (n("plankW") && n("plankL")) return [n("plankW"), n("plankL")];
+  if (n("w") && n("h")) return [n("w"), n("h")];
+  if (n("sheet")) return [n("sheet"), n("sheetH") || n("sheet")];
+  return [e.widthMm || 600, e.depthMm || e.heightMm || 600];
+}
+
+/**
+ * How close the product's drawn texture is, and the way to make it closer: a texture from an image
+ * the user may use (their photo of a sample, or the maker's texture file), at the size it covers.
+ */
+function TextureLine({ e, onChanged }: { e: ShopEntry; onChanged: (e: ShopEntry) => void }) {
+  const [file, setFile] = useState<string | null>(null);
+  const [size, setSize] = useState<[string, string]>(["", ""]);
+  const [note, setNote] = useState("");
+  const [err, setErr] = useState<string | null>(null);
+  const keys = productFinishKeys(e.key, e.retailer, e.code);
+  async function choose() {
+    setErr(null);
+    try {
+      const f = await api.pickPhoto();
+      if (!f) return;
+      const [w, h] = repeatSize(e);
+      setFile(f); setSize([String(w), String(h)]);
+    } catch (x) { setErr(errorText(x)); }
+  }
+  async function save() {
+    if (!file) return;
+    try {
+      const w = parseFloat(size[0]), h = parseFloat(size[1]);
+      await api.textureSet(e.key, file, w, h, note);
+      const url = await api.productImage(file);
+      await setUserTexture(keys, url, w, h);
+      setFile(null);
+      onChanged(await api.shopGet(e.key));
+    } catch (x) { setErr(errorText(x)); }
+  }
+  async function remove() {
+    try { await api.textureRemove(e.key); clearUserTexture(keys); onChanged(await api.shopGet(e.key)); } catch (x) { setErr(errorText(x)); }
+  }
+  const label = e.textureConfidence === "verified" ? "Verified texture" : e.textureConfidence === "source-matched" ? "Source-matched texture" : "Approximate texture";
+  return (
+    <div className="small">
+      <span className={`badge ${e.textureConfidence === "approximate" ? "warn" : "ok"}`}>{label}</span>{" "}
+      <span className="muted">{e.textureNote}</span>
+      {!file && (
+        <div className="btn-row">
+          <button className="btn small" onClick={choose}>{e.textureConfidence === "source-matched" ? "Change the image…" : "Use my own image of it…"}</button>
+          {e.textureConfidence === "source-matched" && <button className="btn small" onClick={remove}>Go back to the drawn pattern</button>}
+        </div>
+      )}
+      {file && (
+        <div className="trade-form">
+          <p className="small">Only use an image you're allowed to: your own photo of a sample (taken straight on, evenly lit), or a texture file from the maker. Say how much of the real surface it shows.</p>
+          <label>Width it covers (mm)<input value={size[0]} onChange={(x) => setSize([x.target.value, size[1]])} inputMode="numeric" /></label>
+          <label>Height it covers (mm)<input value={size[1]} onChange={(x) => setSize([size[0], x.target.value])} inputMode="numeric" /></label>
+          <label>Where it's from<input value={note} onChange={(x) => setNote(x.target.value)} placeholder="e.g. my photo of the sample" /></label>
+          <div className="btn-row"><button className="btn primary small" onClick={save}>Use this texture</button><button className="btn small" onClick={() => setFile(null)}>Cancel</button></div>
+        </div>
+      )}
+      {err && <p className="error">{err}</p>}
+    </div>
+  );
+}
+
 function ShopDetail({ entry, versions, onVersion, pictures, inRoom, basketProjectId, onChanged, onClose, onAddToRoom }: {
   entry: ShopEntry; versions: ShopEntry[]; onVersion: (key: string) => void; pictures: boolean; inRoom?: boolean; basketProjectId?: number;
   onChanged: (e: ShopEntry) => void; onClose: () => void; onAddToRoom: (c: ProductConfig, e: ShopEntry) => void;
@@ -337,6 +405,7 @@ function ShopDetail({ entry, versions, onVersion, pictures, inRoom, basketProjec
               <span className="muted">{e.modelConfidence === "specification" ? "Drawn to the retailer's stated sizes and options; not from the maker's own 3D files." : e.modelConfidence === "approximation" ? `Approximate: ${e.modelNote}.` : "From the maker's own 3D files."}</span>
             </p>
           )}
+          {e.textureConfidence && <TextureLine e={e} onChanged={onChanged} />}
           {versions.length > 1 && (
             <div className="shopd-versions">
               <span className="small muted">Versions sold:</span>
