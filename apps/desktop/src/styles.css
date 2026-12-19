@@ -878,3 +878,4 @@ dd { margin: 0; }
   .logo-drawn .logo-tile, .splash-title, .splash-sub { animation: none; }
 }
 .shopb-more { grid-column: 1 / -1; justify-self: center; margin: 8px 0 16px; }
+.fit-choice { display: flex; gap: 6px; align-items: center; margin-top: 4px; } .fit-choice select { max-width: 340px; }

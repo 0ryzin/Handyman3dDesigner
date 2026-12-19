@@ -574,9 +574,9 @@ export type Edit =
   | { edit: "setPanels"; area: PanelArea }
   | { edit: "removePanels"; id: string };
 /** Wall panels on part of a wall: from/to along it (from its start corner) and bottom/top heights. */
-export interface PanelArea { id: string; wall: number; key: string; fromMm: number; toMm: number; bottomMm: number; topMm: number; trimFinish?: string }
+export interface PanelArea { id: string; wall: number; key: string; fromMm: number; toMm: number; bottomMm: number; topMm: number; trimFinish?: string; fitChoices?: Record<string, string> }
 /** Smart Fit: where placed wall panels meet, and the profile chosen for it. */
-export interface FitJoin { kind: "straight" | "internalCorner" | "externalCorner" | "edge" | "top"; wall: number; atMm: number; toMm: number; bottomMm: number; topMm: number; areas: string[]; role: string; product: string | null; reason: string }
+export interface FitJoin { kind: "straight" | "internalCorner" | "externalCorner" | "edge" | "top"; wall: number; atMm: number; toMm: number; bottomMm: number; topMm: number; areas: string[]; role: string; product: string | null; reason: string; suggested: string | null; alternatives: string[]; alternativeNames: string[]; overridden: boolean }
 
 export interface WallView {
   index: number; label: string; id: number; lengthMm: number; thicknessMm: number;

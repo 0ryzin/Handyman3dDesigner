@@ -44,6 +44,14 @@ pub struct Join {
     pub product: Option<String>,
     /// Why, in plain words.
     pub reason: String,
+    /// What Smart Fit would pick by itself (the product shown may be the user's choice instead).
+    pub suggested: Option<String>,
+    /// Other profiles of the same panel system that do this job, for the user to choose from.
+    pub alternatives: Vec<String>,
+    /// Their names with length and price, for the list the user picks from.
+    pub alternative_names: Vec<String>,
+    /// True when the user chose the product (or chose to leave it out).
+    pub overridden: bool,
 }
 
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -124,6 +132,15 @@ fn profile(panel: &ShopItem, role: &str, finish: &str, len: f64) -> Option<&'sta
     pick(all.into_iter().filter(|t| opt(t, "trimFinish") == first).collect())
 }
 
+/// Every profile of the panel's system that does `role`, in any finish or length.
+fn alternatives(panel: &ShopItem, role: &str) -> Vec<String> {
+    let system = opt(panel, "trimSystem");
+    if system.is_empty() {
+        return Vec::new();
+    }
+    crate::shop::items().iter().filter(|t| t.spec.kind == "panelTrim" && opt(t, "trimSystem") == system && opt(t, "trimRole") == role).map(|t| t.key.clone()).collect()
+}
+
 /// Whether the corner at the end of wall `i` (where wall i+1 starts) faces into the room.
 fn corner_is_internal(room: &RoomView, i: usize) -> bool {
     let n = room.walls.len();
@@ -148,7 +165,7 @@ pub fn joins(room: &RoomView) -> Vec<Join> {
     let mut push = |kind: &str, a: &PanelArea, at: f64, to: f64, y0: f64, y1: f64, others: &[&PanelArea], role_for: &dyn Fn(&ShopItem) -> (String, String)| {
         let Some(p) = item(&a.key) else { return };
         let (role, mut reason) = role_for(p);
-        let product = if role.is_empty() {
+        let suggested = if role.is_empty() {
             None
         } else {
             let len = if kind == "top" { to - at } else { y1 - y0 };
@@ -158,9 +175,27 @@ pub fn joins(room: &RoomView) -> Vec<Join> {
             }
             found
         };
+        let alternatives = if role.is_empty() { Vec::new() } else { alternatives(p, &role) };
+        let alternative_names = alternatives
+            .iter()
+            .filter_map(|k| item(k))
+            .map(|t| format!("{} ({} mm{})", t.name, t.depth_mm, if t.price_pence > 0 { format!(", £{:.2}", t.price_pence as f64 / 100.0) } else { String::new() }))
+            .collect();
+        // The user's own choice for this kind of profile on this area wins over the suggestion.
+        let (product, overridden) = match a.fit_choices.get(&role).map(String::as_str) {
+            Some("none") if !role.is_empty() => {
+                reason.push_str(" You chose to leave this profile out.");
+                (None, true)
+            }
+            Some(k) if !role.is_empty() && alternatives.iter().any(|x| x == k) => {
+                reason.push_str(" You chose this profile instead of Smart Fit's suggestion.");
+                (Some(k.to_string()), true)
+            }
+            _ => (suggested.clone(), false),
+        };
         let mut ids = vec![a.id.clone()];
         ids.extend(others.iter().map(|o| o.id.clone()));
-        out.push(Join { kind: kind.into(), wall: a.wall, at_mm: at, to_mm: to, bottom_mm: y0, top_mm: y1, areas: ids, role, product, reason });
+        out.push(Join { kind: kind.into(), wall: a.wall, at_mm: at, to_mm: to, bottom_mm: y0, top_mm: y1, areas: ids, role, product, reason, suggested, alternatives, alternative_names, overridden });
     };
     for a in areas {
         let Some(p) = item(&a.key) else { continue };
@@ -315,7 +350,7 @@ mod tests {
     use crate::design::PanelArea;
 
     fn area(id: &str, wall: usize, key: &str, from: f64, to: f64, top: f64) -> PanelArea {
-        PanelArea { id: id.into(), wall, key: format!("shop:{key}"), from_mm: from, to_mm: to, bottom_mm: 0.0, top_mm: top, trim_finish: String::new() }
+        PanelArea { id: id.into(), wall, key: format!("shop:{key}"), from_mm: from, to_mm: to, bottom_mm: 0.0, top_mm: top, trim_finish: String::new(), fit_choices: Default::default() }
     }
 
     #[test]
@@ -354,5 +389,30 @@ mod tests {
         // Laminate panels in white: the white end caps and joints are chosen.
         let ls = lines(&room, &[]);
         assert!(ls.iter().all(|l| l.to_buy > 0 && l.unit_price_pence > 0));
+    }
+
+    #[test]
+    fn the_user_can_leave_out_or_swap_a_suggested_profile() {
+        let mut room = crate::design::tests_support::rect_room(1700.0, 900.0, 2400);
+        let lb = room.walls[0].length_mm;
+        room.panel_areas = vec![area("W1", 0, "bq-splashwall-tile-2side-white", lb - 900.0, lb, 2400.0), area("W2", 1, "bq-splashwall-tile-2side-white", 0.0, 900.0, 2400.0)];
+        let before = lines(&room, &[]);
+        let corner = joins(&room).into_iter().find(|j| j.kind == "internalCorner").expect("a corner");
+        assert!(!corner.overridden && corner.product.is_some() && corner.product == corner.suggested);
+        // Leave the inside corner profile out: it is no longer bought.
+        room.panel_areas[0].fit_choices.insert("internalCorner".into(), "none".into());
+        let j = joins(&room).into_iter().find(|j| j.kind == "internalCorner").expect("a corner");
+        assert!(j.overridden && j.product.is_none() && j.reason.contains("leave"));
+        let after = lines(&room, &[]);
+        assert!(after.iter().all(|l| l.role != "internalCorner"));
+        assert!(before.iter().any(|l| l.role == "internalCorner"));
+        // Swap it for another of the same system: that one is bought instead.
+        if let Some(other) = corner.alternatives.iter().find(|k| Some(*k) != corner.suggested.as_ref()) {
+            room.panel_areas[0].fit_choices.insert("internalCorner".into(), other.clone());
+            assert!(lines(&room, &[]).iter().any(|l| &l.key == other));
+        }
+        // A choice that isn't a profile of this system is ignored.
+        room.panel_areas[0].fit_choices.insert("internalCorner".into(), "wk-something-else".into());
+        assert_eq!(joins(&room).into_iter().find(|j| j.kind == "internalCorner").expect("a corner").product, corner.suggested);
     }
 }

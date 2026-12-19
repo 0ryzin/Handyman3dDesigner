@@ -113,6 +113,10 @@ pub struct PanelArea {
     /// "Matt Black"…); empty for the most usual one.
     #[serde(default)]
     pub trim_finish: String,
+    /// The user's own choices over Smart Fit's suggestions, by profile role ("straightJoint",
+    /// "endCap"…): another product's key, or "none" to leave that profile out.
+    #[serde(default)]
+    pub fit_choices: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -3089,7 +3093,7 @@ mod tests {
             // bath; the other walls stay painted.
             if name == "bathroom" {
                 for (wall, from, to, top) in [(2, 2100.0, 3000.0, 2000.0), (3, 0.0, 900.0, 2000.0), (0, 0.0, 1700.0, 1200.0)] {
-                    let area = PanelArea { id: String::new(), wall, key: "shop:bq-aquadry-white-marble".into(), from_mm: from, to_mm: to, bottom_mm: 0.0, top_mm: top, trim_finish: String::new() };
+                    let area = PanelArea { id: String::new(), wall, key: "shop:bq-aquadry-white-marble".into(), from_mm: from, to_mm: to, bottom_mm: 0.0, top_mm: top, trim_finish: String::new(), fit_choices: Default::default() };
                     if let Err(e) = apply(&c, p, Edit::SetPanels { area }) {
                         println!("H3D-QA {name}: wall panels on wall {wall}: {e}");
                     }

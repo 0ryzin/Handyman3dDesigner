@@ -87,6 +87,20 @@ export function PanelAreaEditor({ projectId, view, area, product, apply, onClose
                   <span className="fit-kind">{JOIN_NAME[j.kind]}</span>
                   <span className="small">{j.reason}</span>
                   {t && <span className="small fit-product">{t.name}</span>}
+                  {j.role && (j.alternatives.length > 0 || j.overridden) && j.areas[0] === area.id && (
+                    <label className="small fit-choice">Use
+                      <select className="input" value={area.fitChoices?.[j.role] ?? ""} onChange={(e) => {
+                        const v = e.target.value;
+                        const next = { ...(area.fitChoices ?? {}) };
+                        if (v) next[j.role] = v; else delete next[j.role];
+                        void set({ fitChoices: next }, v === "none" ? "Left a profile out" : v ? "Chose a different profile" : "Back to Smart Fit's choice");
+                      }}>
+                        <option value="">Smart Fit's choice{j.suggested ? "" : " (none found)"}</option>
+                        {j.alternatives.map((k, n) => <option key={k} value={k}>{j.alternativeNames[n] ?? k}</option>)}
+                        <option value="none">Leave it out (I'll finish this edge another way)</option>
+                      </select>
+                    </label>
+                  )}
                 </li>
               );
             })}
