@@ -599,6 +599,74 @@ fn start_price_checks(app: tauri::AppHandle, delay: u64) {
     });
 }
 
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct BackupInfo {
+    name: String,
+    bytes: u64,
+    /// Seconds since 1970.
+    modified: u64,
+}
+
+/// The database backups kept in the data folder (made before every update and migration).
+#[tauri::command]
+fn backups_list(app: tauri::AppHandle) -> Vec<BackupInfo> {
+    let dir = db::backups_dir(&data_dir(&app).join(DB_FILE));
+    let mut v: Vec<BackupInfo> = std::fs::read_dir(dir)
+        .map(|d| {
+            d.filter_map(Result::ok)
+                .filter(|e| e.file_name().to_string_lossy().ends_with(".sqlite"))
+                .filter_map(|e| {
+                    let m = e.metadata().ok()?;
+                    let modified = m.modified().ok()?.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+                    Some(BackupInfo { name: e.file_name().to_string_lossy().to_string(), bytes: m.len(), modified })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    v.sort_by(|a, b| b.modified.cmp(&a.modified));
+    v
+}
+
+/// Puts a backup back in place of the current database. The current database is kept as a
+/// backup first ("before-restore-…"), so a restore can itself be undone. An older backup is
+/// brought up to date by the usual migration (with its own backup) as it is opened.
+#[tauri::command]
+fn backup_restore(app: tauri::AppHandle, db: State<'_, Db>, name: String) -> Result<(), String> {
+    if name.contains(['/', '\\']) || name.contains("..") || !name.ends_with(".sqlite") {
+        return Err("That isn't one of the app's backups.".into());
+    }
+    let path = data_dir(&app).join(DB_FILE);
+    let dir = db::backups_dir(&path);
+    let from = dir.join(&name);
+    if !from.is_file() {
+        return Err("That backup is no longer there.".into());
+    }
+    let mut g = db.0.lock().map_err(|_| "The database is busy, please try again.".to_string())?;
+    // Close the current database before its file is replaced.
+    *g = Err("The database is being restored.".into());
+    let stamp = smartcheck::now_iso().replace([':', '-'], "");
+    let keep = dir.join(format!("before-restore-{stamp}.sqlite"));
+    let copied = std::fs::copy(&path, &keep).map_err(|e| format!("The current data couldn't be kept as a backup, so nothing was changed ({e})."));
+    let result = copied.and_then(|_| std::fs::copy(&from, &path).map_err(|e| format!("The backup couldn't be put back ({e}); your data is unchanged.")));
+    if let Err(e) = result {
+        *g = db::open(&path);
+        return Err(e);
+    }
+    match db::open(&path) {
+        Ok(c) => {
+            *g = Ok(c);
+            Ok(())
+        }
+        Err(e) => {
+            // Put the data back as it was.
+            let _ = std::fs::copy(&keep, &path);
+            *g = db::open(&path);
+            Err(format!("That backup couldn't be opened ({e}); your data is as it was."))
+        }
+    }
+}
+
 #[tauri::command]
 fn smartcheck_run_status(db: State<'_, Db>) -> Result<smartrun::RunStatus, String> {
     with_db(&db, |c| Ok(smartrun::status(Some(c))))
@@ -1134,6 +1202,8 @@ pub fn run() {
             smartcheck_manual,
             kitchen_finishing,
             smartcheck_run_status,
+            backups_list,
+            backup_restore,
             smartcheck_changes,
             smartcheck_mark_reviewed,
             smartcheck_support,

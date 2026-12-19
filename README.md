@@ -4,7 +4,7 @@
 
 ![The 3D designer with an L-shaped kitchen built from real catalogue products](docs/screenshots/designer-3d.png)
 
-> **Status: version `0.3.2` (accuracy, Howdens and finishing update), 19 December 2026.**
+> **Status: version `0.3.3` (automatic Smart Check and in-place updates), 19 December 2026.**
 > The application installs and runs on Windows, and every feature listed under [What it can do](#what-it-can-do) is built and covered by automated tests on Windows.
 > **It has not yet been tested by hand on the owner's own Windows PC.** That test is the condition for the first proper release (`0.1.0`).
 > Features that are planned but not built are listed separately under [Not built yet](#not-built-yet).
@@ -340,6 +340,7 @@ These are planned and **not** in the application:
 
 | Version | Date | What it is |
 |---|---|---|
+| `0.3.3` | 19 Dec 2026 | Smart Check runs by itself at start-up (IKEA), with a status indicator and a list of price changes to review; simpler Howdens screen (automatic Howdens checking isn't possible without Howdens' permission); installer updates the installed version in place, backs up first, and is tested installing over 0.3.2; backups can be restored from Help & about |
 | `0.3.2` | 19 Dec 2026 | Howdens website in its own window with copy-and-paste prices per account; product-specific toilets, basins and sinks; real taps, showers, glass, built-in appliances and hoods in the room; kitchen finishing (143 genuine plinths, cornices, panels, fillers) worked out from the room; texture classes and your own texture images; "I checked this price" for B&Q and Wickes; product photos in proposals; upgrade-from-0.3.1 test |
 | `0.3.1` | 19 Dec 2026 | Accuracy and completion update, given to the owner directly. 775 genuine products added (every retailer has 250+ kitchen and bathroom products); Smart Check checks prices in the background with history and price status; Howdens prices from your own quote or price list; model confidence on every product; realistic frosted, obscure and privacy glass; bottom-hung windows shown open; wet-room trays with linear drains; IKEA beds and shelving; Smart Fit overrides; five interior proposal views and floor area on the plan; start-up animation; upgrade-from-0.3.0 test |
 | `0.3.0` | 18 Dec 2026 | Quality milestone, given to the owner directly. Taskbar icon fixed; smoother 3D view (fewer draw calls, shadows only redrawn when needed, rooms built once); wall panels placed one at a time; Smart Fit (real joining profiles and trims); Smart Paint (70 real paints, coats, tins); ceilings (smooth, stippled, colours) and 21 real ceiling lights; interior proposal views and a to-scale floor plan with a product schedule; bath screen and shower at the tap end; the brief's plain categories with sticky controls; first-use tour; 1,118 genuine products (B&Q 281, Howdens 280, IKEA 268, Wickes 289) with colours sampled from product photos; database ready for Smart Check |

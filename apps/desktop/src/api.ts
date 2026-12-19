@@ -313,6 +313,8 @@ export const api = {
   deleteProduct: (id: number) => invoke<void>("delete_product", { id }),
   /** Opens a file chooser; resolves to the stored photo name, or null if cancelled. */
   pickPhoto: () => invoke<string | null>("pick_photo"),
+  backupsList: () => invoke<{ name: string; bytes: number; modified: number }[]>("backups_list"),
+  backupRestore: (name: string) => invoke<void>("backup_restore", { name }),
   smartcheckRunStatus: () => invoke<RunStatus>("smartcheck_run_status"),
   smartcheckChanges: () => invoke<SmartChange[]>("smartcheck_changes"),
   smartcheckMarkReviewed: (key: string) => invoke<RunStatus>("smartcheck_mark_reviewed", { key }),

@@ -63,6 +63,29 @@ function ProductChecks() {
   );
 }
 
+/** Backups of the database (made before every update) and putting one back. */
+function Backups() {
+  const [list, setList] = useState<{ name: string; bytes: number; modified: number }[] | null>(null);
+  const [ask, setAsk] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { api.backupsList().then(setList).catch(() => setList([])); }, []);
+  if (!list || list.length === 0) return <p className="muted small">No backups yet. One is made automatically before every update.</p>;
+  return (
+    <details className="small">
+      <summary>Backups ({list.length})</summary>
+      <p className="small">A copy of your data is made automatically before every update. If something looks wrong after an update, you can put a backup back: your data as it is now is kept as another backup first.</p>
+      <ul className="plain-list">{list.slice(0, 10).map((b) => (
+        <li key={b.name}>{new Date(b.modified * 1000).toLocaleString("en-GB")} · <span className="mono">{b.name}</span> · {(b.bytes / 1024 / 1024).toFixed(1)} MB{" "}
+          {ask === b.name
+            ? <><b>Put this backup back?</b> <button className="btn sm primary" onClick={() => api.backupRestore(b.name).then(() => window.location.reload()).catch((e) => { setErr(String(e)); setAsk(null); })}>Yes, restore it</button> <button className="btn sm" onClick={() => setAsk(null)}>Cancel</button></>
+            : <button className="btn sm" onClick={() => setAsk(b.name)}>Restore…</button>}
+        </li>))}
+      </ul>
+      {err && <p className="error">{err}</p>}
+    </details>
+  );
+}
+
 export function AboutScreen({ info }: { info: AppInfo }) {
   const engine = "Ok" in info.engine ? info.engine.Ok : null;
   const engineErr = "Err" in info.engine ? info.engine.Err : null;
@@ -108,7 +131,8 @@ export function AboutScreen({ info }: { info: AppInfo }) {
       <div className="card">
         <h3>Your data</h3>
         <p className="mono small">{info.dataPath}</p>
-        <p className="muted small">Projects and customers are stored on this computer only. Uninstalling keeps them unless you choose to delete app data during uninstall.</p>
+        <p className="muted small">Projects and customers are stored on this computer only, apart from the program, so installing a new version keeps them. Uninstalling keeps them too unless you choose to delete app data during uninstall.</p>
+        <Backups />
       </div>
     </div>
   );
