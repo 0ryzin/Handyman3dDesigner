@@ -207,22 +207,30 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
     } else {
         "hinged"
     };
+    // Real glass chosen from the catalogue fixes the enclosure to what it is.
+    let real = crate::glass::chosen(c).filter(|g| !g.0.starts_with("bath:"));
+    let only = |k: &str, why: Option<String>| -> Option<String> {
+        match &real {
+            Some((g, _, name)) if *g != k => no(format!("The chosen glass ({name}) is a different type")),
+            _ => why,
+        }
+    };
     let enclosure = b.group(
         "enclosure",
         "Glass enclosure",
         "Doors are shown closed. Sizes follow the tray.",
-        preferred,
+        real.as_ref().map(|g| g.0).unwrap_or(preferred),
         vec![
-            ("none", "Tray only", ok()),
-            ("walkIn", "Walk-in panel", walk_in),
-            ("hinged", "Hinged door", between(700, 1700, "A hinged door")),
-            ("pivot", "Pivot door", between(700, 1000, "A pivot door")),
-            ("sliding", "Sliding door", between(1000, 1800, "A sliding door")),
-            ("bifold", "Folding door", between(700, 1000, "A folding door")),
-            ("twoDoors", "Double doors", between(900, 1800, "A pair of doors")),
-            ("cornerEntry", "Corner entry", corner_entry),
-            ("quadrant", "Quadrant", quad_choice),
-            ("offsetQuadrant", "Offset quadrant", offset_choice),
+            ("none", "Tray only", only("none", ok())),
+            ("walkIn", "Walk-in panel", only("walkIn", walk_in)),
+            ("hinged", "Hinged door", only("hinged", between(700, 1700, "A hinged door"))),
+            ("pivot", "Pivot door", only("pivot", between(700, 1000, "A pivot door"))),
+            ("sliding", "Sliding door", only("sliding", between(1000, 1800, "A sliding door"))),
+            ("bifold", "Folding door", only("bifold", between(700, 1000, "A folding door"))),
+            ("twoDoors", "Double doors", only("twoDoors", between(900, 1800, "A pair of doors"))),
+            ("cornerEntry", "Corner entry", only("cornerEntry", corner_entry)),
+            ("quadrant", "Quadrant", only("quadrant", quad_choice)),
+            ("offsetQuadrant", "Offset quadrant", only("offsetQuadrant", offset_choice)),
         ],
     );
 

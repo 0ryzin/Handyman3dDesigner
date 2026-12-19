@@ -817,8 +817,8 @@ dd { margin: 0; }
 .pp-elev { width: 100%; max-height: 300px; }
 .pp-meas td:nth-child(odd) { color: #555; width: 18%; }
 .pp-lines { margin-bottom: 10px; }
-.pp-pic { width: 54px; }
-.pp-pic img { width: 50px; height: 50px; object-fit: contain; display: block; }
+.pp-pic { width: 72px; }
+.pp-pic img { width: 68px; height: 68px; object-fit: contain; display: block; }
 .pp-terms { white-space: pre-wrap; border-top: 1px solid #ddd; padding-top: 8px; }
 .pp-foot { text-align: center; margin-top: 14px; }
 .pp-made { display: inline-flex; gap: 4px; align-items: center; vertical-align: middle; }
@@ -890,3 +890,5 @@ dd { margin: 0; }
 .nowrap { white-space: nowrap; }
 .gap-left { margin-left: 6px; }
 kbd { font: 11px/1 ui-monospace, monospace; padding: 2px 5px; border: 1px solid #C9D1DC; border-bottom-width: 2px; border-radius: 4px; background: #F6F8FA; }
+.pp-pic { position: relative; }
+.pp-credit { display: block; font-size: 8px; color: #7a8190; text-align: center; line-height: 1.1; }

@@ -204,11 +204,26 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
                 "screen",
                 "Bath screen",
                 "For a shower over the bath. It goes at the tap end, where the shower is, fixed to the end wall.",
-                "none",
-                vec![("none", "None", ok()), ("fixed", "Fixed screen", ok()), ("hinged", "Hinged screen", ok())],
+                match crate::glass::chosen(c) {
+                    Some(("bath:hinged", _, _)) => "hinged",
+                    Some(("bath:fixed", _, _)) => "fixed",
+                    _ => "none",
+                },
+                {
+                    // A real bath screen chosen from the catalogue fixes the type.
+                    let real = crate::glass::chosen(c).map(|g| g.0);
+                    let only = |k: &str| -> Option<String> {
+                        match real {
+                            Some(r) if r.starts_with("bath:") && r != format!("bath:{k}") => no("The chosen bath screen is a different type"),
+                            _ => ok(),
+                        }
+                    };
+                    vec![("none", "None", if real.is_some_and(|r| r.starts_with("bath:")) { no("A bath screen is chosen") } else { ok() }), ("fixed", "Fixed screen", only("fixed")), ("hinged", "Hinged screen", only("hinged"))]
+                },
             );
             if screen != "none" {
-                b.group("glass", "Glass", "", "clear", vec![("clear", "Clear", ok()), ("frosted", "Frosted", ok())]);
+                let frosted = crate::glass::chosen(c).is_some_and(|g| g.1);
+                b.group("glass", "Glass", "", if frosted { "frosted" } else { "clear" }, vec![("clear", "Clear", ok()), ("frosted", "Frosted", ok())]);
                 components.push(format!("{} bath screen, 1400 mm high, 6 mm {} glass", label(&b.groups, "screen"), label(&b.groups, "glass").to_lowercase()));
             }
         }

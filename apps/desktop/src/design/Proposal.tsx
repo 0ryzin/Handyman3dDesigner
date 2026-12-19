@@ -225,7 +225,7 @@ export function ProposalDialog({ project, view, render, onClose }: { project: Pr
   const [chosen, setChosen] = useState<RenderView[]>(["eye", "doorway", "eye2", "eye3", "eye4"]);
   const [stage, setStage] = useState<"choose" | "making" | "ready">("choose");
   const [progress, setProgress] = useState<{ step: string; f: number }>({ step: "", f: 0 });
-  const [doc, setDoc] = useState<{ renders: { label: string; url: string }[]; basket: Basket; business: BusinessProfile; pics: Map<string, string> } | null>(null);
+  const [doc, setDoc] = useState<{ renders: { label: string; url: string }[]; basket: Basket; business: BusinessProfile; pics: Map<string, string>; photos: Map<number, { src: string; credit: string }> } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const cancel = useRef(false);
   const room = view.room as RoomView;
@@ -253,7 +253,23 @@ export function ProposalDialog({ project, view, render, onClose }: { project: Pr
           try { pics.set(key, await modelThumb(it.config)); } catch { /* no picture */ }
         }
       }
-      setDoc({ renders, basket, business, pics });
+      // Product photos for the schedule: your own photo of the product first; otherwise the
+      // retailer's picture (shown from its website, as in the Shop) where pictures are allowed for
+      // that retailer; otherwise the picture of the product's model, marked as such.
+      const photos = new Map<number, { src: string; credit: string }>();
+      try {
+        const [lib, retailers] = await Promise.all([api.productLibrary(), api.listRetailers()]);
+        const allowed = (r: string) => retailers.find((s) => s.name === r)?.showPictures ?? true;
+        for (const i of basket.items) {
+          if (i.imageFile) {
+            const url = await api.productImage(i.imageFile).catch(() => "");
+            if (url) { photos.set(i.id, { src: url, credit: "Your photo" }); continue; }
+          }
+          const p = lib.find((x) => (i.productId != null && x.catalogueId === i.productId) || (x.code && x.code === i.code && x.retailer === i.retailer));
+          if (p?.imageUrl && allowed(i.retailer)) photos.set(i.id, { src: p.imageUrl, credit: `Picture: ${i.retailer}` });
+        }
+      } catch { /* model pictures are used */ }
+      setDoc({ renders, basket, business, pics, photos });
       setStage("ready");
     } catch (e) {
       setError(errorText(e));
@@ -297,15 +313,18 @@ export function ProposalDialog({ project, view, render, onClose }: { project: Pr
     );
   }
 
-  const { basket, business, renders, pics } = doc;
+  const { basket, business, renders, pics, photos } = doc;
   const rate = labourVat(project.id);
   const vat = rate > 0 ? Math.round(basket.labourPence * rate / 100) : 0;
   const total = basket.totalPence + vat;
   const today = new Date().toISOString().slice(0, 10);
   const wallsWithThings = room.walls.filter((w) => room.openings.some((o) => o.wall === w.index) || view.items.some((it) => spansAgainstWalls(room, it).some((s) => s[0] === w.index)));
-  const picFor = (i: BasketItem) => {
+  const picFor = (i: BasketItem): { src: string; credit: string } | undefined => {
+    const own = photos.get(i.id);
+    if (own) return own;
     const placed = view.items.find((it) => (it.config.source?.code && it.config.source.code === i.code) || (it.config.source?.name && it.config.source.name === i.name));
-    return placed ? pics.get(placed.config.source?.code || placed.name) : undefined;
+    const model = placed ? pics.get(placed.config.source?.code || placed.name) : undefined;
+    return model ? { src: model, credit: "Model" } : undefined;
   };
   const body = (
       <>
@@ -376,7 +395,7 @@ export function ProposalDialog({ project, view, render, onClose }: { project: Pr
                   const pic = picFor(i);
                   return (
                     <tr key={i.id}>
-                      <td className="pp-pic">{pic ? <img src={pic} alt="" /> : null}</td>
+                      <td className="pp-pic">{pic ? <><img src={pic.src} alt="" referrerPolicy="no-referrer" /><span className="pp-credit">{pic.credit}</span></> : null}</td>
                       <td>{i.name}{i.widthMm > 0 && <div className="muted small">{i.widthMm} × {i.depthMm} × {i.heightMm} mm</div>}</td>
                       <td>{i.retailer || "—"}</td>
                       <td>{i.code || "—"}</td>
@@ -404,7 +423,7 @@ export function ProposalDialog({ project, view, render, onClose }: { project: Pr
             {rate > 0 ? <li>VAT at {rate}% is added to labour.</li> : <li>No VAT is added to labour.</li>}
             {basket.unpricedLines > 0 && <li>{basket.unpricedLines} item{basket.unpricedLines === 1 ? " has" : "s have"} no price yet and {basket.unpricedLines === 1 ? "is" : "are"} not in the total.</li>}
             {basket.unconfirmedPence > 0 && <li>{money(basket.unconfirmedPence)} of the prices are still to be confirmed with the retailer.</li>}
-            <li>Measurements are those taken for this room; product pictures show the generated models, not the retailers' photographs.</li>
+            <li>Measurements are those taken for this room; product pictures are your own photos or the retailers' pictures (credited), or, where there is none, a picture of the product's model (marked "Model").</li>
           </ul>
           {business.notes && <p className="small pp-terms">{business.notes}</p>}
         </section>

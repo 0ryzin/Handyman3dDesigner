@@ -101,6 +101,40 @@ function RealAppliance({ c, set, slot, label }: { c: ProductConfig; set: (p: Par
   );
 }
 
+/** Real shower glass (on a tray) or a bath screen (on a bath) from the catalogue. */
+function RealGlass({ c, set }: { c: ProductConfig; set: (p: Partial<ProductConfig>) => void }) {
+  const [list, setList] = useState<TapChoice[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    designApi.glassChoices(c).then((l) => alive && setList(l)).catch(() => alive && setList([]));
+    return () => { alive = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [c.kind, c.widthMm, c.depthMm]);
+  const key = c.options?.glassKey ?? "";
+  if (!list || list.length === 0) return null;
+  const pick = (k: string) => {
+    const options = { ...(c.options ?? {}) };
+    if (k) {
+      options.glassKey = k;
+      // The type follows the glass chosen.
+      delete options.enclosure; delete options.screen; delete options.glass;
+    } else delete options.glassKey;
+    set({ options });
+  };
+  return (
+    <section>
+      <h4>{c.kind === "bath" ? "Real bath screen" : "Real shower glass"}</h4>
+      <label className="small">From the catalogue
+        <select value={key} onChange={(e) => pick(e.target.value)}>
+          <option value="">None chosen (choose a type below)</option>
+          {list.map((t) => <option key={t.key} value={t.key} disabled={!t.ok}>{t.retailer}: {t.name}{t.pricePence ? ` (£${(t.pricePence / 100).toFixed(2)})` : ""}{t.ok ? "" : ` — ${t.note}`}</option>)}
+        </select>
+      </label>
+      {key && <p className="small muted">Drawn as its type at this {c.kind === "bath" ? "bath" : "tray"}'s size, and added to the basket with it.</p>}
+    </section>
+  );
+}
+
 /** A real shower kit from the catalogue for a shower tray or over a bath, drawn in its type and finish. */
 function RealShower({ c, set }: { c: ProductConfig; set: (p: Partial<ProductConfig>) => void }) {
   const [list, setList] = useState<TapChoice[] | null>(null);
@@ -337,6 +371,7 @@ export function ProductConfigurator({ initial, editing, onAdd, onSave, onClose }
             </section>
           )}
           {(c.kind === "showerTray" || c.kind === "bath") && <RealShower c={c} set={set} />}
+          {(c.kind === "showerTray" || c.kind === "bath") && <RealGlass c={c} set={set} />}
           {c.kind === "sink" && (
             <section>
               <h4>Real tap</h4>

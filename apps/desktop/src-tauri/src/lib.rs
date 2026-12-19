@@ -13,6 +13,7 @@ mod engine;
 mod extract;
 mod features;
 mod finishing;
+mod glass;
 mod bathroom;
 mod furniture;
 mod fittings;
@@ -713,6 +714,12 @@ fn kitchen_finishing_add(db: State<'_, Db>, project_id: i64, key: String, quanti
     })
 }
 
+/// The catalogue shower glass for a tray, or bath screens for a bath.
+#[tauri::command]
+fn glass_choices(config: products::ProductConfig) -> Vec<taps::TapChoice> {
+    glass::choices(&config)
+}
+
 /// The catalogue shower kits for a shower tray or bath.
 #[tauri::command]
 fn shower_choices(config: products::ProductConfig) -> Vec<taps::TapChoice> {
@@ -1106,6 +1113,7 @@ pub fn run() {
             texture_list,
             smartcheck_manual,
             kitchen_finishing,
+            glass_choices,
             kitchen_finishing_add,
             smartfit_joins,
             smartfit_finishes,
