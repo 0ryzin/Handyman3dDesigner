@@ -308,10 +308,10 @@ pub fn text_rows(text: &str) -> (Vec<String>, Vec<Vec<String>>) {
 pub fn import(c: &Connection, prices: &[(String, Option<i64>)], account: &str, includes_vat: bool, vat_percent: f64, source: &str) -> Result<ImportReport, String> {
     let mut rep = ImportReport { account: account.to_string(), ..Default::default() };
     let at = crate::smartcheck::now_iso();
-    // The first account brought in is the one used for quotes until the user picks another, so
-    // prices from a second depot are kept but don't silently replace the first one's.
+    // The first account brought in (since 0.3.2) is the one used for quotes until the user picks
+    // another, so prices from a second depot are kept but don't silently replace the first one's.
     let mut chosen = chosen_account(c);
-    if chosen.is_empty() && accounts(c)?.is_empty() {
+    if chosen.is_empty() {
         crate::smartcheck::set_state(c, ACCOUNT_KEY, account);
         chosen = account.to_string();
     }

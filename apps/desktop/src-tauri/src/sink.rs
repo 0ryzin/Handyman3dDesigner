@@ -88,9 +88,7 @@ pub fn options(c: &ProductConfig) -> ProductOptions {
         }
     )];
     if let Some(t) = crate::taps::chosen(c) {
-        let main = list.iter().find(|(_, _, h)| !h).copied().unwrap_or((bx0, bx1, false));
-        let (ty, tz) = if under { (e, -40.0) } else { (top, zb0 / 2.0) };
-        crate::taps::draw(&mut out, &t, (main.0 + main.1) / 2.0, ty, tz);
+        components.push(format!("Tap: {} (bought separately)", t.name));
     } else if value(g, "tap") == "mixer" {
         components.push("Generic swan-neck mixer tap (not part of the sink; chosen separately)".into());
     }
