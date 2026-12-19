@@ -1157,7 +1157,7 @@ mod tests {
         for waste in ["linearEnd", "linearCentre", "linearOffset"] {
             c.waste = waste.into();
             c.options.insert("drainMm".into(), "600".into());
-            let parts = tray(&c);
+            let parts = crate::shower::tray(&c);
             assert!(parts.iter().any(|p| p.name == "drain-grate"), "{waste}");
             assert!(!parts.iter().any(|p| p.name == "waste-cover"), "{waste}");
             let Shape::Box { min, max } = parts.iter().find(|p| p.name == "drain-grate").expect("grate").shape else { panic!("box") };

@@ -975,15 +975,15 @@ mod tests {
         for style in ["", "upholstered", "storage"] {
             c.style = style.into();
             c.options.remove("bedding");
-            let parts = generate(&c).expect("bed");
+            let parts = generate(&c);
             for n in ["headboard", "mattress", "duvet", "pillow0"] {
                 assert!(parts.iter().any(|p| p.name == n), "{style}: {n}");
             }
             assert_eq!(parts.iter().any(|p| p.name.starts_with("drawer")), style == "storage");
             c.options.insert("bedding".into(), "none".into());
-            assert!(!generate(&c).expect("bed").iter().any(|p| p.name == "duvet"));
+            assert!(!generate(&c).iter().any(|p| p.name == "duvet"));
             // Nothing pokes out past the footprint (storage drawers by 2 mm at most).
-            for p in generate(&c).expect("bed") {
+            for p in generate(&c) {
                 if let Shape::Box { min, max } | Shape::RoundedBox { min, max, .. } = p.shape {
                     assert!(min[0] >= -2.0 && max[0] <= c.width_mm as f64 + 2.0 && min[2] >= 0.0 && max[2] <= c.depth_mm as f64 + 0.5, "{}", p.name);
                 }
@@ -992,14 +992,14 @@ mod tests {
         // A single bed gets one pillow.
         c.width_mm = 960;
         c.options.remove("bedding");
-        assert_eq!(generate(&c).expect("bed").iter().filter(|p| p.name.starts_with("pillow")).count(), 1);
+        assert_eq!(generate(&c).iter().filter(|p| p.name.starts_with("pillow")).count(), 1);
     }
 
     #[test]
     fn shelving_has_the_shelves_asked_for() {
         let mut c = defaults().into_iter().find(|c| c.kind == "shelving").expect("shelving");
         c.options.insert("shelves".into(), "4".into());
-        assert_eq!(generate(&c).expect("shelving").iter().filter(|p| p.name.starts_with("shelf")).count(), 4);
+        assert_eq!(generate(&c).iter().filter(|p| p.name.starts_with("shelf")).count(), 4);
         assert!(validate(&c).is_ok());
     }
 }
