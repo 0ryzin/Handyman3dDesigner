@@ -879,3 +879,14 @@ dd { margin: 0; }
 }
 .shopb-more { grid-column: 1 / -1; justify-self: center; margin: 8px 0 16px; }
 .fit-choice { display: flex; gap: 6px; align-items: center; margin-top: 4px; } .fit-choice select { max-width: 340px; }
+
+/* Settings: retailer accounts */
+.section-title { font-size: 15px; margin: 18px 0 8px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.table-scroll { max-height: 420px; overflow-y: auto; border: 1px solid #E1E6ED; border-radius: 8px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.search-small { width: 220px; }
+.inline-edit { display: inline-flex; gap: 4px; align-items: center; }
+.inline-edit input { width: 80px; }
+.nowrap { white-space: nowrap; }
+.gap-left { margin-left: 6px; }
+kbd { font: 11px/1 ui-monospace, monospace; padding: 2px 5px; border: 1px solid #C9D1DC; border-bottom-width: 2px; border-radius: 4px; background: #F6F8FA; }

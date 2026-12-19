@@ -324,8 +324,14 @@ CREATE TABLE smartcheck_state (
 );
 ";
 
+/// Howdens prices remember the VAT rate they were converted at, so switching the account used for
+/// quotes can re-apply that account's prices exactly.
+const V12: &str = "
+ALTER TABLE trade_prices ADD COLUMN vat_percent REAL;
+";
+
 pub const MIGRATIONS: &[(i32, &str)] =
-    &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10), (11, V11)];
+    &[(1, V1), (2, V2), (3, V3), (4, V4), (5, V5), (6, V6), (7, V7), (8, V8), (9, V9), (10, V10), (11, V11), (12, V12)];
 
 const NEWER: &str = "This data file was made by a newer version of Handyman 3D Designer. \
 Please update the app. Your data has not been changed.";

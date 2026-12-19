@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, AppInfo, OverdueProduct, RetailerChecks, TradeImportReport } from "../api";
+import { api, AppInfo, OverdueProduct, RetailerChecks } from "../api";
 import { Logo } from "../components/Logo";
 import { openTour } from "../components/Tutorial";
 import { SMOOTHNESS_KEY, smoothnessOn } from "../design/Smoothness";
@@ -63,50 +63,6 @@ function ProductChecks() {
   );
 }
 
-/** Howdens trade prices, from the user's own quote or price list (never by signing in for them). */
-function TradePrices() {
-  const [account, setAccount] = useState(() => { try { return localStorage.getItem("h3d.howdens.account") ?? ""; } catch { return ""; } });
-  const [incVat, setIncVat] = useState(false);
-  const [vat, setVat] = useState("20");
-  const [text, setText] = useState("");
-  const [msg, setMsg] = useState<string | null>(null);
-  const [err, setErr] = useState<string | null>(null);
-  function keep() { try { localStorage.setItem("h3d.howdens.account", account); } catch { /* not kept */ } }
-  function report(r: TradeImportReport) {
-    keep();
-    setErr(null);
-    setMsg(`${r.matched.length} price${r.matched.length === 1 ? "" : "s"} brought in.`
-      + (r.unknown.length ? ` ${r.unknown.length} code${r.unknown.length === 1 ? " isn't" : "s aren't"} in the catalogue (${r.unknown.slice(0, 6).join(", ")}${r.unknown.length > 6 ? "…" : ""}).` : "")
-      + (r.noPrice.length ? ` ${r.noPrice.length} had no price that could be read.` : ""));
-  }
-  const pct = () => { const v = parseFloat(vat); return isFinite(v) && v >= 0 ? v : 0; };
-  async function fromFile() {
-    try { const f = await api.pickImportFile(); if (!f) return; report(await api.tradeImportFile(f.path, account, incVat, pct())); }
-    catch (e) { setErr(String(e)); setMsg(null); }
-  }
-  async function fromText() {
-    try { report(await api.tradeImportText(text, account, incVat, pct())); setText(""); }
-    catch (e) { setErr(String(e)); setMsg(null); }
-  }
-  return (
-    <>
-      <p className="small">Howdens shows trade prices only to signed-in trade customers, and its terms ask for login details to be kept private and its website not to be copied. So this app never asks for your Howdens password or reads Howdens' website. Instead, bring in your own prices: a quote or price list saved from your Howdens account or given by your depot (CSV or Excel), or copy its lines and paste them here. Each price is kept with your account or depot name, whether it includes VAT, and today's date.</p>
-      <div className="trade-form">
-        <label>Account or depot<input value={account} onChange={(e) => setAccount(e.target.value)} placeholder="e.g. Paisley depot" /></label>
-        <label className="check"><input type="checkbox" checked={incVat} onChange={(e) => setIncVat(e.target.checked)} /> Prices include VAT</label>
-        {!incVat && <label>VAT rate to add for the basket (%)<input value={vat} onChange={(e) => setVat(e.target.value)} inputMode="decimal" /></label>}
-        <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={"Paste lines from your quote, e.g.\nRKC8272  Base cabinet 1000mm  2  98.00"} />
-      </div>
-      <div className="btn-row">
-        <button className="btn" onClick={fromFile}>Choose a CSV or Excel file…</button>
-        <button className="btn primary" disabled={!text.trim()} onClick={fromText}>Bring in pasted prices</button>
-      </div>
-      {msg && <p className="small ok-text">{msg}</p>}
-      {err && <p className="small error">{err}</p>}
-    </>
-  );
-}
-
 export function AboutScreen({ info }: { info: AppInfo }) {
   const engine = "Ok" in info.engine ? info.engine.Ok : null;
   const engineErr = "Err" in info.engine ? info.engine.Err : null;
@@ -136,8 +92,8 @@ export function AboutScreen({ info }: { info: AppInfo }) {
         <ProductChecks />
       </div>
       <div className="card">
-        <h3>Prices from your accounts (Howdens)</h3>
-        <TradePrices />
+        <h3>Howdens trade prices</h3>
+        <p className="small">Open Howdens' website, sign in and bring your own trade prices in under <b>Settings → Retailer accounts → Howdens</b>.</p>
       </div>
       <div className="card">
         <h3>Getting started</h3>

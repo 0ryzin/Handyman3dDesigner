@@ -271,6 +271,12 @@ export const api = {
     invoke<TradeImportReport>("trade_import_text", { text, account, includesVat, vatPercent }),
   tradeImportFile: (path: string, account: string, includesVat: boolean, vatPercent: number) =>
     invoke<TradeImportReport>("trade_import_file", { path, account, includesVat, vatPercent }),
+  tradePreviewText: (text: string, account: string) => invoke<TradePreview>("trade_preview_text", { text, account }),
+  tradePricesList: () => invoke<TradeRow[]>("trade_prices_list"),
+  tradePriceRemove: (key: string, account: string) => invoke<void>("trade_price_remove", { key, account }),
+  tradeAccounts: () => invoke<{ accounts: string[]; chosen: string }>("trade_accounts"),
+  tradeUseAccount: (account: string, vatPercent: number) => invoke<number>("trade_use_account", { account, vatPercent }),
+  howdensOpenWindow: () => invoke<void>("howdens_open_window"),
   tradePriceSet: (code: string, price: string, account: string, includesVat: boolean, vatPercent: number) =>
     invoke<TradeImportReport>("trade_price_set", { code, price, account, includesVat, vatPercent }),
   appReady: () => invoke<void>("app_ready"),
@@ -551,7 +557,12 @@ export interface CheckRow {
   pricePence: number | null; previousPricePence: number | null; availability: string; source: string; method: string; message: string;
 }
 export interface OverdueProduct { key: string; name: string; code: string; retailer: string; lastChecked: string; url: string; automatic: boolean }
-export interface TradeImportReport { matched: [string, string, number][]; unknown: string[]; noPrice: string[] }
+export interface TradeImportReport { matched: [string, string, number][]; unknown: string[]; noPrice: string[]; account: string; usedForQuotes: boolean }
+export interface TradePreview { rows: { code: string; name: string; pricePence: number | null; currentPence: number | null }[]; vatHint: "including" | "excluding" | "" }
+export interface TradeRow {
+  productKey: string; code: string; name: string; account: string; pricePence: number; includesVat: boolean;
+  vatPercent: number | null; checkedAt: string; source: string; status: "confirmed" | "outdated"; usedForQuotes: boolean;
+}
 export interface Accessory { part: string; status: "included" | "separate" | "notStated"; note: string }
 export interface PlacedItem { id: string; config: ProductConfig; xMm: number; yMm: number; rotationDeg: number }
 export interface ItemView extends PlacedItem { name: string; depthMm: number; corners: [number, number][]; problem: string | null; joins?: string[] }

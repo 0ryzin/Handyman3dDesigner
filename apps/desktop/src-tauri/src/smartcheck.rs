@@ -55,7 +55,7 @@ pub fn today() -> i64 {
 }
 
 /// (refresh days, automatic, note) for each retailer from the database, with defaults.
-fn policies(c: Option<&Connection>) -> Vec<(String, i64, bool, String)> {
+pub fn policies(c: Option<&Connection>) -> Vec<(String, i64, bool, String)> {
     let mut out = Vec::new();
     if let Some(c) = c {
         if let Ok(mut st) = c.prepare("SELECT retailer, refresh_days, automatic, note FROM retailer_check_policy") {
@@ -367,8 +367,9 @@ pub fn price_status(c: Option<&Connection>, i: &crate::shop::ShopItem, today: i6
     if let Some(c) = c {
         if let Ok(Some((price, vat, at, account, source))) = c
             .query_row(
-                "SELECT price_pence, includes_vat, checked_at, account, source FROM trade_prices WHERE product_key = ?1 ORDER BY checked_at DESC LIMIT 1",
-                params![i.key],
+                "SELECT price_pence, includes_vat, checked_at, account, source FROM trade_prices WHERE product_key = ?1
+                 ORDER BY (account = ?2) DESC, checked_at DESC LIMIT 1",
+                params![i.key, crate::tradeprices::chosen_account(c)],
                 |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, String>(2)?, r.get::<_, String>(3)?, r.get::<_, String>(4)?)),
             )
             .optional()

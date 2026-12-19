@@ -40,7 +40,7 @@ use std::sync::Mutex;
 use tauri::{Manager, State};
 
 /// Label shown in the app and used for release naming.
-const BUILD_LABEL: &str = "Version 0.3.1 (development)";
+const BUILD_LABEL: &str = "Version 0.3.2 (development)";
 
 /// Database file name inside the data folder.
 const DB_FILE: &str = "handyman3d.sqlite";
@@ -543,6 +543,9 @@ fn app_ready(app: tauri::AppHandle, db: State<'_, Db>) -> Result<(), String> {
         "engineOk": engine.is_ok(),
         "engineFloorAreaM2": engine.as_ref().map(|e| e.floor_area_m2).unwrap_or(0.0),
         "dataDir": data_dir(&app).display().to_string(),
+        // Settings kept outside the database must survive an update too.
+        "businessName": std::fs::read_to_string(business_file(&app)).ok()
+            .and_then(|t| serde_json::from_str::<BusinessProfile>(&t).ok()).map(|b| b.trading_name).unwrap_or_default(),
     });
     std::fs::write(&out, report.to_string()).map_err(|e| e.to_string())?;
     app.exit(0);
@@ -655,12 +658,68 @@ fn smartcheck_from_page(c: &rusqlite::Connection, input: &catalogue::ProductInpu
 /// Howdens trade prices from the user's own quote or price list (pasted text).
 #[tauri::command]
 fn trade_import_text(db: State<'_, Db>, text: String, account: String, includes_vat: bool, vat_percent: f64) -> Result<tradeprices::ImportReport, String> {
-    let (h, r) = tradeprices::text_rows(&text);
-    let prices = tradeprices::rows_to_prices(&h, &r);
+    let prices = tradeprices::read_text(&text);
     if prices.is_empty() {
         return Err("No Howdens product codes (like RKC8272 or LAM3412) were found in that text.".into());
     }
-    with_db(&db, |c| tradeprices::import(c, &prices, account.trim(), includes_vat, vat_percent, "Your Howdens quote or price list (pasted)"))
+    with_db(&db, |c| tradeprices::import(c, &prices, account.trim(), includes_vat, vat_percent, "Copied from your Howdens account or quote"))
+}
+
+/// What pasted text would bring in, shown before anything is saved.
+#[tauri::command]
+fn trade_preview_text(db: State<'_, Db>, text: String, account: String) -> Result<tradeprices::Preview, String> {
+    let prices = tradeprices::read_text(&text);
+    with_db(&db, |c| Ok(tradeprices::preview(c, &prices, account.trim(), &text)))
+}
+
+#[tauri::command]
+fn trade_prices_list(db: State<'_, Db>) -> Result<Vec<tradeprices::TradeRow>, String> {
+    with_db(&db, |c| tradeprices::list(c, smartcheck::today()))
+}
+
+#[tauri::command]
+fn trade_price_remove(db: State<'_, Db>, key: String, account: String) -> Result<(), String> {
+    with_db(&db, |c| tradeprices::remove(c, &key, &account))
+}
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct TradeAccounts {
+    accounts: Vec<String>,
+    chosen: String,
+}
+
+#[tauri::command]
+fn trade_accounts(db: State<'_, Db>) -> Result<TradeAccounts, String> {
+    with_db(&db, |c| Ok(TradeAccounts { accounts: tradeprices::accounts(c)?, chosen: tradeprices::chosen_account(c) }))
+}
+
+#[tauri::command]
+fn trade_use_account(db: State<'_, Db>, account: String, vat_percent: f64) -> Result<usize, String> {
+    with_db(&db, |c| tradeprices::use_account(c, &account, vat_percent))
+}
+
+/// Opens Howdens' own website in a separate window, so the user can sign in to their trade account
+/// and see their prices without leaving the app. The window is a plain browser: the app adds no
+/// script to it, has no access to what it shows or what is typed into it (it has none of the main
+/// window's permissions), and it is private (incognito), so nothing (sign-in, cookies) is kept
+/// once it is closed and nothing is shared with the user's normal browser. Only https pages open.
+#[tauri::command]
+fn howdens_open_window(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri::Manager;
+    if let Some(w) = app.get_webview_window("howdens") {
+        let _ = w.unminimize();
+        return w.set_focus().map_err(|e| e.to_string());
+    }
+    let url = "https://www.howdens.com/".parse::<tauri::Url>().map_err(|e| e.to_string())?;
+    tauri::WebviewWindowBuilder::new(&app, "howdens", tauri::WebviewUrl::External(url))
+        .title("Howdens (official website) — sign in here; Handyman 3D Designer can't see this window")
+        .inner_size(1280.0, 860.0)
+        .incognito(true)
+        .on_navigation(|u| u.scheme() == "https")
+        .build()
+        .map(|_| ())
+        .map_err(|e| format!("The Howdens window couldn't be opened: {e}"))
 }
 
 /// Howdens trade prices from a CSV or XLSX file the user chose (a quote, project list or price list).
@@ -962,6 +1021,12 @@ pub fn run() {
             trade_import_text,
             trade_import_file,
             trade_price_set,
+            trade_preview_text,
+            trade_prices_list,
+            trade_price_remove,
+            trade_accounts,
+            trade_use_account,
+            howdens_open_window,
             smartfit_joins,
             smartfit_finishes,
             business_get,

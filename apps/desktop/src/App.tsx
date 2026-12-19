@@ -9,6 +9,7 @@ import { CustomersScreen } from "./screens/Customers";
 import { CatalogueScreen } from "./screens/CatalogueScreen";
 import { AboutScreen } from "./screens/About";
 import { BusinessScreen } from "./screens/BusinessScreen";
+import { SettingsScreen } from "./screens/SettingsScreen";
 import { ProjectScreen } from "./screens/ProjectScreen";
 import { ToastProvider } from "./components/Toast";
 import { ShopScreen } from "./screens/ShopScreen";
@@ -16,7 +17,7 @@ import type { ProductConfig } from "./api";
 import { registerProductFinishes } from "./design/finishes";
 import { setRealWorktops } from "./design/products";
 
-type View = "projects" | "customers" | "shop" | "catalogue" | "business" | "about";
+type View = "projects" | "customers" | "shop" | "catalogue" | "business" | "settings" | "about";
 
 const NAV: { id: View; label: string; icon: string }[] = [
   { id: "projects", label: "Projects", icon: "projects" },
@@ -24,6 +25,7 @@ const NAV: { id: View; label: string; icon: string }[] = [
   { id: "shop", label: "Shop", icon: "shop" },
   { id: "catalogue", label: "Catalogue", icon: "catalogue" },
   { id: "business", label: "Your business", icon: "business" },
+  { id: "settings", label: "Settings", icon: "settings" },
   { id: "about", label: "Help & about", icon: "about" },
 ];
 
@@ -117,6 +119,8 @@ export default function App() {
               <CatalogueScreen />
             ) : view === "business" ? (
               <BusinessScreen />
+            ) : view === "settings" ? (
+              <SettingsScreen />
             ) : (
               <AboutScreen info={info} />
             )}
